@@ -1,0 +1,65 @@
+name: JEEVA CI
+
+on:
+  push:
+    branches: [main, final-complete]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: jeeva
+          POSTGRES_PASSWORD: jeeva_ci_password
+          POSTGRES_DB: jeeva
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U jeeva -d jeeva"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://jeeva:jeeva_ci_password@localhost:5432/jeeva?schema=public
+      AUTH_SECRET: ci-only-secret-change-before-deploy-123456789
+      APP_URL: http://localhost:3000
+      NODE_ENV: test
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Apply database migrations
+        run: npx prisma migrate deploy
+
+      - name: Apply database constraints
+        run: npm run db:constraints
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
