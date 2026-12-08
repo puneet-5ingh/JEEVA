@@ -39,16 +39,19 @@ This branch is a working integration branch. A feature is not considered complet
 - [ ] Image storage configured and upload/delete permissions tested
 
 ## Release gates
-- [ ] Clean install from lockfile
-- [ ] Prisma migrations apply to an empty PostgreSQL database
-- [ ] Database constraints apply
-- [ ] TypeScript check passes
-- [ ] Unit and integration tests pass
-- [ ] Production build succeeds
+- [x] Clean install from lockfile
+- [x] Prisma migrations apply to an empty PostgreSQL database
+- [x] Database constraints apply
+- [x] TypeScript check passes
+- [x] Unit tests pass (Vitest; integration tests are not present/verified)
+- [x] Production build succeeds
 - [ ] Manual end-to-end COD test succeeds
 - [ ] Razorpay test-mode payment and webhook test succeed
 - [ ] No secrets, local databases, backups or demo credentials committed
 - [ ] Production environment variables and deployment health check verified
+
+## CI evidence
+- GitHub Actions run #2 on `final-complete` commit `72edef982a1618892abb17a124945f7f1c910711` completed successfully on 2026-12-08. The `verify` job passed `npm ci`, Prisma generation, migrations, database constraints, TypeScript check, unit tests, and production build. This does not verify manual customer/admin end-to-end flows or live third-party integrations.
 
 ## Important
 External services cannot be marked operational until real account credentials are configured and a successful test is observed. Never use production customer payments or dispatch real shipments as a test. Never run the destructive `db:fresh` script against production data.
