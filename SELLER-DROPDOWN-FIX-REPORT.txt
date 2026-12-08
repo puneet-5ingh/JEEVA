@@ -1,0 +1,19 @@
+JEEVA SELLER / PICKUP ADDRESS DROPDOWN FIX
+
+Root cause addressed:
+- ProductManager previously relied on /api/admin/products returning sellers nested with pickupAddresses.
+- The product catalogue API also queried sellers in the same Promise.all as products/categories/brands. A failure in the supplier relation query could fail the whole catalogue response and prevent seller state from being populated.
+
+Changes:
+1. ProductManager now loads product/category/brand data from /api/admin/products and supplier/address data independently from /api/admin/sellers.
+2. It validates both responses and reports a clear supplier-data error rather than silently displaying empty dropdowns.
+3. Product GET no longer depends on the seller relation query; it only loads products, categories and brands.
+4. Added a direct Seller Management link when no active supplier or pickup address exists.
+5. Existing supplier selection logic still defaults to the supplier's active default pickup address, or first active address.
+6. Existing create/update APIs and database schema were not changed by this fix.
+
+No migration required. No .env included. No database commands run.
+
+Validation note:
+- Source edits were checked against the exact uploaded JEEVA-LATEST source structure.
+- Full local npm run typecheck and live authenticated database/API test must be run in the user's environment.

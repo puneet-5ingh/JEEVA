@@ -1,0 +1,11 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: jeeva
+      POSTGRES_PASSWORD: jeeva
+      POSTGRES_DB: jeeva
+    ports: ["5434:5432"] # 5434 avoids clashing with PostgreSQL on 5432 or older containers on 5433
+    volumes: ["jeeva-pgdata:/var/lib/postgresql/data"]
+volumes:
+  jeeva-pgdata:

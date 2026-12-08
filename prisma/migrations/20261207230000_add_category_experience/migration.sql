@@ -1,0 +1,6 @@
+ALTER TABLE "Category"
+ADD COLUMN "bannerUrl" TEXT,
+ADD COLUMN "heroTitle" TEXT,
+ADD COLUMN "heroDescription" TEXT,
+ADD COLUMN "displayType" TEXT NOT NULL DEFAULT 'GRID',
+ADD COLUMN "animationStyle" TEXT NOT NULL DEFAULT 'FADE';

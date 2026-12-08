@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+html { scroll-behavior: smooth; }
+body { @apply bg-ivory text-onyx antialiased; }
+::selection { background: #D4AF72; color: #090909; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* JEEVA category experiences */
+@keyframes jeeva-hanger-swing {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.2deg); }
+}
+
+@keyframes jeeva-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+@keyframes jeeva-reveal {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.experience-hanger .hanger-card {
+  transform-origin: top center;
+  animation: jeeva-hanger-swing 5s ease-in-out infinite;
+}
+
+.experience-hanger .hanger-card:nth-child(even) {
+  animation-delay: -2.5s;
+}
+
+.experience-floating .floating-item {
+  animation: jeeva-float 4.5s ease-in-out infinite;
+}
+
+.experience-room .room-item {
+  animation: jeeva-reveal 0.7s ease both;
+}
+
+.experience-room .room-item:nth-child(4n + 1) {
+  background: #eee8dc;
+  padding: 8px;
+}
+
+.experience-shelf .shelf-item {
+  border-bottom: 5px solid #c4a77b;
+  padding-bottom: 12px;
+}
+
+.experience-editorial .editorial-feature {
+  grid-column: span 2;
+}
+
+.experience-editorial .editorial-feature > article > a > div {
+  aspect-ratio: 5 / 4;
+}
+
+.category-hero {
+  isolation: isolate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .experience-hanger .hanger-card,
+  .experience-floating .floating-item,
+  .experience-room .room-item {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .experience-editorial .editorial-feature {
+    grid-column: span 2;
+  }
+}
+
+/* JEEVA: continuous category animations are reserved for New Arrivals. */
+.experience-hanger .hanger-card:not(.is-new-arrival),
+.experience-floating .floating-item:not(.is-new-arrival),
+.experience-room .room-item:not(.is-new-arrival) {
+  animation: none !important;
+}
+
+.experience-hanger .hanger-card.is-new-arrival {
+  animation: jeeva-hanger-swing 5s ease-in-out infinite;
+}
+
+.experience-floating .floating-item.is-new-arrival {
+  animation: jeeva-float 4.5s ease-in-out infinite;
+}
+
+.experience-room .room-item.is-new-arrival {
+  animation: jeeva-reveal 0.7s ease both;
+}
+
+
+/* Accessible skip navigation */
+.skip-link { position: absolute; left: 1rem; top: -5rem; z-index: 100; background: #D4AF72; color: #090909; padding: .75rem 1rem; font-size: .75rem; text-transform: uppercase; letter-spacing: .12em; }
+.skip-link:focus { top: 1rem; }
+
+
+/* JEEVA premium clothing hanger presentation: animate New Arrivals only. */
+.category-experience.experience-hanger .hanger-card {
+  position: relative;
+  transform-origin: top center;
+  will-change: transform;
+}
+.category-experience.experience-hanger .hanger-card:not(.is-new-arrival) { animation: none !important; }
+.category-experience.experience-hanger .hanger-card.is-new-arrival {
+  animation: jeeva-hanger-swing 5.2s cubic-bezier(.45,.05,.55,.95) infinite;
+}
+.category-experience.experience-hanger .hanger-card:nth-child(3n + 2).is-new-arrival { animation-delay: -1.7s; }
+.category-experience.experience-hanger .hanger-card:nth-child(3n).is-new-arrival { animation-delay: -3.4s; }
+.jeeva-hanger-hook {
+  position: absolute; z-index: 2; top: -12px; left: 50%; width: 9px; height: 15px;
+  border: 1.5px solid #b99a68; border-bottom: 0; border-radius: 8px 8px 0 0;
+  transform: translateX(-50%); pointer-events: none;
+}
+.category-experience.experience-hanger .hanger-card.is-new-arrival:hover { animation-play-state: paused; }
+.category-experience.experience-hanger .hanger-card .group img { transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+.category-experience.experience-hanger .hanger-card .group:hover img { transform: scale(1.055); }
+@media (prefers-reduced-motion: reduce) {
+  .category-experience.experience-hanger .hanger-card.is-new-arrival { animation: none !important; }
+}

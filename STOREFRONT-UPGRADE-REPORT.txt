@@ -1,0 +1,53 @@
+JEEVA STOREFRONT UPGRADE
+========================
+
+Base: JEEVA-SELLER-DROPDOWN-FIX project source provided in this conversation.
+
+CHANGES
+-------
+1. Added a shared responsive luxury storefront header across public pages.
+   - JEEVA wordmark links home.
+   - Desktop navigation: Shop all, New arrivals, Best sellers, Our story.
+   - Search form submits to /search.
+   - Track and shopping bag links are visible.
+   - Mobile navigation drawer and mobile search are included.
+2. Added a shared luxury footer across public storefront pages.
+   - Discover, customer-care and brand links.
+   - Category, collection, tracking, cart, checkout, contact and about destinations.
+3. Rebuilt the home page with JEEVA black / ivory / champagne-gold styling.
+   - Hero section with working category and new-arrival CTAs.
+   - Category cards loaded from active database categories.
+   - New arrivals, best sellers and featured products loaded from active public products.
+   - Safe empty states and database-unavailable state.
+4. Added /collections/new-arrivals, /collections/best-sellers, /collections/featured and /collections/trending.
+5. Added /search with server-side product search and public-product visibility rules.
+6. Added /about and /contact pages.
+7. Removed the duplicate standalone header from /categories; the shared storefront header now handles navigation.
+8. Added keyboard skip navigation and optional support display variables to .env.example.
+9. Admin and design-system routes are intentionally excluded from the customer header/footer wrapper.
+
+PRESERVED
+---------
+Existing cart, checkout, COD/Razorpay APIs, order tracking, admin, seller management,
+product management, database schema and migrations were retained from the supplied
+seller-dropdown-fix project archive. No database migration or reset was performed.
+
+IMPORTANT VERIFICATION NOTE
+---------------------------
+The archive was updated at source level. A full npm install/typecheck/Next production
+build could not be completed in this environment because npm dependency installation
+timed out and node_modules was incomplete. Do not treat this report as proof that live
+payment, email, WhatsApp, courier booking or production deployment have been tested.
+Those integrations still depend on valid environment credentials and real provider
+configuration. No live payment or courier dispatch was performed.
+
+AFTER EXTRACTING ON THE OWNER'S WINDOWS PROJECT
+-----------------------------------------------
+1. Keep the existing .env file; do not replace it with .env.example.
+2. Run: npx prisma generate
+3. Run: npm run typecheck
+4. Run: npm run build
+5. Start: npm run dev
+6. Check /, /categories, /collections/new-arrivals, /collections/best-sellers,
+   /search?q=..., /about, /contact, /cart, /checkout and /track.
+7. Confirm admin pages such as /admin and /admin/products still use their own layout.

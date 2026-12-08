@@ -1,0 +1,34 @@
+node_modules
+.next
+.env
+.env.local
+*.tsbuildinfo
+next-env.d.ts
+coverage
+node_modules/
+.next/
+.git/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+
+# Local backups and database dumps
+backups/
+*.dump
+*.bak
+
+# Backup files
+*.bak
+*.bak-*
+*.backup-*
+*.dump
+backups/
+
+# Backup files
+*.bak
+*.bak-*
+*.backup*
+*.dump
+backups/

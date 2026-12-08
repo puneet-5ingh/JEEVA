@@ -1,0 +1,27 @@
+JEEVA FINAL PROJECT UPDATE
+==========================
+
+Base: JEEVA-LUXURY-STOREFRONT-FINAL.zip (includes seller management, pickup address mapping, seller finance foundation, product administration, checkout, Razorpay/COD endpoints, tracking and luxury storefront).
+
+Changes included in this update:
+1. Removed styled-jsx from the category Server Component and moved category animation styling to globals.css.
+2. Fixed the ProductManager JSX apostrophe lint error.
+3. Clothing/fashion category pages automatically use the HANGER display experience based on category name/slug.
+4. Hanger swing is limited to products marked New Arrival. Other products remain static. Hover pauses the swing; reduced-motion preferences disable it.
+5. Added customer account registration, sign-in, sign-out, profile editing, saved checkout address display and account-linked order history.
+6. Added customer account entry to desktop/mobile storefront navigation and footer.
+7. COD and Razorpay order creation now links the order to the signed-in customer and saves the checkout address for that customer. Guest checkout remains available.
+8. Added protected admin profile page and profile display-name editing; admin login email is read-only.
+9. Preserved existing database schema and migrations; no migration/reset is required for these changes.
+
+Validation:
+- TypeScript/TSX syntax transpile check: 91 files, 0 syntax errors.
+- Full npm typecheck and Next.js production build could not be run in this packaging environment because npm ci timed out before dependencies were installed. The source must be verified on the user's project environment with npm run typecheck and npm run build.
+- Existing project build reported by the user before this update had passed, but that does not validate these newly added files.
+
+Important operational notes:
+- Customer registration uses email + password, with optional Indian mobile number. Email OTP verification and password-reset email workflows are not included because no verified email/OTP provider has been configured.
+- Admin profile editing changes the display name only; login email and role remain protected.
+- Account order history includes orders placed while signed in after this update. Historical guest orders are not automatically claimed or attached to an account.
+- Live Razorpay capture, WhatsApp/email notifications and courier dispatch still require provider credentials and separate sandbox/production verification. No live payment or courier dispatch was performed.
+- Keep the existing .env file and database. Do not run prisma migrate reset or db:fresh.
