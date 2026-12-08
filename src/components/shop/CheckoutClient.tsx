@@ -642,19 +642,50 @@ export function CheckoutClient() {
                   </p>
                 </div>
 
-                {quote.codAvailable && selectedOption && (
-                  <button
-                    type="button"
-                    onClick={placeOrder}
-                    disabled={placing}
-                    className="mt-7 w-full bg-onyx px-6 py-4 text-xs uppercase tracking-luxe text-white transition hover:bg-gold disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {placing
-                      ? "Placing your order..."
-                      : checkoutLocked
-                        ? "Retry order confirmation"
-                        : "Place COD order"}
-                  </button>
+                {selectedOption && (
+                  <div className="mt-6 border-t border-onyx/15 pt-5">
+                    <p className="text-sm font-medium">Choose payment method</p>
+                    <div className="mt-3 space-y-3">
+                      {quote.codAvailable && (
+                        <label className="flex cursor-pointer items-center gap-3 border border-onyx/15 p-4 text-sm">
+                          <input
+                            type="radio"
+                            name="paymentMethod"
+                            value="COD"
+                            checked={paymentMethod === "COD"}
+                            disabled={checkoutLocked}
+                            onChange={() => setPaymentMethod("COD")}
+                            className="accent-onyx"
+                          />
+                          <span>Cash on Delivery</span>
+                        </label>
+                      )}
+                      <label className="flex cursor-pointer items-center gap-3 border border-onyx/15 p-4 text-sm">
+                        <input
+                          type="radio"
+                          name="paymentMethod"
+                          value="RAZORPAY"
+                          checked={paymentMethod === "RAZORPAY"}
+                          disabled={checkoutLocked}
+                          onChange={() => setPaymentMethod("RAZORPAY")}
+                          className="accent-onyx"
+                        />
+                        <span>Pay online with Razorpay (UPI, cards & net banking)</span>
+                      </label>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={placeOrder}
+                      disabled={placing || checkoutLocked}
+                      className="mt-5 w-full bg-onyx px-6 py-4 text-xs uppercase tracking-luxe text-white transition hover:bg-gold disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {placing
+                        ? paymentMethod === "COD" ? "Placing your order..." : "Opening secure payment..."
+                        : checkoutLocked
+                          ? "Processing..."
+                          : paymentMethod === "COD" ? "Place COD order" : "Continue to secure payment"}
+                    </button>
+                  </div>
                 )}
 
                 <p className="mt-6 text-xs leading-5 text-mist">
