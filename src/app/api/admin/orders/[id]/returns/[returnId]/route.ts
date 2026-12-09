@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { queueCustomerWhatsAppNotification } from "@/lib/order-notifications";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
@@ -67,6 +68,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
           data: { orderId: id, orderNumber: itemReturn.orderItem.order.orderNumber, returnId: itemReturn.id, status: input.status },
         },
       });
+      await queueCustomerWhatsAppNotification(tx, { userId: itemReturn.orderItem.order.userId, phone: itemReturn.orderItem.order.phone, type: "RETURN_STATUS_UPDATED", title: "Your JEEVA return request has been updated", body: "Return for order " + itemReturn.orderItem.order.orderNumber + ": " + input.status.replaceAll("_", " ") + ".", dedupeKey: "return-" + itemReturn.id + "-" + input.status, data: { orderId: id, orderNumber: itemReturn.orderItem.order.orderNumber, returnId: itemReturn.id, status: input.status } });
       return { returnId: itemReturn.id, previousStatus: itemReturn.status, status: input.status };
     });
     return NextResponse.json({ success: true, ...result });

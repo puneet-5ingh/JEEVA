@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { queueCustomerWhatsAppNotification } from "@/lib/order-notifications";
 import { z } from "zod";
 import type { OrderStatus } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -210,6 +211,7 @@ export async function PATCH(
         },
       });
 
+      await queueCustomerWhatsAppNotification(tx, { userId: order.userId, phone: order.phone, type: nextStatus === "CANCELLED" ? "ORDER_CANCELLED" : "ORDER_STATUS_UPDATED", title: "Your JEEVA order has been updated", body: "Order " + order.orderNumber + " status: " + nextStatus.replaceAll("_", " ") + ".", dedupeKey: "order-status-" + order.id + "-" + nextStatus, data: { orderId: order.id, orderNumber: order.orderNumber, status: nextStatus } });
       return {
         orderNumber: order.orderNumber,
         previousStatus: order.status,

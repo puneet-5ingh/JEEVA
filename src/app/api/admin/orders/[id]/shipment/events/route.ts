@@ -1,4 +1,5 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
+import { queueCustomerWhatsAppNotification } from "@/lib/order-notifications";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
@@ -242,6 +243,7 @@ export async function POST(
         },
       });
 
+      await queueCustomerWhatsAppNotification(tx, { userId: shipment.order.userId, phone: shipment.order.phone, type: "SHIPMENT_STATUS_UPDATED", title: "Your JEEVA shipment has an update", body: "Order " + shipment.order.orderNumber + ": " + input.status.replaceAll("_", " ") + ".", dedupeKey: "shipment-event-" + shipment.id + "-" + input.status + "-" + now.getTime(), data: { orderId: shipment.order.id, orderNumber: shipment.order.orderNumber, shipmentId: shipment.id, shipmentStatus: input.status } });
       return {
         success: true,
         orderNumber: shipment.order.orderNumber,

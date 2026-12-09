@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { queueCustomerWhatsAppNotification } from "@/lib/order-notifications";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
@@ -178,6 +179,7 @@ export async function POST(
         },
       });
 
+      await queueCustomerWhatsAppNotification(tx, { userId: order.userId, phone: order.phone, type: "ORDER_SHIPPED", title: "Your JEEVA order has been dispatched", body: "Order " + order.orderNumber + " has been handed over to " + input.courier + ". Tracking number: " + input.trackingNumber + ".", dedupeKey: "shipment-dispatched-" + shipment.id, data: { orderId: order.id, orderNumber: order.orderNumber, shipmentId: shipment.id, courier: input.courier, trackingNumber: input.trackingNumber } });
       return {
         orderNumber: order.orderNumber,
         shipmentId: shipment.id,
