@@ -79,13 +79,18 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
   const paymentDateWhere = from || to ? { capturedAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {};
   const period = rangeLabels[range];
   const nonCancelled = { notIn: ["CANCELLED"] as never[] };
+  const periodDuration = from && to ? to.getTime() - from.getTime() : null;
+  const previousFrom = periodDuration && from ? new Date(from.getTime() - periodDuration) : undefined;
+  const previousTo = from;
 
   const [
     periodOrders, allOrders, orderStatuses, captured, codCollected, pendingPayments, paymentStatuses,
     paymentMethods, customers, activeProducts, totalProducts, categories, sellers, unconfiguredSuppliers, actionablePayouts, codAwaitingCollection, variants,
     pendingRefunds, returnRequests, failedShipments, shipmentExceptions, pendingReviews,
     openTickets, failedNotifications, recentOrders, topItems, recentActivity, bestCustomers,
-    allTimeSales, todaySales, monthSales, dailyPayments,
+    allTimeSales, todaySales, monthSales, dailyPayments, periodOrderValue, previousCaptured,
+    gatewayStatuses, repeatCustomerGroups, productViews, recentSearches, couponRedemptions,
+    activeNewsletterSubscribers, delayedShipments, failedJobs, webhookErrors, recentAuditLogs,
   ] = await Promise.all([
     db.order.count({ where: orderWhere }),
     db.order.count(),
@@ -122,6 +127,18 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
     db.payment.aggregate({ where: { status: "CAPTURED", capturedAt: { gte: rangeFor("today").from, lt: rangeFor("today").to } }, _sum: { amount: true } }),
     db.payment.aggregate({ where: { status: "CAPTURED", capturedAt: { gte: rangeFor("month").from, lt: rangeFor("month").to } }, _sum: { amount: true } }),
     db.payment.findMany({ where: { status: "CAPTURED", capturedAt: { gte: new Date((rangeFor("today").from?.getTime() ?? Date.now()) - 6 * 86400000), lt: rangeFor("today").to } }, select: { amount: true, capturedAt: true }, take: 10000 }),
+    db.order.aggregate({ where: { ...orderWhere, status: nonCancelled }, _sum: { grandTotal: true }, _count: { _all: true } }),
+    db.payment.aggregate({ where: previousFrom && previousTo ? { status: "CAPTURED", capturedAt: { gte: previousFrom, lt: previousTo } } : { id: "__no_previous_period__" }, _sum: { amount: true } }),
+    db.payment.groupBy({ by: ["status"], where: { provider: "RAZORPAY", ...(from || to ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {}) }, _count: { _all: true } }),
+    db.order.groupBy({ by: ["userId"], where: { ...orderWhere, userId: { not: null }, status: nonCancelled }, _count: { _all: true } }),
+    db.productView.count({ where: from || to ? { viewedAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {} }),
+    db.searchLog.findMany({ where: from || to ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {}, orderBy: { createdAt: "desc" }, take: 150, select: { query: true, resultCount: true } }),
+    db.couponRedemption.count({ where: from || to ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {} }),
+    db.newsletterSubscriber.count({ where: { confirmedAt: { not: null }, unsubscribedAt: null } }),
+    db.shipment.count({ where: { estimatedDeliveryAt: { lt: new Date() }, status: { notIn: ["DELIVERED", "RETURNED_TO_SENDER", "FAILED"] } } }),
+    db.backgroundJob.count({ where: { status: "FAILED" } }),
+    db.webhookEvent.count({ where: { error: { not: null } } }),
+    db.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 6, select: { id: true, action: true, entity: true, entityId: true, createdAt: true, actor: { select: { name: true, email: true } } } }),
   ]);
 
   const statusMap = new Map(orderStatuses.map((x) => [x.status, x._count._all]));
@@ -141,6 +158,20 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
   const customerMap = new Map(topCustomers.map((u) => [u.id, u]));
   const methodRows = paymentMethods.map((x) => ({ name: x.method ? label(x.method) : "Not recorded", value: Number(x._sum.amount ?? 0) }));
   const methodTotal = methodRows.reduce((sum, x) => sum + x.value, 0);
+  const nonCancelledOrderCount = periodOrderValue._count._all;
+  const averageOrderValue = nonCancelledOrderCount ? Number(periodOrderValue._sum.grandTotal ?? 0) / nonCancelledOrderCount : 0;
+  const repeatCustomers = repeatCustomerGroups.filter((group) => group._count._all > 1).length;
+  const identifiedCustomers = repeatCustomerGroups.length;
+  const repeatRate = identifiedCustomers ? (repeatCustomers / identifiedCustomers) * 100 : 0;
+  const gatewayStatusMap = new Map(gatewayStatuses.map((row) => [row.status, row._count._all]));
+  const resolvedGatewayAttempts = (gatewayStatusMap.get("CAPTURED") ?? 0) + (gatewayStatusMap.get("FAILED") ?? 0);
+  const gatewaySuccessRate = resolvedGatewayAttempts ? ((gatewayStatusMap.get("CAPTURED") ?? 0) / resolvedGatewayAttempts) * 100 : null;
+  const previousRevenue = Number(previousCaptured._sum.amount ?? 0);
+  const currentOnlineRevenue = Number(captured._sum.amount ?? 0);
+  const revenueChange = previousRevenue > 0 ? ((currentOnlineRevenue - previousRevenue) / previousRevenue) * 100 : null;
+  const noResultSearches = new Map<string, number>();
+  for (const entry of recentSearches) if (entry.resultCount === 0) noResultSearches.set(entry.query.trim(), (noResultSearches.get(entry.query.trim()) ?? 0) + 1);
+  const missedSearchTerms = [...noResultSearches.entries()].filter(([query]) => query.length > 1).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const grossCollected = Number(captured._sum.amount ?? 0) + Number(codCollected._sum.amount ?? 0);
   const allTimeRevenue = Number(allTimeSales._sum.amount ?? 0);
   const salesByDay = new Map<string, number>();
@@ -167,7 +198,10 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
     { title: "Shipment setup gaps", value: shipmentExceptions, href: "/admin/orders", detail: "Created/picked-up shipment without AWB" },
     { title: "Review approvals", value: pendingReviews, href: "/admin/products", detail: "Customer reviews awaiting moderation" },
     { title: "Support tickets", value: openTickets, href: "/admin", detail: "Open or awaiting customer response" },
-    { title: "Failed notifications", value: failedNotifications, href: "/admin", detail: "Owner notification delivery failures" },
+    { title: "Failed notifications", value: failedNotifications, href: "/admin/notifications", detail: "Owner notification delivery failures" },
+    { title: "Late shipments", value: delayedShipments, href: "/admin/shipping", detail: "Past estimated delivery date and not in a terminal state" },
+    { title: "Failed background jobs", value: failedJobs, href: "/admin", detail: "Queued work needs system review" },
+    { title: "Webhook errors", value: webhookErrors, href: "/admin", detail: "Provider events with recorded processing errors" },
   ];
   const orderHref = "/admin/orders";
   const maxStatus = Math.max(1, ...statusRows.map((x) => x.value));
@@ -211,10 +245,31 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
         <Stat title="Supplier payable" value="Ledger required" hint="Must reconcile supplier policy and posted ledger entries" href="/admin/finance"/>
       </div></section>
 
+      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Stat title="Average order value" value={money(averageOrderValue)} hint={`Based on ${count(nonCancelledOrderCount)} non-cancelled orders`} href={orderHref}/>
+        <Stat title="Repeat customer rate" value={identifiedCustomers ? `${repeatRate.toFixed(1)}%` : "Not available"} hint={`${count(repeatCustomers)} repeat buyers among ${count(identifiedCustomers)} identified buyers`} href="/admin/customers"/>
+        <Stat title="Razorpay success rate" value={gatewaySuccessRate === null ? "Not available" : `${gatewaySuccessRate.toFixed(1)}%`} hint="Captured ÷ captured + failed gateway attempts" href={orderHref}/>
+        <Stat title="Product views" value={count(productViews)} hint="Tracked product views in selected period" href="/admin/products"/>
+      </section>
+
       <section className="grid gap-5 xl:grid-cols-3">
         <Panel title="Sales trend" eyebrow="Daily captured online revenue · last 7 days"><div className="flex h-44 items-end gap-2">{salesBars.map((bar) => <div key={bar.day} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-2"><div className="flex-1 flex items-end"><div title={money(bar.value)} className="w-full bg-[#B99A68]" style={{ height: `${Math.max(3, (bar.value / maxBar) * 100)}%` }}/></div><span className="text-center text-[9px] text-[#777168]">{bar.day}</span></div>)}</div><p className="mt-3 text-[10px] text-[#777168]">Verified captured online payments only; COD is reported separately after collection.</p></Panel>
         <Panel title="Order status" eyebrow="Selected period"><BarList rows={statusRows} total={maxStatus}/></Panel>
         <Panel title="Payment methods" eyebrow="Verified collected amount"><div className="space-y-3">{methodRows.length ? methodRows.map((row) => <div key={row.name} className="flex items-center justify-between border-b border-white/10 pb-2 text-sm"><span className="text-[#D6CFC4]">{row.name}</span><span className="tabular-nums text-[#D9BD8D]">{money(row.value)}</span></div>) : <p className="text-sm text-[#777168]">No verified payment records in this period.</p>}<p className="text-xs text-[#777168]">Total {money(methodTotal)}</p></div></Panel>
+      </section>
+
+      <section className="grid gap-5 xl:grid-cols-2">
+        <Panel title="Smart business signals" eyebrow="Transparent rules · selected period">
+          <div className="space-y-3">
+            <div className="border-b border-white/10 pb-3"><p className="text-sm text-[#E7DCCB]">{revenueChange === null ? "Revenue comparison unavailable" : `Online captured revenue ${revenueChange >= 0 ? "increased" : "decreased"} ${Math.abs(revenueChange).toFixed(1)}%`}</p><p className="mt-1 text-[10px] text-[#777168]">{previousFrom && previousTo ? `Compared with the immediately preceding ${Math.round((previousTo.getTime() - previousFrom.getTime()) / 86400000)}-day period` : "Choose a bounded reporting period to compare."}</p></div>
+            <div className="border-b border-white/10 pb-3"><p className="text-sm text-[#E7DCCB]">{lowVariants.length + outVariants.length ? `${count(lowVariants.length + outVariants.length)} variants need stock attention` : "No low-stock or out-of-stock variants detected"}</p><p className="mt-1 text-[10px] text-[#777168]">Based on active variant thresholds.</p></div>
+            <div><p className="text-sm text-[#E7DCCB]">{delayedShipments ? `${count(delayedShipments)} shipments are past estimated delivery` : "No overdue shipments detected"}</p><p className="mt-1 text-[10px] text-[#777168]">Only non-terminal shipment statuses are included.</p></div>
+          </div>
+        </Panel>
+        <Panel title="Customer demand signals" eyebrow="Searches with zero results">
+          {missedSearchTerms.length ? <div className="space-y-3">{missedSearchTerms.map(([query, total]) => <div key={query} className="flex items-center justify-between gap-3 border-b border-white/10 pb-2"><span className="truncate text-sm text-[#D6CFC4]">{query}</span><span className="shrink-0 text-xs text-[#D9BD8D]">{count(total)} searches</span></div>)}</div> : <p className="text-sm text-[#777168]">No zero-result search terms recorded in the latest 150 searches for this period.</p>}
+          <p className="mt-3 text-[10px] text-[#777168]">Use these terms to identify missing catalogue opportunities; search volume is not a sales forecast.</p>
+        </Panel>
       </section>
 
       <section className="grid gap-5 xl:grid-cols-2">
@@ -229,6 +284,29 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
       </section>
 
       <section className="grid gap-5 xl:grid-cols-2">
+        <Panel title="Marketing & audience" eyebrow="Recorded engagement">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="border border-white/10 p-3"><p className="text-[10px] uppercase tracking-wider text-[#887B67]">Coupon redemptions</p><p className="mt-2 font-display text-2xl text-[#E7C990]">{count(couponRedemptions)}</p><p className="mt-1 text-[10px] text-[#777168]">Selected period</p></div>
+            <div className="border border-white/10 p-3"><p className="text-[10px] uppercase tracking-wider text-[#887B67]">Confirmed subscribers</p><p className="mt-2 font-display text-2xl text-[#E7C990]">{count(activeNewsletterSubscribers)}</p><p className="mt-1 text-[10px] text-[#777168]">Not unsubscribed</p></div>
+          </div>
+          <p className="mt-3 text-[10px] text-[#777168]">Ad spend, campaign attribution and ROAS are not estimated unless an ad platform is connected and its data is imported.</p>
+        </Panel>
+        <Panel title="System & security health" eyebrow="Operational monitoring">
+          <div className="space-y-3">
+            {[
+              { name: "Failed notifications", value: failedNotifications, href: "/admin/notifications" },
+              { name: "Failed background jobs", value: failedJobs, href: "/admin" },
+              { name: "Webhook events with errors", value: webhookErrors, href: "/admin" },
+            ].map((item) => <Link key={item.name} href={item.href} className="flex items-center justify-between border-b border-white/10 pb-2"><span className="text-sm text-[#D6CFC4]">{item.name}</span><span className={item.value ? "text-[#E7C990]" : "text-[#777168]"}>{count(item.value)}</span></Link>)}
+            <p className="text-[10px] text-[#777168]">This reports application records; it does not verify external uptime, server CPU, database backups or provider account health.</p>
+          </div>
+        </Panel>
+      </section>
+
+      <section className="grid gap-5 xl:grid-cols-2">
+        <Panel title="Admin audit trail" eyebrow="Latest recorded changes">
+          <div className="space-y-3">{recentAuditLogs.length ? recentAuditLogs.map((item) => <div key={item.id} className="flex justify-between gap-3 border-b border-white/10 pb-2"><div className="min-w-0"><p className="text-sm text-[#D6CFC4]">{label(item.action)} · {label(item.entity)}</p><p className="truncate text-[10px] text-[#777168]">{item.actor?.name || item.actor?.email || "System"} · {item.entityId}</p></div><time className="shrink-0 text-[10px] text-[#777168]">{formatDate(item.createdAt)}</time></div>) : <p className="text-sm text-[#777168]">No audit events recorded.</p>}</div>
+        </Panel>
         <Panel title="Recent activity" eyebrow="Order status history"><div className="space-y-3">{recentActivity.length ? recentActivity.map((item) => <div key={item.id} className="flex justify-between gap-3 border-b border-white/10 pb-2"><div><p className="text-sm text-[#D6CFC4]">{item.order.orderNumber} · {label(item.status)}</p><p className="text-[10px] text-[#777168]">{item.note || "Status updated"}</p></div><time className="shrink-0 text-[10px] text-[#777168]">{formatDate(item.createdAt)}</time></div>) : <p className="text-sm text-[#777168]">No activity recorded.</p>}</div></Panel>
         <Panel title="Quick management" eyebrow="Owner shortcuts"><div className="grid gap-2 sm:grid-cols-2">{([{ name: "Orders", href: "/admin/orders" }, { name: "Products & stock", href: "/admin/products" }, { name: "Suppliers", href: "/admin/sellers" }, { name: "Supplier mapping", href: "/admin/seller-products" }, { name: "Pickup addresses", href: "/admin/shipping/pickup-addresses" }, { name: "Admin profile", href: "/admin/profile" }] as const).map(({ name, href }) => <Link key={href} href={href} className="border border-white/10 px-3 py-3 text-xs text-[#D6CFC4] hover:border-[#B99A68]/50 hover:text-[#E7C990]">{name} <span className="float-right text-[#B99A68]">↗</span></Link>)}</div></Panel>
       </section>
