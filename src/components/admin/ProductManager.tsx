@@ -652,6 +652,29 @@ export default function ProductManager() {
     finally { setBulkBusy(false); }
   }
 
+  async function setProductVisibility(product: Product) {
+    const action = product.status === "ACTIVE" ? "DRAFT" : "PUBLISH";
+    const nextLabel = action === "PUBLISH" ? "activate" : "deactivate";
+    if (!window.confirm(nextLabel + ' "' + product.title + '"? ' + (action === "DRAFT" ? "It will be hidden from the storefront." : "It will become visible on the storefront if its listing is eligible."))) return;
+    setBulkBusy(true); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/admin/products/bulk", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: [product.id], action }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || ("Could not " + nextLabel + " product."));
+      setNotice('"' + product.title + '" ' + (action === "PUBLISH" ? "activated" : "deactivated") + " successfully.");
+      setSelectedProductIds((current) => current.filter((id) => id !== product.id));
+      await loadProducts(false);
+    } catch (err) {
+      setError(getErrorMessage(err, "Could not " + nextLabel + " product."));
+    } finally {
+      setBulkBusy(false);
+    }
+  }
+
   const selectedSeller = sellers.find((seller) => seller.id === form.sellerId);
   const availablePickupAddresses = (selectedSeller?.pickupAddresses ?? [])
     .filter((address) => address.isActive);
@@ -681,6 +704,19 @@ export default function ProductManager() {
             <p className="mt-2 text-[9px] uppercase tracking-wider text-[#8F887E] group-hover:text-[#D9BD8D]">Click to filter catalogue ↗</p>
           </button>
         ))}
+      </section>
+
+      <section className="flex flex-col gap-3 border border-[#B99A68]/25 bg-[#111111] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div>
+          <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Catalogue workspace</p>
+          <h2 className="mt-1 font-display text-xl text-[#F5F0E7]">Manage your product range</h2>
+          <p className="mt-1 text-xs text-[#A7A198]">Create listings, control storefront visibility and maintain stock from one place.</p>
+        </div>
+        {!isFormOpen && (
+          <button type="button" onClick={() => { resetForm(); setIsFormOpen(true); setError(""); setNotice(""); window.requestAnimationFrame(() => document.getElementById("product-form-panel")?.scrollIntoView({ behavior: "smooth", block: "start" })); }} className="shrink-0 bg-[#B99A68] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#090909] transition hover:bg-[#D9BD8D]">
+            + Add Product
+          </button>
+        )}
       </section>
 
       <div className={`grid gap-8 ${isFormOpen ? "xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]" : "grid-cols-1"}`}>
@@ -1339,7 +1375,6 @@ export default function ProductManager() {
             </div>
 
             <div className="flex flex-wrap gap-2">
-              {!isFormOpen && <button type="button" onClick={() => { resetForm(); setIsFormOpen(true); setError(""); setNotice(""); window.requestAnimationFrame(() => document.getElementById("product-form-panel")?.scrollIntoView({ behavior: "smooth", block: "start" })); }} className="bg-[#B99A68] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#090909] transition hover:bg-[#D9BD8D]">+ Add Product</button>}
               <button type="button" onClick={exportCatalogueCsv} disabled={loading || filteredProducts.length === 0} className={buttonClass}>Export CSV</button>
               <button type="button" onClick={() => void loadProducts()} disabled={loading} className={buttonClass}>Refresh</button>
             </div>
@@ -1474,13 +1509,12 @@ export default function ProductManager() {
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => editProduct(product)}
-                      className={`${buttonClass} mt-4 w-full`}
-                    >
-                      Edit product
-                    </button>
+                    <div className="mt-4 grid grid-cols-2 gap-2">
+                      <button type="button" onClick={() => editProduct(product)} className={`${buttonClass} w-full`}>Edit product</button>
+                      <button type="button" disabled={bulkBusy} onClick={() => void setProductVisibility(product)} className={`w-full border px-3 py-2 text-xs font-semibold uppercase tracking-wider transition disabled:cursor-not-allowed disabled:opacity-50 ${product.status === "ACTIVE" ? "border-amber-500/40 text-amber-200 hover:border-amber-300" : "border-emerald-600/40 text-emerald-300 hover:border-emerald-400"}`}>
+                        {product.status === "ACTIVE" ? "Deactivate" : "Activate"}
+                      </button>
+                    </div>
                   </article>
                 );
               })}
