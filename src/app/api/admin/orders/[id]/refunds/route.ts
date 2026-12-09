@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 
 const schema = z.object({
   paymentId: z.string().min(1).max(100),
+  returnRequestId: z.string().min(1).max(100).optional(),
   amount: z.number().finite().positive().max(10000000),
   reason: z.string().trim().min(3).max(500),
   confirmManualTransfer: z.boolean().optional(),
@@ -47,6 +48,19 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
       if (payment.provider === "COD" && (payment.status !== "COD_COLLECTED" || input.confirmManualTransfer !== true || !input.manualReference?.trim())) throw new Error("COD_CONFIRMATION_REQUIRED");
       if (payment.provider === "RAZORPAY" && !payment.providerPaymentId) throw new Error("GATEWAY_PAYMENT_MISSING");
 
+      // When a refund is raised against a return, require the exact return to
+      // belong to this order and have reached physical receipt/inspection.
+      // This keeps return-to-refund audit linkage explicit and prevents refunds
+      // against merely requested or rejected returns.
+      if (input.returnRequestId) {
+        const linkedReturn = await tx.returnRequest.findFirst({
+          where: { id: input.returnRequestId, orderItem: { orderId: order.id } },
+          select: { id: true, status: true },
+        });
+        if (!linkedReturn) throw new Error("RETURN_NOT_FOUND");
+        if (linkedReturn.status !== "RECEIVED" && linkedReturn.status !== "COMPLETED") throw new Error("RETURN_NOT_INSPECTED");
+      }
+
       const sums = await tx.refund.aggregate({ where: { paymentId: payment.id, status: { in: ["PENDING", "PROCESSED"] } }, _sum: { amount: true } });
       const alreadyRefunded = paise(sums._sum.amount ?? 0);
       const remaining = paise(payment.amount) - alreadyRefunded;
@@ -54,7 +68,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
 
       const refund = await tx.refund.create({
         data: {
-          orderId: order.id, paymentId: payment.id, amount: input.amount,
+          orderId: order.id, paymentId: payment.id, returnRequestId: input.returnRequestId ?? null, amount: input.amount,
           reason: payment.provider === "COD" ? input.reason + " | Manual transfer reference: " + input.manualReference!.trim() : input.reason,
           status: payment.provider === "COD" ? "PROCESSED" : "PENDING",
           processedAt: payment.provider === "COD" ? new Date() : null,
@@ -73,6 +87,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     const errors: Record<string, { message: string; status: number }> = {
       ORDER_NOT_FOUND: { message: "Order not found.", status: 404 },
       PAYMENT_NOT_FOUND: { message: "Payment record not found.", status: 404 },
+      RETURN_NOT_FOUND: { message: "Return request not found for this order.", status: 404 },
+      RETURN_NOT_INSPECTED: { message: "A return refund can only be raised after the returned parcel is received and inspected.", status: 409 },
       DEMO_ORDER: { message: "Demo orders are read-only.", status: 409 },
       PAYMENT_NOT_REFUNDABLE: { message: "Only captured payments or collected COD payments can be refunded.", status: 409 },
       COD_CONFIRMATION_REQUIRED: { message: "For COD, confirm the actual bank transfer and provide its reference before recording the refund.", status: 409 },
