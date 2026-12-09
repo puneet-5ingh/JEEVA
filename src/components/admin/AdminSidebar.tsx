@@ -14,6 +14,8 @@ const groups = [
     { href: "/admin/orders", label: "Orders", icon: "▤" },
     { href: "/admin/customers", label: "Customers", icon: "♙" },
     { href: "/admin/inventory", label: "Inventory", icon: "▥" },
+    { href: "/admin/shipping", label: "Shipping", icon: "⌁" },
+    { href: "/admin/returns", label: "Returns & refunds", icon: "↩" },
     { href: "/admin/finance", label: "Finance", icon: "₹" },
     { href: "/admin/support", label: "Support", icon: "✉" },
     { href: "/admin/notifications", label: "Notifications", icon: "◉" },
