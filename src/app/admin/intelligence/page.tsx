@@ -20,7 +20,7 @@ export default async function OwnerIntelligencePage() {
     db.orderItem.groupBy({
       by: ["productId"],
       where: { order: { placedAt: { gte: new Date(today.getTime() - 30 * 86400000), lt: today }, payments: { some: { status: "CAPTURED" } } } },
-      _sum: { quantity: true }, orderBy: { _sum: { quantity: "desc" } }, take: 8,
+      _sum: { quantity: true }, orderBy: { _sum: { quantity: "desc" } }, take: 500,
     }),
     db.refund.count({ where: { status: "PENDING" } }),
     db.returnRequest.count({ where: { status: "REQUESTED" } }),
@@ -34,7 +34,7 @@ export default async function OwnerIntelligencePage() {
   const productIds = topItems.map((item) => item.productId);
   const products = productIds.length ? await db.product.findMany({ where: { id: { in: productIds } }, select: { id: true, title: true, category: { select: { name: true } } } }) : [];
   const productMap = new Map(products.map((product) => [product.id, product]));
-  const forecast = topItems.map((item) => {
+  const forecast = topItems.slice(0, 8).map((item) => {
     const product = productMap.get(item.productId);
     const units30d = item._sum.quantity ?? 0;
     return { product: product?.title ?? "Product", category: product?.category.name ?? "Uncategorised", units30d, dailyAverage: Number((units30d / 30).toFixed(2)), next30dEstimate: Math.round(units30d) };
