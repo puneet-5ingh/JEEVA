@@ -275,7 +275,9 @@ export default function AdminCategoriesPage() {
     0,
   );
   const normalizedSearch = search.trim().toLowerCase();
-  const matchesCategory = (category: Category) => (!normalizedSearch || category.name.toLowerCase().includes(normalizedSearch) || category.slug.toLowerCase().includes(normalizedSearch)) && (activeFilter === "ALL" || (activeFilter === "ACTIVE" ? category.isActive : !category.isActive));
+  const matchesSearch = (category: Category) => !normalizedSearch || category.name.toLowerCase().includes(normalizedSearch) || category.slug.toLowerCase().includes(normalizedSearch);
+  const matchesVisibility = (category: Category) => activeFilter === "ALL" || (activeFilter === "ACTIVE" ? category.isActive : !category.isActive);
+  const matchesCategory = (category: Category) => matchesSearch(category) && matchesVisibility(category);
   const visibleRootCategories = rootCategories.filter((category) => matchesCategory(category) || categories.some((child) => child.parentId === category.id && matchesCategory(child)));
   const visibleIds = categories.filter(matchesCategory).map((category) => category.id);
 
@@ -365,7 +367,7 @@ export default function AdminCategoriesPage() {
               <div className="space-y-3">
                 {visibleRootCategories.map((category) => {
                   const children = categories.filter(
-                    (item) => item.parentId === category.id && (matchesCategory(item) || matchesCategory(category)),
+                    (item) => item.parentId === category.id && (matchesCategory(item) || (matchesSearch(category) && matchesVisibility(item))),
                   );
 
                   return (
