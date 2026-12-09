@@ -64,7 +64,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
         actorId: owner.id, action: payment.provider === "COD" ? "COD_REFUND_RECORDED" : "RAZORPAY_REFUND_REQUESTED",
         entity: "Refund", entityId: refund.id,
         before: { paymentStatus: payment.status, refundedPaise: alreadyRefunded },
-        after: { refundStatus: refund.status, amount: input.amount, reason: input.reason, manualReference: payment.provider === "COD" ? input.manualReference : undefined },
+        after: { refundStatus: refund.status, amount: input.amount, reason: input.reason, ...(payment.provider === "COD" ? { manualReference: input.manualReference } : {}) },
         ip: request.headers.get("x-real-ip")?.slice(0, 64) ?? null,
       }});
       return { refundId: refund.id, provider: payment.provider, providerPaymentId: payment.providerPaymentId, amount: input.amount, orderNumber: order.orderNumber, email: order.email, userId: order.userId };
