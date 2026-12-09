@@ -45,8 +45,10 @@ export async function POST(request:NextRequest,context:{params:Promise<{id:strin
    const existing=await tx.returnRequest.aggregate({where:{orderItemId:item.id,status:{in:["REQUESTED","APPROVED","IN_TRANSIT","RECEIVED","COMPLETED"]}},_sum:{quantity:true}});
    if((existing._sum.quantity||0)+input.quantity>item.quantity)throw new Error("RETURN_QUANTITY_EXCEEDED");
    const requestRow=await tx.returnRequest.create({data:{orderItemId:item.id,userId:customer.id,quantity:input.quantity,reason:(input.action==="exchange"?"EXCHANGE REQUEST: ":"")+input.reason,details:input.details||null}});
-   await tx.order.update({where:{id:order.id},data:{status:"RETURN_REQUESTED"}});
-   await tx.orderStatusHistory.create({data:{orderId:order.id,status:"RETURN_REQUESTED",note:(input.action==="exchange"?"Exchange":"Return")+" request submitted by customer.",actorId:customer.id,source:"customer"}});
+   // A return request is an item-level workflow, not a replacement for
+   // the order's parcel-fulfilment status. Keep SHIPPED/OUT_FOR_DELIVERY intact
+   // while other parcels may still be on their way.
+   await tx.orderStatusHistory.create({data:{orderId:order.id,status:order.status,note:(input.action==="exchange"?"Exchange":"Return")+" request submitted for item "+item.titleSnapshot+".",actorId:customer.id,source:"customer"}});
    await tx.notification.create({data:{audience:"OWNER",channel:"IN_APP",type:"CUSTOMER_RETURN_REQUEST",title:"Customer return/exchange request",body:order.orderNumber+" — "+item.titleSnapshot,data:{orderId:order.id,returnRequestId:requestRow.id}}});
    return {action:input.action,requestId:requestRow.id};
   },{isolationLevel:"Serializable",maxWait:10000,timeout:20000});
