@@ -350,7 +350,7 @@ export default function AdminCategoriesPage() {
               <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-8 text-sm text-neutral-400">
                 Loading categories...
               </div>
-            ) : rootCategories.length === 0 ? (
+            ) : visibleRootCategories.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-neutral-700 p-8 text-center">
                 <p className="text-neutral-300">No categories found.</p>
                 <button
@@ -365,7 +365,7 @@ export default function AdminCategoriesPage() {
               <div className="space-y-3">
                 {visibleRootCategories.map((category) => {
                   const children = categories.filter(
-                    (item) => item.parentId === category.id && matchesCategory(item),
+                    (item) => item.parentId === category.id && (matchesCategory(item) || matchesCategory(category)),
                   );
 
                   return (
