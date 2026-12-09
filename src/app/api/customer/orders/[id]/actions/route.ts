@@ -11,7 +11,7 @@ const schema=z.discriminatedUnion("action",[
 export async function POST(request:NextRequest,context:{params:Promise<{id:string}>}) {
  const customer=await getCustomerSession();if(!customer)return NextResponse.json({error:"Sign in required."},{status:401});
  const {id}=await context.params;const parsed=schema.safeParse(await request.json().catch(()=>null));if(!parsed.success)return NextResponse.json({error:"Invalid order action details."},{status:400});
- const input=input;
+ const input=parsed.data;
  try{
   const result=await db.$transaction(async tx=>{
    const order=await tx.order.findFirst({where:{id,userId:customer.id},include:{items:true,payments:true,shipments:{orderBy:{createdAt:"desc"},take:1}}});
