@@ -138,16 +138,12 @@ export function StoreChrome({ children }: { children: ReactNode }) {
       `}</style>
       <footer className="relative overflow-hidden bg-onyx text-ivory">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent" />
-        <Container className="grid gap-8 border-b border-white/10 py-10 sm:grid-cols-[1fr_auto] sm:items-end sm:py-12">
-          <div>
-            <p className="text-[9px] uppercase tracking-[0.32em] text-gold">The JEEVA edit</p>
-            <h2 className="mt-3 max-w-2xl font-display text-2xl leading-tight text-ivory sm:text-3xl">Discover pieces that make every choice special.</h2>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-ivory/55">A considered collection of style, essentials and finds for everyday living.</p>
-          </div>
-          <Link href="/categories" className="inline-flex w-fit items-center gap-4 border border-gold/60 px-5 py-3 text-[10px] uppercase tracking-[0.2em] text-gold transition hover:bg-gold hover:text-onyx focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold">
-            Explore the collection <span aria-hidden="true">↗</span>
-          </Link>
-        </Container>
+        <div className="border-b border-white/10 bg-[#10100f]">
+          <Container className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[9px] uppercase tracking-[0.24em] text-ivory/55"><span className="text-gold">JEEVA</span><span className="mx-3 text-gold/50">✦</span>Thoughtfully curated. Made to be yours.</p>
+            <Link href="/categories" className="w-fit text-[9px] font-semibold uppercase tracking-[0.2em] text-gold transition hover:text-white">Explore collections <span aria-hidden="true">↗</span></Link>
+          </Container>
+        </div>
         <Container className="grid gap-10 py-12 sm:grid-cols-2 md:grid-cols-[1.5fr_1fr_1fr_1fr] md:gap-8 md:py-14">
           <div className="max-w-sm">
             <Logo className="text-3xl" />
