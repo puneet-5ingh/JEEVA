@@ -38,6 +38,7 @@ type Product = {
   badge: string | null;
   metaTitle: string | null;
   metaDescription: string | null;
+  specs?: Record<string, unknown>;
   category: { id: string; name: string };
   brand: { id: string; name: string } | null;
   media: { type: "IMAGE" | "VIDEO"; url: string; alt: string; sortOrder?: number }[];
@@ -327,7 +328,7 @@ export default function ProductManager() {
       title: product.title,
       slug: product.slug,
       description: product.description,
-      specsText: Object.entries((product as Product & { specs?: Record<string, unknown> }).specs || {}).map(([key, value]) => key + ": " + String(value)).join("\\n"),
+      specsText: Object.entries(product.specs || {}).map(([key, value]) => key + ": " + String(value)).join("\\n"),
       categoryId: product.categoryId,
       brandId: product.brandId || "",
       gender: product.gender,
@@ -683,6 +684,18 @@ export default function ProductManager() {
             </p>
           )}
 
+          <div className="mb-5 border border-[#B99A68]/20 bg-[#090909] p-4">
+            <h3 className="text-xs font-semibold uppercase tracking-[.18em] text-[#D9BD8D]">Product listing checklist</h3>
+            <p className="mt-2 text-xs leading-5 text-[#A7A198]">A complete listing reduces customer confusion and returns. Add a clear title, accurate description, real product photos, a short demonstration video, useful specifications, correct variant stock and delivery weight. Never add claims or material details you have not verified.</p>
+            <div className="mt-3 grid gap-2 text-xs text-[#A7A198] sm:grid-cols-2">
+              <p><strong className="text-[#E8D8BD]">Title:</strong> helps customers and search engines identify the item.</p>
+              <p><strong className="text-[#E8D8BD]">Description:</strong> explains fit, use, benefits and what is included.</p>
+              <p><strong className="text-[#E8D8BD]">Photos & video:</strong> show appearance, texture, scale and movement.</p>
+              <p><strong className="text-[#E8D8BD]">Specifications:</strong> answer size, fabric, care and dimension questions.</p>
+              <p><strong className="text-[#E8D8BD]">Variants & stock:</strong> prevent wrong-size sales and overselling.</p>
+              <p><strong className="text-[#E8D8BD]">Weight & HSN/tax:</strong> support shipping and tax records.</p>
+            </div>
+          </div>
           <form id="product-form" onSubmit={submit} className="space-y-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <label className={labelClass}>
@@ -1345,10 +1358,10 @@ export default function ProductManager() {
                     className="border border-[#B99A68]/20 bg-[#090909] p-4"
                   >
                     <div className="flex gap-3">
-                      {product.media[0]?.url && (
+                      {product.media.find((item) => item.type === "IMAGE")?.url && (
                         <img
-                          src={product.media[0].url}
-                          alt={product.media[0].alt || product.title}
+                          src={product.media.find((item) => item.type === "IMAGE")!.url}
+                          alt={product.media.find((item) => item.type === "IMAGE")?.alt || product.title}
                           className="h-24 w-20 shrink-0 border border-[#B99A68]/20 object-cover"
                         />
                       )}
@@ -1368,8 +1381,7 @@ export default function ProductManager() {
                         </p>
 
                         <p className="mt-1 text-[10px] uppercase tracking-wider text-[#8F887E]">
-                          {product.status} · {activeVariants.length} active
-                          variants
+                          {product.status} · {activeVariants.length} active variants · {product.media.filter((item) => item.type === "IMAGE").length} photos · {product.media.filter((item) => item.type === "VIDEO").length} videos
                         </p>
 
                         <p className="mt-1 text-xs text-[#A7A198]">
