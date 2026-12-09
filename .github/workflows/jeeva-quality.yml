@@ -1,0 +1,48 @@
+name: JEEVA quality checks
+
+on:
+  push:
+    branches:
+      - feature/jeeva-ci-and-fulfilment-hardening-2026-12-09
+  pull_request:
+    branches:
+      - feature/complete-commerce-erp-2026-12-09
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jeeva-checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, tests and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/jeeva_ci?schema=public
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate Prisma schema
+        run: npx prisma validate
+
+      - name: TypeScript check
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
