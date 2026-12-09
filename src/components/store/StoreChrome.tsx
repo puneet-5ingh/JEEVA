@@ -75,9 +75,9 @@ export function StoreChrome({ children }: { children: ReactNode }) {
       <a href="#store-content" className="skip-link">Skip to content</a>
       <div className="bg-gold px-4 py-2 text-center text-[9px] font-medium uppercase tracking-[0.2em] text-onyx sm:text-[10px]">{brand.announcement}</div>
       <header className="sticky top-0 z-40 border-b border-white/10 bg-onyx text-ivory shadow-[0_8px_30px_rgba(0,0,0,.12)]">
-        <Container className="flex min-h-[72px] items-center justify-between gap-4">
+        <Container className="flex min-h-[72px] w-full max-w-none items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
           <button type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="inline-flex h-10 w-10 items-center justify-center border border-white/15 text-xl text-gold md:hidden">{menuOpen ? "×" : "☰"}</button>
-          <div className="hidden w-28 md:block" /><Logo className="text-2xl sm:text-[28px]" />
+          <Logo className="mr-auto text-2xl sm:text-[28px]" />
           <div className="flex min-w-[7rem] items-center justify-end gap-3">
             <Link href="/account" aria-label="My account" title="My account" className="hidden text-[9px] uppercase tracking-[0.18em] text-ivory/70 transition hover:text-gold sm:inline">Account</Link>
             <Link href="/track" aria-label="Track order" title="Track order" className="hidden text-[9px] uppercase tracking-[0.18em] text-ivory/70 transition hover:text-gold sm:inline">Track</Link>
