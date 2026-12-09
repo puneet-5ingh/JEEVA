@@ -162,8 +162,6 @@ export default function TrackOrderClient({ token }: { token: string }) {
     return () => controller.abort();
   }, [token]);
 
-  const trackingUrl = safeTrackingUrl(order?.shipment?.trackingUrl ?? null);
-
   return (
     <main className="min-h-screen bg-ivory px-5 py-14 text-onyx sm:px-8">
       <div className="mx-auto max-w-3xl">
