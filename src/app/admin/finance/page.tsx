@@ -8,7 +8,7 @@ const date=(v:Date)=>new Intl.DateTimeFormat("en-IN",{dateStyle:"medium",timeSty
 export default async function AdminFinancePage(){
  if(!await getOwnerSession()) redirect("/admin/login?next=%2Fadmin%2Ffinance");
  const [online,cod,processedRefunds,pendingRefunds,payments,sellers,payouts,ledgerTotals]=await Promise.all([
-  db.payment.aggregate({where:{status:"CAPTURED",provider:"RAZORPAY",order:{isDemo:false}},_sum:{amount:true},_count:{_all:true}}),
+  db.payment.aggregate({where:{status:{in:["CAPTURED","PARTIALLY_REFUNDED","REFUNDED"]},provider:"RAZORPAY",order:{isDemo:false}},_sum:{amount:true},_count:{_all:true}}),
   db.payment.aggregate({where:{status:"COD_COLLECTED",provider:"COD",order:{isDemo:false}},_sum:{amount:true},_count:{_all:true}}),
   db.refund.aggregate({where:{status:"PROCESSED",order:{isDemo:false}},_sum:{amount:true},_count:{_all:true}}),
   db.refund.findMany({where:{status:"PENDING",order:{isDemo:false}},include:{order:{select:{id:true,orderNumber:true,email:true}},returnRequest:{select:{reason:true}}},orderBy:{createdAt:"desc"},take:100}),
@@ -23,7 +23,7 @@ export default async function AdminFinancePage(){
  return <main className="mx-auto max-w-7xl space-y-7 p-5 text-[#F5F0E7] sm:p-8">
   <header><p className="text-xs uppercase tracking-[.2em] text-[#B99A68]">Reconciliation / Operations</p><h1 className="mt-2 font-display text-4xl">Finance control centre</h1><p className="mt-2 max-w-3xl text-sm text-[#A7A198]">Payment collection, refund reconciliation and supplier settlement visibility. These are recorded database totals, not a bank statement or accounting-certified profit report.</p></header>
   <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[
-   ["Razorpay captured",money(online._sum.amount),online._count._all+" captured records"],
+   ["Razorpay gross collected",money(online._sum.amount),online._count._all+" captured / refunded payment records"],
    ["COD collected",money(cod._sum.amount),cod._count._all+" reconciled collections"],
    ["Processed refunds",money(processedRefunds._sum.amount),processedRefunds._count._all+" confirmed processed"],
    ["Net recorded collection",money(netCollected),"Captured + COD collected − processed refunds"],
