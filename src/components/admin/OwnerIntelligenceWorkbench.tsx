@@ -83,7 +83,7 @@ export default function OwnerIntelligenceWorkbench({ forecast, categories, repor
       </div>
       <div className="border border-[#B99A68]/25 bg-[#111110] p-5 print:border-black print:bg-white print:text-black">
         <p className="text-[9px] uppercase tracking-[0.22em] text-[#B99A68] print:text-black">Daily owner report · India time</p>
-        <h2 className="mt-1 font-display text-2xl">Yesterday's operations</h2>
+        <h2 className="mt-1 font-display text-2xl">Yesterday&apos;s operations</h2>
         <p className="mt-2 text-xs text-[#A7A198] print:text-black">Generated from recorded database events. Online revenue includes CAPTURED payments only.</p>
         <div className="mt-4 grid grid-cols-2 gap-3">
           {[
