@@ -99,6 +99,10 @@ export async function PATCH(
         throw new Error("ORDER_NOT_FOUND");
       }
 
+      if (order.isDemo) {
+        throw new Error("DEMO_ORDER");
+      }
+
       if (!transitions[order.status]?.includes(nextStatus)) {
         throw new Error("INVALID_TRANSITION");
       }
@@ -231,6 +235,10 @@ export async function PATCH(
       ORDER_NOT_FOUND: {
         message: "Order not found.",
         status: 404,
+      },
+      DEMO_ORDER: {
+        message: "Demo orders are read-only.",
+        status: 409,
       },
       INVALID_TRANSITION: {
         message: "This order status transition is not allowed.",
