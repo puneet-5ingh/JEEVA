@@ -36,7 +36,8 @@ export async function POST(
     },
   });
   if (!refund) return fail("Refund not found.", 404);
-  if (refund.status !== "PENDING" || !refund.payment || refund.payment.provider !== "RAZORPAY" || !refund.providerRefundId || !refund.payment.providerPaymentId) {
+  const linkedPayment = refund.payment;
+  if (refund.status !== "PENDING" || !linkedPayment || linkedPayment.provider !== "RAZORPAY" || !refund.providerRefundId || !linkedPayment.providerPaymentId) {
     return fail("Only pending Razorpay refunds can be reconciled.", 409);
   }
 
@@ -53,7 +54,7 @@ export async function POST(
     const data: unknown = await response.json().catch(() => null);
     if (!response.ok || !data || typeof data !== "object") return fail("Unable to retrieve refund status from Razorpay.", 502);
     const gateway = data as { id?: unknown; payment_id?: unknown; amount?: unknown; status?: unknown };
-    if (gateway.id !== refund.providerRefundId || gateway.payment_id !== refund.payment.providerPaymentId || gateway.amount !== toPaise(refund.amount)) {
+    if (gateway.id !== refund.providerRefundId || gateway.payment_id !== linkedPayment.providerPaymentId || gateway.amount !== toPaise(refund.amount)) {
       return fail("Razorpay refund details do not match the stored refund.", 409);
     }
     if (gateway.status !== "pending" && gateway.status !== "processed" && gateway.status !== "failed") {
@@ -71,10 +72,10 @@ export async function POST(
 
       if (gatewayStatus !== "pending") {
         const totals = await tx.refund.aggregate({
-          where: { paymentId: refund.payment.id, status: "PROCESSED" },
+          where: { paymentId: linkedPayment.id, status: "PROCESSED" },
           _sum: { amount: true },
         });
-        const payment = await tx.payment.findUnique({ where: { id: refund.payment.id } });
+        const payment = await tx.payment.findUnique({ where: { id: linkedPayment.id } });
         if (payment) {
           const processedPaise = toPaise(totals._sum.amount ?? 0);
           const nextPaymentStatus = processedPaise >= toPaise(payment.amount)
