@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -171,6 +171,7 @@ export function ProductPurchase({
         </div>
       )}
 
+      {selected && <p className="text-xs text-[#777]">SKU: {selected.sku}</p>}
       {selected ? (
         <p className="text-xs text-[#777]">{available} available</p>
       ) : (
