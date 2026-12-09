@@ -114,6 +114,8 @@ function parseProduct(body: Record<string, unknown>) {
     throw new Error("Select a valid product status.");
   }
 
+  const rawSpecs = isRecord(body.specs) ? body.specs : {};
+  const specs = Object.fromEntries(Object.entries(rawSpecs).filter(([key, value]) => typeof value === "string" && key.trim() && key.length <= 80 && value.trim()).slice(0, 30).map(([key, value]) => [key.trim(), String(value).trim().slice(0, 500)]));
   const tags = Array.isArray(body.tags)
     ? body.tags
         .filter((item): item is string => typeof item === "string")
@@ -264,6 +266,7 @@ function parseProduct(body: Record<string, unknown>) {
     gender,
     status,
     tags,
+    specs,
     hsnCode: text(body.hsnCode, 30) || null,
     badge: text(body.badge, 50) || null,
     metaTitle: text(body.metaTitle, 180) || null,
@@ -445,6 +448,7 @@ export async function POST(request: NextRequest) {
           title: data.title,
           slug,
           description: data.description,
+          specs: data.specs,
           categoryId: data.categoryId,
           brandId: data.brandId,
           sellerId: data.sellerId,
