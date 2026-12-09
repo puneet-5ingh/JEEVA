@@ -5,6 +5,7 @@ import { getOwnerSession } from "@/lib/owner-auth";
 import OrderStatusControl from "@/components/admin/OrderStatusControl";
 import ShipmentDispatchForm from "@/components/admin/ShipmentDispatchForm";
 import ShipmentProgressForm from "@/components/admin/ShipmentProgressForm";
+import ReturnRequestControl from "@/components/admin/ReturnRequestControl";
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +43,7 @@ export default async function AdminOrderDetailPage({
   const order = await db.order.findUnique({
     where: { id },
     include: {
-      items: true,
+      items: { include: { seller: { select: { id: true, name: true, businessName: true } }, returns: { orderBy: { createdAt: "desc" } } } },
       payments: { orderBy: { createdAt: "desc" } },
       shipments: {
         include: { events: { orderBy: { occurredAt: "desc" } } },
@@ -54,6 +55,8 @@ export default async function AdminOrderDetailPage({
   });
 
   if (!order) notFound();
+
+  const sellerLedger = await db.sellerLedgerEntry.findMany({ where: { orderId: order.id }, include: { seller: { select: { name: true, businessName: true } } }, orderBy: { createdAt: "asc" } });
 
   const hasActiveShipment = order.shipments.some(
     (shipment) =>
@@ -125,8 +128,19 @@ export default async function AdminOrderDetailPage({
                         SKU: {item.skuSnapshot} Ãƒâ€šÃ‚Â· Qty: {item.quantity}
                       </p>
                       <p className="mt-1 text-xs text-[#A7A198]">
-                        {[item.sizeSnapshot, item.colorSnapshot].filter(Boolean).join(" Ãƒâ€šÃ‚Â· ")}
+                        {[item.sizeSnapshot, item.colorSnapshot].filter(Boolean).join(" · ")}
                       </p>
+                      <p className="mt-2 text-xs text-[#777168]">Internal supplier: {item.sellerBusinessNameSnapshot || item.sellerNameSnapshot || item.seller?.businessName || item.seller?.name || "Not mapped"}</p>
+                      <p className="mt-1 text-xs text-[#777168]">Supplier cost snapshot: {item.sellerCostPriceSnapshot ? money(item.sellerCostPriceSnapshot) : "Not recorded"} · Commission: {item.commissionTypeSnapshot ? label(item.commissionTypeSnapshot) : "Not recorded"} {item.commissionValueSnapshot ? item.commissionTypeSnapshot === "PERCENTAGE" ? item.commissionValueSnapshot.toString() + "%" : money(item.commissionValueSnapshot) : ""}</p>
+                      {item.returns.map((returnItem) => (
+                        <div key={returnItem.id} className="mt-3 border border-[#B99A68]/20 p-3">
+                          <p className="text-xs text-[#D9BD8D]">Return request · Qty {returnItem.quantity} · {label(returnItem.status)}</p>
+                          <p className="mt-1 text-xs text-[#A7A198]">Reason: {returnItem.reason}</p>
+                          {returnItem.details && <p className="mt-1 text-xs text-[#A7A198]">{returnItem.details}</p>}
+                          {returnItem.decisionNote && <p className="mt-1 text-xs text-[#777168]">Decision: {returnItem.decisionNote}</p>}
+                          <ReturnRequestControl orderId={order.id} returnId={returnItem.id} status={returnItem.status} demo={order.isDemo} />
+                        </div>
+                      ))}
                     </div>
                     <div className="text-right text-sm tabular-nums">
                       {money(item.lineTotal)}
@@ -147,6 +161,17 @@ export default async function AdminOrderDetailPage({
                   <span>Order total</span><span>{money(order.grandTotal)}</span>
                 </div>
               </div>
+            </section>
+
+            <section className="border border-[#B99A68]/25 bg-[#111111] p-6">
+              <h2 className="mb-5 font-display text-2xl">Supplier settlement ledger</h2>
+              <p className="mb-4 text-xs text-[#777168]">Internal owner-only supplier accounting. Ledger entries are shown exactly as recorded; no estimated payout is marked as paid.</p>
+              {sellerLedger.length ? <div className="space-y-3">{sellerLedger.map((entry) => (
+                <div key={entry.id} className="flex flex-wrap justify-between gap-3 border-b border-[#B99A68]/15 pb-3 last:border-0">
+                  <div><p className="text-sm text-[#E8D8BD]">{entry.seller.businessName || entry.seller.name}</p><p className="mt-1 text-xs text-[#A7A198]">{label(entry.entryType)}{entry.description ? " · " + entry.description : ""}</p><p className="mt-1 text-[10px] text-[#777168]">{new Intl.DateTimeFormat("en-IN",{dateStyle:"medium",timeStyle:"short"}).format(entry.createdAt)}{entry.reference ? " · Ref: " + entry.reference : ""}</p></div>
+                  <p className="text-sm tabular-nums text-[#D9BD8D]">{money(entry.amount)}</p>
+                </div>
+              ))}</div> : <p className="text-sm text-[#A7A198]">No supplier ledger entries are recorded for this order yet.</p>}
             </section>
 
             <section className="border border-[#B99A68]/25 bg-[#111111] p-6">
