@@ -23,6 +23,7 @@ const groups = [
     { href: "/admin/seller-products", label: "Supplier mapping", icon: "⇄" },
     { href: "/admin/shipping/pickup-addresses", label: "Pickup addresses", icon: "⌖" },
   ]},
+  { title: "Storefront", links: [{ href: "/admin/storefront-studio", label: "Storefront Studio", icon: "✧" }, { href: "/admin/announcement", label: "Announcement bar", icon: "✦" }, { href: "/admin/home-hero", label: "Homepage hero", icon: "▣" }] },
   { title: "Account", links: [{ href: "/admin/profile", label: "Admin profile", icon: "◎" }] },
 ];
 

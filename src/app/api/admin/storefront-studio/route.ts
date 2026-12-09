@@ -1,0 +1,50 @@
+import { NextRequest, NextResponse } from "next/server";
+import { db } from "@/lib/db";
+import { getOwnerSession } from "@/lib/owner-auth";
+
+export const dynamic = "force-dynamic";
+const KEY = "storefront.studio";
+const DEFAULT = {
+  header: { showHome:true, showShopAll:true, showNewArrivals:true, showBestSellers:true, showSale:true, showSearch:true, showAccount:true, showTrack:true, showBag:true },
+  homepage: {
+    trustBarEnabled:true, trustItems:[{heading:"Curated edits",sub:"Considered collections"},{heading:"Secure checkout",sub:"Protected payments"},{heading:"Delivery updates",sub:"Track your order"},{heading:"Made for India",sub:"INR pricing"}],
+    categoriesEnabled:true,categoriesEyebrow:"Explore JEEVA",categoriesTitle:"Shop by category",
+    arrivalsEnabled:true,arrivalsEyebrow:"Just arrived",arrivalsTitle:"The latest edit",arrivalsDescription:"Fresh pieces selected for the season.",
+    bestSellersEnabled:true,bestSellersEyebrow:"Loved at JEEVA",bestSellersTitle:"Best sellers",bestSellersDescription:"The pieces customers return to.",
+    featuredEnabled:true,featuredEyebrow:"The JEEVA selection",featuredTitle:"Featured pieces",
+    closingEnabled:true,closingEyebrow:"The art of unique living",closingTitle:"Make every choice feel like your own.",closingDescription:"Explore thoughtful pieces and discover a more personal expression of style. Find the details that make everyday living distinctly yours.",closingButtonLabel:"Discover JEEVA",closingButtonHref:"/categories"
+  },
+  category: { heroEyebrow:"Discover JEEVA", arrivalsEyebrow:"Just landed", arrivalsTitle:"New Arrivals", arrivalsDescription:"The latest additions to this collection.", allEyebrow:"The complete collection", allTitlePrefix:"All", allDescription:"Explore every available product in this category.", emptyTitle:"Coming soon", emptyDescription:"Products for this collection will appear here.", showBreadcrumb:true, showSubcategoryLinks:true, showProductCounts:true },
+  footer: {
+    topline:"Thoughtfully curated. Made to be yours.",toplineLinkLabel:"Explore collections",toplineLinkHref:"/categories",
+    brandDescription:"A considered collection of distinctive pieces, curated for everyday living.",
+    discoverHeading:"Discover",customerHeading:"Customer care",houseHeading:"The house",bottomNote:"Made for the considered life · India",
+    discoverLinks:[{label:"Shop all categories",href:"/categories"},{label:"New arrivals",href:"/collections/new-arrivals"},{label:"Best sellers",href:"/collections/best-sellers"},{label:"Featured edit",href:"/collections/featured"},{label:"Sale",href:"/sale"}],
+    customerLinks:[{label:"My account",href:"/account"},{label:"Track an order",href:"/track"},{label:"Shopping bag",href:"/cart"},{label:"Contact JEEVA",href:"/contact"},{label:"Secure checkout",href:"/checkout"}],
+    houseLinks:[{label:"Our story",href:"/about"},{label:"Search the store",href:"/search"},{label:"Home",href:"/"}]
+  }
+};
+const bool=(v:unknown,d:boolean)=>typeof v==="boolean"?v:d;
+const str=(v:unknown,d:string,max=220)=>typeof v==="string"?v.trim().slice(0,max):d;
+const href=(v:unknown,d:string)=>{const s=str(v,d,300);return (s.startsWith("/")&&!s.startsWith("//"))||/^https:\/\//i.test(s)?s:d;};
+function links(v:unknown,fallback:{label:string;href:string}[]){if(!Array.isArray(v))return fallback;return v.slice(0,12).map((x,i)=>({label:str(x?.label,fallback[i]?.label??"Link",60),href:href(x?.href,fallback[i]?.href??"/")})).filter(x=>x.label);}
+function trust(v:unknown,fallback:{heading:string;sub:string}[]){if(!Array.isArray(v))return fallback;return v.slice(0,4).map((x,i)=>({heading:str(x?.heading,fallback[i]?.heading??"Service",50),sub:str(x?.sub,fallback[i]?.sub??"",80)}));}
+function normalize(value:unknown){
+ const d=value&&typeof value==="object"&&!Array.isArray(value)?value as Record<string,any>:{};
+ const h=d.header&&typeof d.header==="object"?d.header:{},p=d.homepage&&typeof d.homepage==="object"?d.homepage:{},c=d.category&&typeof d.category==="object"?d.category:{},f=d.footer&&typeof d.footer==="object"?d.footer:{};
+ return {
+  header:Object.fromEntries(Object.entries(DEFAULT.header).map(([k,v])=>[k,bool(h[k],v)])) as typeof DEFAULT.header,
+  homepage:{...Object.fromEntries(Object.entries(DEFAULT.homepage).filter(([k])=>k!=="trustItems").map(([k,v])=>[k,typeof v==="boolean"?bool(p[k],v):str(p[k],String(v),k.toLowerCase().includes("description")?360:100)])),trustItems:trust(p.trustItems,DEFAULT.homepage.trustItems),closingButtonHref:href(p.closingButtonHref,DEFAULT.homepage.closingButtonHref)} as typeof DEFAULT.homepage,
+  category:{...Object.fromEntries(Object.entries(DEFAULT.category).filter(([k])=>!["showBreadcrumb","showSubcategoryLinks","showProductCounts"].includes(k)).map(([k,v])=>[k,str(c[k],String(v),260)])),showBreadcrumb:bool(c.showBreadcrumb,DEFAULT.category.showBreadcrumb),showSubcategoryLinks:bool(c.showSubcategoryLinks,DEFAULT.category.showSubcategoryLinks),showProductCounts:bool(c.showProductCounts,DEFAULT.category.showProductCounts)} as typeof DEFAULT.category,
+  footer:{...Object.fromEntries(Object.entries(DEFAULT.footer).filter(([k])=>!["discoverLinks","customerLinks","houseLinks"].includes(k)).map(([k,v])=>[k,k.endsWith("Href")?href(f[k],String(v)):str(f[k],String(v),220)])),discoverLinks:links(f.discoverLinks,DEFAULT.footer.discoverLinks),customerLinks:links(f.customerLinks,DEFAULT.footer.customerLinks),houseLinks:links(f.houseLinks,DEFAULT.footer.houseLinks)} as typeof DEFAULT.footer
+ };
+}
+export async function GET(){const owner=await getOwnerSession();if(!owner)return NextResponse.json({error:"Unauthorized"},{status:401});const row=await db.siteSetting.findUnique({where:{key:KEY}});return NextResponse.json(normalize(row?.value));}
+export async function PUT(request:NextRequest){
+ const owner=await getOwnerSession();if(!owner)return NextResponse.json({error:"Unauthorized"},{status:401});
+ let body:unknown;try{body=await request.json();}catch{return NextResponse.json({error:"Invalid request body."},{status:400});}
+ if(!body||typeof body!=="object"||Array.isArray(body))return NextResponse.json({error:"Invalid storefront settings."},{status:400});
+ const settings=normalize(body);
+ await db.siteSetting.upsert({where:{key:KEY},create:{key:KEY,value:settings},update:{value:settings}});
+ return NextResponse.json({success:true,...settings});
+}
