@@ -3,6 +3,7 @@ import { queueCustomerWhatsAppNotification } from "@/lib/order-notifications";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
+import { aggregateOrderStatus } from "@/lib/shipment-workflow";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -153,33 +154,10 @@ export async function POST(
         where: { orderId: shipment.order.id },
         select: { id: true, status: true },
       });
-      const allDelivered =
-        allShipmentStatuses.length > 0 &&
-        allShipmentStatuses.every((entry) => entry.status === "DELIVERED");
-      const allAtLastMile =
-        allShipmentStatuses.length > 0 &&
-        allShipmentStatuses.every((entry) =>
-          entry.status === "OUT_FOR_DELIVERY" || entry.status === "DELIVERED",
-        );
-      const allReturnedToSender =
-        allShipmentStatuses.length > 0 &&
-        allShipmentStatuses.every((entry) => entry.status === "RETURNED_TO_SENDER");
-
-      // Aggregate only when every parcel reaches the same terminal outcome.
-      // A partial RTO must not mark the complete customer order as returned.
-      // Shipment events must never resurrect cancelled/refunded/terminal orders.
-      const canAggregateOrderStatus =
-        shipment.order.status === "SHIPPED" ||
-        shipment.order.status === "OUT_FOR_DELIVERY";
-      const nextOrderStatus = canAggregateOrderStatus
-        ? allDelivered
-          ? "DELIVERED"
-          : allReturnedToSender
-            ? "RETURNED"
-            : allAtLastMile && shipment.order.status === "SHIPPED"
-              ? "OUT_FOR_DELIVERY"
-              : null
-        : null;
+      const nextOrderStatus = aggregateOrderStatus(
+        shipment.order.status,
+        allShipmentStatuses.map((entry) => entry.status),
+      );
       let orderStatusChanged = false;
 
       if (
