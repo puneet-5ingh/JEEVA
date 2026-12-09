@@ -149,9 +149,9 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
     { title: "Return requests", value: returnRequests, href: "/admin/orders", detail: "Awaiting owner review" },
     { title: "Shipment failures", value: failedShipments, href: "/admin/orders", detail: "Carrier/fulfilment exceptions" },
     { title: "Shipment setup gaps", value: shipmentExceptions, href: "/admin/orders", detail: "Created/picked-up shipment without AWB" },
-    { title: "Review approvals", value: pendingReviews, href: "/admin/reviews", detail: "Customer reviews awaiting moderation" },
-    { title: "Support tickets", value: openTickets, href: "/admin/support", detail: "Open or awaiting customer response" },
-    { title: "Failed notifications", value: failedNotifications, href: "/admin/notifications", detail: "Owner notification delivery failures" },
+    { title: "Review approvals", value: pendingReviews, href: "/admin/products", detail: "Customer reviews awaiting moderation" },
+    { title: "Support tickets", value: openTickets, href: "/admin", detail: "Open or awaiting customer response" },
+    { title: "Failed notifications", value: failedNotifications, href: "/admin", detail: "Owner notification delivery failures" },
   ];
   const orderHref = "/admin/orders";
   const maxStatus = Math.max(1, ...statusRows.map((x) => x.value));
@@ -211,7 +211,7 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
 
       <section className="grid gap-5 xl:grid-cols-2">
         <Panel title="Recent activity" eyebrow="Order status history"><div className="space-y-3">{recentActivity.length ? recentActivity.map((item) => <div key={item.id} className="flex justify-between gap-3 border-b border-white/10 pb-2"><div><p className="text-sm text-[#D6CFC4]">{item.order.orderNumber} · {label(item.status)}</p><p className="text-[10px] text-[#777168]">{item.note || "Status updated"}</p></div><time className="shrink-0 text-[10px] text-[#777168]">{formatDate(item.createdAt)}</time></div>) : <p className="text-sm text-[#777168]">No activity recorded.</p>}</div></Panel>
-        <Panel title="Quick management" eyebrow="Owner shortcuts"><div className="grid gap-2 sm:grid-cols-2">{[["Orders","/admin/orders"],["Products","/admin/products"],["Inventory","/admin/inventory"],["Customers","/admin/customers"],["Suppliers","/admin/sellers"],["Supplier mapping","/admin/seller-products"],["Pickup addresses","/admin/shipping/pickup-addresses"],["Finance & invoices","/admin/finance"],["Support","/admin/support"],["Admin profile","/admin/profile"]].map(([name, href]) => <Link key={href} href={href} className="border border-white/10 px-3 py-3 text-xs text-[#D6CFC4] hover:border-[#B99A68]/50 hover:text-[#E7C990]">{name} <span className="float-right text-[#B99A68]">↗</span></Link>)}</div></Panel>
+        <Panel title="Quick management" eyebrow="Owner shortcuts"><div className="grid gap-2 sm:grid-cols-2">{[["Orders","/admin/orders"],["Products & stock","/admin/products"],["Suppliers","/admin/sellers"],["Supplier mapping","/admin/seller-products"],["Pickup addresses","/admin/shipping/pickup-addresses"],["Admin profile","/admin/profile"]].map(([name, href]) => <Link key={href} href={href} className="border border-white/10 px-3 py-3 text-xs text-[#D6CFC4] hover:border-[#B99A68]/50 hover:text-[#E7C990]">{name} <span className="float-right text-[#B99A68]">↗</span></Link>)}</div></Panel>
       </section>
 
       <footer className="border-t border-[#B99A68]/15 pt-5 text-[10px] leading-5 text-[#716B62]">JEEVA private administration · Financial values are based on recorded payment/refund data. Supplier cost, shipping deduction and commission must be reconciled before profit or payable is reported. Supplier identity and pickup information remain internal to admin.</footer>
