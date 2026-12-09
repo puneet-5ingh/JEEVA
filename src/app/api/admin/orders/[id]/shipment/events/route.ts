@@ -162,11 +162,18 @@ export async function POST(
           entry.status === "OUT_FOR_DELIVERY" || entry.status === "DELIVERED",
         );
 
-      const nextOrderStatus = allDelivered
-        ? "DELIVERED"
-        : allAtLastMile && shipment.order.status === "SHIPPED"
-          ? "OUT_FOR_DELIVERY"
-          : null;
+      // Shipment events must never resurrect a cancelled, refunded, or otherwise
+      // terminal order. Only actively fulfilled orders may advance from parcel events.
+      const canAggregateOrderStatus =
+        shipment.order.status === "SHIPPED" ||
+        shipment.order.status === "OUT_FOR_DELIVERY";
+      const nextOrderStatus = canAggregateOrderStatus
+        ? allDelivered
+          ? "DELIVERED"
+          : allAtLastMile && shipment.order.status === "SHIPPED"
+            ? "OUT_FOR_DELIVERY"
+            : null
+        : null;
       let orderStatusChanged = false;
 
       if (
