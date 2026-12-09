@@ -26,9 +26,14 @@ export async function POST(request: NextRequest) {
 
     const data = await request.formData();
     const file = data.get("file");
-    if (!(file instanceof File)) return NextResponse.json({ error: "Choose a JPG or PNG image." }, { status: 400 });
-    if (!["image/jpeg", "image/png"].includes(file.type)) return NextResponse.json({ error: "Only JPG and PNG images are allowed." }, { status: 400 });
-    if (file.size < 1 || file.size > 10 * 1024 * 1024) return NextResponse.json({ error: "Image must be smaller than 10 MB." }, { status: 400 });
+    const mediaType = data.get("mediaType") === "VIDEO" ? "VIDEO" : "IMAGE";
+    if (!(file instanceof File)) return NextResponse.json({ error: "Choose a media file." }, { status: 400 });
+    const allowedTypes = mediaType === "VIDEO"
+      ? ["video/mp4", "video/webm", "video/quicktime"]
+      : ["image/jpeg", "image/png", "image/webp"];
+    const maxBytes = mediaType === "VIDEO" ? 100 * 1024 * 1024 : 10 * 1024 * 1024;
+    if (!allowedTypes.includes(file.type)) return NextResponse.json({ error: mediaType === "VIDEO" ? "Only MP4, WebM and MOV videos are allowed." : "Only JPG, PNG and WebP images are allowed." }, { status: 400 });
+    if (file.size < 1 || file.size > maxBytes) return NextResponse.json({ error: mediaType === "VIDEO" ? "Video must be smaller than 100 MB." : "Image must be smaller than 10 MB." }, { status: 400 });
 
     const timestamp = Math.floor(Date.now() / 1000).toString();
     const folder = "jeeva/products";
@@ -41,13 +46,13 @@ export async function POST(request: NextRequest) {
     upload.append("folder", folder);
     upload.append("signature", signature);
 
-    const response = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloud)}/image/upload`, { method: "POST", body: upload, cache: "no-store" });
+    const response = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloud)}/${mediaType === "VIDEO" ? "video" : "image"}/upload`, { method: "POST", body: upload, cache: "no-store" });
     const result = await response.json() as { secure_url?: string; public_id?: string; error?: { message?: string } };
     if (!response.ok || !result.secure_url) {
       console.error("Cloudinary upload failed:", result.error?.message || response.status);
       return NextResponse.json({ error: "Cloud image upload failed. Check Cloudinary configuration and try again." }, { status: 502 });
     }
-    return NextResponse.json({ url: result.secure_url, publicId: result.public_id });
+    return NextResponse.json({ url: result.secure_url, publicId: result.public_id, type: mediaType });
   } catch (error) {
     console.error("Admin image upload failed:", error);
     return NextResponse.json({ error: "Unable to upload image." }, { status: 500 });
