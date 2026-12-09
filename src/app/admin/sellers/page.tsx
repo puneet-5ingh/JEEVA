@@ -26,6 +26,7 @@ type Seller = {
   gstin: string | null;
   commissionType: "PERCENTAGE" | "FIXED";
   commissionValue: string | number | null;
+  settlementMode: "FULL_ACTUAL_COST" | "DEDUCT_SHIPPING_AND_COMMISSION" | null;
   status: string;
   notes: string | null;
   pickupAddresses: Address[];
@@ -43,6 +44,7 @@ const emptySeller = {
   gstin: "",
   commissionType: "PERCENTAGE" as "PERCENTAGE" | "FIXED",
   commissionValue: "0",
+  settlementMode: "" as "" | "FULL_ACTUAL_COST" | "DEDUCT_SHIPPING_AND_COMMISSION",
   notes: "",
 };
 
@@ -95,7 +97,7 @@ export default function AdminSellersPage() {
       const response = await fetch(editingId ? `/api/admin/sellers/${editingId}` : "/api/admin/sellers", {
         method: editingId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, commissionValue: Number(form.commissionValue) }),
+        body: JSON.stringify({ ...form, commissionValue: Number(form.commissionValue), settlementMode: form.settlementMode || null }),
       });
       const data = await response.json();
       if (!response.ok || !data.success) throw new Error(data.error || "Seller could not be saved.");
@@ -120,6 +122,7 @@ export default function AdminSellersPage() {
       gstin: seller.gstin || "",
       commissionType: seller.commissionType,
       commissionValue: String(seller.commissionValue ?? 0),
+      settlementMode: seller.settlementMode || "",
       notes: seller.notes || "",
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -197,6 +200,7 @@ export default function AdminSellersPage() {
             <div><label className={labelClass}>GSTIN</label><input className={inputClass} value={form.gstin} onChange={(e) => setForm({ ...form, gstin: e.target.value.toUpperCase() })} /></div>
             <div><label className={labelClass}>Commission type</label><select className={inputClass} value={form.commissionType} onChange={(e) => setForm({ ...form, commissionType: e.target.value as "PERCENTAGE" | "FIXED" })}><option value="PERCENTAGE">Percentage (%)</option><option value="FIXED">Fixed amount (₹ per unit)</option></select></div>
             <div><label className={labelClass}>Commission value *</label><input type="number" min="0" step="0.01" className={inputClass} required value={form.commissionValue} onChange={(e) => setForm({ ...form, commissionValue: e.target.value })} /></div>
+            <div className="md:col-span-2"><label className={labelClass}>Supplier settlement policy *</label><select className={inputClass} required value={form.settlementMode} onChange={(e) => setForm({ ...form, settlementMode: e.target.value as typeof form.settlementMode })}><option value="">Choose settlement policy</option><option value="FULL_ACTUAL_COST">Pay full actual product cost (no shipping/commission deduction)</option><option value="DEDUCT_SHIPPING_AND_COMMISSION">Deduct shipping and JEEVA commission from actual cost</option></select><p className="mt-1 text-xs text-neutral-500">Applies to this supplier only. Existing order settlements must retain their recorded terms.</p></div>
             <div className="md:col-span-2"><label className={labelClass}>Internal notes</label><input className={inputClass} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
             <div className="flex items-end"><button className={buttonClass} disabled={saving}>{saving ? "Saving..." : editingId ? "Update seller" : "Create seller"}</button></div>
           </form>
@@ -242,6 +246,7 @@ export default function AdminSellersPage() {
                   <p className="mt-1 text-sm text-neutral-500">{seller.businessName || "Business name not set"}</p>
                   <p className="mt-2 text-sm text-neutral-600">{seller.phone || "No phone"} {seller.email ? ` · ${seller.email}` : ""}</p>
                   <p className="mt-2 text-sm font-medium">Commission: {seller.commissionType === "PERCENTAGE" ? `${seller.commissionValue}%` : `₹${seller.commissionValue} per unit`}</p>
+                  <p className="mt-1 text-sm text-neutral-600">Settlement: {seller.settlementMode === "FULL_ACTUAL_COST" ? "Full actual product cost" : seller.settlementMode === "DEDUCT_SHIPPING_AND_COMMISSION" ? "Shipping + commission deducted" : "Not configured — choose before settlement"}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" className="rounded-xl border border-neutral-300 px-3 py-2 text-sm" onClick={() => editSeller(seller)}>Edit</button>
