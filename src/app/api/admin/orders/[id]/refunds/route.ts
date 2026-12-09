@@ -35,7 +35,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
   const amountPaise = paise(input.amount);
   if (!Number.isSafeInteger(amountPaise) || amountPaise <= 0 || Math.abs(input.amount * 100 - amountPaise) > 0.00001) return fail("Refund amount must be a valid INR amount with up to two decimals.", 400);
 
-  let reservation: { refundId: string; provider: "RAZORPAY" | "COD"; providerPaymentId: string | null; amount: number; orderNumber: string; email: string; userId: string | null };
+  let reservation: { refundId: string; provider: "RAZORPAY" | "COD"; providerPaymentId: string | null; amount: number; orderNumber: string; email: string; phone: string | null; userId: string | null };
   try {
     reservation = await db.$transaction(async (tx) => {
       const order = await tx.order.findUnique({ where: { id: orderId }, include: { payments: true } });
@@ -67,7 +67,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
         after: { refundStatus: refund.status, amount: input.amount, reason: input.reason, ...(payment.provider === "COD" ? { manualReference: input.manualReference } : {}) },
         ip: request.headers.get("x-real-ip")?.slice(0, 64) ?? null,
       }});
-      return { refundId: refund.id, provider: payment.provider, providerPaymentId: payment.providerPaymentId, amount: input.amount, orderNumber: order.orderNumber, email: order.email, userId: order.userId };
+      return { refundId: refund.id, provider: payment.provider, providerPaymentId: payment.providerPaymentId, amount: input.amount, orderNumber: order.orderNumber, email: order.email, phone: order.phone, userId: order.userId };
     }, { isolationLevel: "Serializable", maxWait: 10000, timeout: 20000 });
   } catch (error) {
     const errors: Record<string, { message: string; status: number }> = {
@@ -116,6 +116,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
         await tx.auditLog.create({ data: { actorId: owner.id, action: "RAZORPAY_REFUND_SUBMITTED", entity: "Refund", entityId: reservation.refundId, after: { providerRefundId: result.id, gatewayStatus: result.status }, ip: request.headers.get("x-real-ip")?.slice(0, 64) ?? null } });
         await tx.notification.create({ data: { audience: "USER", userId: reservation.userId, channel: "EMAIL", type: "REFUND_INITIATED", title: "JEEVA refund update", body: "A refund of ₹" + reservation.amount.toFixed(2) + " has been submitted for order " + reservation.orderNumber + ".", recipient: reservation.email, status: "PENDING", dedupeKey: "refund-" + reservation.refundId, data: { orderId, refundId: reservation.refundId, providerRefundId: result.id, status: result.status } } });
       });
+      if (reservation.phone) await db.notification.create({ data: { audience: "USER", userId: reservation.userId, channel: "WHATSAPP", type: "REFUND_INITIATED", title: "JEEVA refund update", body: "Refund of INR " + reservation.amount.toFixed(2) + " submitted for order " + reservation.orderNumber + ". Status: " + String(result.status) + ".", recipient: reservation.phone, status: "PENDING", dedupeKey: "refund-whatsapp-" + reservation.refundId, data: { orderId, refundId: reservation.refundId, status: result.status } } });
       return NextResponse.json({ success: true, refundId: reservation.refundId, providerRefundId: result.id, status: result.status });
     } catch (error) {
       console.error("Razorpay refund submission failed:", error);
@@ -133,5 +134,6 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     }
     await tx.notification.create({ data: { audience: "USER", userId: reservation.userId, channel: "EMAIL", type: "REFUND_PROCESSED", title: "JEEVA refund recorded", body: "A manual refund of ₹" + reservation.amount.toFixed(2) + " has been recorded for order " + reservation.orderNumber + ".", recipient: reservation.email, status: "PENDING", dedupeKey: "refund-" + reservation.refundId, data: { orderId, refundId: reservation.refundId, status: "PROCESSED" } } });
   });
+  if (reservation.phone) await db.notification.create({ data: { audience: "USER", userId: reservation.userId, channel: "WHATSAPP", type: "REFUND_PROCESSED", title: "JEEVA refund recorded", body: "Manual refund of INR " + reservation.amount.toFixed(2) + " recorded for order " + reservation.orderNumber + ".", recipient: reservation.phone, status: "PENDING", dedupeKey: "refund-whatsapp-" + reservation.refundId, data: { orderId, refundId: reservation.refundId, status: "PROCESSED" } } });
   return NextResponse.json({ success: true, refundId: reservation.refundId, status: "PROCESSED", message: "Manual refund recorded based on your confirmation." });
 }
