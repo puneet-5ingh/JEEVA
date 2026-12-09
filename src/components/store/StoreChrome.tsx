@@ -7,6 +7,16 @@ import { brand } from "@/config/brand";
 import { Container } from "@/components/ui/Container";
 import { Logo } from "@/components/ui/Logo";
 
+
+type StorefrontChromeSettings = {
+ header: { showHome:boolean; showShopAll:boolean; showNewArrivals:boolean; showBestSellers:boolean; showSale:boolean; showSearch:boolean; showAccount:boolean; showTrack:boolean; showBag:boolean };
+ footer: { topline:string; toplineLinkLabel:string; toplineLinkHref:string; brandDescription:string; discoverHeading:string; customerHeading:string; houseHeading:string; bottomNote:string };
+};
+const DEFAULT_STOREFRONT:StorefrontChromeSettings = {
+ header:{showHome:true,showShopAll:true,showNewArrivals:true,showBestSellers:true,showSale:true,showSearch:true,showAccount:true,showTrack:true,showBag:true},
+ footer:{topline:"Thoughtfully curated. Made to be yours.",toplineLinkLabel:"Explore collections",toplineLinkHref:"/categories",brandDescription:brand.description,discoverHeading:"Discover",customerHeading:"Customer care",houseHeading:"The house",bottomNote:"Made for the considered life · India"}
+};
+
 type NavCategory = { id: string; name: string; slug: string; children: { id: string; name: string; slug: string }[] };
 const links = [
   { href: "/", label: "Home" },
@@ -29,10 +39,15 @@ export function StoreChrome({ children }: { children: ReactNode }) {
   const [categories, setCategories] = useState<NavCategory[]>([]);
   const [openCategory, setOpenCategory] = useState<string | null>(null);
   const [saleOpen, setSaleOpen] = useState(false);
+  const [storeSettings, setStoreSettings] = useState<StorefrontChromeSettings>(DEFAULT_STOREFRONT);
   const [announcement, setAnnouncement] = useState<{ enabled: boolean; messages: string[] }>({ enabled: true, messages: [brand.announcement, "Discover the latest arrivals at JEEVA", "Thoughtfully curated. Made to be yours."] });
 
   useEffect(() => {
     let active = true;
+    fetch("/api/storefront-studio", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => { if (active && data) setStoreSettings({ header: { ...DEFAULT_STOREFRONT.header, ...data.header }, footer: { ...DEFAULT_STOREFRONT.footer, ...data.footer } }); })
+      .catch(() => undefined);
     fetch("/api/store/announcement", { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
       .then((data) => { if (active && data && Array.isArray(data.messages)) setAnnouncement({ enabled: data.enabled !== false, messages: data.messages }); })
@@ -43,6 +58,8 @@ export function StoreChrome({ children }: { children: ReactNode }) {
       .catch(() => { if (active) setCategories([]); });
     return () => { active = false; };
   }, []);
+
+  const visibleLinks = links.filter((item) => item.href === "/" ? storeSettings.header.showHome : item.href === "/categories" ? storeSettings.header.showShopAll : item.href.includes("new-arrivals") ? storeSettings.header.showNewArrivals : storeSettings.header.showBestSellers);
 
   if (pathname.startsWith("/admin") || pathname.startsWith("/design-system")) return <>{children}</>;
 
@@ -102,37 +119,37 @@ export function StoreChrome({ children }: { children: ReactNode }) {
             <Link href="/account" aria-label="My account" title="My account" className="group inline-flex h-9 w-9 items-center justify-center gap-2 border border-white/10 text-ivory/75 transition duration-200 hover:border-gold/70 hover:bg-white/[0.04] hover:text-gold sm:h-10 sm:w-10 lg:w-auto lg:px-3">
               <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="12" cy="8" r="3.25"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg>
               <span className="hidden text-[9px] font-medium uppercase tracking-[0.16em] lg:inline">Account</span>
-            </Link>
-            <Link href="/track" aria-label="Track order" title="Track order" className="group inline-flex h-9 w-9 items-center justify-center gap-2 border border-white/10 text-ivory/75 transition duration-200 hover:border-gold/70 hover:bg-white/[0.04] hover:text-gold sm:h-10 sm:w-10 lg:w-auto lg:px-3">
+            </Link>}
+            {storeSettings.header.showTrack && <Link href="/track" aria-label="Track order" title="Track order" className="group inline-flex h-9 w-9 items-center justify-center gap-2 border border-white/10 text-ivory/75 transition duration-200 hover:border-gold/70 hover:bg-white/[0.04] hover:text-gold sm:h-10 sm:w-10 lg:w-auto lg:px-3">
               <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="18" cy="18" r="1.5"/></svg>
               <span className="hidden text-[9px] font-medium uppercase tracking-[0.16em] lg:inline">Track</span>
-            </Link>
-            <Link href="/cart" aria-label="Shopping bag" title="Shopping bag" className="group relative inline-flex h-9 w-9 items-center justify-center border border-gold/50 bg-gold/[0.07] text-gold transition duration-200 hover:border-gold hover:bg-gold/15 sm:h-10 sm:w-10">
+            </Link>}
+            {storeSettings.header.showBag && <Link href="/cart" aria-label="Shopping bag" title="Shopping bag" className="group relative inline-flex h-9 w-9 items-center justify-center border border-gold/50 bg-gold/[0.07] text-gold transition duration-200 hover:border-gold hover:bg-gold/15 sm:h-10 sm:w-10">
               <svg viewBox="0 0 24 24" className="h-[19px] w-[19px]" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
               <span className="sr-only">Shopping bag</span>
-            </Link>
+            </Link>}
           </div>
         </Container>
         <nav aria-label="Main navigation" className="relative hidden border-t border-white/10 md:block">
           <Container className="relative flex w-full max-w-none flex-nowrap items-center gap-6 overflow-visible whitespace-nowrap px-5 py-0 sm:px-8 lg:gap-7 lg:px-12">
-            {links.map((item) => <Link key={item.href} href={item.href} className={`shrink-0 whitespace-nowrap py-4 text-[9px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 hover:text-gold ${pathname === item.href ? "text-gold" : "text-ivory/75"}`}>{item.label}</Link>)}
+            {visibleLinks.map((item) => <Link key={item.href} href={item.href} className={`shrink-0 whitespace-nowrap py-4 text-[9px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 hover:text-gold ${pathname === item.href ? "text-gold" : "text-ivory/75"}`}>{item.label}</Link>)}
             {categoryMenu()}
-            <div className="relative shrink-0" onMouseEnter={() => setSaleOpen(true)} onMouseLeave={() => setSaleOpen(false)}>
+            {storeSettings.header.showSale && <div className="relative shrink-0" onMouseEnter={() => setSaleOpen(true)} onMouseLeave={() => setSaleOpen(false)}>
               <button type="button" aria-expanded={saleOpen} onClick={() => setSaleOpen((open) => !open)} className="flex items-center gap-2 whitespace-nowrap py-4 text-[9px] font-semibold uppercase tracking-[0.14em] text-gold transition-colors duration-200 hover:text-white">Sale <span aria-hidden="true">⌄</span></button>
               {saleOpen && <div className="absolute left-1/2 top-full z-50 mt-2 w-56 -translate-x-1/2 border border-white/10 bg-[#111] p-2 shadow-2xl">
                 {saleLinks.map((item) => <Link key={item.href} href={item.href} onClick={() => setSaleOpen(false)} className="block px-3 py-2.5 text-xs text-ivory/80 transition hover:bg-white/5 hover:text-gold">{item.label}</Link>)}
               </div>}
-            </div>
-            <form action="/search" method="get" className="ml-auto flex shrink-0 border-b border-white/25 focus-within:border-gold"><label htmlFor="store-search-desktop" className="sr-only">Search products</label><input id="store-search-desktop" name="q" type="search" placeholder="Search collection" className="w-36 bg-transparent px-2 py-2 text-xs text-ivory outline-none placeholder:text-ivory/40 lg:w-44"/><button type="submit" aria-label="Search" className="px-2 text-gold hover:text-white"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button></form>
+            </div>}
+            {storeSettings.header.showSearch && <form action="/search" method="get" className="ml-auto flex shrink-0 border-b border-white/25 focus-within:border-gold"><label htmlFor="store-search-desktop" className="sr-only">Search products</label><input id="store-search-desktop" name="q" type="search" placeholder="Search collection" className="w-36 bg-transparent px-2 py-2 text-xs text-ivory outline-none placeholder:text-ivory/40 lg:w-44"/><button type="submit" aria-label="Search" className="px-2 text-gold hover:text-white"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button></form>}
           </Container>
         </nav>
         {menuOpen && <div className="border-t border-white/10 bg-onyx px-5 py-5 md:hidden"><nav aria-label="Mobile navigation" className="mx-auto flex max-w-7xl flex-col">
           {links.map((item) => <Link key={item.href} href={item.href} onClick={closeMobile} className="border-b border-white/10 py-4 text-xs uppercase tracking-[0.2em] text-ivory/85 hover:text-gold">{item.label}</Link>)}
           {categoryMenu(true)}
           <div className="border-b border-white/10 py-4"><button type="button" onClick={() => setSaleOpen((open) => !open)} aria-expanded={saleOpen} className="flex w-full justify-between text-xs font-semibold uppercase tracking-[0.2em] text-gold">Sale <span>{saleOpen ? "−" : "+"}</span></button>{saleOpen && <div className="mt-3 pl-3">{saleLinks.map((item) => <Link key={item.href} href={item.href} onClick={() => { closeMobile(); setSaleOpen(false); }} className="block py-2 text-xs text-ivory/75 hover:text-gold">{item.label}</Link>)}</div>}</div>
-          <Link href="/account" onClick={closeMobile} className="border-b border-white/10 py-4 text-xs uppercase tracking-[0.2em] text-ivory/85 hover:text-gold">My account / Sign in</Link>
-          <Link href="/track" onClick={closeMobile} className="border-b border-white/10 py-4 text-xs uppercase tracking-[0.2em] text-ivory/85 hover:text-gold">Track your order</Link>
-          <form action="/search" method="get" className="mt-5 flex border-b border-gold/60"><label htmlFor="store-search-mobile" className="sr-only">Search products</label><input id="store-search-mobile" name="q" type="search" placeholder="Search products" className="w-full bg-transparent py-3 text-sm text-white outline-none placeholder:text-white/40"/><button type="submit" className="px-3 text-[9px] uppercase tracking-wider text-gold">Search</button></form>
+          {storeSettings.header.showAccount && <Link href="/account" onClick={closeMobile} className="border-b border-white/10 py-4 text-xs uppercase tracking-[0.2em] text-ivory/85 hover:text-gold">My account / Sign in</Link>}
+          {storeSettings.header.showTrack && <Link href="/track" onClick={closeMobile} className="border-b border-white/10 py-4 text-xs uppercase tracking-[0.2em] text-ivory/85 hover:text-gold">Track your order</Link>}
+          {storeSettings.header.showSearch && <form action="/search" method="get" className="mt-5 flex border-b border-gold/60"><label htmlFor="store-search-mobile" className="sr-only">Search products</label><input id="store-search-mobile" name="q" type="search" placeholder="Search products" className="w-full bg-transparent py-3 text-sm text-white outline-none placeholder:text-white/40"/><button type="submit" className="px-3 text-[9px] uppercase tracking-wider text-gold">Search</button></form>}
         </nav></div>}
       </header>
       <div id="store-content">{children}</div>
@@ -145,19 +162,19 @@ export function StoreChrome({ children }: { children: ReactNode }) {
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent" />
         <div className="border-b border-white/10 bg-[#10100f]">
           <Container className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[9px] uppercase tracking-[0.24em] text-ivory/55"><span className="text-gold">JEEVA</span><span className="mx-3 text-gold/50">✦</span>Thoughtfully curated. Made to be yours.</p>
-            <Link href="/categories" className="w-fit text-[9px] font-semibold uppercase tracking-[0.2em] text-gold transition hover:text-white">Explore collections <span aria-hidden="true">↗</span></Link>
+            <p className="text-[9px] uppercase tracking-[0.24em] text-ivory/55"><span className="text-gold">JEEVA</span><span className="mx-3 text-gold/50">✦</span>{storeSettings.footer.topline}</p>
+            <Link href={storeSettings.footer.toplineLinkHref} className="w-fit text-[9px] font-semibold uppercase tracking-[0.2em] text-gold transition hover:text-white">{storeSettings.footer.toplineLinkLabel} <span aria-hidden="true">↗</span></Link>
           </Container>
         </div>
         <Container className="grid gap-10 py-12 sm:grid-cols-2 md:grid-cols-[1.5fr_1fr_1fr_1fr] md:gap-8 md:py-14">
           <div className="max-w-sm">
             <Logo className="text-3xl" />
-            <p className="mt-5 text-sm leading-7 text-ivory/60">{brand.description}</p>
+            <p className="mt-5 text-sm leading-7 text-ivory/60">{storeSettings.footer.brandDescription}</p>
             <p className="mt-5 border-l border-gold/70 pl-3 text-[9px] uppercase leading-5 tracking-[0.24em] text-gold">Considered style.<br />Lasting impression.</p>
             <Link href="/contact" className="mt-7 inline-flex items-center gap-2 text-xs text-ivory/70 transition hover:text-gold">Need a hand? Contact JEEVA <span aria-hidden="true">→</span></Link>
           </div>
           <nav aria-label="Discover links">
-            <h2 className="text-[10px] font-medium uppercase tracking-[0.24em] text-gold">Discover</h2>
+            <h2 className="text-[10px] font-medium uppercase tracking-[0.24em] text-gold">{storeSettings.footer.discoverHeading}</h2>
             <ul className="mt-5 space-y-3.5 text-sm text-ivory/60">
               <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/categories">Shop all categories</Link></li>
               <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/collections/new-arrivals">New arrivals</Link></li>
@@ -167,7 +184,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
             </ul>
           </nav>
           <nav aria-label="Customer care links">
-            <h2 className="text-[10px] font-medium uppercase tracking-[0.24em] text-gold">Customer care</h2>
+            <h2 className="text-[10px] font-medium uppercase tracking-[0.24em] text-gold">{storeSettings.footer.customerHeading}</h2>
             <ul className="mt-5 space-y-3.5 text-sm text-ivory/60">
               <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/account">My account</Link></li>
               <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/track">Track an order</Link></li>
@@ -177,7 +194,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
             </ul>
           </nav>
           <nav aria-label="About JEEVA links">
-            <h2 className="text-[10px] font-medium uppercase tracking-[0.24em] text-gold">The house</h2>
+            <h2 className="text-[10px] font-medium uppercase tracking-[0.24em] text-gold">{storeSettings.footer.houseHeading}</h2>
             <ul className="mt-5 space-y-3.5 text-sm text-ivory/60">
               <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/about">Our story</Link></li>
               <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/search">Search the store</Link></li>
@@ -188,7 +205,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
         <div className="border-t border-white/10">
           <Container className="flex flex-col gap-3 py-5 text-[9px] uppercase tracking-[0.16em] text-ivory/40 sm:flex-row sm:items-center sm:justify-between">
             <span>© {new Date().getFullYear()} {brand.name}. All rights reserved.</span>
-            <span className="text-gold/70">Made for the considered life · India</span>
+            <span className="text-gold/70">{storeSettings.footer.bottomNote}</span>
             <Link href="/categories" className="w-fit transition hover:text-gold">Back to discovering <span aria-hidden="true">↑</span></Link>
           </Container>
         </div>
