@@ -30,7 +30,7 @@ export default function SupportOperationsClient({ initial }: { initial: Ticket[]
       const response = await fetch("/api/admin/support/"+encodeURIComponent(selected.id), { method:"POST", credentials:"same-origin", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Support action failed.");
-      setTickets(current => current.map(t => t.id === selected.id ? {...t,status:data.status,updatedAt:new Date().toISOString(),messages:body.action==="REPLY" ? [...t.messages,{id:data.messageId,body:body.message,fromStaff:true,createdAt:new Date().toISOString()}] : t.messages} : t));
+      setTickets(current => current.map(t => t.id === selected.id ? {...t,status:data.status,updatedAt:new Date().toISOString(),messages:body.action==="REPLY" ? [...t.messages,{id:data.messageId,body:body.message ?? "",fromStaff:true,createdAt:new Date().toISOString()}] : t.messages} : t));
       setReply(""); setNote(""); setMessage(body.action==="REPLY" ? "Reply saved and email notification queued. Delivery will be confirmed by the notification worker." : "Ticket status updated and audit logged.");
     } catch(error) { setMessage(error instanceof Error ? error.message : "Support action failed."); }
     finally { setBusy(false); }
