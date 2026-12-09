@@ -260,6 +260,22 @@ export default function ProductManager() {
     void loadProducts();
   }, []);
 
+  useEffect(() => {
+    function handleOpenProductForm() {
+      setEditingId(null);
+      setForm(createEmptyForm());
+      setIsFormOpen(true);
+      setError("");
+      setNotice("");
+      window.requestAnimationFrame(() => {
+        document.getElementById("product-form-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+
+    window.addEventListener("jeeva:open-product-form", handleOpenProductForm);
+    return () => window.removeEventListener("jeeva:open-product-form", handleOpenProductForm);
+  }, []);
+
   const filteredProducts = useMemo(() => {
     const term = search.trim().toLowerCase();
 
@@ -704,19 +720,6 @@ export default function ProductManager() {
             <p className="mt-2 text-[9px] uppercase tracking-wider text-[#8F887E] group-hover:text-[#D9BD8D]">Click to filter catalogue ↗</p>
           </button>
         ))}
-      </section>
-
-      <section className="flex flex-col gap-3 border border-[#B99A68]/25 bg-[#111111] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-        <div>
-          <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Catalogue workspace</p>
-          <h2 className="mt-1 font-display text-xl text-[#F5F0E7]">Manage your product range</h2>
-          <p className="mt-1 text-xs text-[#A7A198]">Create listings, control storefront visibility and maintain stock from one place.</p>
-        </div>
-        {!isFormOpen && (
-          <button type="button" onClick={() => { resetForm(); setIsFormOpen(true); setError(""); setNotice(""); window.requestAnimationFrame(() => document.getElementById("product-form-panel")?.scrollIntoView({ behavior: "smooth", block: "start" })); }} className="shrink-0 bg-[#B99A68] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#090909] transition hover:bg-[#D9BD8D]">
-            + Add Product
-          </button>
-        )}
       </section>
 
       <div className={`grid gap-8 ${isFormOpen ? "xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]" : "grid-cols-1"}`}>
