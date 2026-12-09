@@ -5,6 +5,7 @@ import { getCustomerSession } from "@/lib/customer-auth";
 import { ProductPurchase } from "@/components/shop/ProductPurchase";
 import { ProductCustomerActions } from "@/components/shop/ProductCustomerActions";
 import { ProductReviews } from "@/components/shop/ProductReviews";
+import BackInStockForm from "@/components/shop/BackInStockForm";
 
 type ProductPageProps = { params: Promise<{ slug: string }> };
 
@@ -64,7 +65,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           {product.ratingCount>0&&<p className="mt-3 text-sm text-neutral-600">★ {Number(product.ratingAvg).toFixed(1)} <span className="ml-2 text-neutral-400">({product.ratingCount} reviews)</span></p>}
           <div className="my-7 h-px bg-neutral-200"/>
           {product.description&&<div className="mb-8"><h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.2em]">Product Description</h2><p className="whitespace-pre-line text-sm leading-7 text-neutral-600">{product.description}</p></div>}
-          {availableStock>0?<ProductPurchase variants={mappedVariants} basePrice={basePrice}/>:<div className="border border-neutral-300 bg-white p-5"><p className="font-semibold uppercase tracking-wider">Currently unavailable</p><p className="mt-2 text-sm text-neutral-500">This product is currently out of stock.</p><button type="button" disabled className="mt-5 w-full cursor-not-allowed bg-neutral-300 px-6 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-neutral-600">Out of Stock</button></div>}
+          {availableStock>0?<ProductPurchase variants={mappedVariants} basePrice={basePrice}/>:<BackInStockForm variants={mappedVariants} productTitle={product.title}/>}
           <ProductCustomerActions productId={product.id} title={product.title} slug={product.slug}/>
           {category?.sizeGuide&&<details className="mt-6 border-y border-neutral-200 py-4"><summary className="cursor-pointer text-xs font-semibold uppercase tracking-[.18em]">Size guide · {category.sizeGuide.unit}</summary><div className="mt-4 overflow-x-auto"><p className="mb-3 text-sm">{category.sizeGuide.title}</p><pre className="whitespace-pre-wrap text-xs text-neutral-600">{JSON.stringify(category.sizeGuide.table,null,2)}</pre></div></details>}
           {product.specs&&Object.keys(product.specs as Record<string,unknown>).length>0&&<section className="mt-7"><h2 className="text-xs font-semibold uppercase tracking-[.2em]">Product specifications</h2><dl className="mt-3 divide-y divide-neutral-200 border-y border-neutral-200">{Object.entries(product.specs as Record<string,unknown>).map(([key,value])=><div key={key} className="flex justify-between gap-4 py-3 text-xs"><dt className="capitalize text-neutral-500">{key.replace(/([A-Z])/g," $1")}</dt><dd className="text-right">{String(value)}</dd></div>)}</dl></section>}
