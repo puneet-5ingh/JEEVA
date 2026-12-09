@@ -13,7 +13,7 @@ export async function POST(request:NextRequest,context:{params:Promise<{id:strin
  const {id}=await context.params;const parsed=schema.safeParse(await request.json().catch(()=>null));if(!parsed.success)return NextResponse.json({error:"Invalid order action details."},{status:400});
  try{
   const result=await db.$transaction(async tx=>{
-   const order=await tx.order.findFirst({where:{id,userId:customer.id},include:{items:true,payments:true}});
+   const order=await tx.order.findFirst({where:{id,userId:customer.id},include:{items:true,payments:true,shipments:{orderBy:{createdAt:"desc"},take:1}}});
    if(!order)throw new Error("ORDER_NOT_FOUND");if(order.isDemo)throw new Error("DEMO_ORDER");
    if(parsed.data.action==="cancel"){
     if(!["PENDING_CONFIRMATION","ORDER_PLACED","CONFIRMED","PROCESSING","PACKING"].includes(order.status))throw new Error("CANCEL_WINDOW_CLOSED");
@@ -25,8 +25,10 @@ export async function POST(request:NextRequest,context:{params:Promise<{id:strin
     return {action:"cancelled"};
    }
    if(order.status!=="DELIVERED")throw new Error("RETURN_ONLY_AFTER_DELIVERY");
+   const deliveredAt=order.shipments[0]?.deliveredAt;
+   if(!deliveredAt)throw new Error("DELIVERY_DATE_MISSING");
    const windowDays=Math.max(0,Math.min(30,Number(process.env.CUSTOMER_RETURN_WINDOW_DAYS||7)));
-   if(Date.now()-order.placedAt.getTime()>windowDays*86400000)throw new Error("RETURN_WINDOW_CLOSED");
+   if(Date.now()-deliveredAt.getTime()>windowDays*86400000)throw new Error("RETURN_WINDOW_CLOSED");
    const item=order.items.find(x=>x.id===parsed.data.orderItemId);if(!item)throw new Error("ITEM_NOT_FOUND");
    const existing=await tx.returnRequest.aggregate({where:{orderItemId:item.id,status:{in:["REQUESTED","APPROVED","IN_TRANSIT","RECEIVED","COMPLETED"]}},_sum:{quantity:true}});
    if((existing._sum.quantity||0)+parsed.data.quantity>item.quantity)throw new Error("RETURN_QUANTITY_EXCEEDED");
@@ -37,7 +39,7 @@ export async function POST(request:NextRequest,context:{params:Promise<{id:strin
   },{isolationLevel:"Serializable",maxWait:10000,timeout:20000});
   return NextResponse.json({ok:true,...result},{status:201});
  }catch(error){
-  const code=error instanceof Error?error.message:"";const map:Record<string,{message:string;status:number}>={ORDER_NOT_FOUND:{message:"Order not found.",status:404},DEMO_ORDER:{message:"Demo orders cannot be changed.",status:409},CANCEL_WINDOW_CLOSED:{message:"This order can no longer be cancelled online. Please contact support.",status:409},ORDER_CHANGED:{message:"Order changed while processing. Refresh and try again.",status:409},RETURN_ONLY_AFTER_DELIVERY:{message:"Returns and exchanges can be requested after delivery.",status:409},RETURN_WINDOW_CLOSED:{message:"The return window has expired. Please contact support.",status:409},ITEM_NOT_FOUND:{message:"Order item not found.",status:404},RETURN_QUANTITY_EXCEEDED:{message:"Requested quantity exceeds the quantity available for return.",status:409}};
+  const code=error instanceof Error?error.message:"";const map:Record<string,{message:string;status:number}>={ORDER_NOT_FOUND:{message:"Order not found.",status:404},DEMO_ORDER:{message:"Demo orders cannot be changed.",status:409},CANCEL_WINDOW_CLOSED:{message:"This order can no longer be cancelled online. Please contact support.",status:409},ORDER_CHANGED:{message:"Order changed while processing. Refresh and try again.",status:409},RETURN_ONLY_AFTER_DELIVERY:{message:"Returns and exchanges can be requested after delivery.",status:409},DELIVERY_DATE_MISSING:{message:"Delivery confirmation is not available. Please contact support.",status:409},RETURN_WINDOW_CLOSED:{message:"The return window has expired. Please contact support.",status:409},ITEM_NOT_FOUND:{message:"Order item not found.",status:404},RETURN_QUANTITY_EXCEEDED:{message:"Requested quantity exceeds the quantity available for return.",status:409}};
   const known=map[code];if(!known)console.error("Customer order action failed:",error);return NextResponse.json({error:known?.message||"Unable to process order request."},{status:known?.status||500});
  }
 }
