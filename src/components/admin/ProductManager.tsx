@@ -574,6 +574,38 @@ export default function ProductManager() {
     }
   }
 
+  async function adjustStock(variant: Variant) {
+    if (!variant.id) { setError("Save the product before adjusting this new variant's stock."); return; }
+    const rawDelta = window.prompt("Stock change for " + variant.sku + " (use +5 to add, -2 to remove):");
+    if (rawDelta === null) return;
+    const delta = Number(rawDelta);
+    if (!Number.isInteger(delta) || delta === 0) { setError("Enter a non-zero whole-number stock change."); return; }
+    const note = window.prompt("Reason for this stock adjustment:");
+    if (!note?.trim()) { setError("A reason is required for stock adjustment."); return; }
+    try {
+      const response = await fetch("/api/admin/inventory/adjust", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ variantId: variant.id, delta, note: note.trim() }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Stock adjustment failed.");
+      setForm((previous) => ({ ...previous, variants: previous.variants.map((item) => item.id === variant.id ? { ...item, stock: String(result.variant.stock) } : item) }));
+      setNotice("Stock updated. New quantity: " + result.variant.stock);
+      await loadProducts(false);
+    } catch (err) { setError(getErrorMessage(err, "Stock adjustment failed.")); }
+  }
+
+  async function showStockHistory(variant: Variant) {
+    if (!variant.id) return;
+    try {
+      const response = await fetch("/api/admin/inventory/adjust?variantId=" + encodeURIComponent(variant.id), { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not load stock history.");
+      const rows = (result.movements || []).map((item: { delta: number; reason: string; createdAt: string }) => {
+        const noteRow = (result.notes || []).find((entry: { after: { delta?: number; note?: string } | null }) => entry.after?.delta === item.delta);
+        return (item.delta > 0 ? "+" : "") + item.delta + " · " + item.reason + " · " + new Date(item.createdAt).toLocaleString() + (noteRow?.after?.note ? " · " + noteRow.after.note : "");
+      });
+      window.alert(rows.length ? rows.join("\\n") : "No stock movements recorded yet.");
+    } catch (err) { setError(getErrorMessage(err, "Could not load stock history.")); }
+  }
+
   const selectedSeller = sellers.find((seller) => seller.id === form.sellerId);
   const availablePickupAddresses = (selectedSeller?.pickupAddresses ?? [])
     .filter((address) => address.isActive);
@@ -1030,6 +1062,7 @@ export default function ProductManager() {
                       </span>
 
                       <label className="flex items-center gap-2 text-xs text-[#D9BD8D]"><input type="checkbox" checked={variant.isActive} onChange={(event) => setForm((previous) => ({ ...previous, variants: previous.variants.map((item, i) => i === index ? { ...item, isActive: event.target.checked } : item) }))} /> Variant active</label>
+                      {variant.id && <div className="flex flex-wrap gap-3 text-xs"><button type="button" className="text-[#D9BD8D] underline" onClick={() => void adjustStock(variant)}>Adjust stock</button><button type="button" className="text-[#D9BD8D] underline" onClick={() => void showStockHistory(variant)}>Stock history</button></div>}
                       {form.variants.length > 1 && (
                         <button
                           type="button"
