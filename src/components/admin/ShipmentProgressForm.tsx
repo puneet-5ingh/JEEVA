@@ -12,6 +12,7 @@ type ShipmentEvent = {
 
 type Props = {
   orderId: string;
+  shipmentId: string;
   shipmentStatus: string;
   events: ShipmentEvent[];
   disabled?: boolean;
@@ -36,6 +37,7 @@ const labels: Record<string, string> = {
 
 export default function ShipmentProgressForm({
   orderId,
+  shipmentId,
   shipmentStatus,
   events,
   disabled = false,
@@ -81,6 +83,7 @@ export default function ShipmentProgressForm({
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            shipmentId,
             status,
             location: location.trim() || undefined,
             note: note.trim() || undefined,
