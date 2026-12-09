@@ -30,7 +30,7 @@ function rangeFor(key: RangeKey, now = new Date()) {
   const monthStart = localBoundary(today.slice(0, 7) + "-01");
   if (key === "month") return { from: monthStart, to: addDays(todayStart, 1) };
   const previousMonthEnd = monthStart;
-  const previousMonthStart = new Date(Date.UTC(monthStart.getUTCFullYear(), monthStart.getUTCMonth() - 1, 1));
+  const previousMonthStart = localBoundary(new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 2, 1)).toISOString().slice(0, 10));
   return { from: previousMonthStart, to: previousMonthEnd };
 }
 function Stat({ title, value, hint, href, accent = false }: { title: string; value: string | number; hint: string; href: string; accent?: boolean }) {
@@ -101,7 +101,7 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
     db.supportTicket.count({ where: { status: { in: ["OPEN", "PENDING_CUSTOMER"] } } }),
     db.notification.count({ where: { audience: "OWNER", status: "FAILED" } }),
     db.order.findMany({ where: orderWhere, orderBy: { placedAt: "desc" }, take: 8, select: { id: true, orderNumber: true, email: true, status: true, grandTotal: true, placedAt: true, paymentMethodLabel: true, payments: { select: { status: true }, take: 1 } } }),
-    db.orderItem.groupBy({ by: ["productId"], where: { order: { ...orderWhere, status: nonCancelled } }, _sum: { quantity: true, lineTotal: true }, orderBy: { _sum: { quantity: "desc" } }, take: 5 }),
+    db.orderItem.groupBy({ by: ["productId"], where: { order: { ...orderWhere, status: nonCancelled } }, _sum: { quantity: true, lineTotal: true }, orderBy: { _sum: { quantity: "desc" } }, take: 50 }),
     db.orderStatusHistory.findMany({ orderBy: { createdAt: "desc" }, take: 8, select: { id: true, status: true, note: true, createdAt: true, order: { select: { orderNumber: true } } } }),
     db.order.groupBy({ by: ["userId"], where: { ...orderWhere, userId: { not: null }, status: nonCancelled }, _sum: { grandTotal: true }, _count: { _all: true }, orderBy: { _sum: { grandTotal: "desc" } }, take: 5 }),
     db.payment.aggregate({ where: { status: "CAPTURED" }, _sum: { amount: true } }),
@@ -117,6 +117,12 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
   const outVariants = variants.filter((v) => v.stock <= 0);
   const topProducts = await db.product.findMany({ where: { id: { in: topItems.map((x) => x.productId) } }, select: { id: true, title: true, category: { select: { name: true } } } });
   const productMap = new Map(topProducts.map((p) => [p.id, p]));
+  const categoryTotals = new Map<string, number>();
+  for (const item of topItems) {
+    const category = productMap.get(item.productId)?.category.name ?? "Uncategorised";
+    categoryTotals.set(category, (categoryTotals.get(category) ?? 0) + (item._sum.quantity ?? 0));
+  }
+  const topCategories = [...categoryTotals.entries()].map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value).slice(0, 5);
   const topCustomers = await db.user.findMany({ where: { id: { in: bestCustomers.map((x) => x.userId).filter((id): id is string => Boolean(id)) } }, select: { id: true, name: true, email: true } });
   const customerMap = new Map(topCustomers.map((u) => [u.id, u]));
   const methodRows = paymentMethods.map((x) => ({ name: x.method ? label(x.method) : "Not recorded", value: Number(x._sum.amount ?? 0) }));
@@ -193,7 +199,8 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
       </section>
 
       <section className="grid gap-5 xl:grid-cols-2">
-        <Panel title="Top-selling products" eyebrow="By units ordered" href="/admin/products"><div className="space-y-3">{topItems.length ? topItems.map((item) => { const product = productMap.get(item.productId); return <div key={item.productId} className="flex items-center justify-between gap-3 border-b border-white/10 pb-3"><div className="min-w-0"><p className="truncate text-sm text-[#E7DCCB]">{product?.title ?? "Product"}</p><p className="text-[10px] text-[#777168]">{product?.category.name ?? "Uncategorised"}</p></div><div className="text-right"><p className="text-sm text-[#D9BD8D]">{count(item._sum.quantity ?? 0)} units</p><p className="text-[10px] text-[#777168]">{money(item._sum.lineTotal)}</p></div></div>}) : <p className="text-sm text-[#777168]">No product sales in this period.</p>}</div></Panel>
+        <Panel title="Top-selling products" eyebrow="By units ordered" href="/admin/products"><div className="space-y-3">{topItems.length ? topItems.slice(0, 5).map((item) => { const product = productMap.get(item.productId); return <div key={item.productId} className="flex items-center justify-between gap-3 border-b border-white/10 pb-3"><div className="min-w-0"><p className="truncate text-sm text-[#E7DCCB]">{product?.title ?? "Product"}</p><p className="text-[10px] text-[#777168]">{product?.category.name ?? "Uncategorised"}</p></div><div className="text-right"><p className="text-sm text-[#D9BD8D]">{count(item._sum.quantity ?? 0)} units</p><p className="text-[10px] text-[#777168]">{money(item._sum.lineTotal)}</p></div></div>}) : <p className="text-sm text-[#777168]">No product sales in this period.</p>}</div></Panel>
+        <Panel title="Top categories" eyebrow="Units sold across recorded product groups"><BarList rows={topCategories} total={Math.max(1, ...topCategories.map((x) => x.value))}/></Panel>
         <Panel title="Top customers" eyebrow="By order value"><div className="space-y-3">{bestCustomers.length ? bestCustomers.map((entry) => { const customer = entry.userId ? customerMap.get(entry.userId) : null; return <div key={entry.userId ?? "guest"} className="flex items-center justify-between gap-3 border-b border-white/10 pb-3"><div className="min-w-0"><p className="truncate text-sm text-[#E7DCCB]">{customer?.name || customer?.email || "Customer"}</p><p className="text-[10px] text-[#777168]">{count(entry._count._all)} orders</p></div><p className="text-sm tabular-nums text-[#D9BD8D]">{money(entry._sum.grandTotal)}</p></div>}) : <p className="text-sm text-[#777168]">No registered-customer orders in this period.</p>}</div></Panel>
       </section>
 
