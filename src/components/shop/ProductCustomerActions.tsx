@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 export function ProductCustomerActions({ productId, title, slug }: { productId: string; title: string; slug: string }) {
   const router = useRouter();
   const [saved, setSaved] = useState(false);
   const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false);\n\n  useEffect(() => {\n    let active = true;\n    fetch("/api/customer/wishlist", { cache: "no-store" }).then(async (response) => {\n      if (!response.ok) return;\n      const data = await response.json();\n      if (active) setSaved(Array.isArray(data.items) && data.items.some((item: { productId: string }) => item.productId === productId));\n    }).catch(() => undefined);\n    return () => { active = false; };\n  }, [productId]);
 
   async function toggleWishlist() {
     setBusy(true); setMessage("");
