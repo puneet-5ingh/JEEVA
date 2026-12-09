@@ -136,14 +136,61 @@ export function StoreChrome({ children }: { children: ReactNode }) {
         @keyframes jeeva-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
         @media (prefers-reduced-motion: reduce) { .jeeva-announcement-track { animation: none; transform: none; } }
       `}</style>
-      <footer className="bg-onyx text-ivory">
-        <div className="border-b border-white/10"><Container className="grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:py-16">
-          <div><Logo className="text-3xl"/><p className="mt-5 max-w-sm text-sm leading-7 text-ivory/55">{brand.description}</p><p className="mt-5 text-[9px] uppercase tracking-[0.25em] text-gold">Considered style. Lasting impression.</p></div>
-          <div><h2 className="text-[10px] uppercase tracking-[0.24em] text-gold">Discover</h2><ul className="mt-5 space-y-3 text-sm text-ivory/65"><li><Link className="hover:text-gold" href="/categories">Shop all categories</Link></li><li><Link className="hover:text-gold" href="/collections/new-arrivals">New arrivals</Link></li><li><Link className="hover:text-gold" href="/collections/best-sellers">Best sellers</Link></li><li><Link className="hover:text-gold" href="/collections/featured">Featured edit</Link></li><li><Link className="hover:text-gold" href="/sale">Sale</Link></li></ul></div>
-          <div><h2 className="text-[10px] uppercase tracking-[0.24em] text-gold">Customer care</h2><ul className="mt-5 space-y-3 text-sm text-ivory/65"><li><Link className="hover:text-gold" href="/account">My account</Link></li><li><Link className="hover:text-gold" href="/track">Track an order</Link></li><li><Link className="hover:text-gold" href="/cart">Shopping bag</Link></li><li><Link className="hover:text-gold" href="/contact">Contact JEEVA</Link></li><li><Link className="hover:text-gold" href="/checkout">Secure checkout</Link></li></ul></div>
-          <div><h2 className="text-[10px] uppercase tracking-[0.24em] text-gold">The house</h2><ul className="mt-5 space-y-3 text-sm text-ivory/65"><li><Link className="hover:text-gold" href="/about">Our story</Link></li><li><Link className="hover:text-gold" href="/search">Search the store</Link></li><li><Link className="hover:text-gold" href="/">Home</Link></li></ul></div>
-        </Container></div>
-        <Container className="flex flex-col gap-3 py-6 text-[9px] uppercase tracking-[0.18em] text-ivory/40 sm:flex-row sm:items-center sm:justify-between"><span>© {new Date().getFullYear()} {brand.name}. All rights reserved.</span><span>Made for the considered life · India</span></Container>
+      <footer className="relative overflow-hidden bg-onyx text-ivory">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent" />
+        <Container className="grid gap-8 border-b border-white/10 py-10 sm:grid-cols-[1fr_auto] sm:items-end sm:py-12">
+          <div>
+            <p className="text-[9px] uppercase tracking-[0.32em] text-gold">The JEEVA edit</p>
+            <h2 className="mt-3 max-w-2xl font-display text-2xl leading-tight text-ivory sm:text-3xl">Discover pieces that make every choice special.</h2>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-ivory/55">A considered collection of style, essentials and finds for everyday living.</p>
+          </div>
+          <Link href="/categories" className="inline-flex w-fit items-center gap-4 border border-gold/60 px-5 py-3 text-[10px] uppercase tracking-[0.2em] text-gold transition hover:bg-gold hover:text-onyx focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold">
+            Explore the collection <span aria-hidden="true">↗</span>
+          </Link>
+        </Container>
+        <Container className="grid gap-10 py-12 sm:grid-cols-2 md:grid-cols-[1.5fr_1fr_1fr_1fr] md:gap-8 md:py-14">
+          <div className="max-w-sm">
+            <Logo className="text-3xl" />
+            <p className="mt-5 text-sm leading-7 text-ivory/60">{brand.description}</p>
+            <p className="mt-5 border-l border-gold/70 pl-3 text-[9px] uppercase leading-5 tracking-[0.24em] text-gold">Considered style.<br />Lasting impression.</p>
+            <Link href="/contact" className="mt-7 inline-flex items-center gap-2 text-xs text-ivory/70 transition hover:text-gold">Need a hand? Contact JEEVA <span aria-hidden="true">→</span></Link>
+          </div>
+          <nav aria-label="Discover links">
+            <h2 className="text-[10px] font-medium uppercase tracking-[0.24em] text-gold">Discover</h2>
+            <ul className="mt-5 space-y-3.5 text-sm text-ivory/60">
+              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/categories">Shop all categories</Link></li>
+              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/collections/new-arrivals">New arrivals</Link></li>
+              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/collections/best-sellers">Best sellers</Link></li>
+              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/collections/featured">Featured edit</Link></li>
+              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/sale">Sale</Link></li>
+            </ul>
+          </nav>
+          <nav aria-label="Customer care links">
+            <h2 className="text-[10px] font-medium uppercase tracking-[0.24em] text-gold">Customer care</h2>
+            <ul className="mt-5 space-y-3.5 text-sm text-ivory/60">
+              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/account">My account</Link></li>
+              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/track">Track an order</Link></li>
+              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/cart">Shopping bag</Link></li>
+              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/contact">Contact JEEVA</Link></li>
+              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/checkout">Secure checkout</Link></li>
+            </ul>
+          </nav>
+          <nav aria-label="About JEEVA links">
+            <h2 className="text-[10px] font-medium uppercase tracking-[0.24em] text-gold">The house</h2>
+            <ul className="mt-5 space-y-3.5 text-sm text-ivory/60">
+              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/about">Our story</Link></li>
+              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/search">Search the store</Link></li>
+              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/">Home</Link></li>
+            </ul>
+          </nav>
+        </Container>
+        <div className="border-t border-white/10">
+          <Container className="flex flex-col gap-3 py-5 text-[9px] uppercase tracking-[0.16em] text-ivory/40 sm:flex-row sm:items-center sm:justify-between">
+            <span>© {new Date().getFullYear()} {brand.name}. All rights reserved.</span>
+            <span className="text-gold/70">Made for the considered life · India</span>
+            <Link href="/categories" className="w-fit transition hover:text-gold">Back to discovering <span aria-hidden="true">↑</span></Link>
+          </Container>
+        </div>
       </footer>
     </div>
   );
