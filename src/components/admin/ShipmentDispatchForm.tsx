@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 
 export default function ShipmentDispatchForm({
   orderId,
+  shipmentId,
 }: {
   orderId: string;
+  shipmentId: string;
 }) {
   const router = useRouter();
   const [courier, setCourier] = useState("");
@@ -36,6 +38,7 @@ export default function ShipmentDispatchForm({
           headers: { "Content-Type": "application/json" },
           credentials: "same-origin",
           body: JSON.stringify({
+            shipmentId,
             courier,
             trackingNumber,
             ...(trackingUrl ? { trackingUrl } : {}),

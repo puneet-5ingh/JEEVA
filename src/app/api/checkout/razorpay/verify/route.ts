@@ -281,11 +281,66 @@ export async function POST(request: NextRequest) {
           },
         });
 
-        await tx.shipment.create({
-          data: {
-            orderId: currentPayment.orderId,
+        // Match COD checkout: split prepaid orders into internal parcels by
+        // supplier + pickup address, preserving a single customer-facing order.
+        const persistedItems = await tx.orderItem.findMany({
+          where: { orderId: currentPayment.orderId },
+          select: {
+            id: true,
+            sellerId: true,
+            quantity: true,
+            pickupAddressSnapshot: true,
           },
         });
+        const parcelGroups = new Map<string, {
+          sellerId: string | null;
+          pickupAddressId: string | null;
+          pickupAddressSnapshot: object | null;
+          orderItemIds: string[];
+        }>();
+
+        for (const item of persistedItems) {
+          const snapshot =
+            item.pickupAddressSnapshot &&
+            typeof item.pickupAddressSnapshot === "object" &&
+            !Array.isArray(item.pickupAddressSnapshot)
+              ? item.pickupAddressSnapshot as Record<string, unknown>
+              : null;
+          const pickupAddressId =
+            snapshot && typeof snapshot.id === "string" ? snapshot.id : null;
+          const key = [
+            item.sellerId ?? "unassigned-supplier",
+            pickupAddressId ?? "unassigned-pickup",
+          ].join(":");
+          const group = parcelGroups.get(key);
+          if (group) {
+            group.orderItemIds.push(item.id);
+          } else {
+            parcelGroups.set(key, {
+              sellerId: item.sellerId,
+              pickupAddressId,
+              pickupAddressSnapshot: snapshot,
+              orderItemIds: [item.id],
+            });
+          }
+        }
+
+        for (const parcel of parcelGroups.values()) {
+          await tx.shipment.create({
+            data: {
+              orderId: currentPayment.orderId,
+              sellerId: parcel.sellerId,
+              pickupAddressId: parcel.pickupAddressId,
+              pickupAddressSnapshot: parcel.pickupAddressSnapshot ?? undefined,
+              items: {
+                create: parcel.orderItemIds.map((orderItemId) => ({
+                  orderItemId,
+                  quantity: persistedItems.find((item) => item.id === orderItemId)?.quantity ?? 0,
+                })),
+              },
+            },
+          });
+        }
 
         await tx.notification.create({
           data: {

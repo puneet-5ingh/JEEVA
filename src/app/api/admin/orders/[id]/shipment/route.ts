@@ -8,6 +8,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const schema = z.object({
+  shipmentId: z.string().min(1).max(100),
   courier: z.string().trim().min(2).max(80),
   trackingNumber: z.string().trim().min(3).max(100),
   trackingUrl: z.preprocess(
@@ -82,25 +83,21 @@ export async function POST(
 
       if (!order) throw new Error("ORDER_NOT_FOUND");
       if (order.isDemo) throw new Error("DEMO_ORDER");
-      if (order.status !== "PACKING") {
+      if (order.status !== "PACKING" && order.status !== "SHIPPED") {
         throw new Error("ORDER_NOT_READY");
       }
 
-      // Checkout creates a CREATED placeholder shipment for every order.
-      // Reuse that row on first dispatch; treating it as an active dispatched
-      // shipment would otherwise block every order from being shipped.
-      const activeShipment = order.shipments.find(
-        (shipment) =>
-          shipment.status !== "FAILED" &&
-          shipment.status !== "RETURNED_TO_SENDER",
+      const targetShipment = order.shipments.find(
+        (shipment) => shipment.id === input.shipmentId,
       );
-      const reusablePlaceholder =
-        activeShipment?.status === "CREATED" &&
-        !activeShipment.courier &&
-        !activeShipment.trackingNumber;
 
-      if (activeShipment && !reusablePlaceholder) {
-        throw new Error("SHIPMENT_EXISTS");
+      if (!targetShipment) throw new Error("SHIPMENT_NOT_FOUND");
+      if (
+        targetShipment.status !== "CREATED" ||
+        targetShipment.courier ||
+        targetShipment.trackingNumber
+      ) {
+        throw new Error("SHIPMENT_ALREADY_DISPATCHED");
       }
 
       const now = new Date();
@@ -113,60 +110,42 @@ export async function POST(
         estimatedDeliveryAt: eta,
       };
 
-      const shipment = reusablePlaceholder
-        ? await tx.shipment.update({
-            where: { id: activeShipment.id },
-            data: {
-              ...shipmentData,
-              events: {
-                create: {
-                  status: "PICKED_UP",
-                  note: input.note || "Parcel handed over to courier.",
-                  occurredAt: now,
-                  source: "admin",
-                },
-              },
-            },
-          })
-        : await tx.shipment.create({
-            data: {
-              orderId: order.id,
-              ...shipmentData,
-              events: {
-                create: {
-                  status: "PICKED_UP",
-                  note: input.note || "Parcel handed over to courier.",
-                  occurredAt: now,
-                  source: "admin",
-                },
-              },
-            },
-          });
-
-      const changed = await tx.order.updateMany({
-        where: {
-          id: order.id,
-          status: "PACKING",
-        },
+      const shipment = await tx.shipment.update({
+        where: { id: targetShipment.id },
         data: {
-          status: "SHIPPED",
-          ...(eta ? { estimatedDeliveryAt: eta } : {}),
+          ...shipmentData,
+          events: {
+            create: {
+              status: "PICKED_UP",
+              note: input.note || "Parcel handed over to courier.",
+              occurredAt: now,
+              source: "admin",
+            },
+          },
         },
       });
 
-      if (changed.count !== 1) {
-        throw new Error("ORDER_CHANGED");
+      if (order.status === "PACKING") {
+        const changed = await tx.order.updateMany({
+          where: { id: order.id, status: "PACKING" },
+          data: {
+            status: "SHIPPED",
+            ...(eta ? { estimatedDeliveryAt: eta } : {}),
+          },
+        });
+
+        if (changed.count !== 1) throw new Error("ORDER_CHANGED");
+
+        await tx.orderStatusHistory.create({
+          data: {
+            orderId: order.id,
+            status: "SHIPPED",
+            note: "First parcel dispatched. Remaining parcels may be dispatched separately.",
+            actorId: owner.id,
+            source: "admin",
+          },
+        });
       }
-
-      await tx.orderStatusHistory.create({
-        data: {
-          orderId: order.id,
-          status: "SHIPPED",
-          note: input.note || `Dispatched through ${input.courier}. Tracking: ${input.trackingNumber}`,
-          actorId: owner.id,
-          source: "admin",
-        },
-      });
 
       await tx.auditLog.create({
         data: {
@@ -174,7 +153,7 @@ export async function POST(
           action: "SHIPMENT_DISPATCHED",
           entity: "Shipment",
           entityId: shipment.id,
-          before: { orderStatus: "PACKING" },
+          before: { orderStatus: order.status },
           after: {
             orderStatus: "SHIPPED",
             courier: input.courier,
@@ -223,7 +202,8 @@ export async function POST(
       ORDER_NOT_FOUND: { message: "Order not found.", status: 404 },
       DEMO_ORDER: { message: "Demo orders cannot be dispatched.", status: 409 },
       ORDER_NOT_READY: { message: "Only orders in PACKING can be dispatched.", status: 409 },
-      SHIPMENT_EXISTS: { message: "An active shipment already exists for this order.", status: 409 },
+      SHIPMENT_NOT_FOUND: { message: "Parcel not found for this order.", status: 404 },
+      SHIPMENT_ALREADY_DISPATCHED: { message: "This parcel has already been dispatched.", status: 409 },
       ORDER_CHANGED: { message: "The order changed during dispatch. Refresh and try again.", status: 409 },
     };
 

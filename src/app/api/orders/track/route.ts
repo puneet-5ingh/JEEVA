@@ -70,6 +70,18 @@ export async function GET(request: NextRequest) {
             shippedAt: true,
             deliveredAt: true,
             createdAt: true,
+            items: {
+              select: {
+                quantity: true,
+                orderItem: {
+                  select: {
+                    titleSnapshot: true,
+                    sizeSnapshot: true,
+                    colorSnapshot: true,
+                  },
+                },
+              },
+            },
             events: {
               select: {
                 status: true,
@@ -80,8 +92,7 @@ export async function GET(request: NextRequest) {
               orderBy: { occurredAt: "asc" },
             },
           },
-          orderBy: { createdAt: "desc" },
-          take: 1,
+          orderBy: { createdAt: "asc" },
         },
         history: {
           select: {
@@ -120,24 +131,27 @@ export async function GET(request: NextRequest) {
               currency: order.payments[0].currency,
             }
           : null,
-        shipment: order.shipments[0]
-          ? {
-              courier: order.shipments[0].courier,
-              trackingNumber: order.shipments[0].trackingNumber,
-              trackingUrl: order.shipments[0].trackingUrl,
-              status: order.shipments[0].status,
-              estimatedDeliveryAt:
-                order.shipments[0].estimatedDeliveryAt,
-              shippedAt: order.shipments[0].shippedAt,
-              deliveredAt: order.shipments[0].deliveredAt,
-              events: order.shipments[0].events.map((event) => ({
-                status: event.status,
-                location: event.location,
-                note: event.note,
-                occurredAt: event.occurredAt,
-              })),
-            }
-          : null,
+        shipments: order.shipments.map((shipment) => ({
+          courier: shipment.courier,
+          trackingNumber: shipment.trackingNumber,
+          trackingUrl: shipment.trackingUrl,
+          status: shipment.status,
+          estimatedDeliveryAt: shipment.estimatedDeliveryAt,
+          shippedAt: shipment.shippedAt,
+          deliveredAt: shipment.deliveredAt,
+          items: shipment.items.map((entry) => ({
+            title: entry.orderItem.titleSnapshot,
+            quantity: entry.quantity,
+            size: entry.orderItem.sizeSnapshot,
+            color: entry.orderItem.colorSnapshot,
+          })),
+          events: shipment.events.map((event) => ({
+            status: event.status,
+            location: event.location,
+            note: event.note,
+            occurredAt: event.occurredAt,
+          })),
+        })),
         history: order.history,
       },
     });

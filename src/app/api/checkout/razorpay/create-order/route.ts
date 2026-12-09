@@ -228,7 +228,7 @@ export async function POST(request: NextRequest) {
         sellerCostPriceSnapshot: product.sellerCostPrice,
         commissionTypeSnapshot: product.commissionType,
         commissionValueSnapshot: product.commissionValue,
-        pickupAddressSnapshot: product.pickupAddress ? { label: product.pickupAddress.label, contactName: product.pickupAddress.contactName, phone: product.pickupAddress.phone, line1: product.pickupAddress.line1, line2: product.pickupAddress.line2, landmark: product.pickupAddress.landmark, city: product.pickupAddress.city, state: product.pickupAddress.state, pincode: product.pickupAddress.pincode, country: product.pickupAddress.country, gstin: product.pickupAddress.gstin } : undefined,
+        pickupAddressSnapshot: product.pickupAddress ? { id: product.pickupAddress.id, label: product.pickupAddress.label, contactName: product.pickupAddress.contactName, phone: product.pickupAddress.phone, line1: product.pickupAddress.line1, line2: product.pickupAddress.line2, landmark: product.pickupAddress.landmark, city: product.pickupAddress.city, state: product.pickupAddress.state, pincode: product.pickupAddress.pincode, country: product.pickupAddress.country, gstin: product.pickupAddress.gstin } : undefined,
         titleSnapshot: product.title,
         skuSnapshot: variant.sku,
         sizeSnapshot: variant.size,

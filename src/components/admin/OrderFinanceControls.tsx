@@ -3,9 +3,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 type Payment = { id: string; provider: "RAZORPAY" | "COD"; status: string; amount: string; providerPaymentId: string | null };
-export default function OrderFinanceControls({ orderId, payments, demo, delivered }: { orderId: string; payments: Payment[]; demo: boolean; delivered: boolean }) {
+type ReturnOption = { id: string; status: string; title: string; quantity: number };
+export default function OrderFinanceControls({ orderId, payments, returns, demo, delivered }: { orderId: string; payments: Payment[]; returns: ReturnOption[]; demo: boolean; delivered: boolean }) {
   const router = useRouter();
   const [paymentId,setPaymentId] = useState("");
+  const [returnRequestId,setReturnRequestId] = useState("");
   const [amount,setAmount] = useState("");
   const [reason,setReason] = useState("");
   const [manualReference,setManualReference] = useState("");
@@ -23,7 +25,7 @@ export default function OrderFinanceControls({ orderId, payments, demo, delivere
     if(selected.provider==="COD" && (!confirmManual || !manualReference.trim())) {setError("Confirm the actual bank transfer and enter its reference.");return;}
     setBusy(true);
     try {
-      const response=await fetch("/api/admin/orders/"+encodeURIComponent(orderId)+"/refunds",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({paymentId,amount:Number(amount),reason,confirmManualTransfer:confirmManual,manualReference})});
+      const response=await fetch("/api/admin/orders/"+encodeURIComponent(orderId)+"/refunds",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({paymentId,returnRequestId:returnRequestId||undefined,amount:Number(amount),reason,confirmManualTransfer:confirmManual,manualReference})});
       const data=await response.json().catch(()=>({}));
       if(!response.ok) throw new Error(data.error||"Refund could not be submitted.");
       setMessage(data.status==="pending"?"Razorpay refund submitted; gateway processing is pending.":"Refund recorded successfully.");
@@ -46,6 +48,7 @@ export default function OrderFinanceControls({ orderId, payments, demo, delivere
       {!demo && payments.some(p=>p.status==="CAPTURED"||p.status==="COD_COLLECTED"||p.status==="PARTIALLY_REFUNDED") ? <>
         <label className="mt-3 block text-xs text-[#A7A198]">Payment record</label>
         <select value={paymentId} onChange={e=>setPaymentId(e.target.value)} className="mt-1 w-full border border-[#49433A] bg-[#090909] px-3 py-3 text-sm text-white"><option value="">Select payment</option>{payments.filter(p=>p.status==="CAPTURED"||p.status==="COD_COLLECTED"||p.status==="PARTIALLY_REFUNDED").map(p=><option key={p.id} value={p.id}>{p.provider} · {p.status} · ₹{p.amount}</option>)}</select>
+        <select value={returnRequestId} onChange={e=>setReturnRequestId(e.target.value)} className="mt-2 w-full border border-[#49433A] bg-[#090909] px-3 py-3 text-sm text-white"><option value="">General refund (not linked to a return)</option>{returns.filter(r=>r.status==="RECEIVED"||r.status==="COMPLETED").map(r=><option key={r.id} value={r.id}>{r.title} × {r.quantity} · {r.status}</option>)}</select>
         <input type="number" min="0.01" step="0.01" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="Refund amount (INR)" className="mt-2 w-full border border-[#49433A] bg-[#090909] px-3 py-3 text-sm text-white"/>
         <textarea rows={2} maxLength={500} value={reason} onChange={e=>setReason(e.target.value)} placeholder="Refund reason" className="mt-2 w-full border border-[#49433A] bg-[#090909] px-3 py-3 text-sm text-white"/>
         {selected?.provider==="COD" && <div className="space-y-2 border border-[#B99A68]/20 p-3"><input value={manualReference} onChange={e=>setManualReference(e.target.value)} placeholder="Actual bank transfer / UTR reference" className="w-full border border-[#49433A] bg-[#090909] px-3 py-2 text-sm text-white"/><label className="flex gap-2 text-xs text-[#A7A198]"><input type="checkbox" checked={confirmManual} onChange={e=>setConfirmManual(e.target.checked)}/> I confirm the refund was actually transferred to the customer.</label></div>}
