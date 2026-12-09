@@ -1,28 +1,55 @@
-# Customer storefront upgrade (December 2026)
+# JEEVA customer storefront and account workflows
 
-This PR adds customer-facing product discovery and account workflows on top of the existing catalog, cart, checkout and payment foundations.
+This feature branch upgrades the customer shopping journey and account self-service on top of the existing Next.js, Prisma and PostgreSQL store.
 
-## Added in this batch
-- Product detail page now presents image gallery with hover zoom, product videos, variant-specific SKU in the purchase selector, stock availability, size guide data, product specifications, wishlist/share controls, customer reviews and related products.
-- Wishlist API is customer-session protected and uses the existing WishlistItem model; the wishlist page supports viewing and removing saved products.
-- Product reviews are public only after moderation. Submission requires a signed-in customer with a delivered order item for that product; duplicate reviews are rejected.
-- Product discovery supports category, brand, size, colour, price range and stock filters, plus relevance, newest, price and best-selling sorts. Matching title suggestions are shown through a datalist.
-- Cart supports save-for-later using the existing CartItem.savedForLater field.
-- Customer support centre creates authenticated support tickets, records the initial message, notifies the owner in-app and lists ticket status and conversation history.
-- Customer account links to wishlist and support.
+## Implemented in this branch
 
-## Existing foundations retained
-- Product media, SKU, variants, stock, category size guides, specifications, discounts, review moderation status, wishlist, product view and search log models.
-- Guest cart, cart quantity validation, checkout PIN-code serviceability and ETA quote, COD and Razorpay hosted checkout, server-side Razorpay signature/payment verification, idempotency and stock validation.
-- Customer registration/login/session, profile, saved addresses and order history.
+### Product discovery and product details
+- Product image gallery with hover zoom, product videos, size/colour variant selection and SKU display.
+- Stock visibility, category size guide, product specifications, related products, wishlist and product sharing.
+- Verified-purchase review submission; public reviews are shown only after moderation.
+- Category, brand, size, colour, price and stock filters with relevance, newest, price and best-selling sorting.
+- Signed-in recently viewed products and search history.
 
-## Not represented as complete yet
-- Customer OTP/email verification and password-reset flows.
-- Stock-back-in-stock subscription and notification workflow.
-- Recently viewed and persistent search-history UI.
-- Full customer address-book CRUD and cart merge from guest to signed-in account.
-- Customer-initiated cancellation/return/exchange actions and invoice PDF download.
-- Support ticket reply thread from the customer UI (ticket creation and history are available).
-- Live tax/invoice policy, courier tracking and external provider activation must be validated against store configuration.
+### Cart and checkout
+- Save-for-later cart items with server-side quantity and stock checks.
+- Guest cart is merged into the signed-in customer's account cart on login, with quantity caps based on current inventory.
+- Existing checkout continues to verify PIN-code serviceability, shipping option, COD eligibility and server-calculated order totals.
+- Razorpay checkout verifies signature and independently fetches the captured payment server-side; webhook handling remains part of the existing payment foundation.
 
-No database migration was added in this storefront batch. Local uncommitted files are not part of this branch.
+### Customer account
+- Registration email OTP verification with hashed, expiring codes, attempt limits and resend throttling.
+- Password reset by email OTP; a successful reset revokes active sessions.
+- Login is blocked until email verification is complete.
+- Profile management and up to 10 saved addresses with add/edit/delete/default controls.
+- Account-linked orders, detailed order timeline, payment/refund view and delivery estimate.
+- Customer cancellation is available before shipment. Inventory is restocked only when the order flow actually reserved it; a captured payment still requires owner-reviewed refund processing.
+- Delivered orders accept return/exchange requests within the configured period, measured from confirmed shipment delivery. Requests remain owner-reviewed.
+- Authenticated printable invoice view; customers can use browser Print → Save as PDF. This branch does not generate a binary PDF file on the server.
+- Recently viewed and search history page.
+
+### Support and notifications
+- Customer support ticket creation, status/history and customer replies while tickets are open.
+- Back-in-stock subscriptions per product variant.
+- Back-in-stock email notifications and WhatsApp notifications only when the customer explicitly opts in.
+- Email/WhatsApp delivery uses the existing authenticated notification cron worker and retry queue.
+
+## Configuration and deployment
+- Deploy the new `StockAlert` migration with `npm run db:deploy` before deploying the app code.
+- Configure `RESEND_API_KEY`, `EMAIL_FROM` and `CRON_SECRET` to activate OTP and email alerts.
+- Configure Meta WhatsApp Cloud API credentials to activate opted-in WhatsApp alerts.
+- Set `CUSTOMER_RETURN_WINDOW_DAYS` (0–30; default 7) to match the published return policy.
+- Run the notification cron every five minutes.
+
+## Deliberate limitations / external operational work
+- The invoice is a print-ready HTML invoice view, not a server-generated downloadable PDF. It can be saved as PDF through the browser's print dialog.
+- Tax/GST breakdown is limited to values recorded on each order; do not treat missing GST details as zero-rated or tax advice. Configure GSTIN, HSN and tax policy before production invoices.
+- Return/exchange requests are requests for owner review; this does not automatically issue refunds or ship replacements.
+- Shiprocket automatic booking, AWB, courier selection and live tracking sync are not part of this customer-workflow batch.
+- Supplier settlement/payout formula and automation remain separate pending business-policy confirmation.
+- Production integrations require real credentials and staging tests.
+
+## Safety
+- Work is isolated to `feature/order-management-pro-2026-12-09` and PR #2.
+- Existing PR #1 and the base branch were not changed.
+- Local uncommitted files in the user's working directory were not accessed or overwritten.
