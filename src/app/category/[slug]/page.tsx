@@ -11,7 +11,18 @@ export default async function CategoryPage({ params }: PageProps) {
   const { slug } = await params;
   const category = await db.category.findFirst({ where: { slug, isActive: true }, include: { children: { where: { isActive: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] } } });
   if (!category) notFound();
-  const categoryIds = [category.id, ...category.children.map((child) => child.id)];
+  // Include every descendant so parent collections (e.g. Fashion) aggregate products
+  // from nested groups such as Men > Shirts without changing product ownership.
+  const categoryIds = [category.id];
+  let frontier = [category.id];
+  while (frontier.length > 0) {
+    const descendants = await db.category.findMany({
+      where: { parentId: { in: frontier }, isActive: true },
+      select: { id: true },
+    });
+    frontier = descendants.map((item) => item.id).filter((id) => !categoryIds.includes(id));
+    categoryIds.push(...frontier);
+  }
   const products = await db.product.findMany({ where: { categoryId: { in: categoryIds }, status: "ACTIVE", deletedAt: null }, orderBy: [{ isNewArrival: "desc" }, { isFeatured: "desc" }, { createdAt: "desc" }] });
   const productIds = products.map((product) => product.id);
   const brandIds = [...new Set(products.map((product) => product.brandId).filter((id): id is string => Boolean(id)))];
