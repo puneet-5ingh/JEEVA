@@ -21,7 +21,7 @@ type TrackingData = {
     amount: number;
     currency: string;
   } | null;
-  shipment: {
+  shipments: {
     courier: string | null;
     trackingNumber: string | null;
     trackingUrl: string | null;
@@ -29,13 +29,19 @@ type TrackingData = {
     estimatedDeliveryAt: string | null;
     shippedAt: string | null;
     deliveredAt: string | null;
+    items: {
+      title: string;
+      quantity: number;
+      size: string | null;
+      color: string | null;
+    }[];
     events: {
       status: string;
       location: string | null;
       note: string | null;
       occurredAt: string;
     }[];
-  } | null;
+  }[];
   history: {
     status: string;
     note: string | null;
@@ -227,7 +233,11 @@ export default function TrackOrderClient({ token }: { token: string }) {
                     Estimated delivery
                   </p>
                   <p className="mt-2 text-sm">
-                    {date(order.shipment?.estimatedDeliveryAt ?? order.estimatedDeliveryAt)}
+                    {date(order.shipments.reduce<string | null>((latest, shipment) => {
+                      if (!shipment.estimatedDeliveryAt) return latest;
+                      if (!latest || new Date(shipment.estimatedDeliveryAt) > new Date(latest)) return shipment.estimatedDeliveryAt;
+                      return latest;
+                    }, null) ?? order.estimatedDeliveryAt)}
                   </p>
                 </div>
               </div>
@@ -310,68 +320,57 @@ export default function TrackOrderClient({ token }: { token: string }) {
               </div>
 
               <div>
-                <h2 className="font-serif text-xl">Shipment</h2>
-                {order.shipment ? (
-                  <>
-                    <p className="mt-3 text-sm">
-                      {order.shipment.courier ?? "Courier details pending"}
-                    </p>
-                    {order.shipment.trackingNumber && (
-                      <p className="mt-1 text-xs text-onyx/60">
-                        Tracking number: {order.shipment.trackingNumber}
-                      </p>
-                    )}
-                    {trackingUrl && (
-                      <a
-                        href={trackingUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-4 inline-flex text-xs uppercase tracking-[0.16em] underline underline-offset-4 hover:text-gold"
-                      >
-                        Track with courier
-                      </a>
-                    )}
-
-                    {order.shipment.events.length > 0 && (
-                      <div className="mt-7 border-t border-onyx/10 pt-5">
-                        <h3 className="text-[10px] uppercase tracking-[0.2em] text-onyx/50">
-                          Courier updates
-                        </h3>
-                        <ol className="mt-5 space-y-5">
-                          {order.shipment.events.map((event, index) => (
-                            <li
-                              key={`${event.status}-${event.occurredAt}-${index}`}
-                              className="flex gap-3"
-                            >
-                              <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full border border-gold bg-gold" />
-                              <div className="min-w-0">
-                                <p className="text-sm font-medium">
-                                  {label(event.status)}
-                                </p>
-                                {event.location && (
-                                  <p className="mt-1 text-xs text-onyx/60">
-                                    {event.location}
-                                  </p>
-                                )}
-                                {event.note && (
-                                  <p className="mt-1 text-xs leading-5 text-onyx/60">
-                                    {event.note}
-                                  </p>
-                                )}
-                                <p className="mt-1 text-xs text-onyx/40">
-                                  {dateTime(event.occurredAt)}
-                                </p>
-                              </div>
-                            </li>
-                          ))}
-                        </ol>
-                      </div>
-                    )}
-                  </>
+                <h2 className="font-serif text-xl">Parcels & tracking</h2>
+                {order.shipments.length > 0 ? (
+                  <div className="mt-4 space-y-6">
+                    {order.shipments.map((shipment, shipmentIndex) => {
+                      const trackingUrl = safeTrackingUrl(shipment.trackingUrl);
+                      return (
+                        <article key={shipmentIndex} className="border-t border-onyx/10 pt-4 first:border-0 first:pt-0">
+                          <div className="flex items-center justify-between gap-3">
+                            <p className="text-sm font-medium">Parcel {shipmentIndex + 1}</p>
+                            <span className="text-[10px] uppercase tracking-wider text-onyx/60">{label(shipment.status)}</span>
+                          </div>
+                          <p className="mt-2 text-sm">{shipment.courier ?? "Courier details pending"}</p>
+                          {shipment.trackingNumber && (
+                            <p className="mt-1 text-xs text-onyx/60">Tracking number: {shipment.trackingNumber}</p>
+                          )}
+                          {shipment.estimatedDeliveryAt && (
+                            <p className="mt-1 text-xs text-onyx/60">Estimated delivery: {date(shipment.estimatedDeliveryAt)}</p>
+                          )}
+                          {shipment.items.length > 0 && (
+                            <ul className="mt-3 space-y-1 text-xs text-onyx/60">
+                              {shipment.items.map((item, itemIndex) => (
+                                <li key={itemIndex}>{item.title} × {item.quantity}{item.size ? ` · ${item.size}` : ""}{item.color ? ` · ${item.color}` : ""}</li>
+                              ))}
+                            </ul>
+                          )}
+                          {trackingUrl && (
+                            <a href={trackingUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex text-xs uppercase tracking-[0.16em] underline underline-offset-4 hover:text-gold">
+                              Track with courier
+                            </a>
+                          )}
+                          {shipment.events.length > 0 && (
+                            <ol className="mt-5 space-y-4 border-t border-onyx/10 pt-4">
+                              {shipment.events.map((event, index) => (
+                                <li key={`${event.status}-${event.occurredAt}-${index}`} className="flex gap-3">
+                                  <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full border border-gold bg-gold" />
+                                  <div className="min-w-0">
+                                    <p className="text-sm font-medium">{label(event.status)}</p>
+                                    {event.location && <p className="mt-1 text-xs text-onyx/60">{event.location}</p>}
+                                    {event.note && <p className="mt-1 text-xs leading-5 text-onyx/60">{event.note}</p>}
+                                    <p className="mt-1 text-xs text-onyx/40">{dateTime(event.occurredAt)}</p>
+                                  </div>
+                                </li>
+                              ))}
+                            </ol>
+                          )}
+                        </article>
+                      );
+                    })}
+                  </div>
                 ) : (
-                  <p className="mt-3 text-sm text-onyx/55">
-                    Courier and tracking details will appear after dispatch.
-                  </p>
+                  <p className="mt-3 text-sm text-onyx/55">Courier and parcel details will appear after dispatch.</p>
                 )}
               </div>
             </section>
