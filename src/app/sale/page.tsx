@@ -63,7 +63,7 @@ export default async function SalePage({
           <p className="text-[9px] uppercase tracking-[0.34em] text-gold">Specially selected · JEEVA</p>
           <h1 className="mt-4 font-display text-5xl sm:text-7xl">The Sale Edit</h1>
           <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-ivory/55">
-            Considered pieces, now at a more considered price. Every reduction is calculated from the product's actual compare-at price.
+            Considered pieces, now at a more considered price. Every reduction is calculated from the product&apos;s actual compare-at price.
           </p>
         </Container>
       </section>
