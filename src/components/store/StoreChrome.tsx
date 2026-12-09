@@ -85,16 +85,16 @@ export function StoreChrome({ children }: { children: ReactNode }) {
           </div>
         </Container>
         <nav aria-label="Main navigation" className="hidden border-t border-white/10 md:block">
-          <Container className="flex items-center justify-center gap-6 py-1">
-            {links.map((item) => <Link key={item.href} href={item.href} className={`text-[9px] uppercase tracking-[0.2em] transition hover:text-gold ${pathname === item.href ? "text-gold" : "text-ivory/75"}`}>{item.label}</Link>)}
+          <Container className="flex flex-nowrap items-center justify-start gap-5 overflow-x-auto whitespace-nowrap py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {links.map((item) => <Link key={item.href} href={item.href} className={`shrink-0 whitespace-nowrap text-[9px] uppercase tracking-[0.2em] transition hover:text-gold ${pathname === item.href ? "text-gold" : "text-ivory/75"}`}>{item.label}</Link>)}
             {categoryMenu()}
-            <div className="relative" onMouseEnter={() => setSaleOpen(true)} onMouseLeave={() => setSaleOpen(false)}>
-              <button type="button" aria-expanded={saleOpen} onClick={() => setSaleOpen((open) => !open)} className="flex items-center gap-2 py-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-gold hover:text-white">Sale <span aria-hidden="true">⌄</span></button>
+            <div className="relative shrink-0" onMouseEnter={() => setSaleOpen(true)} onMouseLeave={() => setSaleOpen(false)}>
+              <button type="button" aria-expanded={saleOpen} onClick={() => setSaleOpen((open) => !open)} className="flex items-center gap-2 whitespace-nowrap py-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-gold hover:text-white">Sale <span aria-hidden="true">⌄</span></button>
               {saleOpen && <div className="absolute left-1/2 top-full z-50 mt-2 w-56 -translate-x-1/2 border border-white/10 bg-[#111] p-2 shadow-2xl">
                 {saleLinks.map((item) => <Link key={item.href} href={item.href} onClick={() => setSaleOpen(false)} className="block px-3 py-2.5 text-xs text-ivory/80 transition hover:bg-white/5 hover:text-gold">{item.label}</Link>)}
               </div>}
             </div>
-            <form action="/search" method="get" className="ml-2 flex border-b border-white/25 focus-within:border-gold"><label htmlFor="store-search-desktop" className="sr-only">Search products</label><input id="store-search-desktop" name="q" type="search" placeholder="Search collection" className="w-36 bg-transparent px-1 py-1.5 text-xs text-ivory outline-none placeholder:text-ivory/40"/><button type="submit" aria-label="Search" className="px-2 text-gold hover:text-white"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button></form>
+            <form action="/search" method="get" className="ml-2 flex shrink-0 border-b border-white/25 focus-within:border-gold"><label htmlFor="store-search-desktop" className="sr-only">Search products</label><input id="store-search-desktop" name="q" type="search" placeholder="Search collection" className="w-36 bg-transparent px-1 py-1.5 text-xs text-ivory outline-none placeholder:text-ivory/40"/><button type="submit" aria-label="Search" className="px-2 text-gold hover:text-white"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button></form>
           </Container>
         </nav>
         {menuOpen && <div className="border-t border-white/10 bg-onyx px-5 py-5 md:hidden"><nav aria-label="Mobile navigation" className="mx-auto flex max-w-7xl flex-col">
