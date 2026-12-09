@@ -73,11 +73,16 @@ export function StoreChrome({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-ivory text-onyx">
       <a href="#store-content" className="skip-link">Skip to content</a>
-      <div className="bg-gold px-4 py-2 text-center text-[9px] font-medium uppercase tracking-[0.2em] text-onyx sm:text-[10px]">{brand.announcement}</div>
+      <div className="overflow-hidden bg-gold py-2 text-[9px] font-semibold uppercase tracking-[0.2em] text-onyx sm:text-[10px]" role="region" aria-label="Store announcements">
+        <div className="jeeva-announcement-track flex w-max items-center hover:[animation-play-state:paused]">
+          <div className="flex shrink-0 items-center" aria-hidden="true"><span className="px-8">{brand.announcement}</span><span className="px-8 text-onyx/50">✦</span><span className="px-8">{brand.announcement}</span><span className="px-8 text-onyx/50">✦</span></div>
+          <div className="flex shrink-0 items-center" aria-hidden="true"><span className="px-8">{brand.announcement}</span><span className="px-8 text-onyx/50">✦</span><span className="px-8">{brand.announcement}</span><span className="px-8 text-onyx/50">✦</span></div>
+        </div>
+      </div>
       <header className="sticky top-0 z-40 border-b border-white/10 bg-onyx text-ivory shadow-[0_8px_30px_rgba(0,0,0,.12)]">
-        <Container className="flex min-h-[72px] w-full max-w-none items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
+        <Container className="relative flex min-h-[72px] w-full max-w-none items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
           <button type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="inline-flex h-10 w-10 items-center justify-center border border-white/15 text-xl text-gold md:hidden">{menuOpen ? "×" : "☰"}</button>
-          <Logo className="mr-auto text-2xl sm:text-[28px]" />
+          <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"><Logo className="text-2xl sm:text-[28px]" /></div>
           <div className="flex min-w-[7rem] items-center justify-end gap-3">
             <Link href="/account" aria-label="My account" title="My account" className="hidden text-[9px] uppercase tracking-[0.18em] text-ivory/70 transition hover:text-gold sm:inline">Account</Link>
             <Link href="/track" aria-label="Track order" title="Track order" className="hidden text-[9px] uppercase tracking-[0.18em] text-ivory/70 transition hover:text-gold sm:inline">Track</Link>
@@ -107,6 +112,11 @@ export function StoreChrome({ children }: { children: ReactNode }) {
         </nav></div>}
       </header>
       <div id="store-content">{children}</div>
+      <style jsx>{`
+        .jeeva-announcement-track { animation: jeeva-marquee 28s linear infinite; }
+        @keyframes jeeva-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        @media (prefers-reduced-motion: reduce) { .jeeva-announcement-track { animation: none; } }
+      `}</style>
       <footer className="bg-onyx text-ivory">
         <div className="border-b border-white/10"><Container className="grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:py-16">
           <div><Logo className="text-3xl"/><p className="mt-5 max-w-sm text-sm leading-7 text-ivory/55">{brand.description}</p><p className="mt-5 text-[9px] uppercase tracking-[0.25em] text-gold">Considered style. Lasting impression.</p></div>
