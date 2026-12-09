@@ -12,6 +12,7 @@ type Variant = {
   compareAtPrice: string;
   stock: string;
   lowStockThreshold: string;
+  isActive: boolean;
 };
 
 type Product = {
@@ -122,6 +123,7 @@ const emptyVariant = (): Variant => ({
   compareAtPrice: "",
   stock: "0",
   lowStockThreshold: "5",
+  isActive: true,
 });
 
 const createEmptyForm = (): FormState => ({
@@ -201,6 +203,10 @@ export default function ProductManager() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [categoryFilter, setCategoryFilter] = useState("ALL");
+  const [supplierFilter, setSupplierFilter] = useState("ALL");
+  const [stockFilter, setStockFilter] = useState("ALL");
+  const [uploadingImages, setUploadingImages] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -256,12 +262,15 @@ export default function ProductManager() {
           variant.sku.toLowerCase().includes(term),
         );
 
-      const matchesStatus =
-        statusFilter === "ALL" || product.status === statusFilter;
-
-      return matchesSearch && matchesStatus;
+      const matchesStatus = statusFilter === "ALL" || product.status === statusFilter;
+      const matchesCategory = categoryFilter === "ALL" || product.categoryId === categoryFilter;
+      const matchesSupplier = supplierFilter === "ALL" || product.sellerId === supplierFilter;
+      const activeVariants = product.variants.filter((variant) => variant.isActive);
+      const stock = activeVariants.reduce((sum, variant) => sum + variant.stock, 0);
+      const matchesStock = stockFilter === "ALL" || (stockFilter === "OUT" ? stock === 0 : stockFilter === "LOW" ? activeVariants.some((variant) => variant.stock <= variant.lowStockThreshold) : stock > 0 && !activeVariants.some((variant) => variant.stock <= variant.lowStockThreshold));
+      return matchesSearch && matchesStatus && matchesCategory && matchesSupplier && matchesStock;
     });
-  }, [products, search, statusFilter]);
+  }, [products, search, statusFilter, categoryFilter, supplierFilter, stockFilter]);
 
   const statistics = useMemo(() => {
     const active = products.filter((product) => product.status === "ACTIVE");
@@ -350,6 +359,7 @@ export default function ProductManager() {
           : "",
         stock: String(variant.stock),
         lowStockThreshold: String(variant.lowStockThreshold),
+        isActive: variant.isActive,
       })),
     });
 
@@ -494,6 +504,7 @@ export default function ProductManager() {
 
       const variants = form.variants.map((variant) => ({
         ...variant,
+        isActive: variant.isActive,
         sku: variant.sku.trim(),
         size: variant.size.trim(),
         colorName: variant.colorName.trim(),
@@ -938,30 +949,49 @@ export default function ProductManager() {
                 />
               </label>
 
+              <label className={`${labelClass} mt-4 block`}>
+                Upload JPG/PNG from computer (max 10 MB each)
+                <input type="file" accept="image/jpeg,image/png" multiple disabled={uploadingImages || saving} className={inputClass} onChange={async (event) => {
+                  const files = Array.from(event.target.files || []); event.target.value = "";
+                  if (!files.length) return;
+                  const existing = form.imageUrls.split(/\r?\n/).map((v) => v.trim()).filter(Boolean);
+                  if (existing.length + files.length > 20) { setError("Maximum 20 images allowed."); return; }
+                  setUploadingImages(true); setError("");
+                  try {
+                    const urls: string[] = [];
+                    for (const file of files) {
+                      if (!["image/jpeg", "image/png"].includes(file.type) || file.size > 10 * 1024 * 1024) throw new Error(file.name + ": JPG/PNG up to 10 MB only.");
+                      const data = new FormData(); data.append("file", file);
+                      const response = await fetch("/api/admin/media/upload", { method: "POST", body: data });
+                      const result = await response.json();
+                      if (!response.ok || !result.url) throw new Error(result.error || "Image upload failed.");
+                      urls.push(result.url);
+                    }
+                    update("imageUrls", [...existing, ...urls].join("\n")); setNotice(urls.length + " image(s) uploaded.");
+                  } catch (err) { setError(getErrorMessage(err, "Image upload failed.")); }
+                  finally { setUploadingImages(false); }
+                }} />
+              </label>
+              {uploadingImages && <p className="mt-2 text-xs text-[#D9BD8D]">Uploading images securely…</p>}
               <p className="mt-2 text-xs leading-5 text-[#8F887E]">
                 Add publicly accessible image URLs. Direct computer-file upload
                 needs a separate storage integration and is not enabled by this form.
               </p>
 
               {form.imageUrls.trim() && (
-                <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
-                  {form.imageUrls
-                    .split(/\r?\n/)
-                    .map((url) => url.trim())
-                    .filter((url) => validWebUrl(url))
-                    .slice(0, 8)
-                    .map((url, index) => (
-                      <div
-                        key={`${url}-${index}`}
-                        className="overflow-hidden border border-[#B99A68]/20 bg-[#090909]"
-                      >
-                        <img
-                          src={url}
-                          alt={`Product preview ${index + 1}`}
-                          className="h-28 w-full object-cover"
-                        />
+                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {form.imageUrls.split(/\r?\n/).map((url) => url.trim()).filter((url) => validWebUrl(url)).map((url, index, list) => (
+                    <div key={url + index} className="overflow-hidden border border-[#B99A68]/20 bg-[#090909]">
+                      <img src={url} alt={`Product preview ${index + 1}`} className="h-32 w-full object-cover" />
+                      <div className="flex items-center justify-between p-2 text-xs">
+                        <span>Image {index + 1}</span><span className="flex gap-2">
+                          <button type="button" disabled={index === 0} onClick={() => { const next = [...list]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; update("imageUrls", next.join("\n")); }}>↑</button>
+                          <button type="button" disabled={index === list.length - 1} onClick={() => { const next = [...list]; [next[index + 1], next[index]] = [next[index], next[index + 1]]; update("imageUrls", next.join("\n")); }}>↓</button>
+                          <button type="button" className="text-red-300" onClick={() => update("imageUrls", list.filter((_, i) => i !== index).join("\n"))}>Remove</button>
+                        </span>
                       </div>
-                    ))}
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
@@ -999,6 +1029,7 @@ export default function ProductManager() {
                         {variant.id ? " · Existing" : " · New"}
                       </span>
 
+                      <label className="flex items-center gap-2 text-xs text-[#D9BD8D]"><input type="checkbox" checked={variant.isActive} onChange={(event) => setForm((previous) => ({ ...previous, variants: previous.variants.map((item, i) => i === index ? { ...item, isActive: event.target.checked } : item) }))} /> Variant active</label>
                       {form.variants.length > 1 && (
                         <button
                           type="button"
@@ -1197,6 +1228,11 @@ export default function ProductManager() {
             placeholder="Search title, slug or SKU..."
           />
 
+          <div className="grid grid-cols-2 gap-2">
+            <select className={inputClass} value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}><option value="ALL">All categories</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select>
+            <select className={inputClass} value={supplierFilter} onChange={(event) => setSupplierFilter(event.target.value)}><option value="ALL">All suppliers</option>{sellers.map((seller) => <option key={seller.id} value={seller.id}>{seller.businessName || seller.name}</option>)}</select>
+          </div>
+          <select className={inputClass} value={stockFilter} onChange={(event) => setStockFilter(event.target.value)}><option value="ALL">All stock levels</option><option value="IN">In stock</option><option value="LOW">Low stock</option><option value="OUT">Out of stock</option></select>
           <select
             className={inputClass}
             value={statusFilter}
