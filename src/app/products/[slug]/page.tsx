@@ -1,7 +1,8 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { ProductPurchase } from "@/components/shop/ProductPurchase";
+import { ProductCustomerActions } from "@/components/shop/ProductCustomerActions";
 
 type ProductPageProps = {
   params: Promise<{ slug: string }>;
@@ -28,7 +29,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   if (!product) notFound();
 
-  const [media, variants, brand, category] = await Promise.all([
+  const [media, variants, brand, category, related] = await Promise.all([
     db.productMedia.findMany({
       where: { productId: product.id },
       orderBy: { sortOrder: "asc" },
@@ -112,7 +113,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 {images.map((image, index) => (
                   <div
                     key={image.id}
-                    className={`overflow-hidden bg-[#f0eee9] ${
+                    className={`group overflow-hidden bg-[#f0eee9] ${
                       index === 0
                         ? "col-span-2"
                         : "col-span-1"
@@ -121,7 +122,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                     <img
                       src={image.url}
                       alt={image.alt || product.title}
-                      className={`w-full object-cover ${
+                      className={`w-full object-cover transition duration-500 group-hover:scale-110 ${
                         index === 0
                           ? "aspect-[4/5] max-h-[760px]"
                           : "aspect-[4/5]"
@@ -206,7 +207,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               </p>
             )}
 
-            <div className="my-7 h-px bg-neutral-200" />
+            <p className="mt-3 text-xs text-neutral-500">Product code: {variants[0]?.sku || "Available on selection"}</p>\n\n            <div className="my-7 h-px bg-neutral-200" />
 
             {product.description && (
               <div className="mb-8">
@@ -242,7 +243,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               </div>
             )}
 
-            <div className="my-8 h-px bg-neutral-200" />
+            <ProductCustomerActions productId={product.id} title={product.title} slug={product.slug} />\n\n            {category?.sizeGuide && <details className="mt-6 border-y border-neutral-200 py-4"><summary className="cursor-pointer text-xs font-semibold uppercase tracking-[.18em]">Size guide · {category.sizeGuide.unit}</summary><div className="mt-4 overflow-x-auto"><p className="mb-3 text-sm">{category.sizeGuide.title}</p><pre className="whitespace-pre-wrap text-xs text-neutral-600">{JSON.stringify(category.sizeGuide.table, null, 2)}</pre></div></details>}\n\n            {product.specs && Object.keys(product.specs as Record<string, unknown>).length > 0 && <section className="mt-7"><h2 className="text-xs font-semibold uppercase tracking-[.2em]">Product specifications</h2><dl className="mt-3 divide-y divide-neutral-200 border-y border-neutral-200">{Object.entries(product.specs as Record<string, unknown>).map(([key, value]) => <div key={key} className="flex justify-between gap-4 py-3 text-xs"><dt className="capitalize text-neutral-500">{key.replace(/([A-Z])/g, " $1")}</dt><dd className="text-right">{String(value)}</dd></div>)}</dl></section>}\n\n            <div className="my-8 h-px bg-neutral-200" />
 
             <div className="grid grid-cols-2 gap-4 text-xs text-neutral-600">
               <div className="border border-neutral-200 bg-white p-4">
