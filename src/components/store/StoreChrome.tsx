@@ -9,6 +9,7 @@ import { Logo } from "@/components/ui/Logo";
 
 type NavCategory = { id: string; name: string; slug: string; children: { id: string; name: string; slug: string }[] };
 const links = [
+  { href: "/", label: "Home" },
   { href: "/categories", label: "Shop all" },
   { href: "/collections/new-arrivals", label: "New arrivals" },
   { href: "/collections/best-sellers", label: "Best sellers" },
