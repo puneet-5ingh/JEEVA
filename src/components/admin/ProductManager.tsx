@@ -1246,6 +1246,7 @@ export default function ProductManager() {
 
             <div className="border-t border-[#B99A68]/20 pt-5">
               <h3 className="mb-4 font-display text-xl">SEO details</h3>
+              <p className="mb-4 text-xs leading-5 text-[#8F887E]">A unique page title and useful search description help search engines understand this product and can improve how the listing appears in search results. If left blank, the storefront can fall back to the product title and description.</p>
 
               <label className={labelClass}>
                 Meta title
