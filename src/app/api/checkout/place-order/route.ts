@@ -199,7 +199,7 @@ export async function POST(request: NextRequest) {
           sellerCostPrice: product.sellerCostPrice,
           commissionType: product.commissionType,
           commissionValue: product.commissionValue,
-          pickupAddress: product.pickupAddress ? { label: product.pickupAddress.label, contactName: product.pickupAddress.contactName, phone: product.pickupAddress.phone, line1: product.pickupAddress.line1, line2: product.pickupAddress.line2, landmark: product.pickupAddress.landmark, city: product.pickupAddress.city, state: product.pickupAddress.state, pincode: product.pickupAddress.pincode, country: product.pickupAddress.country, gstin: product.pickupAddress.gstin } : null,
+          pickupAddress: product.pickupAddress ? { id: product.pickupAddress.id, label: product.pickupAddress.label, contactName: product.pickupAddress.contactName, phone: product.pickupAddress.phone, line1: product.pickupAddress.line1, line2: product.pickupAddress.line2, landmark: product.pickupAddress.landmark, city: product.pickupAddress.city, state: product.pickupAddress.state, pincode: product.pickupAddress.pincode, country: product.pickupAddress.country, gstin: product.pickupAddress.gstin } : null,
           title: product.title,
           size: variant.size,
           colorName: variant.colorName,
@@ -366,13 +366,73 @@ export async function POST(request: NextRequest) {
         })),
       });
 
-      // Create an initial shipment without a pickup address.
-      // The admin can assign the appropriate pickup address later.
-      await tx.shipment.create({
-        data: {
-          orderId: order.id,
+      // Split one customer order into internal parcels by supplier + pickup address.
+      // Supplier and pickup details remain server-side and are never returned by customer APIs.
+      const persistedItems = await tx.orderItem.findMany({
+        where: { orderId: order.id },
+        select: {
+          id: true,
+          sellerId: true,
+          pickupAddressSnapshot: true,
         },
       });
+
+      const parcelGroups = new Map<string, {
+        sellerId: string | null;
+        pickupAddressId: string | null;
+        pickupAddressSnapshot: object | null;
+        orderItemIds: string[];
+      }>();
+
+      for (const persistedItem of persistedItems) {
+        const snapshot =
+          persistedItem.pickupAddressSnapshot &&
+          typeof persistedItem.pickupAddressSnapshot === "object" &&
+          !Array.isArray(persistedItem.pickupAddressSnapshot)
+            ? persistedItem.pickupAddressSnapshot as Record<string, unknown>
+            : null;
+        const pickupAddressId =
+          snapshot && typeof snapshot.id === "string" ? snapshot.id : null;
+        const groupKey = [
+          persistedItem.sellerId ?? "unassigned-supplier",
+          pickupAddressId ?? "unassigned-pickup",
+        ].join(":");
+        const existing = parcelGroups.get(groupKey);
+
+        if (existing) {
+          existing.orderItemIds.push(persistedItem.id);
+        } else {
+          parcelGroups.set(groupKey, {
+            sellerId: persistedItem.sellerId,
+            pickupAddressId,
+            pickupAddressSnapshot: snapshot,
+            orderItemIds: [persistedItem.id],
+          });
+        }
+      }
+
+      for (const parcel of parcelGroups.values()) {
+        await tx.shipment.create({
+          data: {
+            orderId: order.id,
+            sellerId: parcel.sellerId,
+            pickupAddressId: parcel.pickupAddressId,
+            pickupAddressSnapshot: parcel.pickupAddressSnapshot ?? undefined,
+            items: {
+              create: parcel.orderItemIds.map((orderItemId) => ({
+                orderItemId,
+                quantity:
+                  persistedItems.find((item) => item.id === orderItemId)
+                    ? (await tx.orderItem.findUniqueOrThrow({
+                        where: { id: orderItemId },
+                        select: { quantity: true },
+                      })).quantity
+                    : 0,
+              })),
+            },
+          },
+        });
+      }
 
       await tx.notification.create({
         data: {
