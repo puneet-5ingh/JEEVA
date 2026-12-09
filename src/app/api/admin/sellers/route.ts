@@ -14,6 +14,7 @@ const sellerSchema = z.object({
   gstin: z.string().trim().max(20).optional().nullable(),
   commissionType: z.enum(["PERCENTAGE", "FIXED"]).default("PERCENTAGE"),
   commissionValue: z.coerce.number().min(0).max(100000).default(0),
+  settlementMode: z.enum(["FULL_ACTUAL_COST", "DEDUCT_SHIPPING_AND_COMMISSION"]).optional().nullable(),
   notes: z.string().trim().max(2000).optional().nullable(),
 });
 
@@ -76,6 +77,7 @@ export async function POST(request: NextRequest) {
         gstin: data.gstin || null,
         commissionType: data.commissionType,
         commissionValue: data.commissionValue,
+        settlementMode: data.settlementMode ?? null,
         notes: data.notes || null,
         status: "ACTIVE",
       },
