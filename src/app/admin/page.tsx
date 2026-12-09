@@ -82,7 +82,7 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
 
   const [
     periodOrders, allOrders, orderStatuses, captured, codCollected, pendingPayments, paymentStatuses,
-    paymentMethods, customers, activeProducts, totalProducts, categories, sellers, variants,
+    paymentMethods, customers, activeProducts, totalProducts, categories, sellers, unconfiguredSuppliers, actionablePayouts, codAwaitingCollection, variants,
     pendingRefunds, returnRequests, failedShipments, shipmentExceptions, pendingReviews,
     openTickets, failedNotifications, recentOrders, topItems, recentActivity, bestCustomers,
     allTimeSales, todaySales, monthSales, dailyPayments,
@@ -103,6 +103,9 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
     db.product.count({ where: { deletedAt: null } }),
     db.category.count({ where: { isActive: true } }),
     db.seller.count({ where: { status: "ACTIVE" } }),
+    db.seller.count({ where: { status: "ACTIVE", settlementMode: null } }),
+    db.sellerPayout.aggregate({ where: { status: { in: ["DRAFT", "APPROVED", "PROCESSING"] } }, _sum: { amount: true }, _count: { _all: true } }),
+    db.payment.aggregate({ where: { status: "COD_PENDING", ...(from || to ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {}) }, _sum: { amount: true }, _count: { _all: true } }),
     db.productVariant.findMany({ where: { isActive: true, product: { status: "ACTIVE", deletedAt: null } }, select: { id: true, stock: true, lowStockThreshold: true, product: { select: { title: true, slug: true } } }, take: 10000 }),
     db.refund.aggregate({ where: { status: "PENDING" }, _sum: { amount: true }, _count: { _all: true } }),
     db.returnRequest.count({ where: { status: "REQUESTED" } }),
@@ -157,6 +160,8 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
     { title: "Low-stock variants", value: lowVariants.length, href: "/admin/products", detail: "At or below configured threshold" },
     { title: "Out-of-stock variants", value: outVariants.length, href: "/admin/products", detail: "Active product variants with no stock" },
     { title: "Pending refunds", value: pendingRefunds._count._all, href: "/admin/orders", detail: money(pendingRefunds._sum.amount) + " awaiting processing" },
+    { title: "Supplier settlement setup", value: unconfiguredSuppliers, href: "/admin/sellers", detail: "Active suppliers need an owner-selected settlement policy" },
+    { title: "Payouts awaiting action", value: actionablePayouts._count._all, href: "/admin/finance", detail: money(actionablePayouts._sum.amount) + " in draft / approval / processing — not marked paid" },
     { title: "Return requests", value: returnRequests, href: "/admin/orders", detail: "Awaiting owner review" },
     { title: "Shipment failures", value: failedShipments, href: "/admin/orders", detail: "Carrier/fulfilment exceptions" },
     { title: "Shipment setup gaps", value: shipmentExceptions, href: "/admin/orders", detail: "Created/picked-up shipment without AWB" },
@@ -197,7 +202,10 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
         <Stat title="Out of stock" value={count(outVariants.length)} hint="Active variants with zero stock" href="/admin/products"/>
         <Stat title="Pending payments" value={money(pendingPayments._sum.amount)} hint={`${count(pendingPayments._count._all)} payment attempts / COD pending`} href={orderHref}/>
         <Stat title="Refunds pending" value={money(pendingRefunds._sum.amount)} hint={`${count(pendingRefunds._count._all)} refunds awaiting processing`} href={orderHref}/>
+        <Stat title="COD awaiting collection" value={money(codAwaitingCollection._sum.amount)} hint={`${count(codAwaitingCollection._count._all)} COD payments not yet marked collected`} href={orderHref}/>
         <Stat title="Suppliers" value={count(sellers)} hint="Active internal suppliers" href="/admin/sellers"/>
+        <Stat title="Settlement setup gaps" value={count(unconfiguredSuppliers)} hint="Owner must choose a policy per supplier" href="/admin/sellers"/>
+        <Stat title="Payouts awaiting action" value={count(actionablePayouts._count._all)} hint={`${money(actionablePayouts._sum.amount)} across draft / approval / processing`} href="/admin/finance"/>
         <Stat title="Stock units" value={count(stockTotal)} hint="Units across active variants" href="/admin/products"/>
         <Stat title="Net profit" value="Not verified" hint="Requires complete cost, shipping, commission and refund ledger" href="/admin/finance"/>
         <Stat title="Supplier payable" value="Ledger required" hint="Must reconcile supplier policy and posted ledger entries" href="/admin/finance"/>
