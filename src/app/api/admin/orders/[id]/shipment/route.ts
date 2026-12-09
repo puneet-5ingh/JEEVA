@@ -153,7 +153,7 @@ export async function POST(
           action: "SHIPMENT_DISPATCHED",
           entity: "Shipment",
           entityId: shipment.id,
-          before: { orderStatus: "PACKING" },
+          before: { orderStatus: order.status },
           after: {
             orderStatus: "SHIPPED",
             courier: input.courier,
