@@ -39,7 +39,7 @@ type Product = {
   metaDescription: string | null;
   category: { id: string; name: string };
   brand: { id: string; name: string } | null;
-  media: { url: string; alt: string }[];
+  media: { type: "IMAGE" | "VIDEO"; url: string; alt: string; sortOrder?: number }[];
   sellerId: string | null;
   pickupAddressId: string | null;
   sellerCostPrice: string | number | null;
@@ -106,6 +106,7 @@ type FormState = {
   metaTitle: string;
   metaDescription: string;
   imageUrls: string;
+  videoUrls: string;
   sellerId: string;
   pickupAddressId: string;
   sellerCostPrice: string;
@@ -148,6 +149,7 @@ const createEmptyForm = (): FormState => ({
   metaTitle: "",
   metaDescription: "",
   imageUrls: "",
+  videoUrls: "",
   sellerId: "",
   pickupAddressId: "",
   sellerCostPrice: "",
@@ -207,6 +209,7 @@ export default function ProductManager() {
   const [supplierFilter, setSupplierFilter] = useState("ALL");
   const [stockFilter, setStockFilter] = useState("ALL");
   const [uploadingImages, setUploadingImages] = useState(false);
+  const [uploadingVideos, setUploadingVideos] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -341,7 +344,8 @@ export default function ProductManager() {
       badge: product.badge || "",
       metaTitle: product.metaTitle || "",
       metaDescription: product.metaDescription || "",
-      imageUrls: product.media.map((item) => item.url).join("\n"),
+      imageUrls: product.media.filter((item) => item.type === "IMAGE").map((item) => item.url).join("\n"),
+      videoUrls: product.media.filter((item) => item.type === "VIDEO").map((item) => item.url).join("\n"),
       sellerId: product.sellerId || "",
       pickupAddressId: product.pickupAddressId || "",
       sellerCostPrice: product.sellerCostPrice == null ? "" : String(product.sellerCostPrice),
@@ -463,16 +467,11 @@ export default function ProductManager() {
       }
     }
 
-    const imageUrls = form.imageUrls
-      .split(/\r?\n/)
-      .map((url) => url.trim())
-      .filter(Boolean);
-
-    const invalidImage = imageUrls.find((url) => !validWebUrl(url));
-
-    if (invalidImage) {
-      return "Every product image must use a valid HTTP or HTTPS URL.";
-    }
+    const imageUrls = form.imageUrls.split(/\r?\n/).map((url) => url.trim()).filter(Boolean);
+    const videoUrls = form.videoUrls.split(/\r?\n/).map((url) => url.trim()).filter(Boolean);
+    if (imageUrls.length > 20) return "Maximum 20 product images are allowed.";
+    if (videoUrls.length > 5) return "Maximum 5 product videos are allowed.";
+    if ([...imageUrls, ...videoUrls].some((url) => !validWebUrl(url))) return "Every media URL must use HTTP or HTTPS.";
 
     return "";
   }
@@ -493,14 +492,9 @@ export default function ProductManager() {
     setNotice("");
 
     try {
-      const media = form.imageUrls
-        .split(/\r?\n/)
-        .map((url, index) => ({
-          url: url.trim(),
-          alt: form.title.trim(),
-          sortOrder: index,
-        }))
-        .filter((item) => item.url);
+      const imageMedia = form.imageUrls.split(/\r?\n/).map((url) => url.trim()).filter(Boolean).map((url, index) => ({ type: "IMAGE" as const, url, alt: form.title.trim(), sortOrder: index }));
+      const videoMedia = form.videoUrls.split(/\r?\n/).map((url) => url.trim()).filter(Boolean).map((url, index) => ({ type: "VIDEO" as const, url, alt: form.title.trim() + " product video", sortOrder: imageMedia.length + index }));
+      const media = [...imageMedia, ...videoMedia];
 
       const variants = form.variants.map((variant) => ({
         ...variant,
@@ -527,7 +521,7 @@ export default function ProductManager() {
           .map((tag) => tag.trim())
           .filter(Boolean),
         media,
-        images: media.map((item) => item.url),
+        images: imageMedia.map((item) => item.url),
         variants,
         sellerId: form.sellerId,
         pickupAddressId: form.pickupAddressId,
@@ -983,7 +977,7 @@ export default function ProductManager() {
 
               <label className={`${labelClass} mt-4 block`}>
                 Upload JPG/PNG from computer (max 10 MB each)
-                <input type="file" accept="image/jpeg,image/png" multiple disabled={uploadingImages || saving} className={inputClass} onChange={async (event) => {
+                <input type="file" accept="image/jpeg,image/png" multiple disabled={uploadingImages || uploadingVideos || saving} className={inputClass} onChange={async (event) => {
                   const files = Array.from(event.target.files || []); event.target.value = "";
                   if (!files.length) return;
                   const existing = form.imageUrls.split(/\r?\n/).map((v) => v.trim()).filter(Boolean);
@@ -992,8 +986,8 @@ export default function ProductManager() {
                   try {
                     const urls: string[] = [];
                     for (const file of files) {
-                      if (!["image/jpeg", "image/png"].includes(file.type) || file.size > 10 * 1024 * 1024) throw new Error(file.name + ": JPG/PNG up to 10 MB only.");
-                      const data = new FormData(); data.append("file", file);
+                      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) throw new Error(file.name + ": JPG/PNG/WebP up to 10 MB only.");
+                      const data = new FormData(); data.append("file", file); data.append("mediaType", "IMAGE");
                       const response = await fetch("/api/admin/media/upload", { method: "POST", body: data });
                       const result = await response.json();
                       if (!response.ok || !result.url) throw new Error(result.error || "Image upload failed.");
@@ -1005,11 +999,38 @@ export default function ProductManager() {
                 }} />
               </label>
               {uploadingImages && <p className="mt-2 text-xs text-[#D9BD8D]">Uploading images securely…</p>}
-              <p className="mt-2 text-xs leading-5 text-[#8F887E]">
-                Add publicly accessible image URLs. Direct computer-file upload
-                needs a separate storage integration and is not enabled by this form.
-              </p>
+              <p className="mt-2 text-xs leading-5 text-[#8F887E]">Upload product photos directly. Use a clean front image first, then back, side, fabric and detail shots.</p>
+              <label className={`${labelClass} mt-5 block`}>
+                Product video URLs — one HTTP or HTTPS URL per line
+                <textarea rows={2} className={inputClass} value={form.videoUrls} onChange={(event) => update("videoUrls", event.target.value)} placeholder="https://.../product-demo.mp4" />
+              </label>
+              <label className={`${labelClass} mt-3 block`}>
+                Upload MP4 / WebM / MOV videos (max 100 MB each, up to 5)
+                <input type="file" accept="video/mp4,video/webm,video/quicktime" multiple disabled={uploadingVideos || uploadingImages || saving} className={inputClass} onChange={async (event) => {
+                  const files = Array.from(event.target.files || []); event.target.value = "";
+                  if (!files.length) return;
+                  const existing = form.videoUrls.split(/\r?\n/).map((v) => v.trim()).filter(Boolean);
+                  if (existing.length + files.length > 5) { setError("Maximum 5 product videos allowed."); return; }
+                  setUploadingVideos(true); setError("");
+                  try {
+                    const urls: string[] = [];
+                    for (const file of files) {
+                      if (!["video/mp4", "video/webm", "video/quicktime"].includes(file.type) || file.size > 100 * 1024 * 1024) throw new Error(file.name + ": MP4/WebM/MOV up to 100 MB only.");
+                      const data = new FormData(); data.append("file", file); data.append("mediaType", "VIDEO");
+                      const response = await fetch("/api/admin/media/upload", { method: "POST", body: data });
+                      const result = await response.json();
+                      if (!response.ok || !result.url) throw new Error(result.error || "Video upload failed.");
+                      urls.push(result.url);
+                    }
+                    update("videoUrls", [...existing, ...urls].join("\n")); setNotice(urls.length + " video(s) uploaded.");
+                  } catch (err) { setError(getErrorMessage(err, "Video upload failed.")); }
+                  finally { setUploadingVideos(false); }
+                }} />
+              </label>
+              {uploadingVideos && <p className="mt-2 text-xs text-[#D9BD8D]">Uploading product video securely…</p>}
+              <p className="mt-2 text-xs leading-5 text-[#8F887E]">Videos help customers understand fit, fabric movement, texture, product scale and real-life appearance. Keep clips short, vertical-friendly and focused on the product.</p>
 
+              {form.videoUrls.trim() && <div className="mt-3 grid gap-3 sm:grid-cols-2">{form.videoUrls.split(/\r?\n/).map((url) => url.trim()).filter((url) => validWebUrl(url)).map((url, index, list) => <div key={url} className="border border-[#B99A68]/20 bg-[#090909] p-2"><video src={url} controls preload="metadata" className="aspect-video w-full bg-black" /><div className="flex justify-between p-2 text-xs"><span>Video {index + 1}</span><button type="button" className="text-red-300" onClick={() => update("videoUrls", list.filter((item) => item !== url).join("\n"))}>Remove</button></div></div>)}</div>}
               {form.imageUrls.trim() && (
                 <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {form.imageUrls.split(/\r?\n/).map((url) => url.trim()).filter((url) => validWebUrl(url)).map((url, index, list) => (
@@ -1220,11 +1241,13 @@ export default function ProductManager() {
             </div>
 
             <button
-              disabled={saving || loading}
+              disabled={saving || loading || uploadingImages || uploadingVideos}
               type="submit"
               className="w-full bg-[#B99A68] px-6 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#090909] transition hover:bg-[#D9BD8D] disabled:opacity-50"
             >
-              {saving
+              {uploadingImages || uploadingVideos
+                ? "Finish media uploads first..."
+                : saving
                 ? "Saving product..."
                 : editingId
                   ? "Update product"
