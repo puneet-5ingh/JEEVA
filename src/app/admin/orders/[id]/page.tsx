@@ -60,17 +60,6 @@ export default async function AdminOrderDetailPage({
 
   const sellerLedger = await db.sellerLedgerEntry.findMany({ where: { orderId: order.id }, include: { seller: { select: { name: true, businessName: true } } }, orderBy: { createdAt: "asc" } });
 
-  const hasActiveShipment = order.shipments.some(
-    (shipment) =>
-      shipment.status !== "FAILED" &&
-      shipment.status !== "RETURNED_TO_SENDER",
-  );
-
-  const canDispatch =
-    !order.isDemo &&
-    order.status === "PACKING" &&
-    !hasActiveShipment;
-
   const address = order.shippingAddress;
   const fullAddress = [
     addressValue(address, "fullName"),
@@ -215,6 +204,7 @@ export default async function AdminOrderDetailPage({
                   )}
                   <ShipmentProgressForm
                     orderId={order.id}
+                    shipmentId={shipment.id}
                     shipmentStatus={shipment.status}
                     events={shipment.events.map((event) => ({
                       status: event.status,
@@ -224,11 +214,13 @@ export default async function AdminOrderDetailPage({
                     }))}
                     disabled={order.isDemo}
                   />
+                  {shipment.status === "CREATED" &&
+                    (order.status === "PACKING" || order.status === "SHIPPED") &&
+                    !order.isDemo && (
+                      <ShipmentDispatchForm orderId={order.id} shipmentId={shipment.id} />
+                    )}
                 </div>
               ))}
-              {canDispatch && (
-                <ShipmentDispatchForm orderId={order.id} />
-              )}
             </section>
           </div>
 
