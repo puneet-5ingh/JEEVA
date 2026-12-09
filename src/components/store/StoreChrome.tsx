@@ -73,10 +73,19 @@ export function StoreChrome({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-ivory text-onyx">
       <a href="#store-content" className="skip-link">Skip to content</a>
-      <div className="overflow-hidden bg-gold py-2 text-[9px] font-semibold uppercase tracking-[0.2em] text-onyx sm:text-[10px]" role="region" aria-label="Store announcements">
-        <div className="jeeva-announcement-track flex w-max items-center hover:[animation-play-state:paused]">
-          <div className="flex shrink-0 items-center" aria-hidden="true"><span className="px-8">{brand.announcement}</span><span className="px-8 text-onyx/50">✦</span><span className="px-8">{brand.announcement}</span><span className="px-8 text-onyx/50">✦</span></div>
-          <div className="flex shrink-0 items-center" aria-hidden="true"><span className="px-8">{brand.announcement}</span><span className="px-8 text-onyx/50">✦</span><span className="px-8">{brand.announcement}</span><span className="px-8 text-onyx/50">✦</span></div>
+      <div className="jeeva-announcement relative isolate overflow-hidden bg-gold text-onyx" role="region" aria-label="Store announcements">
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-gold to-transparent sm:w-16" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-gold to-transparent sm:w-16" />
+        <div className="flex min-h-9 items-center">
+          <span className="relative z-20 hidden shrink-0 border-r border-onyx/15 px-4 py-2 text-[8px] font-bold uppercase tracking-[0.22em] sm:block sm:px-6">JEEVA <span className="ml-1 opacity-50">|</span> NEWS</span>
+          <div className="min-w-0 flex-1 overflow-hidden py-2">
+            <div className="jeeva-announcement-track flex w-max items-center hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]">
+              {[0, 1].map((copy) => <div key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1}>
+                {[brand.announcement, "Discover the latest arrivals at JEEVA", "Thoughtfully curated. Made to be yours."].map((message, index) => <span key={index} className="flex items-center whitespace-nowrap px-7 text-[8px] font-semibold uppercase tracking-[0.18em] sm:px-10 sm:text-[9px]">{message}<span className="ml-7 text-onyx/45 sm:ml-10" aria-hidden="true">✦</span></span>)}
+              </div>)}
+            </div>
+          </div>
+          <span className="relative z-20 hidden shrink-0 border-l border-onyx/15 px-4 py-2 text-[8px] font-bold uppercase tracking-[0.18em] sm:block sm:px-6">Est. JEEVA</span>
         </div>
       </div>
       <header className="sticky top-0 z-40 border-b border-white/10 bg-onyx text-ivory shadow-[0_8px_30px_rgba(0,0,0,.12)]">
@@ -122,9 +131,9 @@ export function StoreChrome({ children }: { children: ReactNode }) {
       </header>
       <div id="store-content">{children}</div>
       <style jsx>{`
-        .jeeva-announcement-track { animation: jeeva-marquee 28s linear infinite; }
+        .jeeva-announcement-track { animation: jeeva-marquee 36s linear infinite; will-change: transform; }
         @keyframes jeeva-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-        @media (prefers-reduced-motion: reduce) { .jeeva-announcement-track { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { .jeeva-announcement-track { animation: none; transform: none; } }
       `}</style>
       <footer className="bg-onyx text-ivory">
         <div className="border-b border-white/10"><Container className="grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:py-16">
