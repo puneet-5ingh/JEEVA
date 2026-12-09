@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - feature/jeeva-ci-and-fulfilment-hardening-2026-12-09
+      - feature/jeeva-production-readiness-centre
       - release/jeeva-final-2026-12-09
   pull_request:
     branches:
@@ -12,6 +13,7 @@ on:
       - feature/jeeva-product-creation-studio
       - feature/jeeva-store-navigation-sale-dropdown
       - feature/jeeva-advanced-catalogue-centre
+      - feature/jeeva-advanced-operations-centre
       - release/jeeva-final-2026-12-09
       - main
   workflow_dispatch:
