@@ -1,4 +1,5 @@
 ﻿import { cookies } from "next/headers";
+import { queueOwnerOrderAlert } from "@/lib/order-notifications";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -300,6 +301,8 @@ export async function POST(request: NextRequest) {
             dedupeKey: `razorpay-paid-${currentPayment.id}`,
           },
         });
+
+        await queueOwnerOrderAlert(tx, { type: "RAZORPAY_ORDER_PAID", title: "New JEEVA prepaid order", body: "Payment received for order " + currentPayment.order.orderNumber + ". Total: INR " + Number(currentPayment.order.grandTotal).toFixed(2) + ".", dedupeKey: "owner-razorpay-paid-" + currentPayment.id, data: { orderId: currentPayment.orderId, orderNumber: currentPayment.order.orderNumber, paymentId: currentPayment.id, providerPaymentId: razorpayPaymentId } });
 
         // Remove only the purchased variants from this guest cart.
         // Other items added after checkout started remain untouched.

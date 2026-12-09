@@ -1,4 +1,5 @@
 ﻿import { randomUUID } from "crypto";
+import { queueOwnerOrderAlert } from "@/lib/order-notifications";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -390,6 +391,8 @@ export async function POST(request: NextRequest) {
           dedupeKey: `new-cod-order-${order.orderNumber}`,
         },
       });
+
+      await queueOwnerOrderAlert(tx, { type: "COD_ORDER", title: "New JEEVA COD order", body: "New COD order " + order.orderNumber + " received. Total: INR " + fromPaise(grandTotalPaise).toFixed(2) + ".", dedupeKey: "owner-new-cod-" + order.orderNumber, data: { orderId: order.id, orderNumber: order.orderNumber, total: fromPaise(grandTotalPaise), paymentMethod: "COD" } });
 
       // Clear only active cart items after the order and stock updates succeed.
       await tx.cartItem.deleteMany({
