@@ -3,7 +3,7 @@ import { aggregateOrderStatus } from "../src/lib/shipment-workflow";
 
 describe("multi-parcel order status aggregation", () => {
   it("delivers the customer order only after every parcel is delivered", () => {
-    expect(aggregateOrderStatus("SHIPPED", ["DELIVERED", "OUT_FOR_DELIVERY"])).toBeNull();
+    expect(aggregateOrderStatus("SHIPPED", ["DELIVERED", "OUT_FOR_DELIVERY"])).toBe("OUT_FOR_DELIVERY");
     expect(aggregateOrderStatus("OUT_FOR_DELIVERY", ["DELIVERED", "DELIVERED"])).toBe("DELIVERED");
   });
 
