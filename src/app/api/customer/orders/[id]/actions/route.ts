@@ -1,0 +1,43 @@
+import { NextRequest,NextResponse } from "next/server";
+import { z } from "zod";
+import { db } from "@/lib/db";
+import { getCustomerSession } from "@/lib/customer-auth";
+export const runtime="nodejs";
+const schema=z.discriminatedUnion("action",[
+ z.object({action:z.literal("cancel"),reason:z.string().trim().min(5).max(500)}),
+ z.object({action:z.literal("return"),orderItemId:z.string().min(1),quantity:z.number().int().min(1).max(20),reason:z.string().trim().min(3).max(120),details:z.string().trim().max(1000).optional()}),
+ z.object({action:z.literal("exchange"),orderItemId:z.string().min(1),quantity:z.number().int().min(1).max(20),reason:z.string().trim().min(3).max(120),details:z.string().trim().max(1000).optional()}),
+]);
+export async function POST(request:NextRequest,context:{params:Promise<{id:string}>}) {
+ const customer=await getCustomerSession();if(!customer)return NextResponse.json({error:"Sign in required."},{status:401});
+ const {id}=await context.params;const parsed=schema.safeParse(await request.json().catch(()=>null));if(!parsed.success)return NextResponse.json({error:"Invalid order action details."},{status:400});
+ try{
+  const result=await db.$transaction(async tx=>{
+   const order=await tx.order.findFirst({where:{id,userId:customer.id},include:{items:true,payments:true}});
+   if(!order)throw new Error("ORDER_NOT_FOUND");if(order.isDemo)throw new Error("DEMO_ORDER");
+   if(parsed.data.action==="cancel"){
+    if(!["PENDING_CONFIRMATION","ORDER_PLACED","CONFIRMED","PROCESSING","PACKING"].includes(order.status))throw new Error("CANCEL_WINDOW_CLOSED");
+    const changed=await tx.order.updateMany({where:{id:order.id,userId:customer.id,status:order.status},data:{status:"CANCELLED",cancelReason:parsed.data.reason}});
+    if(changed.count!==1)throw new Error("ORDER_CHANGED");
+    for(const item of order.items)await tx.productVariant.update({where:{id:item.variantId},data:{stock:{increment:item.quantity}}});
+    await tx.orderStatusHistory.create({data:{orderId:order.id,status:"CANCELLED",note:"Customer cancellation request: "+parsed.data.reason,actorId:customer.id,source:"customer"}});
+    await tx.notification.create({data:{audience:"OWNER",channel:"IN_APP",type:"CUSTOMER_ORDER_CANCELLED",title:"Customer cancelled an order",body:order.orderNumber+" cancellation requested by "+customer.email,data:{orderId:order.id}}});
+    return {action:"cancelled"};
+   }
+   if(order.status!=="DELIVERED")throw new Error("RETURN_ONLY_AFTER_DELIVERY");
+   const windowDays=Math.max(0,Math.min(30,Number(process.env.CUSTOMER_RETURN_WINDOW_DAYS||7)));
+   if(Date.now()-order.placedAt.getTime()>windowDays*86400000)throw new Error("RETURN_WINDOW_CLOSED");
+   const item=order.items.find(x=>x.id===parsed.data.orderItemId);if(!item)throw new Error("ITEM_NOT_FOUND");
+   const existing=await tx.returnRequest.aggregate({where:{orderItemId:item.id,status:{in:["REQUESTED","APPROVED","IN_TRANSIT","RECEIVED","COMPLETED"]}},_sum:{quantity:true}});
+   if((existing._sum.quantity||0)+parsed.data.quantity>item.quantity)throw new Error("RETURN_QUANTITY_EXCEEDED");
+   const requestRow=await tx.returnRequest.create({data:{orderItemId:item.id,userId:customer.id,quantity:parsed.data.quantity,reason:(parsed.data.action==="exchange"?"EXCHANGE REQUEST: ":"")+parsed.data.reason,details:parsed.data.details||null}});
+   await tx.orderStatusHistory.create({data:{orderId:order.id,status:"RETURN_REQUESTED",note:(parsed.data.action==="exchange"?"Exchange":"Return")+" request submitted by customer.",actorId:customer.id,source:"customer"}});
+   await tx.notification.create({data:{audience:"OWNER",channel:"IN_APP",type:"CUSTOMER_RETURN_REQUEST",title:"Customer return/exchange request",body:order.orderNumber+" — "+item.titleSnapshot,data:{orderId:order.id,returnRequestId:requestRow.id}}});
+   return {action:parsed.data.action,requestId:requestRow.id};
+  },{isolationLevel:"Serializable",maxWait:10000,timeout:20000});
+  return NextResponse.json({ok:true,...result},{status:201});
+ }catch(error){
+  const code=error instanceof Error?error.message:"";const map:Record<string,{message:string;status:number}>={ORDER_NOT_FOUND:{message:"Order not found.",status:404},DEMO_ORDER:{message:"Demo orders cannot be changed.",status:409},CANCEL_WINDOW_CLOSED:{message:"This order can no longer be cancelled online. Please contact support.",status:409},ORDER_CHANGED:{message:"Order changed while processing. Refresh and try again.",status:409},RETURN_ONLY_AFTER_DELIVERY:{message:"Returns and exchanges can be requested after delivery.",status:409},RETURN_WINDOW_CLOSED:{message:"The return window has expired. Please contact support.",status:409},ITEM_NOT_FOUND:{message:"Order item not found.",status:404},RETURN_QUANTITY_EXCEEDED:{message:"Requested quantity exceeds the quantity available for return.",status:409}};
+  const known=map[code];if(!known)console.error("Customer order action failed:",error);return NextResponse.json({error:known?.message||"Unable to process order request."},{status:known?.status||500});
+ }
+}
