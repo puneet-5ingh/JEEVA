@@ -215,9 +215,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               </p>
             )}
 
-            <p className="mt-3 text-xs text-neutral-500">Product code: {variants[0]?.sku || "Available on selection"}</p>\n\n            <p className="mt-3 text-xs text-neutral-500">Product code: {variants[0]?.sku || "Available on selection"}</p>
-
-            <div className="my-7 h-px bg-neutral-200" />
+            <p className="mt-3 text-xs text-neutral-500">Product code: {variants[0]?.sku || "Available on selection"}</p>\n\n            <div className="my-7 h-px bg-neutral-200" />
 
             {product.description && (
               <div className="mb-8">
