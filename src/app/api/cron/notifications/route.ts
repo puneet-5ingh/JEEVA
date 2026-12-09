@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import type { Prisma } from "@prisma/client";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -53,7 +54,7 @@ export async function POST(request: NextRequest) {
       if (claimed.count !== 1) return;
       const productUrl = (process.env.APP_URL || "").replace(/\/$/, "") + "/products/" + alert.variant.product.slug;
       const body = alert.variant.product.title + " is back in stock. Shop now: " + productUrl;
-      const notifications = [{
+      const notifications: Prisma.NotificationCreateManyInput[] = [{
         audience: "USER", userId: alert.userId, channel: "EMAIL" as const, type: "BACK_IN_STOCK",
         title: "JEEVA · Back in stock", body, recipient: alert.email, status: "PENDING" as const,
         dedupeKey: "stock-alert-" + alert.id + "-email",
@@ -62,7 +63,7 @@ export async function POST(request: NextRequest) {
         audience: "USER", userId: alert.userId, channel: "WHATSAPP" as const, type: "BACK_IN_STOCK",
         title: "JEEVA · Back in stock", body, recipient: alert.phone, status: "PENDING" as const,
         dedupeKey: "stock-alert-" + alert.id + "-whatsapp",
-      } as typeof notifications[number]);
+      });
       await tx.notification.createMany({ data: notifications, skipDuplicates: true });
       stockAlertsQueued++;
     });
