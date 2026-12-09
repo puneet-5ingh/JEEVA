@@ -1,4 +1,5 @@
 name: JEEVA quality checks
+# Release branch build and source artifact verification
 
 on:
   push:
