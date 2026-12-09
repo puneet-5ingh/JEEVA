@@ -1,4 +1,4 @@
-﻿import { randomUUID } from "crypto";
+import { randomUUID } from "crypto";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -224,13 +224,13 @@ export async function PATCH(request: NextRequest) {
         throw new Error("PRODUCT_UNAVAILABLE");
       }
 
-      if (parsed.data.quantity > item.variant.stock) {
+      if (parsed.data.quantity !== undefined && parsed.data.quantity > item.variant.stock) {
         throw new Error("INSUFFICIENT_STOCK");
       }
 
       await tx.cartItem.update({
         where: { id: item.id },
-        data: { quantity: parsed.data.quantity },
+        data: { ...(parsed.data.quantity !== undefined ? { quantity: parsed.data.quantity } : {}), ...(parsed.data.savedForLater !== undefined ? { savedForLater: parsed.data.savedForLater } : {}) },
       });
     });
 
