@@ -43,19 +43,30 @@ export function StoreChrome({ children }: { children: ReactNode }) {
 
   const closeMobile = () => setMenuOpen(false);
   const categoryMenu = (mobile = false) => categories.map((category) => (
-    <div key={category.id} className={mobile ? "border-b border-white/10" : "relative"}
-      onMouseEnter={() => !mobile && setOpenCategory(category.id)}
-      onMouseLeave={() => !mobile && setOpenCategory((current) => current === category.id ? null : current)}>
+    <div key={category.id} className={mobile ? "border-b border-white/10" : "group relative"}>
       <button type="button" aria-expanded={openCategory === category.id}
+        onMouseEnter={() => !mobile && setOpenCategory(category.id)}
+        onFocus={() => !mobile && setOpenCategory(category.id)}
         onClick={() => setOpenCategory((current) => current === category.id ? null : category.id)}
-        className={mobile ? "flex w-full items-center justify-between py-4 text-left text-xs uppercase tracking-[0.18em] text-ivory/85" : "flex items-center gap-2 py-1 text-[9px] uppercase tracking-[0.2em] text-ivory/75 transition hover:text-gold"}>
+        className={mobile ? "flex w-full items-center justify-between py-4 text-left text-xs uppercase tracking-[0.18em] text-ivory/85" : "flex items-center gap-2 py-3 text-[9px] font-semibold uppercase tracking-[0.2em] text-ivory/75 transition hover:text-gold"}>
         {category.name}<span aria-hidden="true" className="text-gold">{openCategory === category.id ? "−" : "+"}</span>
       </button>
-      {openCategory === category.id && <div className={mobile ? "pb-3 pl-3" : "absolute left-1/2 top-full z-50 mt-2 w-64 -translate-x-1/2 border border-white/10 bg-[#111] p-3 shadow-2xl"}>
-        <Link href={`/category/${category.slug}`} onClick={() => { setOpenCategory(null); if (mobile) closeMobile(); }}
-          className="block px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-gold hover:bg-white/5">All {category.name}</Link>
-        {category.children.map((child) => <Link key={child.id} href={`/category/${child.slug}`} onClick={() => { setOpenCategory(null); if (mobile) closeMobile(); }}
-          className="block px-3 py-2 text-xs text-ivory/75 transition hover:bg-white/5 hover:text-gold">{child.name}</Link>)}
+      {openCategory === category.id && <div onMouseLeave={() => !mobile && setOpenCategory(null)}
+        className={mobile ? "pb-4 pl-3" : "absolute left-1/2 top-full z-50 w-[min(900px,90vw)] -translate-x-1/2 border border-white/10 bg-[#111] p-6 shadow-2xl"}>
+        <div className={mobile ? "space-y-1" : "grid grid-cols-[1.1fr_2fr] gap-8"}>
+          <div className="border-white/10 md:border-r md:pr-6">
+            <p className="text-[9px] uppercase tracking-[0.24em] text-gold">Explore the collection</p>
+            <h3 className="mt-3 font-serif text-2xl text-ivory">{category.name}</h3>
+            <p className="mt-2 max-w-xs text-xs leading-6 text-ivory/50">Discover the latest edits, considered essentials and signature pieces.</p>
+            <Link href={`/category/${category.slug}`} onClick={() => { setOpenCategory(null); if (mobile) closeMobile(); }}
+              className="mt-5 inline-flex items-center gap-2 border-b border-gold/60 pb-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-gold hover:text-white">Shop all {category.name} <span aria-hidden="true">↗</span></Link>
+          </div>
+          <div className={mobile ? "mt-3 grid grid-cols-2 gap-x-3" : "grid grid-cols-2 gap-x-8 gap-y-2 sm:grid-cols-3"}>
+            {category.children.map((child) => <Link key={child.id} href={`/category/${child.slug}`} onClick={() => { setOpenCategory(null); if (mobile) closeMobile(); }}
+              className="border-b border-white/5 px-1 py-3 text-xs text-ivory/75 transition hover:border-gold/50 hover:text-gold">{child.name}<span className="ml-2 text-gold/60">↗</span></Link>)}
+            {category.children.length === 0 && <p className="col-span-full py-3 text-xs text-ivory/45">New collections coming soon.</p>}
+          </div>
+        </div>
       </div>}
     </div>
   ));
@@ -75,7 +86,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
           </div>
         </Container>
         <nav aria-label="Main navigation" className="hidden border-t border-white/10 md:block">
-          <Container className="flex items-center justify-center gap-7 py-3">
+          <Container className="flex items-center justify-center gap-6 py-1">
             {links.map((item) => <Link key={item.href} href={item.href} className={`text-[9px] uppercase tracking-[0.2em] transition hover:text-gold ${pathname === item.href ? "text-gold" : "text-ivory/75"}`}>{item.label}</Link>)}
             {categoryMenu()}
             <div className="relative" onMouseEnter={() => setSaleOpen(true)} onMouseLeave={() => setSaleOpen(false)}>
@@ -84,7 +95,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
                 {saleLinks.map((item) => <Link key={item.href} href={item.href} onClick={() => setSaleOpen(false)} className="block px-3 py-2.5 text-xs text-ivory/80 transition hover:bg-white/5 hover:text-gold">{item.label}</Link>)}
               </div>}
             </div>
-            <form action="/search" method="get" className="ml-2 flex border-b border-white/25 focus-within:border-gold"><label htmlFor="store-search-desktop" className="sr-only">Search products</label><input id="store-search-desktop" name="q" type="search" placeholder="Search collection" className="w-32 bg-transparent px-1 py-1.5 text-xs text-ivory outline-none placeholder:text-ivory/40"/><button type="submit" aria-label="Search" className="px-2 text-gold hover:text-white"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button></form>
+            <form action="/search" method="get" className="ml-2 flex border-b border-white/25 focus-within:border-gold"><label htmlFor="store-search-desktop" className="sr-only">Search products</label><input id="store-search-desktop" name="q" type="search" placeholder="Search collection" className="w-36 bg-transparent px-1 py-1.5 text-xs text-ivory outline-none placeholder:text-ivory/40"/><button type="submit" aria-label="Search" className="px-2 text-gold hover:text-white"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button></form>
           </Container>
         </nav>
         {menuOpen && <div className="border-t border-white/10 bg-onyx px-5 py-5 md:hidden"><nav aria-label="Mobile navigation" className="mx-auto flex max-w-7xl flex-col">
