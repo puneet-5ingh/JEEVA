@@ -40,6 +40,31 @@ export default async function HomePage() {
     <section className="bg-white py-16 sm:py-24"><Container><div className="mb-10 flex flex-wrap items-end justify-between gap-5"><div><p className="text-[9px] uppercase tracking-[0.32em] text-gold-deep">Just arrived</p><h2 className="mt-3 font-display text-4xl sm:text-5xl">The latest edit</h2><p className="mt-3 text-sm text-onyx/50">Fresh pieces selected for the season.</p></div><Link href="/collections/new-arrivals" className="border-b border-gold-deep pb-2 text-[9px] uppercase tracking-[0.2em]">Shop new arrivals ↗</Link></div>{data.error?<p className="border border-onyx/10 bg-ivory p-6 text-sm">{data.error}</p>:<ProductGrid products={data.arrivals} emptyTitle="New arrivals are on their way"/>}</Container></section>
     <section className="bg-[#eee9df] py-16 sm:py-24"><Container><div className="mb-10 flex flex-wrap items-end justify-between gap-5"><div><p className="text-[9px] uppercase tracking-[0.32em] text-gold-deep">Loved at JEEVA</p><h2 className="mt-3 font-display text-4xl sm:text-5xl">Best sellers</h2><p className="mt-3 text-sm text-onyx/55">The pieces customers return to.</p></div><Link href="/collections/best-sellers" className="border-b border-gold-deep pb-2 text-[9px] uppercase tracking-[0.2em]">Shop best sellers ↗</Link></div><ProductGrid products={data.bestSellers} emptyTitle="A best-selling edit is coming soon"/></Container></section>
     {data.featured.length>0&&<section className="bg-white py-16 sm:py-24"><Container><div className="mb-10"><p className="text-[9px] uppercase tracking-[0.32em] text-gold-deep">The JEEVA selection</p><h2 className="mt-3 font-display text-4xl sm:text-5xl">Featured pieces</h2></div><ProductGrid products={data.featured}/></Container></section>}
-    <section className="bg-onyx py-20 text-center text-ivory sm:py-28"><Container><p className="text-[9px] uppercase tracking-[0.35em] text-gold">The art of unique living</p><h2 className="mx-auto mt-5 max-w-3xl font-display text-4xl leading-tight sm:text-6xl">Make every choice feel like your own.</h2><p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-ivory/55">Explore thoughtful pieces and discover a more personal expression of style.</p><Link href="/categories" className="mt-9 inline-flex min-h-12 items-center bg-gold px-8 text-[9px] font-semibold uppercase tracking-[0.22em] text-onyx transition hover:bg-gold-soft">Discover JEEVA ↗</Link></Container></section>
+    <section className="relative isolate overflow-hidden border-t border-[#d8cbb7] bg-[#eae4d9] py-16 text-onyx sm:py-24 lg:py-28">
+      <div aria-hidden="true" className="pointer-events-none absolute -left-32 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full border border-[#b99a6b]/20 sm:-left-16 sm:h-[600px] sm:w-[600px]" />
+      <Container className="relative grid items-center gap-12 lg:grid-cols-[1.15fr_.85fr] lg:gap-20">
+        <div className="max-w-2xl">
+          <p className="flex items-center gap-3 text-[9px] font-semibold uppercase tracking-[0.34em] text-[#987746]"><span className="h-px w-9 bg-[#987746]" /> The art of unique living</p>
+          <h2 className="mt-7 font-display text-5xl font-normal leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-[76px]">Make every choice <span className="text-[#987746] italic">feel like your own.</span></h2>
+          <p className="mt-7 max-w-lg text-sm leading-7 text-onyx/60 sm:text-base">Explore thoughtful pieces and discover a more personal expression of style. Find the details that make everyday living distinctly yours.</p>
+          <div className="mt-9 flex flex-wrap items-center gap-5">
+            <Link href="/categories" className="group inline-flex min-h-14 items-center gap-8 bg-onyx px-7 text-[9px] font-semibold uppercase tracking-[0.22em] text-ivory transition duration-300 hover:bg-[#8f7045]">Discover JEEVA <span aria-hidden="true" className="text-base transition-transform duration-300 group-hover:translate-x-1">↗</span></Link>
+            <span className="text-[9px] uppercase tracking-[0.2em] text-onyx/45">Find your kind of unique</span>
+          </div>
+        </div>
+        <div className="relative mx-auto w-full max-w-[430px]">
+          <div className="relative aspect-[5/4] overflow-hidden bg-[#171613] p-5 text-ivory shadow-[0_24px_70px_rgba(34,27,18,.16)] sm:p-7">
+            <div aria-hidden="true" className="absolute -right-20 -top-28 h-[360px] w-[360px] rounded-full border border-[#c6a36d]/35" />
+            <div aria-hidden="true" className="absolute -right-8 -top-16 h-[260px] w-[260px] rounded-full border border-[#c6a36d]/20" />
+            <div className="relative flex h-full flex-col justify-between border border-white/10 p-5 sm:p-7">
+              <div className="flex items-center justify-between text-[8px] uppercase tracking-[0.28em] text-ivory/50"><span>JEEVA / EDITION 01</span><span className="text-[#d6b47d]">India</span></div>
+              <div className="text-center"><p className="font-display text-[104px] leading-[.8] text-[#d6b47d] sm:text-[128px]">J.</p><div className="mx-auto mt-7 h-px w-14 bg-[#c6a36d]/70" /><p className="mt-5 text-[8px] uppercase tracking-[0.34em] text-ivory/65">A world of considered choices</p></div>
+              <div className="flex items-end justify-between"><span className="text-[8px] uppercase tracking-[0.24em] text-ivory/40">Style · Living · You</span><span className="font-display text-2xl italic text-[#d6b47d]">Be distinct.</span></div>
+            </div>
+          </div>
+          <p className="mt-4 text-right text-[8px] uppercase tracking-[0.24em] text-onyx/40">Thoughtfully curated. Made to be yours.</p>
+        </div>
+      </Container>
+    </section>
   </main>;
 }
