@@ -161,18 +161,24 @@ export async function POST(
         allShipmentStatuses.every((entry) =>
           entry.status === "OUT_FOR_DELIVERY" || entry.status === "DELIVERED",
         );
+      const allReturnedToSender =
+        allShipmentStatuses.length > 0 &&
+        allShipmentStatuses.every((entry) => entry.status === "RETURNED_TO_SENDER");
 
-      // Shipment events must never resurrect a cancelled, refunded, or otherwise
-      // terminal order. Only actively fulfilled orders may advance from parcel events.
+      // Aggregate only when every parcel reaches the same terminal outcome.
+      // A partial RTO must not mark the complete customer order as returned.
+      // Shipment events must never resurrect cancelled/refunded/terminal orders.
       const canAggregateOrderStatus =
         shipment.order.status === "SHIPPED" ||
         shipment.order.status === "OUT_FOR_DELIVERY";
       const nextOrderStatus = canAggregateOrderStatus
         ? allDelivered
           ? "DELIVERED"
-          : allAtLastMile && shipment.order.status === "SHIPPED"
-            ? "OUT_FOR_DELIVERY"
-            : null
+          : allReturnedToSender
+            ? "RETURNED"
+            : allAtLastMile && shipment.order.status === "SHIPPED"
+              ? "OUT_FOR_DELIVERY"
+              : null
         : null;
       let orderStatusChanged = false;
 
@@ -217,7 +223,7 @@ export async function POST(
           after: {
             shipmentStatus: input.status,
             orderStatus: orderStatusChanged
-              ? input.status
+              ? nextOrderStatus
               : shipment.order.status,
             location: input.location || null,
             note: input.note || null,
