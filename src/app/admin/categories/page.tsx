@@ -99,6 +99,7 @@ export default function AdminCategoriesPage() {
   const [activeFilter, setActiveFilter] = useState("ALL");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkBusy, setBulkBusy] = useState(false);
+  const [uploadingMedia, setUploadingMedia] = useState<"image" | "banner" | null>(null);
 
   const loadCategories = useCallback(async () => {
     setLoading(true);
@@ -607,25 +608,50 @@ export default function AdminCategoriesPage() {
 
               <label className={labelClass}>
                 Category image URL
-                <input
-                  className={inputClass}
-                  type="url"
-                  value={form.imageUrl}
-                  onChange={(event) => updateField("imageUrl", event.target.value)}
-                  placeholder="https://..."
-                />
+                <input className={inputClass} type="url" value={form.imageUrl} onChange={(event) => updateField("imageUrl", event.target.value)} placeholder="https://..." />
               </label>
+              <label className={labelClass}>
+                Upload category image (JPG / PNG / WebP · max 10 MB)
+                <input className={inputClass} type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingMedia !== null} onChange={async (event) => {
+                  const file = event.target.files?.[0]; event.target.value = "";
+                  if (!file) return;
+                  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) { setError("Choose a JPG, PNG or WebP image up to 10 MB."); return; }
+                  setUploadingMedia("image"); setError("");
+                  try {
+                    const body = new FormData(); body.append("file", file); body.append("mediaType", "IMAGE");
+                    const response = await fetch("/api/admin/media/upload", { method: "POST", body });
+                    const data = await response.json();
+                    if (!response.ok || !data.url) throw new Error(data.error || "Category image upload failed.");
+                    updateField("imageUrl", data.url); setMessage("Category image uploaded.");
+                  } catch (reason) { setError(reason instanceof Error ? reason.message : "Image upload failed."); }
+                  finally { setUploadingMedia(null); }
+                }} />
+              </label>
+              {form.imageUrl && <img src={form.imageUrl} alt="Category image preview" className="h-32 w-32 rounded-xl border border-neutral-700 object-cover" />}
 
               <label className={labelClass}>
                 Banner image URL
-                <input
-                  className={inputClass}
-                  type="url"
-                  value={form.bannerUrl}
-                  onChange={(event) => updateField("bannerUrl", event.target.value)}
-                  placeholder="https://..."
-                />
+                <input className={inputClass} type="url" value={form.bannerUrl} onChange={(event) => updateField("bannerUrl", event.target.value)} placeholder="https://..." />
               </label>
+              <label className={labelClass}>
+                Upload category banner (JPG / PNG / WebP · max 10 MB)
+                <input className={inputClass} type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingMedia !== null} onChange={async (event) => {
+                  const file = event.target.files?.[0]; event.target.value = "";
+                  if (!file) return;
+                  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) { setError("Choose a JPG, PNG or WebP image up to 10 MB."); return; }
+                  setUploadingMedia("banner"); setError("");
+                  try {
+                    const body = new FormData(); body.append("file", file); body.append("mediaType", "IMAGE");
+                    const response = await fetch("/api/admin/media/upload", { method: "POST", body });
+                    const data = await response.json();
+                    if (!response.ok || !data.url) throw new Error(data.error || "Category banner upload failed.");
+                    updateField("bannerUrl", data.url); setMessage("Category banner uploaded.");
+                  } catch (reason) { setError(reason instanceof Error ? reason.message : "Banner upload failed."); }
+                  finally { setUploadingMedia(null); }
+                }} />
+              </label>
+              {form.bannerUrl && <img src={form.bannerUrl} alt="Category banner preview" className="aspect-[16/5] w-full rounded-xl border border-neutral-700 object-cover" />}
+              {uploadingMedia && <p className="text-xs text-amber-300">Uploading category {uploadingMedia}…</p>}
 
               <label className={labelClass}>
                 Hero title
@@ -674,7 +700,7 @@ export default function AdminCategoriesPage() {
 
               <button
                 type="submit"
-                disabled={saving}
+                disabled={saving || uploadingMedia !== null}
                 className="w-full rounded-xl bg-amber-500 px-5 py-3.5 text-sm font-semibold text-black transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {saving
