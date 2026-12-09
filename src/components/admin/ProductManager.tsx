@@ -207,6 +207,7 @@ export default function ProductManager() {
   const [sellers, setSellers] = useState<Seller[]>([]);
   const [form, setForm] = useState<FormState>(createEmptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [isFormOpen, setIsFormOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [categoryFilter, setCategoryFilter] = useState("ALL");
@@ -326,6 +327,7 @@ export default function ProductManager() {
 
   function editProduct(product: Product) {
     setEditingId(product.id);
+    setIsFormOpen(true);
 
     setForm({
       title: product.title,
@@ -381,6 +383,7 @@ export default function ProductManager() {
 
   function resetForm(clearMessages = true) {
     setEditingId(null);
+    setIsFormOpen(false);
     setForm(createEmptyForm());
 
     if (clearMessages) {
@@ -678,7 +681,8 @@ export default function ProductManager() {
         ))}
       </section>
 
-      <div className="grid gap-8 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+      <div className={`grid gap-8 ${isFormOpen ? "xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]" : "grid-cols-1"}`}>
+        {isFormOpen && (
         <section className="order-2 border border-[#B99A68]/25 bg-[#111111] p-5 sm:p-7 xl:order-1">
           <div className="mb-6 flex items-center justify-between gap-3">
             <div>
@@ -1322,7 +1326,8 @@ export default function ProductManager() {
           </form>
         </section>
 
-        <section className="order-1 border border-[#B99A68]/25 bg-[#111111] p-5 sm:p-7 xl:order-2">
+        )}
+        <section className={`order-1 border border-[#B99A68]/25 bg-[#111111] p-5 sm:p-7 ${isFormOpen ? "xl:order-2" : "xl:order-1"}`}>
           <div className="mb-5 flex items-start justify-between gap-3">
             <div>
               <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">
@@ -1334,6 +1339,7 @@ export default function ProductManager() {
             </div>
 
             <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => { resetForm(); setIsFormOpen(true); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="bg-[#B99A68] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#090909] transition hover:bg-[#D9BD8D]">+ Add Product</button>
               <button type="button" onClick={exportCatalogueCsv} disabled={loading || filteredProducts.length === 0} className={buttonClass}>Export CSV</button>
               <button type="button" onClick={() => void loadProducts()} disabled={loading} className={buttonClass}>Refresh</button>
             </div>
