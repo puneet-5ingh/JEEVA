@@ -14,6 +14,7 @@ const updateSchema = z.object({
   gstin: z.string().trim().max(20).nullable().optional(),
   commissionType: z.enum(["PERCENTAGE", "FIXED"]).optional(),
   commissionValue: z.coerce.number().min(0).max(100000).optional(),
+  settlementMode: z.enum(["FULL_ACTUAL_COST", "DEDUCT_SHIPPING_AND_COMMISSION"]).nullable().optional(),
   notes: z.string().trim().max(2000).nullable().optional(),
   status: z.enum(["ACTIVE", "INACTIVE"]).optional(),
 });
