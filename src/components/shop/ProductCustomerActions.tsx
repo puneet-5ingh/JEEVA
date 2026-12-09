@@ -9,7 +9,15 @@ export function ProductCustomerActions({ productId, title, slug }: { productId: 
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {\n    let active = true;\n    fetch("/api/customer/wishlist", { cache: "no-store" }).then(async (response) => {\n      if (!response.ok) return;\n      const data = await response.json();\n      if (active) setSaved(Array.isArray(data.items) && data.items.some((item: { productId: string }) => item.productId === productId));\n    }).catch(() => undefined);\n    return () => { active = false; };\n  }, [productId]);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/customer/wishlist", { cache: "no-store" }).then(async (response) => {
+      if (!response.ok) return;
+      const data = await response.json();
+      if (active) setSaved(Array.isArray(data.items) && data.items.some((item: { productId: string }) => item.productId === productId));
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [productId]);
 
   async function toggleWishlist() {
     setBusy(true); setMessage("");
