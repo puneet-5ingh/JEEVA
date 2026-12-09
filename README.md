@@ -97,3 +97,14 @@ The worker marks a channel `SKIPPED` when its provider credentials are absent; c
 - Back-in-stock subscriptions use the `StockAlert` model. The notification cron queues email and only queues WhatsApp when the customer explicitly opted in.
 
 Deploy the new `StockAlert` migration with `npm run db:deploy` before deploying the app version that uses stock alerts. Configure `CUSTOMER_RETURN_WINDOW_DAYS` according to the published store return policy. Customer email OTP and invoice email delivery require the Resend settings documented above.
+
+
+## Supplier settlement policy (December 2026)
+
+Each supplier has an owner-selected settlement policy:
+- `FULL_ACTUAL_COST`: supplier receives the full recorded actual product cost; shipping and JEEVA commission are not deducted from that supplier payable.
+- `DEDUCT_SHIPPING_AND_COMMISSION`: shipping deduction and JEEVA commission are deducted from the recorded actual product cost.
+
+The policy is stored per supplier and can be changed by the owner in Admin → Seller Management. Existing suppliers remain unconfigured until the owner chooses a policy; do not prepare or pay a settlement for an unconfigured supplier. Apply the migration with `npm run db:deploy` before deploying this version.
+
+This change adds the supplier policy control and database field. It does not silently rewrite historical order snapshots, create payouts, or mark any payout as paid. Settlement calculation/posting must consume the chosen policy and retain an order-level policy snapshot before automated supplier payouts are enabled.
