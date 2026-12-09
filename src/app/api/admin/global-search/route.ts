@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
       db.seller.findMany({
         where: { OR: [{ name: contains }, { businessName: contains }, { email: contains }] },
         orderBy: { updatedAt: "desc" }, take: 6,
-        select: { id: true, name: true, businessName: true, status: true },
+        select: { id: true, name: true, businessName: true, email: true, status: true },
       }),
     ]);
 
