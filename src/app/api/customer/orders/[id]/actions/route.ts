@@ -14,7 +14,7 @@ export async function POST(request:NextRequest,context:{params:Promise<{id:strin
  const input=parsed.data;
  try{
   const result=await db.$transaction(async tx=>{
-   const order=await tx.order.findFirst({where:{id,userId:customer.id},include:{items:true,payments:true,shipments:{orderBy:{createdAt:"desc"},take:1}}});
+   const order=await tx.order.findFirst({where:{id,userId:customer.id},include:{items:true,payments:true,shipments:{include:{items:{select:{orderItemId:true,quantity:true}}},orderBy:{deliveredAt:"desc"}}}});
    if(!order)throw new Error("ORDER_NOT_FOUND");if(order.isDemo)throw new Error("DEMO_ORDER");
    if(input.action==="cancel"){
     if(!["PENDING_CONFIRMATION","ORDER_PLACED","CONFIRMED","PROCESSING","PACKING"].includes(order.status))throw new Error("CANCEL_WINDOW_CLOSED");
@@ -31,12 +31,17 @@ export async function POST(request:NextRequest,context:{params:Promise<{id:strin
     await tx.notification.create({data:{audience:"OWNER",channel:"IN_APP",type:"CUSTOMER_ORDER_CANCELLED",title:"Customer cancelled an order",body:order.orderNumber+" cancellation requested by "+customer.email,data:{orderId:order.id}}});
     return {action:"cancelled"};
    }
-   if(!["DELIVERED","RETURN_REQUESTED"].includes(order.status))throw new Error("RETURN_ONLY_AFTER_DELIVERY");
-   const deliveredAt=order.shipments[0]?.deliveredAt;
+   const item=order.items.find(x=>x.id===input.orderItemId);if(!item)throw new Error("ITEM_NOT_FOUND");
+   // Return eligibility is parcel/item-specific: customers may return a delivered
+   // parcel even while another parcel in the same order is still in transit.
+   const itemShipment=order.shipments.find(shipment=>shipment.items.some(link=>link.orderItemId===item.id&&link.quantity>0));
+   const legacyDeliveredAt=order.status==="DELIVERED"
+    ? order.shipments.find(shipment=>shipment.deliveredAt)?.deliveredAt ?? null
+    : null;
+   const deliveredAt=itemShipment?.deliveredAt ?? legacyDeliveredAt;
    if(!deliveredAt)throw new Error("DELIVERY_DATE_MISSING");
    const windowDays=Math.max(0,Math.min(30,Number(process.env.CUSTOMER_RETURN_WINDOW_DAYS||7)));
    if(Date.now()-deliveredAt.getTime()>windowDays*86400000)throw new Error("RETURN_WINDOW_CLOSED");
-   const item=order.items.find(x=>x.id===input.orderItemId);if(!item)throw new Error("ITEM_NOT_FOUND");
    const existing=await tx.returnRequest.aggregate({where:{orderItemId:item.id,status:{in:["REQUESTED","APPROVED","IN_TRANSIT","RECEIVED","COMPLETED"]}},_sum:{quantity:true}});
    if((existing._sum.quantity||0)+input.quantity>item.quantity)throw new Error("RETURN_QUANTITY_EXCEEDED");
    const requestRow=await tx.returnRequest.create({data:{orderItemId:item.id,userId:customer.id,quantity:input.quantity,reason:(input.action==="exchange"?"EXCHANGE REQUEST: ":"")+input.reason,details:input.details||null}});
