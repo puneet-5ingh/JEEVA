@@ -11,7 +11,6 @@ const WIDGETS: Widget[] = [
   { id: "orders", label: "Orders & action centre" },
   { id: "marketing", label: "Marketing & audience" },
   { id: "audit", label: "Audit & activity" },
-  { id: "shortcuts", label: "Quick management" },
 ];
 type Preferences = { hidden: string[]; order: string[] };
 type ContextValue = Preferences & { setHidden: (id: string, hidden: boolean) => void; move: (id: string, direction: -1 | 1) => void };
