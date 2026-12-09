@@ -2,16 +2,24 @@ name: JEEVA CI
 
 on:
   push:
-    branches: [main, final-complete]
+    branches:
+      - main
+      - final-complete
+      - release/jeeva-final-2026-12-09
   pull_request:
-    branches: [main, feature/admin-foundation-batch-1]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: jeeva-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:16
@@ -45,6 +53,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Validate Prisma schema
+        run: npx prisma validate
 
       - name: Generate Prisma Client
         run: npx prisma generate
