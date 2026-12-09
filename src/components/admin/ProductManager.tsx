@@ -90,6 +90,7 @@ type FormState = {
   title: string;
   slug: string;
   description: string;
+  specsText: string;
   categoryId: string;
   brandId: string;
   gender: string;
