@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
     const apiKey = process.env.CLOUDINARY_API_KEY;
     const apiSecret = process.env.CLOUDINARY_API_SECRET;
     if (!cloud || !apiKey || !apiSecret) {
-      return NextResponse.json({ error: "Image storage is not configured. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET to .env." }, { status: 503 });
+      return NextResponse.json({ error: "Product media storage is not configured. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET to the server environment." }, { status: 503 });
     }
 
     const data = await request.formData();
