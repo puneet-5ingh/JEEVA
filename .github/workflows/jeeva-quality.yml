@@ -4,9 +4,12 @@ on:
   push:
     branches:
       - feature/jeeva-ci-and-fulfilment-hardening-2026-12-09
+      - release/jeeva-final-2026-12-09
   pull_request:
     branches:
       - feature/complete-commerce-erp-2026-12-09
+      - release/jeeva-final-2026-12-09
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -19,7 +22,7 @@ jobs:
   verify:
     name: Typecheck, tests and production build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/jeeva_ci?schema=public
     steps:
@@ -46,3 +49,21 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+      - name: Package source project
+        if: success()
+        run: |
+          mkdir -p release
+          zip -r release/JEEVA-final-source.zip . \
+            -x ".git/*" "node_modules/*" ".next/*" "coverage/*" \
+               ".env" ".env.*" "release/*" "*.log"
+          test -s release/JEEVA-final-source.zip
+
+      - name: Upload runnable source ZIP
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: JEEVA-final-source
+          path: release/JEEVA-final-source.zip
+          if-no-files-found: error
+          retention-days: 14
