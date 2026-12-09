@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import OwnerDashboardActions from "@/components/admin/OwnerDashboardActions";
+import OwnerGlobalSearch from "@/components/admin/OwnerGlobalSearch";
 
 const groups = [
-  { title: "Overview", links: [{ href: "/admin", label: "Dashboard", icon: "◫" }] },
+  { title: "Overview", links: [{ href: "/admin", label: "Dashboard", icon: "◫" }, { href: "/admin/intelligence", label: "Business intelligence", icon: "✧" }] },
   { title: "Catalogue", links: [
     { href: "/admin/products", label: "Products", icon: "◇" },
     { href: "/admin/categories", label: "Categories", icon: "▦" },
@@ -40,6 +41,7 @@ export default function AdminSidebar() {
         </Link>
         <div className="lg:hidden"><OwnerDashboardActions /></div>
       </div>
+      <OwnerGlobalSearch />
       <nav aria-label="Admin navigation" className="flex gap-5 overflow-x-auto px-4 pb-4 lg:block lg:space-y-7 lg:px-4 lg:pb-6">
         {groups.map((group) => (
           <div key={group.title} className="shrink-0 lg:w-full">
