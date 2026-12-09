@@ -11,13 +11,14 @@ const schema=z.discriminatedUnion("action",[
 export async function POST(request:NextRequest,context:{params:Promise<{id:string}>}) {
  const customer=await getCustomerSession();if(!customer)return NextResponse.json({error:"Sign in required."},{status:401});
  const {id}=await context.params;const parsed=schema.safeParse(await request.json().catch(()=>null));if(!parsed.success)return NextResponse.json({error:"Invalid order action details."},{status:400});
+ const input=input;
  try{
   const result=await db.$transaction(async tx=>{
    const order=await tx.order.findFirst({where:{id,userId:customer.id},include:{items:true,payments:true,shipments:{orderBy:{createdAt:"desc"},take:1}}});
    if(!order)throw new Error("ORDER_NOT_FOUND");if(order.isDemo)throw new Error("DEMO_ORDER");
-   if(parsed.data.action==="cancel"){
+   if(input.action==="cancel"){
     if(!["PENDING_CONFIRMATION","ORDER_PLACED","CONFIRMED","PROCESSING","PACKING"].includes(order.status))throw new Error("CANCEL_WINDOW_CLOSED");
-    const changed=await tx.order.updateMany({where:{id:order.id,userId:customer.id,status:order.status},data:{status:"CANCELLED",cancelReason:parsed.data.reason}});
+    const changed=await tx.order.updateMany({where:{id:order.id,userId:customer.id,status:order.status},data:{status:"CANCELLED",cancelReason:input.reason}});
     if(changed.count!==1)throw new Error("ORDER_CHANGED");
     const stockWasReserved = order.payments.some((payment) => payment.provider === "COD" || ["CAPTURED", "COD_COLLECTED", "PARTIALLY_REFUNDED", "REFUNDED"].includes(payment.status));
     if (stockWasReserved) {
@@ -26,24 +27,23 @@ export async function POST(request:NextRequest,context:{params:Promise<{id:strin
       await tx.inventoryMovement.create({data:{variantId:item.variantId,delta:item.quantity,reason:"ORDER_CANCELLED",orderId:order.id,actorId:customer.id}});
      }
     }
-    await tx.orderStatusHistory.create({data:{orderId:order.id,status:"CANCELLED",note:"Customer cancellation request: "+parsed.data.reason,actorId:customer.id,source:"customer"}});
+    await tx.orderStatusHistory.create({data:{orderId:order.id,status:"CANCELLED",note:"Customer cancellation request: "+input.reason,actorId:customer.id,source:"customer"}});
     await tx.notification.create({data:{audience:"OWNER",channel:"IN_APP",type:"CUSTOMER_ORDER_CANCELLED",title:"Customer cancelled an order",body:order.orderNumber+" cancellation requested by "+customer.email,data:{orderId:order.id}}});
     return {action:"cancelled"};
    }
-   if(parsed.data.action==="cancel")throw new Error("INVALID_ACTION_STATE");
    if(!["DELIVERED","RETURN_REQUESTED"].includes(order.status))throw new Error("RETURN_ONLY_AFTER_DELIVERY");
    const deliveredAt=order.shipments[0]?.deliveredAt;
    if(!deliveredAt)throw new Error("DELIVERY_DATE_MISSING");
    const windowDays=Math.max(0,Math.min(30,Number(process.env.CUSTOMER_RETURN_WINDOW_DAYS||7)));
    if(Date.now()-deliveredAt.getTime()>windowDays*86400000)throw new Error("RETURN_WINDOW_CLOSED");
-   const item=order.items.find(x=>x.id===parsed.data.orderItemId);if(!item)throw new Error("ITEM_NOT_FOUND");
+   const item=order.items.find(x=>x.id===input.orderItemId);if(!item)throw new Error("ITEM_NOT_FOUND");
    const existing=await tx.returnRequest.aggregate({where:{orderItemId:item.id,status:{in:["REQUESTED","APPROVED","IN_TRANSIT","RECEIVED","COMPLETED"]}},_sum:{quantity:true}});
-   if((existing._sum.quantity||0)+parsed.data.quantity>item.quantity)throw new Error("RETURN_QUANTITY_EXCEEDED");
-   const requestRow=await tx.returnRequest.create({data:{orderItemId:item.id,userId:customer.id,quantity:parsed.data.quantity,reason:(parsed.data.action==="exchange"?"EXCHANGE REQUEST: ":"")+parsed.data.reason,details:parsed.data.details||null}});
+   if((existing._sum.quantity||0)+input.quantity>item.quantity)throw new Error("RETURN_QUANTITY_EXCEEDED");
+   const requestRow=await tx.returnRequest.create({data:{orderItemId:item.id,userId:customer.id,quantity:input.quantity,reason:(input.action==="exchange"?"EXCHANGE REQUEST: ":"")+input.reason,details:input.details||null}});
    await tx.order.update({where:{id:order.id},data:{status:"RETURN_REQUESTED"}});
-   await tx.orderStatusHistory.create({data:{orderId:order.id,status:"RETURN_REQUESTED",note:(parsed.data.action==="exchange"?"Exchange":"Return")+" request submitted by customer.",actorId:customer.id,source:"customer"}});
+   await tx.orderStatusHistory.create({data:{orderId:order.id,status:"RETURN_REQUESTED",note:(input.action==="exchange"?"Exchange":"Return")+" request submitted by customer.",actorId:customer.id,source:"customer"}});
    await tx.notification.create({data:{audience:"OWNER",channel:"IN_APP",type:"CUSTOMER_RETURN_REQUEST",title:"Customer return/exchange request",body:order.orderNumber+" — "+item.titleSnapshot,data:{orderId:order.id,returnRequestId:requestRow.id}}});
-   return {action:parsed.data.action,requestId:requestRow.id};
+   return {action:input.action,requestId:requestRow.id};
   },{isolationLevel:"Serializable",maxWait:10000,timeout:20000});
   return NextResponse.json({ok:true,...result},{status:201});
  }catch(error){
