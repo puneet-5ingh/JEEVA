@@ -1,11 +1,16 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
-export const dynamic="force-dynamic";
-export default async function AdminSupportPage(){
- if(!await getOwnerSession()) redirect("/admin/login");
- const tickets=await db.supportTicket.findMany({include:{messages:{orderBy:{createdAt:"desc"},take:1}},orderBy:{updatedAt:"desc"},take:200});
- const open=tickets.filter(t=>t.status==="OPEN"||t.status==="PENDING_CUSTOMER").length;
- return <main className="mx-auto max-w-7xl space-y-6 p-5 sm:p-8"><header><p className="text-xs uppercase tracking-[.2em] text-[#B99A68]">Customer care</p><h1 className="mt-2 font-display text-4xl">Support tickets</h1><p className="mt-2 text-sm text-[#A7A198]">Owner support queue, customer references and latest replies.</p></header><div className="grid gap-3 sm:grid-cols-3"><div className="border border-white/10 bg-[#111] p-4"><p className="text-xs text-[#888]">Tickets loaded</p><p className="mt-2 text-2xl">{tickets.length}</p></div><div className="border border-white/10 bg-[#111] p-4"><p className="text-xs text-[#888]">Open / waiting</p><p className="mt-2 text-2xl">{open}</p></div><div className="border border-white/10 bg-[#111] p-4"><p className="text-xs text-[#888]">Resolved / closed</p><p className="mt-2 text-2xl">{tickets.length-open}</p></div></div><div className="overflow-x-auto border border-[#B99A68]/20"><table className="w-full min-w-[800px] text-left text-sm"><thead className="bg-[#171512] text-[10px] uppercase tracking-wider text-[#B99A68]"><tr>{["Ticket","Customer","Order ref","Status","Latest message","Updated"].map(x=><th key={x} className="px-4 py-3">{x}</th>)}</tr></thead><tbody>{tickets.map(t=><tr key={t.id} className="border-t border-white/10"><td className="px-4 py-4"><p>{t.subject}</p><p className="text-[10px] text-[#777]">{t.id.slice(0,10)}</p></td><td className="px-4 py-4 text-xs">{t.email}</td><td className="px-4 py-4 text-xs">{t.orderRef||"—"}</td><td className="px-4 py-4">{t.status.replaceAll("_"," ")}</td><td className="max-w-xs px-4 py-4 text-xs text-[#A7A198]">{t.messages[0]?.body.slice(0,140)||"No replies"}</td><td className="px-4 py-4 text-xs">{new Intl.DateTimeFormat("en-IN",{dateStyle:"medium",timeStyle:"short"}).format(t.updatedAt)}</td></tr>)}{!tickets.length&&<tr><td colSpan={6} className="p-10 text-center text-[#888]">No support tickets yet.</td></tr>}</tbody></table></div><p className="text-[10px] text-[#777]">This queue is currently read-only; reply/status mutation UI is a separate workflow and has not been enabled on this page.</p></main>;
+import SupportOperationsClient from "@/components/admin/SupportOperationsClient";
+
+export const dynamic = "force-dynamic";
+
+export default async function AdminSupportPage() {
+  if (!await getOwnerSession()) redirect("/admin/login?next=%2Fadmin%2Fsupport");
+  const tickets = await db.supportTicket.findMany({
+    include: { messages: { orderBy: { createdAt: "asc" }, take: 100, select: { id: true, body: true, fromStaff: true, createdAt: true } } },
+    orderBy: { updatedAt: "desc" }, take: 200,
+  });
+  const initial = tickets.map(t => ({ ...t, createdAt: t.createdAt.toISOString(), updatedAt: t.updatedAt.toISOString(), messages: t.messages.map(m => ({ ...m, createdAt: m.createdAt.toISOString() })) }));
+  return <SupportOperationsClient initial={initial} />;
 }
