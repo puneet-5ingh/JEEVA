@@ -615,6 +615,24 @@ export default function ProductManager() {
     } catch (err) { setError(getErrorMessage(err, "Could not load stock history.")); }
   }
 
+  function exportCatalogueCsv() {
+    const rows = selectedProductIds.length ? products.filter((product) => selectedProductIds.includes(product.id)) : filteredProducts;
+    const escapeCell = (value: unknown) => '"' + String(value ?? "").replace(/"/g, '""') + '"';
+    const header = ["Product ID", "Title", "Slug", "Category", "Brand", "Status", "Selling price INR", "Compare at INR", "Supplier cost INR", "Stock", "Active variants", "SKUs", "Supplier ID", "Pickup address ID"];
+    const data = rows.map((product) => [
+      product.id, product.title, product.slug, product.category?.name, product.brand?.name ?? "",
+      product.status, product.price, product.compareAtPrice ?? "", product.sellerCostPrice ?? "",
+      product.variants.filter((variant) => variant.isActive).reduce((sum, variant) => sum + variant.stock, 0),
+      product.variants.filter((variant) => variant.isActive).length,
+      product.variants.map((variant) => variant.sku).join(" | "), product.sellerId ?? "", product.pickupAddressId ?? "",
+    ]);
+    const csv = [header, ...data].map((row) => row.map(escapeCell).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url; link.download = "jeeva-product-catalogue.csv"; link.click();
+    URL.revokeObjectURL(url);
+  }
+
   async function runBulkAction(action: "PUBLISH" | "DRAFT" | "ARCHIVE") {
     if (!selectedProductIds.length) return;
     const label = action === "PUBLISH" ? "publish" : action === "DRAFT" ? "move to draft" : "archive";
@@ -1315,14 +1333,10 @@ export default function ProductManager() {
               </h2>
             </div>
 
-            <button
-              type="button"
-              onClick={() => void loadProducts()}
-              disabled={loading}
-              className={buttonClass}
-            >
-              Refresh
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={exportCatalogueCsv} disabled={loading || filteredProducts.length === 0} className={buttonClass}>Export CSV</button>
+              <button type="button" onClick={() => void loadProducts()} disabled={loading} className={buttonClass}>Refresh</button>
+            </div>
           </div>
 
           <input
