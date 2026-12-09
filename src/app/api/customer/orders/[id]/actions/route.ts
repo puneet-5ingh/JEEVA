@@ -24,6 +24,7 @@ export async function POST(request:NextRequest,context:{params:Promise<{id:strin
     await tx.notification.create({data:{audience:"OWNER",channel:"IN_APP",type:"CUSTOMER_ORDER_CANCELLED",title:"Customer cancelled an order",body:order.orderNumber+" cancellation requested by "+customer.email,data:{orderId:order.id}}});
     return {action:"cancelled"};
    }
+   if(parsed.data.action==="cancel")throw new Error("INVALID_ACTION_STATE");
    if(order.status!=="DELIVERED")throw new Error("RETURN_ONLY_AFTER_DELIVERY");
    const deliveredAt=order.shipments[0]?.deliveredAt;
    if(!deliveredAt)throw new Error("DELIVERY_DATE_MISSING");
