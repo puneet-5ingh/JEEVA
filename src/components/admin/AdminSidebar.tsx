@@ -12,6 +12,11 @@ const groups = [
   ]},
   { title: "Operations", links: [
     { href: "/admin/orders", label: "Orders", icon: "▤" },
+    { href: "/admin/customers", label: "Customers", icon: "♙" },
+    { href: "/admin/inventory", label: "Inventory", icon: "▥" },
+    { href: "/admin/finance", label: "Finance", icon: "₹" },
+    { href: "/admin/support", label: "Support", icon: "✉" },
+    { href: "/admin/notifications", label: "Notifications", icon: "◉" },
     { href: "/admin/sellers", label: "Suppliers", icon: "♧" },
     { href: "/admin/seller-products", label: "Supplier mapping", icon: "⇄" },
     { href: "/admin/shipping/pickup-addresses", label: "Pickup addresses", icon: "⌖" },
