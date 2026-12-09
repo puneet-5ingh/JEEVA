@@ -1,0 +1,89 @@
+"use client";
+
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+
+type Widget = { id: string; label: string };
+const WIDGETS: Widget[] = [
+  { id: "metrics", label: "Business metrics" },
+  { id: "sales", label: "Sales & payments" },
+  { id: "insights", label: "Smart business insights" },
+  { id: "products", label: "Products & customers" },
+  { id: "orders", label: "Orders & action centre" },
+  { id: "marketing", label: "Marketing & audience" },
+  { id: "audit", label: "Audit & activity" },
+  { id: "shortcuts", label: "Quick management" },
+];
+type Preferences = { hidden: string[]; order: string[] };
+type ContextValue = Preferences & { setHidden: (id: string, hidden: boolean) => void; move: (id: string, direction: -1 | 1) => void };
+const DashboardContext = createContext<ContextValue | null>(null);
+const DEFAULT_ORDER = WIDGETS.map((widget) => widget.id);
+const STORAGE_KEY = "jeeva-owner-dashboard-layout-v1";
+
+export function DashboardCustomizer({ children }: { children: ReactNode }) {
+  const [hidden, setHiddenState] = useState<string[]>([]);
+  const [order, setOrder] = useState<string[]>(DEFAULT_ORDER);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as Partial<Preferences>;
+        if (Array.isArray(parsed.hidden)) setHiddenState(parsed.hidden.filter((id): id is string => WIDGETS.some((widget) => widget.id === id)));
+        if (Array.isArray(parsed.order)) {
+          const valid = parsed.order.filter((id): id is string => DEFAULT_ORDER.includes(id));
+          setOrder([...valid, ...DEFAULT_ORDER.filter((id) => !valid.includes(id))]);
+        }
+      }
+    } catch {
+      // Ignore unavailable or invalid browser storage and keep the default layout.
+    }
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (ready) {
+      try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ hidden, order })); } catch { /* Storage is optional. */ }
+    }
+  }, [hidden, order, ready]);
+
+  const value = useMemo<ContextValue>(() => ({
+    hidden,
+    order,
+    setHidden: (id, value) => setHiddenState((current) => value ? [...new Set([...current, id])] : current.filter((item) => item !== id)),
+    move: (id, direction) => setOrder((current) => {
+      const index = current.indexOf(id);
+      const target = index + direction;
+      if (index < 0 || target < 0 || target >= current.length) return current;
+      const next = [...current];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    }),
+  }), [hidden, order]);
+
+  return <DashboardContext.Provider value={value}>
+    <section className="border border-[#B99A68]/20 bg-[#111110] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div><p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Personal workspace</p><p className="mt-1 text-xs text-[#A7A198]">Show, hide or reorder dashboard sections. Your layout is saved in this browser.</p></div>
+        <button type="button" onClick={() => { setHiddenState([]); setOrder(DEFAULT_ORDER); }} className="border border-white/15 px-3 py-2 text-[10px] uppercase tracking-wider text-[#D9BD8D] hover:border-[#B99A68]">Reset layout</button>
+      </div>
+      <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        {WIDGETS.map((widget) => {
+          const index = order.indexOf(widget.id);
+          return <div key={widget.id} className="flex items-center gap-2 border border-white/10 px-2 py-2">
+            <label className="flex min-w-0 flex-1 items-center gap-2 text-[11px] text-[#D6CFC4]"><input type="checkbox" checked={!hidden.includes(widget.id)} onChange={(event) => value.setHidden(widget.id, !event.target.checked)} className="accent-[#B99A68]"/><span className="truncate">{widget.label}</span></label>
+            <button type="button" aria-label={`Move ${widget.label} up`} disabled={index === 0} onClick={() => value.move(widget.id, -1)} className="px-1 text-[#B99A68] disabled:opacity-25">↑</button>
+            <button type="button" aria-label={`Move ${widget.label} down`} disabled={index === order.length - 1} onClick={() => value.move(widget.id, 1)} className="px-1 text-[#B99A68] disabled:opacity-25">↓</button>
+          </div>;
+        })}
+      </div>
+    </section>
+    <div className="flex flex-col gap-8">{children}</div>
+  </DashboardContext.Provider>;
+}
+
+export function DashboardWidget({ id, children }: { id: string; children: ReactNode }) {
+  const preferences = useContext(DashboardContext);
+  if (!preferences || preferences.hidden.includes(id)) return null;
+  return <div style={{ order: preferences.order.indexOf(id) < 0 ? 999 : preferences.order.indexOf(id) }}>{children}</div>;
+}
