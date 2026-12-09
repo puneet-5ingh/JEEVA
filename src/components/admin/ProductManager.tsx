@@ -627,7 +627,7 @@ export default function ProductManager() {
       product.variants.map((variant) => variant.sku).join(" | "), product.sellerId ?? "", product.pickupAddressId ?? "",
     ]);
     const csv = [header, ...data].map((row) => row.map(escapeCell).join(",")).join("\r\n");
-    const url = URL.createObjectURL(new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+    const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url; link.download = "jeeva-product-catalogue.csv"; link.click();
     URL.revokeObjectURL(url);
