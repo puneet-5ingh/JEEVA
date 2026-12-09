@@ -11,8 +11,9 @@ const addSchema = z.object({
 
 const updateSchema = z.object({
   variantId: z.string().min(1).max(100),
-  quantity: z.number().int().min(1).max(10),
-});
+  quantity: z.number().int().min(1).max(10).optional(),
+  savedForLater: z.boolean().optional(),
+}).refine((value) => value.quantity !== undefined || value.savedForLater !== undefined);
 
 const removeSchema = z.object({
   variantId: z.string().min(1).max(100),
@@ -33,14 +34,13 @@ export async function GET() {
   const token = await getGuestCartToken();
 
   if (!token) {
-    return NextResponse.json({ items: [], subtotal: 0, itemCount: 0 });
+    return NextResponse.json({ items: [], savedItems: [], subtotal: 0, itemCount: 0 });
   }
 
   const cart = await db.cart.findUnique({
     where: { guestToken: token },
     include: {
       items: {
-        where: { savedForLater: false },
         include: {
           variant: {
             include: {
@@ -84,13 +84,16 @@ export async function GET() {
         colorHex: item.variant.colorHex,
         price,
         lineTotal: price * item.quantity,
+        savedForLater: item.savedForLater,
       };
     });
 
-  const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
-  const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
+  const savedItems = items.filter((item) => item.savedForLater);
+  const activeItems = items.filter((item) => !item.savedForLater);
+  const subtotal = activeItems.reduce((sum, item) => sum + item.lineTotal, 0);
+  const itemCount = activeItems.reduce((sum, item) => sum + item.quantity, 0);
 
-  return NextResponse.json({ items, subtotal, itemCount });
+  return NextResponse.json({ items: activeItems, savedItems, subtotal, itemCount });
 }
 
 export async function POST(request: NextRequest) {
