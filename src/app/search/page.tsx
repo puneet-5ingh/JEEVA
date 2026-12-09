@@ -29,8 +29,10 @@ export default async function SearchPage({ searchParams }: Props) {
   ];
   if (category) where.category = { slug: category, isActive: true };
   if (brand) where.brand = { slug: brand };
-  if (Number.isFinite(minPrice) && params.minPrice) where.price = { ...(typeof where.price === "object" && where.price ? where.price : {}), gte: minPrice };
-  if (Number.isFinite(maxPrice) && params.maxPrice) where.price = { ...(typeof where.price === "object" && where.price ? where.price : {}), lte: maxPrice };
+  const priceRange: { gte?: number; lte?: number } = {};
+  if (Number.isFinite(minPrice) && params.minPrice) priceRange.gte = minPrice;
+  if (Number.isFinite(maxPrice) && params.maxPrice) priceRange.lte = maxPrice;
+  if (Object.keys(priceRange).length) where.price = priceRange;
   if (size || color || params.availability === "in-stock") where.variants = { some: { isActive: true, ...(size ? { size: { equals: size, mode: "insensitive" as const } } : {}), ...(color ? { colorName: { equals: color, mode: "insensitive" as const } } : {}), ...(params.availability === "in-stock" ? { stock: { gt: 0 } } : {}) } };
   if (params.availability === "out-of-stock") where.variants = { none: { isActive: true, stock: { gt: 0 } } };
 
