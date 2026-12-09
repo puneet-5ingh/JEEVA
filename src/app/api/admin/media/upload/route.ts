@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getOwnerSession } from "@/lib/owner-auth";
 
@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
     const timestamp = Math.floor(Date.now() / 1000).toString();
     const folder = "jeeva/products";
     const signatureBase = `folder=${folder}&timestamp=${timestamp}`;
-    const signature = createHmac("sha1", apiSecret).update(signatureBase).digest("hex");
+    const signature = createHash("sha1").update(signatureBase + apiSecret).digest("hex");
     const upload = new FormData();
     upload.append("file", file, file.name);
     upload.append("api_key", apiKey);
