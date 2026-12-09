@@ -328,7 +328,7 @@ export default function ProductManager() {
       title: product.title,
       slug: product.slug,
       description: product.description,
-      specsText: Object.entries(product.specs || {}).map(([key, value]) => key + ": " + String(value)).join("\\n"),
+      specsText: Object.entries(product.specs || {}).map(([key, value]) => key + ": " + String(value)).join("\n"),
       categoryId: product.categoryId,
       brandId: product.brandId || "",
       gender: product.gender,
@@ -1007,7 +1007,7 @@ export default function ProductManager() {
 
               <label className={`${labelClass} mt-4 block`}>
                 Upload JPG/PNG from computer (max 10 MB each)
-                <input type="file" accept="image/jpeg,image/png" multiple disabled={uploadingImages || uploadingVideos || saving} className={inputClass} onChange={async (event) => {
+                <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={uploadingImages || uploadingVideos || saving} className={inputClass} onChange={async (event) => {
                   const files = Array.from(event.target.files || []); event.target.value = "";
                   if (!files.length) return;
                   const existing = form.imageUrls.split(/\r?\n/).map((v) => v.trim()).filter(Boolean);
