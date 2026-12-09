@@ -2,7 +2,9 @@
   "name": "jeeva",
   "version": "0.1.0",
   "private": true,
-  "engines": { "node": ">=20.11" },
+  "engines": {
+    "node": ">=20.11"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
@@ -16,9 +18,12 @@
     "db:constraints": "prisma db execute --file prisma/extra_constraints.sql --schema prisma/schema.prisma",
     "db:seed": "tsx prisma/seed.ts",
     "db:fresh": "prisma migrate reset --force --skip-seed && npm run db:constraints && npm run db:seed",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "db:seed:categories": "tsx prisma/seed-categories.ts"
   },
-  "prisma": { "seed": "tsx prisma/seed.ts" },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
   "dependencies": {
     "@prisma/client": "^6.1.0",
     "bcryptjs": "^2.4.3",
