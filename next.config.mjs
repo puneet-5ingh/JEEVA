@@ -12,6 +12,7 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  output: "standalone",
   poweredByHeader: false,
   // Pins the project root so stray lockfiles in parent folders are ignored.
   outputFileTracingRoot: path.dirname(fileURLToPath(import.meta.url)),
