@@ -20,8 +20,26 @@ export async function POST(request: NextRequest) {
     const ids = Array.isArray(input.ids) ? [...new Set(input.ids.filter((id): id is string => typeof id === "string" && id.length > 0))] : [];
     if (!ids.length || ids.length > 100) return NextResponse.json({ error: "Select between 1 and 100 categories." }, { status: 400 });
     if (input.action !== "ACTIVATE" && input.action !== "DEACTIVATE") return NextResponse.json({ error: "Choose activate or deactivate." }, { status: 400 });
-    const result = await db.category.updateMany({ where: { id: { in: ids } }, data: { isActive: input.action === "ACTIVATE" } });
-    return NextResponse.json({ updated: result.count, isActive: input.action === "ACTIVATE" });
+    const isActive = input.action === "ACTIVATE";
+    const result = await db.$transaction(async (tx) => {
+      const updated = await tx.category.updateMany({ where: { id: { in: ids } }, data: { isActive } });
+      let cascaded = 0;
+      if (!isActive) {
+        const selectedParents = await tx.category.findMany({
+          where: { id: { in: ids }, parentId: null },
+          select: { id: true },
+        });
+        if (selectedParents.length) {
+          const children = await tx.category.updateMany({
+            where: { parentId: { in: selectedParents.map((item) => item.id) }, isActive: true },
+            data: { isActive: false },
+          });
+          cascaded = children.count;
+        }
+      }
+      return { count: updated.count + cascaded };
+    });
+    return NextResponse.json({ updated: result.count, isActive });
   } catch (error) {
     console.error("Bulk category update failed:", error);
     return NextResponse.json({ error: "Could not update selected categories." }, { status: 500 });
