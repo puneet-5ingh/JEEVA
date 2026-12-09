@@ -212,6 +212,8 @@ export default function ProductManager() {
   const [categoryFilter, setCategoryFilter] = useState("ALL");
   const [supplierFilter, setSupplierFilter] = useState("ALL");
   const [stockFilter, setStockFilter] = useState("ALL");
+  const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
+  const [bulkBusy, setBulkBusy] = useState(false);
   const [uploadingImages, setUploadingImages] = useState(false);
   const [uploadingVideos, setUploadingVideos] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -611,6 +613,20 @@ export default function ProductManager() {
       });
       window.alert(rows.length ? rows.join("\\n") : "No stock movements recorded yet.");
     } catch (err) { setError(getErrorMessage(err, "Could not load stock history.")); }
+  }
+
+  async function runBulkAction(action: "PUBLISH" | "DRAFT" | "ARCHIVE") {
+    if (!selectedProductIds.length) return;
+    const label = action === "PUBLISH" ? "publish" : action === "DRAFT" ? "move to draft" : "archive";
+    if (!window.confirm(`${label} ${selectedProductIds.length} selected product(s)?`)) return;
+    setBulkBusy(true); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/admin/products/bulk", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: selectedProductIds, action }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Bulk update failed.");
+      setNotice(`${result.updated} product(s) updated.`); setSelectedProductIds([]); await loadProducts(false);
+    } catch (err) { setError(getErrorMessage(err, "Bulk update failed.")); }
+    finally { setBulkBusy(false); }
   }
 
   const selectedSeller = sellers.find((seller) => seller.id === form.sellerId);
@@ -1332,6 +1348,15 @@ export default function ProductManager() {
             <option value="ARCHIVED">Archived</option>
           </select>
 
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border border-[#B99A68]/20 bg-[#090909] p-3">
+            <label className="flex items-center gap-2 text-xs text-[#D9BD8D]"><input type="checkbox" checked={filteredProducts.length > 0 && filteredProducts.every((product) => selectedProductIds.includes(product.id))} onChange={(event) => setSelectedProductIds(event.target.checked ? Array.from(new Set([...selectedProductIds, ...filteredProducts.map((product) => product.id)])).slice(0, 100) : selectedProductIds.filter((id) => !filteredProducts.some((product) => product.id === id)))} /> Select filtered ({filteredProducts.length})</label>
+            <span className="text-[10px] text-[#8F887E]">{selectedProductIds.length} selected · max 100 per action</span>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" disabled={!selectedProductIds.length || bulkBusy} onClick={() => void runBulkAction("PUBLISH")} className={buttonClass}>Publish</button>
+              <button type="button" disabled={!selectedProductIds.length || bulkBusy} onClick={() => void runBulkAction("DRAFT")} className={buttonClass}>Move to draft</button>
+              <button type="button" disabled={!selectedProductIds.length || bulkBusy} onClick={() => void runBulkAction("ARCHIVE")} className={buttonClass}>Archive</button>
+            </div>
+          </div>
           <div className="mt-5 space-y-3">
             {loading && (
               <p className="py-8 text-center text-sm text-[#A7A198]">
@@ -1360,6 +1385,7 @@ export default function ProductManager() {
                     className="border border-[#B99A68]/20 bg-[#090909] p-4"
                   >
                     <div className="flex gap-3">
+                      <input aria-label={`Select ${product.title}`} type="checkbox" checked={selectedProductIds.includes(product.id)} onChange={(event) => setSelectedProductIds((current) => event.target.checked ? (current.length < 100 ? [...current, product.id] : current) : current.filter((id) => id !== product.id))} className="mt-1 h-4 w-4 shrink-0 accent-[#B99A68]" />
                       {product.media.find((item) => item.type === "IMAGE")?.url && (
                         <img
                           src={product.media.find((item) => item.type === "IMAGE")!.url}
@@ -1391,6 +1417,9 @@ export default function ProductManager() {
                           {lowStockCount > 0 ? ` · ${lowStockCount} low-stock` : ""}
                         </p>
 
+                        <p className="mt-1 text-[10px] text-[#8F887E]">Listing health: {[
+                          Boolean(product.title.trim()), Boolean(product.description.trim()), Boolean(product.media.some((item) => item.type === "IMAGE")), product.variants.some((variant) => variant.isActive), Boolean(product.sellerId && product.pickupAddressId), Boolean(product.metaTitle && product.metaDescription),
+                        ].filter(Boolean).length}/6 essentials complete</p>
                         <div className="mt-2 flex flex-wrap gap-1">
                           {product.isNewArrival && (
                             <span className="bg-[#B99A68]/20 px-2 py-1 text-[9px] text-[#D9BD8D]">
