@@ -19,12 +19,12 @@ export default async function OwnerIntelligencePage() {
   const [topItems, pendingRefunds, returnsPending, lowStockRows, lateShipments, failedNotifications, yesterdayOrders, yesterdayRevenue] = await Promise.all([
     db.orderItem.groupBy({
       by: ["productId"],
-      where: { order: { placedAt: { gte: new Date(today.getTime() - 30 * 86400000), lt: today }, payments: { some: { status: "CAPTURED" } }, status: { notIn: ["CANCELLED"] } } },
+      where: { order: { placedAt: { gte: new Date(today.getTime() - 30 * 86400000), lt: today }, payments: { some: { status: "CAPTURED" } } } },
       _sum: { quantity: true }, orderBy: { _sum: { quantity: "desc" } }, take: 8,
     }),
     db.refund.count({ where: { status: "PENDING" } }),
     db.returnRequest.count({ where: { status: "REQUESTED" } }),
-    db.productVariant.count({ where: { isActive: true, stock: { lte: 5 }, product: { status: "ACTIVE", deletedAt: null } } }),
+    db.productVariant.findMany({ where: { isActive: true, product: { status: "ACTIVE", deletedAt: null } }, select: { stock: true, lowStockThreshold: true } }),
     db.shipment.count({ where: { estimatedDeliveryAt: { lt: new Date() }, status: { notIn: ["DELIVERED", "RETURNED_TO_SENDER", "FAILED"] } } }),
     db.notification.count({ where: { audience: "OWNER", status: "FAILED" } }),
     db.order.count({ where: { placedAt: { gte: yesterday, lt: today } } }),
@@ -58,7 +58,7 @@ export default async function OwnerIntelligencePage() {
           capturedRevenue: Number(yesterdayRevenue._sum.amount ?? 0),
           refundsPending: pendingRefunds,
           returnsPending,
-          lowStock: lowStockRows,
+          lowStock: lowStockRows.filter((variant) => variant.stock <= variant.lowStockThreshold).length,
           lateShipments,
           failedNotifications,
         }}
