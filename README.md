@@ -81,3 +81,19 @@ Order status, shipment, return and refund events are written to the notification
 Configure `RESEND_API_KEY`, `EMAIL_FROM`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, and a strong `CRON_SECRET` in the production environment. Then schedule a server cron job to POST to `https://YOUR_DOMAIN/api/cron/notifications` every 5 minutes with header `Authorization: Bearer YOUR_CRON_SECRET`. Do not expose the cron secret in client-side code. A successful API response reports sent, failed and skipped counts.
 
 The worker marks a channel `SKIPPED` when its provider credentials are absent; configure credentials before enabling the scheduled job. WhatsApp delivery is subject to Meta template/session rules and recipient opt-in.
+
+
+## Customer account and self-service workflows
+
+- Customer signup creates an email verification OTP (10-minute expiry, attempt limits and resend throttling). Customer login is blocked until email verification succeeds.
+- Password reset uses a short-lived email OTP; successful reset revokes existing customer sessions.
+- On sign-in, a guest shopping cart is merged into the customer's account cart with stock-safe quantity caps.
+- Customers can manage up to 10 saved addresses from their account.
+- Account activity includes signed-in recently viewed products and search history.
+- Customers can request cancellation before shipment. Stock is restored only when the order workflow actually reserved it; a captured payment still requires owner-reviewed refund handling.
+- Delivered orders can receive return/exchange requests within `CUSTOMER_RETURN_WINDOW_DAYS` (default 7, configurable 0–30 days from confirmed shipment delivery). Requests remain subject to owner review; no refund or replacement is falsely marked complete.
+- Customers can view order items, payment/refund status, order timeline and a printable invoice page. Use browser Print → Save as PDF; the invoice only displays tax data recorded on the order.
+- Support tickets allow customer replies until the ticket is resolved or closed.
+- Back-in-stock subscriptions use the `StockAlert` model. The notification cron queues email and only queues WhatsApp when the customer explicitly opted in.
+
+Deploy the new `StockAlert` migration with `npm run db:deploy` before deploying the app version that uses stock alerts. Configure `CUSTOMER_RETURN_WINDOW_DAYS` according to the published store return policy. Customer email OTP and invoice email delivery require the Resend settings documented above.
