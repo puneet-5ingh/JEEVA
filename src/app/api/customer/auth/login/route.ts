@@ -1,5 +1,6 @@
 import { compare } from "bcryptjs";
 import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { CUSTOMER_COOKIE, CUSTOMER_SESSION_DAYS, createCustomerToken, hashCustomerToken } from "@/lib/customer-auth";
@@ -19,7 +20,34 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid email or password." }, { status: count >= 5 ? 429 : 401 });
     }
     const token = createCustomerToken(); const expires = new Date(Date.now() + CUSTOMER_SESSION_DAYS * 86400000);
-    await db.$transaction([db.session.create({ data: { userId: user.id, sessionToken: hashCustomerToken(token), expires } }), db.user.update({ where: { id: user.id }, data: { failedLoginCount: 0, lockedUntil: null } })]);
+    const guestToken = (await cookies()).get("jeeva_cart")?.value;
+    await db.$transaction(async (tx) => {
+      await tx.session.create({ data: { userId: user.id, sessionToken: hashCustomerToken(token), expires } });
+      await tx.user.update({ where: { id: user.id }, data: { failedLoginCount: 0, lockedUntil: null } });
+      if (guestToken) {
+        const guestCart = await tx.cart.findUnique({ where: { guestToken }, include: { items: true } });
+        const accountCart = await tx.cart.findUnique({ where: { userId: user.id }, include: { items: true } });
+        if (guestCart && accountCart && guestCart.id !== accountCart.id) {
+          for (const item of guestCart.items) {
+            const variant = await tx.productVariant.findUnique({ where: { id: item.variantId }, select: { stock: true } });
+            if (!variant || variant.stock < 1) continue;
+            const existing = accountCart.items.find((row) => row.variantId === item.variantId);
+            const quantity = Math.min(variant.stock, (existing?.quantity ?? 0) + item.quantity);
+            await tx.cartItem.upsert({
+              where: { cartId_variantId: { cartId: accountCart.id, variantId: item.variantId } },
+              create: { cartId: accountCart.id, variantId: item.variantId, quantity, savedForLater: item.savedForLater },
+              update: { quantity, savedForLater: Boolean(existing?.savedForLater && item.savedForLater) },
+            });
+          }
+          await tx.cart.delete({ where: { id: guestCart.id } });
+          await tx.cart.update({ where: { id: accountCart.id }, data: { guestToken } });
+        } else if (guestCart && !accountCart) {
+          await tx.cart.update({ where: { id: guestCart.id }, data: { userId: user.id } });
+        } else if (!guestCart && accountCart) {
+          await tx.cart.update({ where: { id: accountCart.id }, data: { guestToken } });
+        }
+      }
+    });
     const response = NextResponse.json({ success: true });
     response.cookies.set(CUSTOMER_COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", expires });
     return response;
