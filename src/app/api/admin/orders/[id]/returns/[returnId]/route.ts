@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 const schema = z.object({
   status: z.enum(["APPROVED", "REJECTED", "IN_TRANSIT", "RECEIVED", "COMPLETED"]),
   decisionNote: z.string().trim().max(500).optional(),
+  restock: z.boolean().optional(),
 });
 const transitions: Record<string, string[]> = {
   REQUESTED: ["APPROVED", "REJECTED"],
@@ -37,6 +38,8 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
   const { id, returnId } = await context.params;
   const input = parsed.data;
   if (input.status === "REJECTED" && !input.decisionNote) return fail("A reason is required to reject a return.", 400);
+  if (input.status === "COMPLETED" && typeof input.restock !== "boolean") return fail("Choose whether the inspected item is fit to return to sellable stock.", 400);
+  if (input.status === "COMPLETED" && input.restock === false && !input.decisionNote) return fail("Add an inspection note when the returned item is not being restocked.", 400);
   try {
     const result = await db.$transaction(async (tx) => {
       const itemReturn = await tx.returnRequest.findFirst({
@@ -51,10 +54,29 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
         data: { status: input.status, decisionNote: input.decisionNote || null },
       });
       if (changed.count !== 1) throw new Error("RETURN_CHANGED");
+      let inventoryRestocked = false;
+      if (input.status === "COMPLETED" && input.restock === true) {
+        const variantUpdate = await tx.productVariant.updateMany({
+          where: { id: itemReturn.orderItem.variantId },
+          data: { stock: { increment: itemReturn.quantity } },
+        });
+        if (variantUpdate.count !== 1) throw new Error("RETURN_VARIANT_NOT_FOUND");
+        await tx.inventoryMovement.create({
+          data: {
+            variantId: itemReturn.orderItem.variantId,
+            delta: itemReturn.quantity,
+            reason: "RETURN_RESTOCK",
+            orderId: id,
+            actorId: owner.id,
+          },
+        });
+        inventoryRestocked = true;
+      }
       await tx.auditLog.create({
         data: {
           actorId: owner.id, action: "RETURN_REQUEST_UPDATED", entity: "ReturnRequest", entityId: itemReturn.id,
-          before: { status: itemReturn.status }, after: { status: input.status, decisionNote: input.decisionNote || null },
+          before: { status: itemReturn.status },
+          after: { status: input.status, decisionNote: input.decisionNote || null, inventoryRestocked, restockedQuantity: inventoryRestocked ? itemReturn.quantity : 0 },
           ip: request.headers.get("x-real-ip")?.slice(0, 64) ?? null,
         },
       });
@@ -69,7 +91,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
         },
       });
       await queueCustomerWhatsAppNotification(tx, { userId: itemReturn.orderItem.order.userId, phone: itemReturn.orderItem.order.phone, type: "RETURN_STATUS_UPDATED", title: "Your JEEVA return request has been updated", body: "Return for order " + itemReturn.orderItem.order.orderNumber + ": " + input.status.replaceAll("_", " ") + ".", dedupeKey: "return-" + itemReturn.id + "-" + input.status, data: { orderId: id, orderNumber: itemReturn.orderItem.order.orderNumber, returnId: itemReturn.id, status: input.status } });
-      return { returnId: itemReturn.id, previousStatus: itemReturn.status, status: input.status };
+      return { returnId: itemReturn.id, previousStatus: itemReturn.status, status: input.status, inventoryRestocked, restockedQuantity: inventoryRestocked ? itemReturn.quantity : 0 };
     });
     return NextResponse.json({ success: true, ...result });
   } catch (error) {
@@ -79,6 +101,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
       DEMO_ORDER: { message: "Demo order returns cannot be changed.", status: 409 },
       INVALID_TRANSITION: { message: "This return status transition is not allowed.", status: 409 },
       RETURN_CHANGED: { message: "The return request changed. Refresh and try again.", status: 409 },
+      RETURN_VARIANT_NOT_FOUND: { message: "The product variant no longer exists; the return was not completed.", status: 409 },
     };
     const item = known[reason];
     if (!item) console.error("Admin return update error:", error);
