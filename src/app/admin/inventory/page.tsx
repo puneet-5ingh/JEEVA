@@ -6,7 +6,7 @@ import { getOwnerSession } from "@/lib/owner-auth";
 export const dynamic = "force-dynamic";
 export default async function AdminInventoryPage() {
  if(!await getOwnerSession()) redirect("/admin/login");
- const variants=await db.productVariant.findMany({where:{product:{deletedAt:null}},include:{product:{select:{id:true,title:true,status:true,seller:{select:{name:true}}},},movements:{orderBy:{createdAt:"desc"},take:3}},orderBy:[{stock:"asc"},{updatedAt:"desc"}],take:300});
+ const variants=await db.productVariant.findMany({where:{product:{deletedAt:null}},include:{product:{select:{id:true,title:true,status:true,seller:{select:{name:true}}},},movements:{orderBy:{createdAt:"desc"},take:3}},orderBy:{stock:"asc"},take:300});
  const low=variants.filter(v=>v.stock>0&&v.stock<=v.lowStockThreshold),out=variants.filter(v=>v.stock<=0),units=variants.reduce((n,v)=>n+v.stock,0);
  return <main className="mx-auto max-w-7xl space-y-6 p-5 sm:p-8"><header><p className="text-xs uppercase tracking-[.2em] text-[#B99A68]">Stock control</p><h1 className="mt-2 font-display text-4xl">Inventory</h1><p className="mt-2 text-sm text-[#A7A198]">Live variant-level stock and movement history. Adjustments use the audited inventory endpoint.</p></header>
  <div className="grid gap-3 sm:grid-cols-4">{[{t:"Variants",v:variants.length},{t:"Sellable units",v:units},{t:"Low stock",v:low.length},{t:"Out of stock",v:out.length}].map(x=><div key={x.t} className="border border-white/10 bg-[#111] p-4"><p className="text-xs text-[#A7A198]">{x.t}</p><p className="mt-2 text-2xl">{x.v.toLocaleString("en-IN")}</p></div>)}</div>
