@@ -52,13 +52,24 @@ jobs:
       - name: Production build
         run: npm run build
 
+      - name: Validate production Compose configuration
+        env:
+          POSTGRES_USER: jeeva_ci
+          POSTGRES_PASSWORD: ci-only-not-a-secret
+          POSTGRES_DB: jeeva_ci
+          DATABASE_URL: postgresql://jeeva_ci:ci-only-not-a-secret@db:5432/jeeva_ci?schema=public
+          APP_URL: https://jeeva.example.invalid
+          AUTH_SECRET: ci-only-secret-that-is-not-used-for-real-deployment
+        run: docker compose -f docker-compose.production.yml config --quiet
+
       - name: Package source project
         if: success()
         run: |
           mkdir -p release
           zip -r release/JEEVA-final-source.zip . \
             -x ".git/*" "node_modules/*" ".next/*" "coverage/*" \
-               ".env" ".env.*" "release/*" "*.log"
+               ".env" ".env.local" ".env.production" ".env.development.local" \
+               "release/*" "*.log"
           test -s release/JEEVA-final-source.zip
 
       - name: Upload runnable source ZIP
