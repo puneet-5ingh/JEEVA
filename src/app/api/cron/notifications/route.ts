@@ -26,7 +26,7 @@ async function sendEmail(to: string, subject: string, body: string) {
 async function sendWhatsApp(to: string, body: string) {
   const token = process.env.WHATSAPP_TOKEN?.trim();
   const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
-  const version = process.env.META_WHATSAPP_API_VERSION?.trim() || "v21.0";
+  const version = process.env.WHATSAPP_API_VERSION?.trim() || "v21.0";
   if (!token || !phoneId) throw new Error("WHATSAPP_PROVIDER_NOT_CONFIGURED");
   const response = await fetch("https://graph.facebook.com/" + version + "/" + encodeURIComponent(phoneId) + "/messages", {
     method: "POST",
