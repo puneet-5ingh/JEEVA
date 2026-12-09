@@ -11,6 +11,7 @@ on:
       - feature/complete-commerce-erp-2026-12-09
       - feature/jeeva-product-creation-studio
       - feature/jeeva-store-navigation-sale-dropdown
+      - feature/jeeva-advanced-catalogue-centre
       - release/jeeva-final-2026-12-09
       - main
   workflow_dispatch:
