@@ -48,7 +48,8 @@ export default function CartClient() {
     subtotal: 0,
     itemCount: 0,
   });
-  const [savedItems, setSavedItems] = useState<CartItem[]>([]);\n  const [loading, setLoading] = useState(true);
+  const [savedItems, setSavedItems] = useState<CartItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [busyVariant, setBusyVariant] = useState<string | null>(null);
   const [error, setError] = useState("");
 
