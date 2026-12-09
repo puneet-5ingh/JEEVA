@@ -119,7 +119,7 @@ export async function POST(request: NextRequest) {
               variant: {
                 include: {
                   product: {
-                    include: { category: true },
+                    include: { category: true, seller: true, pickupAddress: true },
                   },
                 },
               },
@@ -192,6 +192,13 @@ export async function POST(request: NextRequest) {
           productId: product.id,
           sku: variant.sku,
           isDemo: product.isDemo,
+          sellerId: product.sellerId,
+          sellerName: product.seller?.name ?? null,
+          sellerBusinessName: product.seller?.businessName ?? null,
+          sellerCostPrice: product.sellerCostPrice,
+          commissionType: product.commissionType,
+          commissionValue: product.commissionValue,
+          pickupAddress: product.pickupAddress ? { label: product.pickupAddress.label, contactName: product.pickupAddress.contactName, phone: product.pickupAddress.phone, line1: product.pickupAddress.line1, line2: product.pickupAddress.line2, landmark: product.pickupAddress.landmark, city: product.pickupAddress.city, state: product.pickupAddress.state, pincode: product.pickupAddress.pincode, country: product.pickupAddress.country, gstin: product.pickupAddress.gstin } : null,
           title: product.title,
           size: variant.size,
           colorName: variant.colorName,
@@ -289,6 +296,13 @@ export async function POST(request: NextRequest) {
             create: orderItems.map((item) => ({
               productId: item.productId,
               variantId: item.variantId,
+              sellerId: item.sellerId,
+              sellerNameSnapshot: item.sellerName,
+              sellerBusinessNameSnapshot: item.sellerBusinessName,
+              sellerCostPriceSnapshot: item.sellerCostPrice,
+              commissionTypeSnapshot: item.commissionType,
+              commissionValueSnapshot: item.commissionValue,
+              pickupAddressSnapshot: item.pickupAddress ?? undefined,
               titleSnapshot: item.title,
               skuSnapshot: item.sku,
               sizeSnapshot: item.size,

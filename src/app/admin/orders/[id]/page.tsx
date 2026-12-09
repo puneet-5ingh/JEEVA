@@ -6,6 +6,7 @@ import OrderStatusControl from "@/components/admin/OrderStatusControl";
 import ShipmentDispatchForm from "@/components/admin/ShipmentDispatchForm";
 import ShipmentProgressForm from "@/components/admin/ShipmentProgressForm";
 import ReturnRequestControl from "@/components/admin/ReturnRequestControl";
+import OrderFinanceControls from "@/components/admin/OrderFinanceControls";
 
 export const dynamic = "force-dynamic";
 
@@ -255,6 +256,12 @@ export default async function AdminOrderDetailPage({
                   Refund: {money(refund.amount)} Ãƒâ€šÃ‚Â· {label(refund.status)}
                 </div>
               ))}
+              <OrderFinanceControls
+                orderId={order.id}
+                payments={order.payments.map((payment) => ({ id: payment.id, provider: payment.provider, status: payment.status, amount: payment.amount.toString(), providerPaymentId: payment.providerPaymentId }))}
+                demo={order.isDemo}
+                delivered={order.status === "DELIVERED"}
+              />
             </section>
 
             <section className="border border-[#B99A68]/40 bg-[#15130F] p-6">

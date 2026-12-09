@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, final-complete]
   pull_request:
-    branches: [main]
+    branches: [main, feature/admin-foundation-batch-1]
 
 permissions:
   contents: read
