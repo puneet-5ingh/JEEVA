@@ -1,5 +1,5 @@
 name: JEEVA quality checks
-# Release branch build, operations workspace verification and source artifact packaging
+# Release branch build, operations workspace typecheck and integration verification and source artifact packaging
 
 on:
   push:
