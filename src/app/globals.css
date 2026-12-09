@@ -2,7 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: light; }
+:root {
+  color-scheme: light;
+  --font-display: "Iowan Old Style", "Baskerville", "Times New Roman", serif;
+  --font-sans: "Avenir Next", "Segoe UI", Arial, sans-serif;
+}
 html { scroll-behavior: smooth; }
 body { @apply bg-ivory text-onyx antialiased; }
 ::selection { background: #D4AF72; color: #090909; }
