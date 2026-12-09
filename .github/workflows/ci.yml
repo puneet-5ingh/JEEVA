@@ -2,16 +2,24 @@ name: JEEVA CI
 
 on:
   push:
-    branches: [main, final-complete]
+    branches:
+      - main
+      - final-complete
+      - release/jeeva-final-2026-12-09
   pull_request:
-    branches: [main, feature/admin-foundation-batch-1]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: jeeva-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     services:
       postgres:
         image: postgres:16
@@ -45,6 +53,15 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Dependency security audit
+        shell: bash
+        run: |
+          npm audit --json > npm-audit-report.json || true
+          node -e 'const a=require("./npm-audit-report.json"); const v=a.metadata?.vulnerabilities ?? {}; const items=Object.entries(a.vulnerabilities ?? {}).map(([name,x])=>({name,severity:x.severity,isDirect:x.isDirect,range:x.range,fixAvailable:x.fixAvailable,via:(x.via ?? []).map(y=>typeof y==="string"?y:{name:y.name,title:y.title,url:y.url,range:y.range})})); console.log(JSON.stringify({summary:v,items},null,2)); if ((v.high ?? 0)+(v.critical ?? 0)>0) process.exit(1);'
+
+      - name: Validate Prisma schema
+        run: npx prisma validate
 
       - name: Generate Prisma Client
         run: npx prisma generate
