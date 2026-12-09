@@ -373,6 +373,7 @@ export async function POST(request: NextRequest) {
         select: {
           id: true,
           sellerId: true,
+          quantity: true,
           pickupAddressSnapshot: true,
         },
       });
@@ -422,12 +423,7 @@ export async function POST(request: NextRequest) {
               create: parcel.orderItemIds.map((orderItemId) => ({
                 orderItemId,
                 quantity:
-                  persistedItems.find((item) => item.id === orderItemId)
-                    ? (await tx.orderItem.findUniqueOrThrow({
-                        where: { id: orderItemId },
-                        select: { quantity: true },
-                      })).quantity
-                    : 0,
+                  persistedItems.find((item) => item.id === orderItemId)?.quantity ?? 0,
               })),
             },
           },
