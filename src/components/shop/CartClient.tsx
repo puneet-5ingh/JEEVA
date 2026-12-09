@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -20,6 +20,7 @@ type CartItem = {
 
 type CartData = {
   items: CartItem[];
+  savedItems?: CartItem[];
   subtotal: number | string;
   itemCount: number;
 };
@@ -47,7 +48,7 @@ export default function CartClient() {
     subtotal: 0,
     itemCount: 0,
   });
-  const [loading, setLoading] = useState(true);
+  const [savedItems, setSavedItems] = useState<CartItem[]>([]);\n  const [loading, setLoading] = useState(true);
   const [busyVariant, setBusyVariant] = useState<string | null>(null);
   const [error, setError] = useState("");
 
@@ -71,6 +72,7 @@ export default function CartClient() {
         subtotal: data.subtotal ?? 0,
         itemCount: data.itemCount ?? 0,
       });
+      setSavedItems(Array.isArray(data.savedItems) ? data.savedItems : []);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Unable to load your cart."
@@ -148,6 +150,23 @@ export default function CartClient() {
     } finally {
       setBusyVariant(null);
     }
+  }
+
+  async function updateSaved(item: CartItem, savedForLater: boolean) {
+    if (busyVariant) return;
+    setBusyVariant(item.variantId);
+    setError("");
+    try {
+      const response = await fetch("/api/cart/items", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ variantId: item.variantId, savedForLater }),
+      });
+      if (!response.ok) throw new Error(await readError(response));
+      await loadCart();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not update saved items.");
+    } finally { setBusyVariant(null); }
   }
 
   if (loading) {
@@ -294,6 +313,7 @@ export default function CartClient() {
                           </button>
                         </div>
 
+                        <button type="button" disabled={isBusy} onClick={() => void updateSaved(item, true)} className="text-xs text-neutral-500 underline underline-offset-4 disabled:opacity-40">Save for later</button>
                         <button
                           type="button"
                           disabled={isBusy}
@@ -365,6 +385,8 @@ export default function CartClient() {
             </aside>
           </div>
         )}
+
+        {savedItems.length > 0 && <section className="mt-16 border-t border-neutral-200 pt-8"><h2 className="font-serif text-2xl">Saved for later ({savedItems.length})</h2><div className="mt-4 grid gap-4 sm:grid-cols-2">{savedItems.map(item=><article key={item.id} className="flex gap-4 border border-neutral-200 bg-white p-4"><Link href={`/products/${item.slug}`} className="w-24 shrink-0 bg-[#eeeae2]">{item.image?<img src={item.image} alt={item.title} className="aspect-[4/5] w-full object-cover"/>:<div className="aspect-[4/5]"/>}</Link><div className="min-w-0"><Link href={`/products/${item.slug}`} className="font-serif">{item.title}</Link><p className="mt-2 text-sm">{formatINR(item.price)}</p><p className="mt-1 text-xs text-neutral-500">{item.stock>0?`${item.stock} available`:"Out of stock"}</p><div className="mt-3 flex gap-4"><button type="button" disabled={Boolean(busyVariant)||item.stock<1} onClick={()=>void updateSaved(item,false)} className="text-xs underline disabled:opacity-40">Move to bag</button><button type="button" disabled={Boolean(busyVariant)} onClick={()=>void removeItem(item)} className="text-xs text-red-700 underline disabled:opacity-40">Remove</button></div></div></article>)}</div></section>}
       </div>
     </main>
   );
