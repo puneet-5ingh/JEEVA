@@ -124,8 +124,8 @@ function parseProduct(body: Record<string, unknown>) {
 
   const rawMedia = Array.isArray(body.media) ? body.media : [];
 
-  if (rawMedia.length > 20) {
-    throw new Error("A product can have at most 20 images.");
+  if (rawMedia.length > 25) {
+    throw new Error("A product can have at most 25 media files.");
   }
 
   const media = rawMedia.map((item, index) => {
@@ -149,7 +149,10 @@ function parseProduct(body: Record<string, unknown>) {
 
     const requestedOrder = Number(item.sortOrder);
 
+    const type = text(item.type, 10) || "IMAGE";
+    if (type !== "IMAGE" && type !== "VIDEO") throw new Error("Media type must be IMAGE or VIDEO.");
     return {
+      type,
       url,
       alt: text(item.alt, 300) || title,
       sortOrder:
@@ -466,7 +469,7 @@ export async function POST(request: NextRequest) {
           metaDescription: data.metaDescription,
           media: {
             create: data.media.map((item) => ({
-              type: "IMAGE",
+              type: item.type as "IMAGE" | "VIDEO",
               url: item.url,
               alt: item.alt,
               angle: "FRONT",
