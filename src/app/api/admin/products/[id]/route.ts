@@ -415,6 +415,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
           title,
           slug: requestedSlug,
           description,
+          specs,
           categoryId,
           brandId,
           sellerId,
