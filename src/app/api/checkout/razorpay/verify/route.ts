@@ -229,6 +229,8 @@ export async function POST(request: NextRequest) {
             },
           });
 
+          await queueOwnerOrderAlert(tx, { type: "RAZORPAY_STOCK_REVIEW", title: "Paid JEEVA order needs stock review", body: "Payment captured for " + currentPayment.order.orderNumber + ", but stock needs owner review. Do not dispatch.", dedupeKey: "owner-razorpay-stock-review-" + currentPayment.id, data: { orderId: currentPayment.orderId, orderNumber: currentPayment.order.orderNumber, paymentId: currentPayment.id, providerPaymentId: razorpayPaymentId } });
+
           return {
             alreadyVerified: false,
             stockIssue: true,
