@@ -104,20 +104,22 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
       if (!response.ok || !data || typeof data !== "object") throw new Error("RAZORPAY_REFUND_FAILED");
       const result = data as { id?: unknown; amount?: unknown; status?: unknown };
       if (typeof result.id !== "string" || result.amount !== amountPaise || (result.status !== "processed" && result.status !== "pending")) throw new Error("INVALID_RAZORPAY_REFUND_RESPONSE");
-      const processed = result.status === "processed";
+      const providerRefundId = result.id;
+      const gatewayStatus = result.status as "processed" | "pending";
+      const processed = gatewayStatus === "processed";
       await db.$transaction(async (tx) => {
-        await tx.refund.update({ where: { id: reservation.refundId }, data: { providerRefundId: result.id as string, status: processed ? "PROCESSED" : "PENDING", processedAt: processed ? new Date() : null } });
+        await tx.refund.update({ where: { id: reservation.refundId }, data: { providerRefundId, status: processed ? "PROCESSED" : "PENDING", processedAt: processed ? new Date() : null } });
         const totals = await tx.refund.aggregate({ where: { paymentId: input.paymentId, status: { in: ["PENDING", "PROCESSED"] } }, _sum: { amount: true } });
         const payment = await tx.payment.findUnique({ where: { id: input.paymentId } });
         if (payment) {
           const refunded = paise(totals._sum.amount ?? 0);
           await tx.payment.update({ where: { id: payment.id }, data: { status: refunded >= paise(payment.amount) ? "REFUNDED" : "PARTIALLY_REFUNDED" } });
         }
-        await tx.auditLog.create({ data: { actorId: owner.id, action: "RAZORPAY_REFUND_SUBMITTED", entity: "Refund", entityId: reservation.refundId, after: { providerRefundId: result.id, gatewayStatus: result.status }, ip: request.headers.get("x-real-ip")?.slice(0, 64) ?? null } });
-        await tx.notification.create({ data: { audience: "USER", userId: reservation.userId, channel: "EMAIL", type: "REFUND_INITIATED", title: "JEEVA refund update", body: "A refund of ₹" + reservation.amount.toFixed(2) + " has been submitted for order " + reservation.orderNumber + ".", recipient: reservation.email, status: "PENDING", dedupeKey: "refund-" + reservation.refundId, data: { orderId, refundId: reservation.refundId, providerRefundId: result.id, status: result.status } } });
+        await tx.auditLog.create({ data: { actorId: owner.id, action: "RAZORPAY_REFUND_SUBMITTED", entity: "Refund", entityId: reservation.refundId, after: { providerRefundId, gatewayStatus }, ip: request.headers.get("x-real-ip")?.slice(0, 64) ?? null } });
+        await tx.notification.create({ data: { audience: "USER", userId: reservation.userId, channel: "EMAIL", type: "REFUND_INITIATED", title: "JEEVA refund update", body: "A refund of ₹" + reservation.amount.toFixed(2) + " has been submitted for order " + reservation.orderNumber + ".", recipient: reservation.email, status: "PENDING", dedupeKey: "refund-" + reservation.refundId, data: { orderId, refundId: reservation.refundId, providerRefundId, status: gatewayStatus } } });
       });
-      if (reservation.phone) await db.notification.create({ data: { audience: "USER", userId: reservation.userId, channel: "WHATSAPP", type: "REFUND_INITIATED", title: "JEEVA refund update", body: "Refund of INR " + reservation.amount.toFixed(2) + " submitted for order " + reservation.orderNumber + ". Status: " + String(result.status) + ".", recipient: reservation.phone, status: "PENDING", dedupeKey: "refund-whatsapp-" + reservation.refundId, data: { orderId, refundId: reservation.refundId, status: result.status } } });
-      return NextResponse.json({ success: true, refundId: reservation.refundId, providerRefundId: result.id, status: result.status });
+      if (reservation.phone) await db.notification.create({ data: { audience: "USER", userId: reservation.userId, channel: "WHATSAPP", type: "REFUND_INITIATED", title: "JEEVA refund update", body: "Refund of INR " + reservation.amount.toFixed(2) + " submitted for order " + reservation.orderNumber + ". Status: " + gatewayStatus + ".", recipient: reservation.phone, status: "PENDING", dedupeKey: "refund-whatsapp-" + reservation.refundId, data: { orderId, refundId: reservation.refundId, status: result.status } } });
+      return NextResponse.json({ success: true, refundId: reservation.refundId, providerRefundId, status: gatewayStatus });
     } catch (error) {
       console.error("Razorpay refund submission failed:", error);
       await db.refund.update({ where: { id: reservation.refundId }, data: { status: "FAILED", reason: input.reason + " | Gateway submission failed; verify Razorpay dashboard before retrying." } }).catch((dbError) => console.error("Refund failure state update failed:", dbError));

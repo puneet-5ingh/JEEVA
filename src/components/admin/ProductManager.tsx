@@ -1017,8 +1017,8 @@ export default function ProductManager() {
                       <img src={url} alt={`Product preview ${index + 1}`} className="h-32 w-full object-cover" />
                       <div className="flex items-center justify-between p-2 text-xs">
                         <span>Image {index + 1}</span><span className="flex gap-2">
-                          <button type="button" disabled={index === 0} onClick={() => { const next = [...list]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; update("imageUrls", next.join("\n")); }}>↑</button>
-                          <button type="button" disabled={index === list.length - 1} onClick={() => { const next = [...list]; [next[index + 1], next[index]] = [next[index], next[index + 1]]; update("imageUrls", next.join("\n")); }}>↓</button>
+                          <button type="button" disabled={index === 0} onClick={() => { const next = [...list]; [next[index - 1], next[index]] = [next[index]!, next[index - 1]!]; update("imageUrls", next.join("\n")); }}>↑</button>
+                          <button type="button" disabled={index === list.length - 1} onClick={() => { const next = [...list]; [next[index + 1], next[index]] = [next[index]!, next[index + 1]!]; update("imageUrls", next.join("\n")); }}>↓</button>
                           <button type="button" className="text-red-300" onClick={() => update("imageUrls", list.filter((_, i) => i !== index).join("\n"))}>Remove</button>
                         </span>
                       </div>

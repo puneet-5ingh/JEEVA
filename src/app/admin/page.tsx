@@ -103,7 +103,7 @@ export default async function OwnerDashboardPage() {
               ["Supplier pickup addresses", "/admin/shipping/pickup-addresses"],
               ["Product-supplier mapping", "/admin/seller-products"],
               ["Admin profile", "/admin/profile"],
-            ].map(([label, href]) => <Link key={href} href={href} className="flex items-center justify-between gap-3 py-3 text-sm text-[#D6CFC4] transition hover:text-[#E7C990]"><span>{label}</span><span className="text-[#B99A68]">→</span></Link>)}
+            ].map(([label, href]) => <Link key={href} href={href!} className="flex items-center justify-between gap-3 py-3 text-sm text-[#D6CFC4] transition hover:text-[#E7C990]"><span>{label}</span><span className="text-[#B99A68]">→</span></Link>)}
           </div>
           <p className="mt-5 border-t border-[#B99A68]/15 pt-4 text-[11px] leading-5 text-[#777168]">Revenue above includes only payments marked CAPTURED. COD collections are not counted as captured online revenue.</p>
         </aside>
