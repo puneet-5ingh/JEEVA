@@ -7,6 +7,7 @@ import ShipmentDispatchForm from "@/components/admin/ShipmentDispatchForm";
 import ShipmentProgressForm from "@/components/admin/ShipmentProgressForm";
 import ReturnRequestControl from "@/components/admin/ReturnRequestControl";
 import OrderFinanceControls from "@/components/admin/OrderFinanceControls";
+import RefundReconcileControl from "@/components/admin/RefundReconcileControl";
 
 export const dynamic = "force-dynamic";
 
@@ -254,6 +255,7 @@ export default async function AdminOrderDetailPage({
               {order.refunds.map((refund) => (
                 <div key={refund.id} className="mt-4 border-t border-[#B99A68]/15 pt-4 text-xs text-[#A7A198]">
                   Refund: {money(refund.amount)} Ãƒâ€šÃ‚Â· {label(refund.status)}
+                  <RefundReconcileControl orderId={order.id} refundId={refund.id} status={refund.status} providerRefundId={refund.providerRefundId} />
                 </div>
               ))}
               <OrderFinanceControls
