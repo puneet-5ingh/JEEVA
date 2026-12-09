@@ -40,6 +40,34 @@ export async function POST(request: NextRequest) {
   const secret = process.env.CRON_SECRET?.trim();
   const provided = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") || request.headers.get("x-cron-secret");
   if (!secret || !provided || provided !== secret) return fail("Cron authentication required.", 401);
+  const stockAlerts = await db.stockAlert.findMany({
+    where: { notifiedAt: null, variant: { stock: { gt: 0 }, isActive: true, product: { status: "ACTIVE", deletedAt: null } } },
+    include: { variant: { include: { product: { select: { title: true, slug: true } } } } },
+    orderBy: { createdAt: "asc" },
+    take: 50,
+  });
+  let stockAlertsQueued = 0;
+  for (const alert of stockAlerts) {
+    await db.$transaction(async (tx) => {
+      const claimed = await tx.stockAlert.updateMany({ where: { id: alert.id, notifiedAt: null }, data: { notifiedAt: new Date() } });
+      if (claimed.count !== 1) return;
+      const productUrl = (process.env.APP_URL || "").replace(/\/$/, "") + "/products/" + alert.variant.product.slug;
+      const body = alert.variant.product.title + " is back in stock. Shop now: " + productUrl;
+      const notifications = [{
+        audience: "USER", userId: alert.userId, channel: "EMAIL" as const, type: "BACK_IN_STOCK",
+        title: "JEEVA · Back in stock", body, recipient: alert.email, status: "PENDING" as const,
+        dedupeKey: "stock-alert-" + alert.id + "-email",
+      }];
+      if (alert.whatsappOptIn && alert.phone) notifications.push({
+        audience: "USER", userId: alert.userId, channel: "WHATSAPP" as const, type: "BACK_IN_STOCK",
+        title: "JEEVA · Back in stock", body, recipient: alert.phone, status: "PENDING" as const,
+        dedupeKey: "stock-alert-" + alert.id + "-whatsapp",
+      } as typeof notifications[number]);
+      await tx.notification.createMany({ data: notifications, skipDuplicates: true });
+      stockAlertsQueued++;
+    });
+  }
+
   const pending = await db.notification.findMany({
     where: { channel: { in: ["EMAIL", "WHATSAPP"] }, status: { in: ["PENDING", "FAILED"] }, attempts: { lt: 5 }, OR: [{ nextAttemptAt: null }, { nextAttemptAt: { lte: new Date() } }] },
     orderBy: { createdAt: "asc" }, take: 20,
@@ -70,5 +98,5 @@ export async function POST(request: NextRequest) {
       failed++;
     }
   }
-  return NextResponse.json({ success: true, processed: sent + failed + skipped, sent, failed, skipped });
+  return NextResponse.json({ success: true, processed: sent + failed + skipped, sent, failed, skipped, stockAlertsQueued });
 }
