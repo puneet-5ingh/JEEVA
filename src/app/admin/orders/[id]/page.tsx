@@ -255,6 +255,7 @@ export default async function AdminOrderDetailPage({
                 payments={order.payments.map((payment) => ({ id: payment.id, provider: payment.provider, status: payment.status, amount: payment.amount.toString(), providerPaymentId: payment.providerPaymentId }))}
                 demo={order.isDemo}
                 delivered={order.status === "DELIVERED"}
+                returns={order.items.flatMap((item) => item.returns.map((returnItem) => ({ id: returnItem.id, status: returnItem.status, title: item.titleSnapshot, quantity: returnItem.quantity })))}
               />
             </section>
 
