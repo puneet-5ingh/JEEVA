@@ -8,6 +8,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const schema = z.object({
+  shipmentId: z.string().min(1).max(100),
   status: z.enum([
     "IN_TRANSIT",
     "OUT_FOR_DELIVERY",
@@ -93,8 +94,7 @@ export async function POST(
   try {
     const result = await db.$transaction(async (tx) => {
       const shipment = await tx.shipment.findFirst({
-        where: { orderId },
-        orderBy: { createdAt: "desc" },
+        where: { id: input.shipmentId, orderId },
         include: {
           order: {
             select: {
@@ -117,20 +117,6 @@ export async function POST(
 
       if (!allowed.includes(input.status)) {
         throw new Error("INVALID_TRANSITION");
-      }
-
-      if (
-        input.status === "OUT_FOR_DELIVERY" &&
-        shipment.order.status !== "SHIPPED"
-      ) {
-        throw new Error("ORDER_STATUS_MISMATCH");
-      }
-
-      if (
-        input.status === "DELIVERED" &&
-        shipment.order.status !== "OUT_FOR_DELIVERY"
-      ) {
-        throw new Error("ORDER_STATUS_MISMATCH");
       }
 
       const now = new Date();
@@ -163,14 +149,30 @@ export async function POST(
         },
       });
 
+      const allShipmentStatuses = await tx.shipment.findMany({
+        where: { orderId: shipment.order.id },
+        select: { id: true, status: true },
+      });
+      const allDelivered =
+        allShipmentStatuses.length > 0 &&
+        allShipmentStatuses.every((entry) => entry.status === "DELIVERED");
+      const allAtLastMile =
+        allShipmentStatuses.length > 0 &&
+        allShipmentStatuses.every((entry) =>
+          entry.status === "OUT_FOR_DELIVERY" || entry.status === "DELIVERED",
+        );
+
+      const nextOrderStatus = allDelivered
+        ? "DELIVERED"
+        : allAtLastMile && shipment.order.status === "SHIPPED"
+          ? "OUT_FOR_DELIVERY"
+          : null;
       let orderStatusChanged = false;
 
       if (
-        input.status === "OUT_FOR_DELIVERY" ||
-        input.status === "DELIVERED"
+        nextOrderStatus &&
+        nextOrderStatus !== shipment.order.status
       ) {
-        const nextOrderStatus = input.status;
-
         const orderChanged = await tx.order.updateMany({
           where: {
             id: shipment.order.id,
@@ -179,24 +181,19 @@ export async function POST(
           data: { status: nextOrderStatus },
         });
 
-        if (orderChanged.count !== 1) {
-          throw new Error("ORDER_CHANGED");
-        }
+        if (orderChanged.count !== 1) throw new Error("ORDER_CHANGED");
 
         await tx.orderStatusHistory.create({
           data: {
             orderId: shipment.order.id,
             status: nextOrderStatus,
-            note:
-              input.note ||
-              (nextOrderStatus === "DELIVERED"
-                ? "Delivery confirmed with the courier."
-                : "Courier marked the parcel out for delivery."),
+            note: nextOrderStatus === "DELIVERED"
+              ? "All parcels in this order have been delivered."
+              : "All remaining parcels have reached the out-for-delivery stage.",
             actorId: owner.id,
             source: "admin",
           },
         });
-
         orderStatusChanged = true;
       }
 
