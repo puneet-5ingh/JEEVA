@@ -29,9 +29,14 @@ export function StoreChrome({ children }: { children: ReactNode }) {
   const [categories, setCategories] = useState<NavCategory[]>([]);
   const [openCategory, setOpenCategory] = useState<string | null>(null);
   const [saleOpen, setSaleOpen] = useState(false);
+  const [announcement, setAnnouncement] = useState<{ enabled: boolean; messages: string[] }>({ enabled: true, messages: [brand.announcement, "Discover the latest arrivals at JEEVA", "Thoughtfully curated. Made to be yours."] });
 
   useEffect(() => {
     let active = true;
+    fetch("/api/store/announcement", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => { if (active && data && Array.isArray(data.messages)) setAnnouncement({ enabled: data.enabled !== false, messages: data.messages }); })
+      .catch(() => undefined);
     fetch("/api/store/navigation", { cache: "no-store" })
       .then((response) => response.ok ? response.json() : [])
       .then((items: NavCategory[]) => { if (active && Array.isArray(items)) setCategories(items); })
@@ -74,7 +79,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-ivory text-onyx">
       <a href="#store-content" className="skip-link">Skip to content</a>
-      <div className="jeeva-announcement relative isolate overflow-hidden bg-gold text-onyx" role="region" aria-label="Store announcements">
+      {announcement.enabled && announcement.messages.length > 0 && <div className="jeeva-announcement relative isolate overflow-hidden bg-gold text-onyx" role="region" aria-label="Store announcements">
         <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-gold to-transparent sm:w-16" />
         <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-gold to-transparent sm:w-16" />
         <div className="flex min-h-9 items-center">
@@ -82,13 +87,13 @@ export function StoreChrome({ children }: { children: ReactNode }) {
           <div className="min-w-0 flex-1 overflow-hidden py-2">
             <div className="jeeva-announcement-track flex w-max items-center hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]">
               {[0, 1].map((copy) => <div key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1}>
-                {[brand.announcement, "Discover the latest arrivals at JEEVA", "Thoughtfully curated. Made to be yours."].map((message, index) => <span key={index} className="flex items-center whitespace-nowrap px-7 text-[8px] font-semibold uppercase tracking-[0.18em] sm:px-10 sm:text-[9px]">{message}<span className="ml-7 text-onyx/45 sm:ml-10" aria-hidden="true">✦</span></span>)}
+                {announcement.messages.map((message, index) => <span key={index} className="flex items-center whitespace-nowrap px-7 text-[8px] font-semibold uppercase tracking-[0.18em] sm:px-10 sm:text-[9px]">{message}<span className="ml-7 text-onyx/45 sm:ml-10" aria-hidden="true">✦</span></span>)}
               </div>)}
             </div>
           </div>
           <span className="relative z-20 hidden shrink-0 border-l border-onyx/15 px-4 py-2 text-[8px] font-bold uppercase tracking-[0.18em] sm:block sm:px-6">Est. JEEVA</span>
         </div>
-      </div>
+      </div>}
       <header className="sticky top-0 z-40 border-b border-white/10 bg-onyx text-ivory shadow-[0_8px_30px_rgba(0,0,0,.12)]">
         <Container className="relative flex min-h-[76px] w-full max-w-none items-center justify-between gap-3 px-4 sm:px-8 lg:px-12">
           <button type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="z-10 inline-flex h-10 w-10 shrink-0 items-center justify-center border border-white/15 text-xl text-gold transition hover:border-gold md:hidden">{menuOpen ? "×" : "☰"}</button>
