@@ -9,8 +9,9 @@ export async function POST(request: NextRequest) {
   try {
     const parsed = schema.safeParse(await request.json());
     if (!parsed.success) return NextResponse.json({ error: "Enter a valid email and password." }, { status: 400 });
-    const user = await db.user.findUnique({ where: { email: parsed.data.email.toLowerCase() }, select: { id: true, role: true, isActive: true, passwordHash: true, failedLoginCount: true, lockedUntil: true } });
+    const user = await db.user.findUnique({ where: { email: parsed.data.email.toLowerCase() }, select: { id: true, role: true, isActive: true, emailVerified: true, passwordHash: true, failedLoginCount: true, lockedUntil: true } });
     if (!user || user.role !== "CUSTOMER" || !user.isActive || !user.passwordHash) return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
+    if (!user.emailVerified) return NextResponse.json({ error: "Please verify your email before signing in.", verificationRequired: true }, { status: 403 });
     if (user.lockedUntil && user.lockedUntil > new Date()) return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429 });
     if (!(await compare(parsed.data.password, user.passwordHash))) {
       const count = user.failedLoginCount + 1;
