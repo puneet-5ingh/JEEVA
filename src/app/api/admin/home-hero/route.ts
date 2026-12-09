@@ -6,7 +6,7 @@ const KEY = "store.home-hero";
 const DEFAULT = { enabled:true, eyebrow:"The JEEVA collection · India", title:"The art of considered living", description:"Discover thoughtful pieces, considered essentials and signature styles curated for everyday distinction.", primaryLabel:"Explore the collection", primaryHref:"/categories", secondaryLabel:"Discover new arrivals", secondaryHref:"/collections/new-arrivals", imageUrl:"", imageAlt:"JEEVA featured collection", imageEyebrow:"A quieter kind of statement", imageCaption:"The art of considered living", imageFooter:"Est. JEEVA", theme:"dark" };
 function normalize(value: unknown) {
  const d=value&&typeof value==="object"&&!Array.isArray(value)?value as Record<string,unknown>:{};
- const str=(k:string,max:number)=>typeof d[k]==="string"?(d[k] as string).trim().slice(0,max):DEFAULT[k as keyof typeof DEFAULT];
+ const str=(k:string,max:number):string=>typeof d[k]==="string"?(d[k] as string).trim().slice(0,max):String(DEFAULT[k as keyof typeof DEFAULT]);
  return { enabled:d.enabled!==false, eyebrow:str("eyebrow",90), title:str("title",100), description:str("description",300), primaryLabel:str("primaryLabel",40), primaryHref:str("primaryHref",300), secondaryLabel:str("secondaryLabel",40), secondaryHref:str("secondaryHref",300), imageUrl:str("imageUrl",1000), imageAlt:str("imageAlt",160), imageEyebrow:str("imageEyebrow",80), imageCaption:str("imageCaption",100), imageFooter:str("imageFooter",40), theme:d.theme==="ivory"?"ivory":"dark" };
 }
 const validHref=(s:string)=>s.startsWith("/")&&!s.startsWith("//")||/^https:\/\/[^\s]+$/i.test(s);
