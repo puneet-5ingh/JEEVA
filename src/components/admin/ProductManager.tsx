@@ -20,6 +20,7 @@ type Product = {
   title: string;
   slug: string;
   description: string;
+  specsText: string;
   categoryId: string;
   brandId: string | null;
   gender: string;
@@ -131,6 +132,7 @@ const createEmptyForm = (): FormState => ({
   title: "",
   slug: "",
   description: "",
+  specsText: "",
   categoryId: "",
   brandId: "",
   gender: "UNISEX",
@@ -325,6 +327,7 @@ export default function ProductManager() {
       title: product.title,
       slug: product.slug,
       description: product.description,
+      specsText: Object.entries((product as Product & { specs?: Record<string, unknown> }).specs || {}).map(([key, value]) => key + ": " + String(value)).join("\\n"),
       categoryId: product.categoryId,
       brandId: product.brandId || "",
       gender: product.gender,
@@ -385,6 +388,7 @@ export default function ProductManager() {
   function validateForm() {
     if (!form.title.trim()) return "Product title is required.";
     if (!form.description.trim()) return "Product description is required.";
+    if (form.compareAtPrice && Number(form.compareAtPrice) < Number(form.price)) return "Compare-at price must be greater than or equal to selling price.";
     if (!form.categoryId) return "Please select a category.";
     if (!form.sellerId) return "Please select the supplier for this product.";
     if (!form.pickupAddressId) return "Please select a pickup address belonging to this supplier.";
@@ -509,8 +513,15 @@ export default function ProductManager() {
         lowStockThreshold: Number(variant.lowStockThreshold),
       }));
 
+      const specs = Object.fromEntries(form.specsText.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
+        const separator = line.indexOf(":");
+        if (separator < 1) throw new Error("Product specifications must use one Label: Value per line.");
+        return [line.slice(0, separator).trim(), line.slice(separator + 1).trim()];
+      }).filter(([key, value]) => key && value));
+      if (Object.keys(specs).length > 30) throw new Error("Maximum 30 product specifications are allowed.");
       const payload = {
         ...form,
+        specs,
         title: form.title.trim(),
         slug: form.slug.trim() || slugify(form.title),
         description: form.description.trim(),
@@ -710,6 +721,12 @@ export default function ProductManager() {
                 placeholder="Describe the product, its features and details..."
               />
             </label>
+
+            <label className={`${labelClass} mt-4`}>
+              Product specifications (one Label: Value per line)
+              <textarea rows={4} maxLength={3000} className={inputClass} value={form.specsText} onChange={(event) => update("specsText", event.target.value)} placeholder={"Fabric: 100% cotton\nFit: Oversized\nCare: Machine wash cold\nCountry of origin: India"} />
+            </label>
+            <p className="text-xs leading-5 text-[#8F887E]">Specifications answer practical buying questions and appear on the product page. Add only accurate, product-specific facts such as fabric, fit, dimensions, care, material and origin.</p>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <label className={labelClass}>
