@@ -24,8 +24,8 @@ async function sendEmail(to: string, subject: string, body: string) {
   if (!response.ok) throw new Error("EMAIL_SEND_FAILED_" + response.status);
 }
 async function sendWhatsApp(to: string, body: string) {
-  const token = process.env.META_WHATSAPP_TOKEN?.trim();
-  const phoneId = process.env.META_WHATSAPP_PHONE_NUMBER_ID?.trim();
+  const token = process.env.WHATSAPP_TOKEN?.trim();
+  const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
   const version = process.env.META_WHATSAPP_API_VERSION?.trim() || "v21.0";
   if (!token || !phoneId) throw new Error("WHATSAPP_PROVIDER_NOT_CONFIGURED");
   const response = await fetch("https://graph.facebook.com/" + version + "/" + encodeURIComponent(phoneId) + "/messages", {
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
     });
     if (claimed.count !== 1) continue;
     if ((item.channel === "EMAIL" && (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM)) ||
-        (item.channel === "WHATSAPP" && (!process.env.META_WHATSAPP_TOKEN || !process.env.META_WHATSAPP_PHONE_NUMBER_ID))) {
+        (item.channel === "WHATSAPP" && (!process.env.WHATSAPP_TOKEN || !process.env.WHATSAPP_PHONE_NUMBER_ID))) {
       await db.notification.update({ where: { id: item.id }, data: { status: "SKIPPED", lastError: "Provider credentials are not configured.", nextAttemptAt: null } });
       skipped++;
       continue;

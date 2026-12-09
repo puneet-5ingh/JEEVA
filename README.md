@@ -66,3 +66,18 @@ Written without network access. `npm install`, migrations, seed, typecheck and t
 The customer storefront uses a shared responsive header and footer from `src/components/store/StoreChrome.tsx`. The owner/admin routes intentionally keep their own admin layout. The home page links to category browsing, new arrivals, best sellers, search, order tracking, cart, checkout, the brand story and contact page.
 
 Optional customer support display values can be set in `.env` using `NEXT_PUBLIC_SUPPORT_EMAIL` and `NEXT_PUBLIC_SUPPORT_WHATSAPP` (international phone digits only for WhatsApp). Do not put private credentials in `NEXT_PUBLIC_` variables.
+
+
+## Order operations: refunds, COD and notifications
+
+The owner order detail page includes Razorpay refund submission, manual COD refund recording, COD cash reconciliation after delivery, return review and the supplier snapshots recorded at checkout. Razorpay refunds are submitted through the live API and remain pending until the gateway confirms processing. Never record a COD refund until the bank transfer has actually been made and its UTR/reference is available.
+
+The owner order list supports filters, 25-row pagination and CSV export (up to 5,000 matching orders per export).
+
+### Customer email and WhatsApp delivery worker
+
+Order status, shipment, return and refund events are written to the notification outbox. The worker is available at `POST /api/cron/notifications`; it sends email through Resend and WhatsApp text through the Meta WhatsApp Cloud API, retries temporary failures with backoff and stops after five attempts. It does not send in-app owner notifications.
+
+Configure `RESEND_API_KEY`, `EMAIL_FROM`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, and a strong `CRON_SECRET` in the production environment. Then schedule a server cron job to POST to `https://YOUR_DOMAIN/api/cron/notifications` every 5 minutes with header `Authorization: Bearer YOUR_CRON_SECRET`. Do not expose the cron secret in client-side code. A successful API response reports sent, failed and skipped counts.
+
+The worker marks a channel `SKIPPED` when its provider credentials are absent; configure credentials before enabling the scheduled job. WhatsApp delivery is subject to Meta template/session rules and recipient opt-in.
