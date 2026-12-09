@@ -12,7 +12,6 @@ const links = [
   { href: "/categories", label: "Shop all" },
   { href: "/collections/new-arrivals", label: "New arrivals" },
   { href: "/collections/best-sellers", label: "Best sellers" },
-  { href: "/about", label: "Our story" },
 ];
 const saleLinks = [
   { label: "All sale", href: "/sale" },
