@@ -164,6 +164,9 @@ function parseProduct(body: Record<string, unknown>) {
     };
   });
 
+  if (media.filter((item) => item.type === "IMAGE").length > 20) throw new Error("A product can have at most 20 images.");
+  if (media.filter((item) => item.type === "VIDEO").length > 5) throw new Error("A product can have at most 5 videos.");
+
   const rawVariants = Array.isArray(body.variants) ? body.variants : [];
 
   if (rawVariants.length < 1 || rawVariants.length > 100) {
