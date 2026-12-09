@@ -3,10 +3,9 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
 export const dynamic="force-dynamic";
-const card=(href:string,title:string,value:string,detail:string,action:string)=>({href,title,value,detail,action});
 export default async function OperationsOverviewPage(){
  if(!await getOwnerSession())redirect("/admin/login?next=%2Fadmin%2Foperations");
- const [orders,orderGroups,shipGroups,returnGroups,variants,openTickets,failedNotifications,pendingNotifications,activeSuppliers,unmappedProducts,activePickup,pendingPayouts]=await Promise.all([
+ const [orders,orderGroups,shipGroups,returnGroups,variants,openTickets,failedNotifications,pendingNotifications,activeSuppliers,unmappedProducts,activePickup,pendingPayouts,pendingRefunds]=await Promise.all([
   db.order.count({where:{isDemo:false}}),
   db.order.groupBy({by:["status"],where:{isDemo:false},_count:{_all:true}}),
   db.shipment.groupBy({by:["status"],_count:{_all:true}}),
@@ -19,6 +18,7 @@ export default async function OperationsOverviewPage(){
   db.product.count({where:{deletedAt:null,OR:[{sellerId:null},{pickupAddressId:null}]}}),
   db.pickupAddress.count({where:{isActive:true}}),
   db.sellerPayout.count({where:{status:{not:"PAID"}}}),
+  db.refund.count({where:{status:"PENDING"}}),
  ]);
  const orderCount=(s:string)=>orderGroups.find(x=>x.status===s)?._count._all??0;
  const shipCount=(s:string)=>shipGroups.find(x=>x.status===s)?._count._all??0;
@@ -31,7 +31,7 @@ export default async function OperationsOverviewPage(){
   card("/admin/inventory","Inventory",units.toLocaleString("en-IN")+" units","Low stock: "+low+" · Out of stock: "+out,"Manage inventory"),
   card("/admin/shipping","Shipping",String(shipCount("CREATED")+shipCount("PICKED_UP")+shipCount("IN_TRANSIT")+shipCount("OUT_FOR_DELIVERY"))+" active parcels","Created: "+shipCount("CREATED")+" · In transit: "+shipCount("IN_TRANSIT"),"Manage fulfilment"),
   card("/admin/returns","Returns & refunds",String(returnCount("REQUESTED"))+" awaiting review","In transit: "+returnCount("IN_TRANSIT")+" · Received: "+returnCount("RECEIVED"),"Review returns"),
-  card("/admin/finance","Finance",String(pendingPayouts)+" unpaid payout records","Pending refunds: "+returnCount("REQUESTED")+" return requests · Reconcile payments","Open finance"),
+  card("/admin/finance","Finance",String(pendingPayouts)+" unpaid payout records","Pending refund records: "+pendingRefunds+" · Reconcile payments","Open finance"),
   card("/admin/support","Support",String(openTickets)+" open / waiting tickets","Customer conversations and audit history","Open support desk"),
   card("/admin/notifications","Notifications",String(failedNotifications)+" failed · "+pendingNotifications+" pending","Owner notification delivery monitoring","Review notifications"),
   card("/admin/sellers","Suppliers",String(activeSuppliers)+" active suppliers","Supplier profiles, status and settlement policy","Manage suppliers"),
