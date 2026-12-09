@@ -55,7 +55,11 @@ export function DashboardCustomizer({ children }: { children: ReactNode }) {
       const target = index + direction;
       if (index < 0 || target < 0 || target >= current.length) return current;
       const next = [...current];
-      [next[index], next[target]] = [next[target], next[index]];
+      const currentId = next[index];
+      const targetId = next[target];
+      if (!currentId || !targetId) return current;
+      next[index] = targetId;
+      next[target] = currentId;
       return next;
     }),
   }), [hidden, order]);
