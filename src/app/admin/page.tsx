@@ -61,11 +61,19 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
   const allowed: RangeKey[] = ["today", "yesterday", "7d", "30d", "month", "last-month", "all"];
   const range = allowed.includes(params.range as RangeKey) ? params.range as RangeKey : "30d";
   let { from, to } = rangeFor(range);
-  const parseDate = (value?: string) => value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? localBoundary(value) : undefined;
+  const parseDate = (value?: string) => {
+    if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+    const parsed = localBoundary(value);
+    return Number.isNaN(parsed.getTime()) || dateKey(parsed) !== value ? undefined : parsed;
+  };
   if (range === "all" && (parseDate(params.from) || parseDate(params.to))) {
     from = parseDate(params.from);
     const end = parseDate(params.to);
     to = end ? new Date(end.getTime() + 86400000) : undefined;
+    if (from && to && to <= from) {
+      from = undefined;
+      to = undefined;
+    }
   }
   const orderWhere = from || to ? { placedAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {};
   const paymentDateWhere = from || to ? { capturedAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {};
@@ -86,7 +94,10 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
     db.payment.aggregate({ where: { status: "COD_COLLECTED", ...(from || to ? { updatedAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {}) }, _sum: { amount: true }, _count: { _all: true } }),
     db.payment.aggregate({ where: { status: { in: ["CREATED", "PROCESSING", "COD_PENDING"] }, ...(from || to ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {}) }, _sum: { amount: true }, _count: { _all: true } }),
     db.payment.groupBy({ by: ["status"], where: from || to ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {}, _count: { _all: true } }),
-    db.payment.groupBy({ by: ["method"], where: { status: { in: ["CAPTURED", "COD_COLLECTED"] }, ...(from || to ? { capturedAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {}) }, _sum: { amount: true }, _count: { _all: true } }),
+    db.payment.groupBy({ by: ["method"], where: { OR: [
+      { status: "CAPTURED", ...(from || to ? { capturedAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {}) },
+      { status: "COD_COLLECTED", ...(from || to ? { updatedAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {}) },
+    ] }, _sum: { amount: true }, _count: { _all: true } }),
     db.user.count({ where: { role: "CUSTOMER", isActive: true } }),
     db.product.count({ where: { status: "ACTIVE", deletedAt: null } }),
     db.product.count({ where: { deletedAt: null } }),
