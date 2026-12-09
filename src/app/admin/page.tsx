@@ -77,7 +77,7 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
     paymentMethods, customers, activeProducts, totalProducts, categories, sellers, variants,
     pendingRefunds, returnRequests, failedShipments, shipmentExceptions, pendingReviews,
     openTickets, failedNotifications, recentOrders, topItems, recentActivity, bestCustomers,
-    allTimeSales, todaySales, monthSales,
+    allTimeSales, todaySales, monthSales, dailyPayments,
   ] = await Promise.all([
     db.order.count({ where: orderWhere }),
     db.order.count(),
@@ -107,6 +107,7 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
     db.payment.aggregate({ where: { status: "CAPTURED" }, _sum: { amount: true } }),
     db.payment.aggregate({ where: { status: "CAPTURED", capturedAt: { gte: rangeFor("today").from, lt: rangeFor("today").to } }, _sum: { amount: true } }),
     db.payment.aggregate({ where: { status: "CAPTURED", capturedAt: { gte: rangeFor("month").from, lt: rangeFor("month").to } }, _sum: { amount: true } }),
+    db.payment.findMany({ where: { status: "CAPTURED", capturedAt: { gte: new Date((rangeFor("today").from?.getTime() ?? Date.now()) - 6 * 86400000), lt: rangeFor("today").to } }, select: { amount: true, capturedAt: true }, take: 10000 }),
   ]);
 
   const statusMap = new Map(orderStatuses.map((x) => [x.status, x._count._all]));
@@ -122,12 +123,17 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
   const methodTotal = methodRows.reduce((sum, x) => sum + x.value, 0);
   const grossCollected = Number(captured._sum.amount ?? 0) + Number(codCollected._sum.amount ?? 0);
   const allTimeRevenue = Number(allTimeSales._sum.amount ?? 0);
+  const salesByDay = new Map<string, number>();
+  for (const payment of dailyPayments) {
+    if (!payment.capturedAt) continue;
+    const key = dateKey(payment.capturedAt);
+    salesByDay.set(key, (salesByDay.get(key) ?? 0) + Number(payment.amount));
+  }
   const salesBars = [6, 5, 4, 3, 2, 1, 0].map((daysAgo) => {
-    const bounds = rangeFor("today");
-    const start = new Date((bounds.from?.getTime() ?? Date.now()) - daysAgo * 86400000);
-    const end = new Date(start.getTime() + 86400000);
-    const value = daysAgo === 0 ? Number(todaySales._sum.amount ?? 0) : null;
-    return { day: new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short" }).format(start), start, end, value };
+    const todayStart = rangeFor("today").from ?? new Date();
+    const start = new Date(todayStart.getTime() - daysAgo * 86400000);
+    const key = dateKey(start);
+    return { day: new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short" }).format(start), value: salesByDay.get(key) ?? 0 };
   });
   const maxBar = Math.max(1, ...salesBars.map((x) => x.value ?? 0));
   const alerts = [
@@ -181,7 +187,7 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
       </div></section>
 
       <section className="grid gap-5 xl:grid-cols-3">
-        <Panel title="Sales trend" eyebrow="Daily captured online revenue"><div className="flex h-44 items-end gap-2">{salesBars.map((bar) => <div key={bar.day} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-2"><div className="flex-1 flex items-end"><div title={bar.value === null ? "Historical daily breakdown requires per-day aggregation" : money(bar.value)} className="w-full bg-[#B99A68]" style={{ height: `${Math.max(3, ((bar.value ?? 0) / maxBar) * 100)}%` }}/></div><span className="text-center text-[9px] text-[#777168]">{bar.day}</span></div>)}</div><p className="mt-3 text-[10px] text-[#777168]">Today is shown from verified captures. Historical bars will populate from daily series aggregation.</p></Panel>
+        <Panel title="Sales trend" eyebrow="Daily captured online revenue · last 7 days"><div className="flex h-44 items-end gap-2">{salesBars.map((bar) => <div key={bar.day} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-2"><div className="flex-1 flex items-end"><div title={money(bar.value)} className="w-full bg-[#B99A68]" style={{ height: `${Math.max(3, (bar.value / maxBar) * 100)}%` }}/></div><span className="text-center text-[9px] text-[#777168]">{bar.day}</span></div>)}</div><p className="mt-3 text-[10px] text-[#777168]">Verified captured online payments only; COD is reported separately after collection.</p></Panel>
         <Panel title="Order status" eyebrow="Selected period"><BarList rows={statusRows} total={maxStatus}/></Panel>
         <Panel title="Payment methods" eyebrow="Verified collected amount"><div className="space-y-3">{methodRows.length ? methodRows.map((row) => <div key={row.name} className="flex items-center justify-between border-b border-white/10 pb-2 text-sm"><span className="text-[#D6CFC4]">{row.name}</span><span className="tabular-nums text-[#D9BD8D]">{money(row.value)}</span></div>) : <p className="text-sm text-[#777168]">No verified payment records in this period.</p>}<p className="text-xs text-[#777168]">Total {money(methodTotal)}</p></div></Panel>
       </section>
