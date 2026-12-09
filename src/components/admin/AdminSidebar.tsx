@@ -1,0 +1,58 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import OwnerDashboardActions from "@/components/admin/OwnerDashboardActions";
+
+const groups = [
+  { title: "Overview", links: [{ href: "/admin", label: "Dashboard", icon: "◫" }] },
+  { title: "Catalogue", links: [
+    { href: "/admin/products", label: "Products", icon: "◇" },
+    { href: "/admin/categories", label: "Categories", icon: "▦" },
+  ]},
+  { title: "Operations", links: [
+    { href: "/admin/orders", label: "Orders", icon: "▤" },
+    { href: "/admin/sellers", label: "Suppliers", icon: "♧" },
+    { href: "/admin/seller-products", label: "Supplier mapping", icon: "⇄" },
+    { href: "/admin/shipping/pickup-addresses", label: "Pickup addresses", icon: "⌖" },
+  ]},
+  { title: "Account", links: [{ href: "/admin/profile", label: "Admin profile", icon: "◎" }] },
+];
+
+export default function AdminSidebar() {
+  const pathname = usePathname();
+  if (pathname === "/admin/login") return null;
+
+  return (
+    <aside className="z-30 w-full shrink-0 border-b border-[#B99A68]/25 bg-[#0D0D0C] lg:sticky lg:top-0 lg:h-screen lg:w-[264px] lg:overflow-y-auto lg:border-b-0 lg:border-r">
+      <div className="flex items-center justify-between gap-3 px-5 py-5 lg:block lg:px-6 lg:py-7">
+        <Link href="/admin" className="block">
+          <span className="font-display text-2xl tracking-[0.22em] text-[#F5F0E7]">JEEVA</span>
+          <span className="mt-1 block text-[9px] uppercase tracking-[0.28em] text-[#B99A68]">Owner administration</span>
+        </Link>
+        <div className="lg:hidden"><OwnerDashboardActions /></div>
+      </div>
+      <nav aria-label="Admin navigation" className="flex gap-5 overflow-x-auto px-4 pb-4 lg:block lg:space-y-7 lg:px-4 lg:pb-6">
+        {groups.map((group) => (
+          <div key={group.title} className="shrink-0 lg:w-full">
+            <p className="mb-2 px-3 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#887B67]">{group.title}</p>
+            <div className="flex gap-1 lg:block">
+              {group.links.map((link) => {
+                const active = link.href === "/admin" ? pathname === "/admin" : pathname === link.href || pathname.startsWith(link.href + "/");
+                return (
+                  <Link key={link.href} href={link.href} aria-current={active ? "page" : undefined}
+                    className={`flex items-center gap-3 whitespace-nowrap rounded-sm px-3 py-2.5 text-xs transition ${active ? "bg-[#B99A68]/15 text-[#E7C990]" : "text-[#B8B0A4] hover:bg-white/5 hover:text-white"}`}>
+                    <span aria-hidden="true" className="w-4 text-center text-base">{link.icon}</span>
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </nav>
+      <div className="hidden border-t border-[#B99A68]/15 p-4 lg:block"><OwnerDashboardActions /></div>
+      <div className="hidden px-6 pb-6 text-[10px] leading-5 text-[#716B62] lg:block">JEEVA private store console<br/>All prices displayed in INR</div>
+    </aside>
+  );
+}

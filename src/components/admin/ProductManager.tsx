@@ -578,7 +578,7 @@ export default function ProductManager() {
 
   return (
     <div className="space-y-8">
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <section id="product-overview" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {statCards.map((card) => (
           <div
             key={card.label}
@@ -635,7 +635,7 @@ export default function ProductManager() {
             </p>
           )}
 
-          <form onSubmit={submit} className="space-y-5">
+          <form id="product-form" onSubmit={submit} className="space-y-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <label className={labelClass}>
                 Product title

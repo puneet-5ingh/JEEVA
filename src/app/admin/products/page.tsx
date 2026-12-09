@@ -1,5 +1,5 @@
-﻿import Link from "next/link";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { getOwnerSession } from "@/lib/owner-auth";
 import ProductManager from "@/components/admin/ProductManager";
 
@@ -7,27 +7,25 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminProductsPage() {
   const owner = await getOwnerSession();
-  if (!owner) redirect("/admin/login");
+  if (!owner) redirect("/admin/login?next=%2Fadmin%2Fproducts");
 
   return (
     <main className="min-h-screen bg-[#090909] text-[#F5F0E7]">
-      <header className="border-b border-[#B99A68]/25">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-6">
-          <div>
-            <Link href="/" className="font-display text-3xl tracking-[0.2em]">JEEVA</Link>
-            <p className="mt-1 text-[10px] uppercase tracking-[0.28em] text-[#B99A68]">Product administration</p>
-          </div>
-          <Link href="/admin" className="text-xs uppercase tracking-wider text-[#D9BD8D] underline">Back to dashboard</Link>
-        </div>
-      </header>
-
       <div className="mx-auto max-w-7xl px-5 py-10">
-        <p className="mb-2 text-xs uppercase tracking-[0.25em] text-[#B99A68]">Catalogue control</p>
-        <h1 className="mb-3 font-display text-4xl sm:text-5xl">Product Manager</h1>
-        <p className="mb-8 max-w-3xl text-sm leading-6 text-[#A7A198]">
-          Create and manage products, pricing, images, variants, inventory and merchandising.
-          Product animation is enabled only for products marked New Arrival.
-        </p>
+        <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+          <div>
+            <p className="mb-2 text-xs uppercase tracking-[0.25em] text-[#B99A68]">Catalogue control</p>
+            <h1 className="font-display text-4xl sm:text-5xl">Product Manager</h1>
+            <p className="mt-3 max-w-3xl text-sm leading-6 text-[#A7A198]">
+              Create, edit and organise JEEVA products, variants, images, supplier mapping,
+              inventory and merchandising. New Arrival animation is controlled per product.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/admin/categories" className="border border-[#B99A68]/40 px-4 py-3 text-xs uppercase tracking-wider text-[#D9BD8D] hover:border-[#D9BD8D]">Manage categories</Link>
+            <a href="#product-form" className="bg-[#C7A46B] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#090909] hover:bg-[#D8B77E]">+ Add product</a>
+          </div>
+        </div>
         <ProductManager />
       </div>
     </main>
