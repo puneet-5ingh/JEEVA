@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
 export const dynamic="force-dynamic";
+const card=(href:string,title:string,value:string,detail:string,action:string)=>({href,title,value,detail,action});
 export default async function OperationsOverviewPage(){
  if(!await getOwnerSession())redirect("/admin/login?next=%2Fadmin%2Foperations");
  const [orders,orderGroups,shipGroups,returnGroups,variants,openTickets,failedNotifications,pendingNotifications,activeSuppliers,unmappedProducts,activePickup,pendingPayouts,pendingRefunds]=await Promise.all([
