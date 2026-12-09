@@ -5,110 +5,203 @@ import { getOwnerSession } from "@/lib/owner-auth";
 
 export const dynamic = "force-dynamic";
 
-function money(value: { toString(): string } | number) {
-  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value.toString()));
+type RangeKey = "today" | "yesterday" | "7d" | "30d" | "month" | "last-month" | "all";
+const rangeLabels: Record<RangeKey, string> = {
+  today: "Today", yesterday: "Yesterday", "7d": "7 Days", "30d": "30 Days",
+  month: "This Month", "last-month": "Last Month", all: "All Time",
+};
+const money = (value: { toString(): string } | number | null | undefined) =>
+  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value?.toString() ?? 0));
+const count = (value: number) => value.toLocaleString("en-IN");
+const label = (value: string) => value.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
+function dateKey(date: Date) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 }
-function statusLabel(status: string) {
-  return status.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
+function localBoundary(key: string) { return new Date(key + "T00:00:00+05:30"); }
+function rangeFor(key: RangeKey, now = new Date()) {
+  const today = dateKey(now);
+  const todayStart = localBoundary(today);
+  const addDays = (date: Date, days: number) => new Date(date.getTime() + days * 86400000);
+  if (key === "all") return { from: undefined, to: undefined };
+  if (key === "today") return { from: todayStart, to: addDays(todayStart, 1) };
+  if (key === "yesterday") return { from: addDays(todayStart, -1), to: todayStart };
+  if (key === "7d") return { from: addDays(todayStart, -6), to: addDays(todayStart, 1) };
+  if (key === "30d") return { from: addDays(todayStart, -29), to: addDays(todayStart, 1) };
+  const monthStart = localBoundary(today.slice(0, 7) + "-01");
+  if (key === "month") return { from: monthStart, to: addDays(todayStart, 1) };
+  const previousMonthEnd = monthStart;
+  const previousMonthStart = new Date(Date.UTC(monthStart.getUTCFullYear(), monthStart.getUTCMonth() - 1, 1));
+  return { from: previousMonthStart, to: previousMonthEnd };
 }
-function Stat({ label, value, hint, href }: { label: string; value: string | number; hint: string; href: string }) {
-  return <Link href={href} className="group border border-[#B99A68]/20 bg-[#111110] p-5 transition hover:border-[#B99A68]/60">
-    <p className="text-[10px] uppercase tracking-[0.18em] text-[#A7A198]">{label}</p>
-    <p className="mt-3 font-display text-3xl text-[#D9BD8D]">{value}</p>
-    <p className="mt-2 text-xs text-[#777168]">{hint}</p>
+function Stat({ title, value, hint, href, accent = false }: { title: string; value: string | number; hint: string; href: string; accent?: boolean }) {
+  return <Link href={href} className="group border border-[#B99A68]/20 bg-[#111110] p-4 transition hover:border-[#B99A68]/60">
+    <p className="text-[10px] uppercase tracking-[0.16em] text-[#A7A198]">{title}</p>
+    <p className={`mt-2 break-words font-display text-2xl ${accent ? "text-[#E7C990]" : "text-[#F5F0E7]"}`}>{value}</p>
+    <p className="mt-2 text-[11px] text-[#777168]">{hint}</p>
   </Link>;
 }
+function BarList({ rows, total }: { rows: { name: string; value: number }[]; total: number }) {
+  if (!rows.length) return <p className="py-5 text-sm text-[#777168]">No records in this period.</p>;
+  return <div className="space-y-4">{rows.map((row) => <div key={row.name}>
+    <div className="mb-1 flex justify-between gap-3 text-xs"><span className="text-[#D6CFC4]">{row.name}</span><span className="tabular-nums text-[#B99A68]">{count(row.value)}</span></div>
+    <div className="h-1.5 overflow-hidden bg-white/10"><div className="h-full bg-[#B99A68]" style={{ width: `${Math.max(2, total ? (row.value / total) * 100 : 0)}%` }} /></div>
+  </div>)}</div>;
+}
+function Panel({ title, eyebrow, children, href }: { title: string; eyebrow?: string; children: React.ReactNode; href?: string }) {
+  return <section className="border border-[#B99A68]/20 bg-[#111110] p-5">
+    <div className="mb-4 flex items-end justify-between gap-3"><div>{eyebrow && <p className="mb-1 text-[9px] uppercase tracking-[0.2em] text-[#B99A68]">{eyebrow}</p>}<h2 className="font-display text-2xl">{title}</h2></div>{href && <Link href={href} className="text-xs text-[#D9BD8D] underline underline-offset-4">View all</Link>}</div>
+    {children}
+  </section>;
+}
 
-export default async function OwnerDashboardPage() {
+export default async function OwnerDashboardPage({ searchParams }: { searchParams: Promise<{ range?: string; from?: string; to?: string }> }) {
   const owner = await getOwnerSession();
-  if (!owner) redirect("/admin/login");
+  if (!owner) redirect("/admin/login?next=%2Fadmin");
+  const params = await searchParams;
+  const allowed: RangeKey[] = ["today", "yesterday", "7d", "30d", "month", "last-month", "all"];
+  const range = allowed.includes(params.range as RangeKey) ? params.range as RangeKey : "30d";
+  let { from, to } = rangeFor(range);
+  const parseDate = (value?: string) => value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? localBoundary(value) : undefined;
+  if (range === "all" && (parseDate(params.from) || parseDate(params.to))) {
+    from = parseDate(params.from);
+    const end = parseDate(params.to);
+    to = end ? new Date(end.getTime() + 86400000) : undefined;
+  }
+  const orderWhere = from || to ? { placedAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {};
+  const paymentDateWhere = from || to ? { capturedAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {};
+  const period = rangeLabels[range];
+  const nonCancelled = { notIn: ["CANCELLED"] as never[] };
 
   const [
-    totalOrders, pendingOrders, activeProducts, draftProducts, totalProducts,
-    categories, suppliers, customers, capturedPayments, pendingPayments,
-    variants, recentOrders,
+    periodOrders, allOrders, orderStatuses, captured, codCollected, pendingPayments, paymentStatuses,
+    paymentMethods, customers, activeProducts, totalProducts, categories, sellers, variants,
+    pendingRefunds, returnRequests, failedShipments, shipmentExceptions, pendingReviews,
+    openTickets, failedNotifications, recentOrders, topItems, recentActivity, bestCustomers,
+    allTimeSales, todaySales, monthSales,
   ] = await Promise.all([
+    db.order.count({ where: orderWhere }),
     db.order.count(),
-    db.order.count({ where: { status: "PENDING_CONFIRMATION" } }),
-    db.product.count({ where: { status: "ACTIVE", deletedAt: null } }),
-    db.product.count({ where: { status: "DRAFT", deletedAt: null } }),
-    db.product.count({ where: { deletedAt: null } }),
-    db.category.count(),
-    db.seller.count(),
+    db.order.groupBy({ by: ["status"], where: orderWhere, _count: { _all: true } }),
+    db.payment.aggregate({ where: { status: "CAPTURED", ...paymentDateWhere }, _sum: { amount: true }, _count: { _all: true } }),
+    db.payment.aggregate({ where: { status: "COD_COLLECTED", ...(from || to ? { updatedAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {}) }, _sum: { amount: true }, _count: { _all: true } }),
+    db.payment.aggregate({ where: { status: { in: ["CREATED", "PROCESSING", "COD_PENDING"] }, ...(from || to ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {}) }, _sum: { amount: true }, _count: { _all: true } }),
+    db.payment.groupBy({ by: ["status"], where: from || to ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {}, _count: { _all: true } }),
+    db.payment.groupBy({ by: ["method"], where: { status: { in: ["CAPTURED", "COD_COLLECTED"] }, ...(from || to ? { capturedAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {}) }, _sum: { amount: true }, _count: { _all: true } }),
     db.user.count({ where: { role: "CUSTOMER", isActive: true } }),
+    db.product.count({ where: { status: "ACTIVE", deletedAt: null } }),
+    db.product.count({ where: { deletedAt: null } }),
+    db.category.count({ where: { isActive: true } }),
+    db.seller.count({ where: { status: "ACTIVE" } }),
+    db.productVariant.findMany({ where: { isActive: true, product: { status: "ACTIVE", deletedAt: null } }, select: { id: true, stock: true, lowStockThreshold: true, product: { select: { title: true, slug: true } } }, take: 10000 }),
+    db.refund.aggregate({ where: { status: "PENDING" }, _sum: { amount: true }, _count: { _all: true } }),
+    db.returnRequest.count({ where: { status: "REQUESTED" } }),
+    db.shipment.count({ where: { status: "FAILED" } }),
+    db.shipment.count({ where: { status: { in: ["CREATED", "PICKED_UP"] }, trackingNumber: null } }),
+    db.review.count({ where: { status: "PENDING" } }),
+    db.supportTicket.count({ where: { status: { in: ["OPEN", "PENDING_CUSTOMER"] } } }),
+    db.notification.count({ where: { audience: "OWNER", status: "FAILED" } }),
+    db.order.findMany({ where: orderWhere, orderBy: { placedAt: "desc" }, take: 8, select: { id: true, orderNumber: true, email: true, status: true, grandTotal: true, placedAt: true, paymentMethodLabel: true, payments: { select: { status: true }, take: 1 } } }),
+    db.orderItem.groupBy({ by: ["productId"], where: { order: { ...orderWhere, status: nonCancelled } }, _sum: { quantity: true, lineTotal: true }, orderBy: { _sum: { quantity: "desc" } }, take: 5 }),
+    db.orderStatusHistory.findMany({ orderBy: { createdAt: "desc" }, take: 8, select: { id: true, status: true, note: true, createdAt: true, order: { select: { orderNumber: true } } } }),
+    db.order.groupBy({ by: ["userId"], where: { ...orderWhere, userId: { not: null }, status: nonCancelled }, _sum: { grandTotal: true }, _count: { _all: true }, orderBy: { _sum: { grandTotal: "desc" } }, take: 5 }),
     db.payment.aggregate({ where: { status: "CAPTURED" }, _sum: { amount: true } }),
-    db.payment.count({ where: { status: { in: ["CREATED", "PROCESSING", "COD_PENDING"] } } }),
-    db.productVariant.findMany({ where: { isActive: true }, select: { stock: true, lowStockThreshold: true }, take: 10000 }),
-    db.order.findMany({ orderBy: { placedAt: "desc" }, take: 8, select: { id: true, orderNumber: true, email: true, status: true, grandTotal: true, placedAt: true } }),
+    db.payment.aggregate({ where: { status: "CAPTURED", capturedAt: { gte: rangeFor("today").from, lt: rangeFor("today").to } }, _sum: { amount: true } }),
+    db.payment.aggregate({ where: { status: "CAPTURED", capturedAt: { gte: rangeFor("month").from, lt: rangeFor("month").to } }, _sum: { amount: true } }),
   ]);
 
-  const lowStock = variants.filter((variant) => variant.stock <= variant.lowStockThreshold).length;
-  const stockUnits = variants.reduce((total, variant) => total + variant.stock, 0);
-  const revenue = capturedPayments._sum.amount ?? 0;
+  const statusMap = new Map(orderStatuses.map((x) => [x.status, x._count._all]));
+  const statusRows = orderStatuses.map((x) => ({ name: label(x.status), value: x._count._all })).sort((a, b) => b.value - a.value);
+  const stockTotal = variants.reduce((sum, v) => sum + v.stock, 0);
+  const lowVariants = variants.filter((v) => v.stock > 0 && v.stock <= v.lowStockThreshold);
+  const outVariants = variants.filter((v) => v.stock <= 0);
+  const topProducts = await db.product.findMany({ where: { id: { in: topItems.map((x) => x.productId) } }, select: { id: true, title: true, category: { select: { name: true } } } });
+  const productMap = new Map(topProducts.map((p) => [p.id, p]));
+  const topCustomers = await db.user.findMany({ where: { id: { in: bestCustomers.map((x) => x.userId).filter((id): id is string => Boolean(id)) } }, select: { id: true, name: true, email: true } });
+  const customerMap = new Map(topCustomers.map((u) => [u.id, u]));
+  const methodRows = paymentMethods.map((x) => ({ name: x.method ? label(x.method) : "Not recorded", value: Number(x._sum.amount ?? 0) }));
+  const methodTotal = methodRows.reduce((sum, x) => sum + x.value, 0);
+  const grossCollected = Number(captured._sum.amount ?? 0) + Number(codCollected._sum.amount ?? 0);
+  const allTimeRevenue = Number(allTimeSales._sum.amount ?? 0);
+  const salesBars = [6, 5, 4, 3, 2, 1, 0].map((daysAgo) => {
+    const bounds = rangeFor("today");
+    const start = new Date((bounds.from?.getTime() ?? Date.now()) - daysAgo * 86400000);
+    const end = new Date(start.getTime() + 86400000);
+    const value = daysAgo === 0 ? Number(todaySales._sum.amount ?? 0) : null;
+    return { day: new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short" }).format(start), start, end, value };
+  });
+  const maxBar = Math.max(1, ...salesBars.map((x) => x.value ?? 0));
+  const alerts = [
+    { title: "Low-stock variants", value: lowVariants.length, href: "/admin/products", detail: "At or below configured threshold" },
+    { title: "Out-of-stock variants", value: outVariants.length, href: "/admin/products", detail: "Active product variants with no stock" },
+    { title: "Pending refunds", value: pendingRefunds._count._all, href: "/admin/orders", detail: money(pendingRefunds._sum.amount) + " awaiting processing" },
+    { title: "Return requests", value: returnRequests, href: "/admin/orders", detail: "Awaiting owner review" },
+    { title: "Shipment failures", value: failedShipments, href: "/admin/orders", detail: "Carrier/fulfilment exceptions" },
+    { title: "Shipment setup gaps", value: shipmentExceptions, href: "/admin/orders", detail: "Created/picked-up shipment without AWB" },
+    { title: "Review approvals", value: pendingReviews, href: "/admin/reviews", detail: "Customer reviews awaiting moderation" },
+    { title: "Support tickets", value: openTickets, href: "/admin/support", detail: "Open or awaiting customer response" },
+    { title: "Failed notifications", value: failedNotifications, href: "/admin/notifications", detail: "Owner notification delivery failures" },
+  ];
+  const orderHref = "/admin/orders";
+  const maxStatus = Math.max(1, ...statusRows.map((x) => x.value));
+  const formatDate = (date: Date) => new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(date);
+  const rangeUrl = (key: RangeKey) => `/admin?range=${key}`;
 
   return <main className="min-h-screen bg-[#090909] text-[#F5F0E7]">
-    <div className="mx-auto max-w-7xl px-5 py-9 sm:px-7 lg:px-9">
-      <header className="mb-8 flex flex-wrap items-end justify-between gap-5">
-        <div>
-          <p className="mb-2 text-[10px] uppercase tracking-[0.28em] text-[#B99A68]">Store overview</p>
-          <h1 className="font-display text-4xl sm:text-5xl">Good day{owner.name ? `, ${owner.name.split(" ")[0]}` : ""}</h1>
-          <p className="mt-3 text-sm text-[#A7A198]">Signed in as {owner.email}. Your store at a glance.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/admin/products#product-form" className="bg-[#C7A46B] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-black hover:bg-[#D8B77E]">+ Add product</Link>
-          <Link href="/admin/orders" className="border border-[#B99A68]/40 px-5 py-3 text-xs uppercase tracking-wider text-[#D9BD8D] hover:border-[#D9BD8D]">View orders</Link>
-        </div>
+    <div className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 sm:px-6 lg:px-8">
+      <header className="flex flex-wrap items-end justify-between gap-5">
+        <div><p className="mb-2 text-[10px] uppercase tracking-[0.28em] text-[#B99A68]">JEEVA · Business control center</p><h1 className="font-display text-4xl sm:text-5xl">Good day{owner.name ? `, ${owner.name.split(" ")[0]}` : ""}</h1><p className="mt-2 text-sm text-[#A7A198]">Live business snapshot · Updated {formatDate(new Date())}</p></div>
+        <div className="flex flex-wrap gap-2"><Link href="/admin/products#product-form" className="bg-[#C7A46B] px-4 py-3 text-xs font-semibold uppercase tracking-wider text-black">+ Add product</Link><Link href={orderHref} className="border border-[#B99A68]/40 px-4 py-3 text-xs uppercase tracking-wider text-[#D9BD8D]">Manage orders</Link></div>
       </header>
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Captured payments" value={money(revenue)} hint="Verified captured payment records" href="/admin/orders"/>
-        <Stat label="Total orders" value={totalOrders.toLocaleString("en-IN")} hint={`${pendingOrders} awaiting confirmation`} href="/admin/orders"/>
-        <Stat label="Active products" value={activeProducts.toLocaleString("en-IN")} hint={`${draftProducts} drafts · ${totalProducts} total`} href="/admin/products"/>
-        <Stat label="Customers" value={customers.toLocaleString("en-IN")} hint="Active customer accounts" href="/admin/orders"/>
-        <Stat label="Pending payments" value={pendingPayments.toLocaleString("en-IN")} hint="Created, processing or COD pending" href="/admin/orders"/>
-        <Stat label="Low-stock variants" value={lowStock.toLocaleString("en-IN")} hint={`${stockUnits.toLocaleString("en-IN")} sellable units across active variants`} href="/admin/products"/>
-        <Stat label="Categories" value={categories.toLocaleString("en-IN")} hint="Store catalogue structure" href="/admin/categories"/>
-        <Stat label="Suppliers" value={suppliers.toLocaleString("en-IN")} hint="Internal supplier records" href="/admin/sellers"/>
+      <section className="border border-[#B99A68]/20 bg-[#111110] p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Reporting period</p><p className="mt-1 text-sm text-[#A7A198]">{from ? formatDate(from) : "All recorded history"}{to ? ` — ${formatDate(new Date(to.getTime() - 1))}` : ""}</p></div><div className="flex flex-wrap gap-1">{(Object.keys(rangeLabels) as RangeKey[]).map((key) => <Link key={key} href={rangeUrl(key)} className={`border px-3 py-2 text-[11px] ${range === key ? "border-[#C7A46B] bg-[#B99A68]/15 text-[#E7C990]" : "border-white/10 text-[#A7A198] hover:border-[#B99A68]/50"}`}>{rangeLabels[key]}</Link>)}</div></div>
+        <form action="/admin" className="flex flex-wrap items-end gap-2"><input type="hidden" name="range" value="all"/><label className="text-[10px] text-[#A7A198]">From<input aria-label="From date" type="date" name="from" className="mt-1 block border border-white/15 bg-[#090909] px-3 py-2 text-xs text-white" defaultValue={params.from}/></label><label className="text-[10px] text-[#A7A198]">To<input aria-label="To date" type="date" name="to" className="mt-1 block border border-white/15 bg-[#090909] px-3 py-2 text-xs text-white" defaultValue={params.to}/></label><button className="bg-[#C7A46B] px-4 py-2.5 text-xs font-semibold text-black">Apply custom range</button></form>
       </section>
 
-      <section className="mt-10 grid gap-6 xl:grid-cols-[1.4fr_0.6fr]">
-        <div className="min-w-0">
-          <div className="mb-4 flex items-end justify-between gap-4">
-            <div><p className="mb-1 text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Live database records</p><h2 className="font-display text-3xl">Recent orders</h2></div>
-            <Link href="/admin/orders" className="text-xs text-[#D9BD8D] underline underline-offset-4">All orders</Link>
-          </div>
-          <div className="overflow-x-auto border border-[#B99A68]/20">
-            <table className="w-full min-w-[680px] text-left text-sm">
-              <thead className="bg-[#171512] text-[10px] uppercase tracking-[0.16em] text-[#B99A68]"><tr><th className="px-4 py-3">Order</th><th className="px-4 py-3">Customer</th><th className="px-4 py-3">Date</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Total</th></tr></thead>
-              <tbody>{recentOrders.map((order) => <tr key={order.id} className="border-t border-[#B99A68]/15 hover:bg-white/[0.02]">
-                <td className="px-4 py-4"><Link href={`/admin/orders/${order.id}`} className="text-[#E8D8BD] underline-offset-4 hover:underline">{order.orderNumber}</Link></td>
-                <td className="px-4 py-4 text-[#C5BFB5]">{order.email}</td>
-                <td className="px-4 py-4 text-[#A7A198]">{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(order.placedAt)}</td>
-                <td className="px-4 py-4 text-[#D9BD8D]">{statusLabel(order.status)}</td>
-                <td className="px-4 py-4 text-right tabular-nums">{money(order.grandTotal)}</td>
-              </tr>)}
-              {recentOrders.length === 0 && <tr><td colSpan={5} className="px-4 py-12 text-center text-[#A7A198]">No orders have been placed yet.</td></tr>}</tbody>
-            </table>
-          </div>
-        </div>
+      <section><div className="mb-3 flex items-end justify-between"><h2 className="font-display text-2xl">Business metrics</h2><span className="text-[10px] uppercase tracking-widest text-[#777168]">Selected period · INR</span></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-5">
+        <Stat title="Verified sales" value={money(grossCollected)} hint={`${count(captured._count._all + codCollected._count._all)} captured / collected payments`} href={orderHref} accent/>
+        <Stat title="All-time captured" value={money(allTimeRevenue)} hint="Verified online captured payments" href={orderHref}/>
+        <Stat title="Today's sales" value={money(todaySales._sum.amount)} hint="Captured online payments today" href={orderHref}/>
+        <Stat title="This month's sales" value={money(monthSales._sum.amount)} hint="Captured online payments this month" href={orderHref}/>
+        <Stat title="Orders in period" value={count(periodOrders)} hint={`${count(allOrders)} lifetime orders`} href={orderHref}/>
+        <Stat title="Pending orders" value={count((statusMap.get("PENDING_CONFIRMATION") ?? 0) + (statusMap.get("ORDER_PLACED") ?? 0))} hint="Awaiting owner confirmation" href={orderHref}/>
+        <Stat title="Processing / packing" value={count((statusMap.get("PROCESSING") ?? 0) + (statusMap.get("PACKING") ?? 0))} hint="Being prepared for dispatch" href={orderHref}/>
+        <Stat title="Delivered orders" value={count(statusMap.get("DELIVERED") ?? 0)} hint="Delivered in selected period" href={orderHref}/>
+        <Stat title="Cancelled orders" value={count(statusMap.get("CANCELLED") ?? 0)} hint="Cancelled in selected period" href={orderHref}/>
+        <Stat title="Active customers" value={count(customers)} hint="Registered active customer accounts" href="/admin/customers"/>
+        <Stat title="Active products" value={count(activeProducts)} hint={`${count(totalProducts)} non-deleted catalogue products`} href="/admin/products"/>
+        <Stat title="Low stock" value={count(lowVariants.length)} hint="Active variants at/below threshold" href="/admin/products"/>
+        <Stat title="Out of stock" value={count(outVariants.length)} hint="Active variants with zero stock" href="/admin/products"/>
+        <Stat title="Pending payments" value={money(pendingPayments._sum.amount)} hint={`${count(pendingPayments._count._all)} payment attempts / COD pending`} href={orderHref}/>
+        <Stat title="Refunds pending" value={money(pendingRefunds._sum.amount)} hint={`${count(pendingRefunds._count._all)} refunds awaiting processing`} href={orderHref}/>
+        <Stat title="Suppliers" value={count(sellers)} hint="Active internal suppliers" href="/admin/sellers"/>
+        <Stat title="Stock units" value={count(stockTotal)} hint="Units across active variants" href="/admin/products"/>
+        <Stat title="Net profit" value="Not verified" hint="Requires complete cost, shipping, commission and refund ledger" href="/admin/finance"/>
+        <Stat title="Supplier payable" value="Ledger required" hint="Must reconcile supplier policy and posted ledger entries" href="/admin/finance"/>
+      </div></section>
 
-        <aside className="border border-[#B99A68]/20 bg-[#111110] p-5">
-          <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Quick management</p>
-          <div className="mt-4 divide-y divide-[#B99A68]/15">
-            {[
-              ["Add / edit products", "/admin/products"],
-              ["Manage categories", "/admin/categories"],
-              ["Confirm new orders", "/admin/orders"],
-              ["Manage suppliers", "/admin/sellers"],
-              ["Supplier pickup addresses", "/admin/shipping/pickup-addresses"],
-              ["Product-supplier mapping", "/admin/seller-products"],
-              ["Admin profile", "/admin/profile"],
-            ].map(([label, href]) => <Link key={href} href={href!} className="flex items-center justify-between gap-3 py-3 text-sm text-[#D6CFC4] transition hover:text-[#E7C990]"><span>{label}</span><span className="text-[#B99A68]">→</span></Link>)}
-          </div>
-          <p className="mt-5 border-t border-[#B99A68]/15 pt-4 text-[11px] leading-5 text-[#777168]">Revenue above includes only payments marked CAPTURED. COD collections are not counted as captured online revenue.</p>
-        </aside>
+      <section className="grid gap-5 xl:grid-cols-3">
+        <Panel title="Sales trend" eyebrow="Daily captured online revenue"><div className="flex h-44 items-end gap-2">{salesBars.map((bar) => <div key={bar.day} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-2"><div className="flex-1 flex items-end"><div title={bar.value === null ? "Historical daily breakdown requires per-day aggregation" : money(bar.value)} className="w-full bg-[#B99A68]" style={{ height: `${Math.max(3, ((bar.value ?? 0) / maxBar) * 100)}%` }}/></div><span className="text-center text-[9px] text-[#777168]">{bar.day}</span></div>)}</div><p className="mt-3 text-[10px] text-[#777168]">Today is shown from verified captures. Historical bars will populate from daily series aggregation.</p></Panel>
+        <Panel title="Order status" eyebrow="Selected period"><BarList rows={statusRows} total={maxStatus}/></Panel>
+        <Panel title="Payment methods" eyebrow="Verified collected amount"><div className="space-y-3">{methodRows.length ? methodRows.map((row) => <div key={row.name} className="flex items-center justify-between border-b border-white/10 pb-2 text-sm"><span className="text-[#D6CFC4]">{row.name}</span><span className="tabular-nums text-[#D9BD8D]">{money(row.value)}</span></div>) : <p className="text-sm text-[#777168]">No verified payment records in this period.</p>}<p className="text-xs text-[#777168]">Total {money(methodTotal)}</p></div></Panel>
       </section>
-      <p className="mt-10 border-t border-[#B99A68]/15 pt-5 text-[10px] text-[#716B62]">JEEVA private administration · Live figures are read from PostgreSQL.</p>
+
+      <section className="grid gap-5 xl:grid-cols-2">
+        <Panel title="Top-selling products" eyebrow="By units ordered" href="/admin/products"><div className="space-y-3">{topItems.length ? topItems.map((item) => { const product = productMap.get(item.productId); return <div key={item.productId} className="flex items-center justify-between gap-3 border-b border-white/10 pb-3"><div className="min-w-0"><p className="truncate text-sm text-[#E7DCCB]">{product?.title ?? "Product"}</p><p className="text-[10px] text-[#777168]">{product?.category.name ?? "Uncategorised"}</p></div><div className="text-right"><p className="text-sm text-[#D9BD8D]">{count(item._sum.quantity ?? 0)} units</p><p className="text-[10px] text-[#777168]">{money(item._sum.lineTotal)}</p></div></div>}) : <p className="text-sm text-[#777168]">No product sales in this period.</p>}</div></Panel>
+        <Panel title="Top customers" eyebrow="By order value"><div className="space-y-3">{bestCustomers.length ? bestCustomers.map((entry) => { const customer = entry.userId ? customerMap.get(entry.userId) : null; return <div key={entry.userId ?? "guest"} className="flex items-center justify-between gap-3 border-b border-white/10 pb-3"><div className="min-w-0"><p className="truncate text-sm text-[#E7DCCB]">{customer?.name || customer?.email || "Customer"}</p><p className="text-[10px] text-[#777168]">{count(entry._count._all)} orders</p></div><p className="text-sm tabular-nums text-[#D9BD8D]">{money(entry._sum.grandTotal)}</p></div>}) : <p className="text-sm text-[#777168]">No registered-customer orders in this period.</p>}</div></Panel>
+      </section>
+
+      <section className="grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
+        <Panel title="Recent orders" eyebrow="Latest orders in selected period" href={orderHref}><div className="overflow-x-auto"><table className="w-full min-w-[640px] text-left text-xs"><thead className="text-[9px] uppercase tracking-wider text-[#B99A68]"><tr><th className="pb-3">Order</th><th className="pb-3">Customer</th><th className="pb-3">Date</th><th className="pb-3">Status</th><th className="pb-3 text-right">Total</th></tr></thead><tbody>{recentOrders.map((order) => <tr key={order.id} className="border-t border-white/10"><td className="py-3"><Link className="text-[#E7C990] underline-offset-4 hover:underline" href={`/admin/orders/${order.id}`}>{order.orderNumber}</Link></td><td className="py-3 text-[#C5BFB5]">{order.email}</td><td className="py-3 text-[#A7A198]">{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(order.placedAt)}</td><td className="py-3 text-[#D9BD8D]">{label(order.status)}</td><td className="py-3 text-right tabular-nums">{money(order.grandTotal)}</td></tr>)}{!recentOrders.length && <tr><td colSpan={5} className="py-8 text-center text-[#777168]">No orders in this period.</td></tr>}</tbody></table></div></Panel>
+        <Panel title="Action centre" eyebrow="Items requiring owner attention"><div className="space-y-2">{alerts.map((alert) => <Link key={alert.title} href={alert.href} className="flex items-center justify-between gap-3 border-b border-white/10 py-2.5"><div><p className="text-sm text-[#E7DCCB]">{alert.title}</p><p className="text-[10px] text-[#777168]">{alert.detail}</p></div><span className={`min-w-8 text-right text-lg tabular-nums ${alert.value ? "text-[#E7C990]" : "text-[#777168]"}`}>{count(alert.value)}</span></Link>)}</div></Panel>
+      </section>
+
+      <section className="grid gap-5 xl:grid-cols-2">
+        <Panel title="Recent activity" eyebrow="Order status history"><div className="space-y-3">{recentActivity.length ? recentActivity.map((item) => <div key={item.id} className="flex justify-between gap-3 border-b border-white/10 pb-2"><div><p className="text-sm text-[#D6CFC4]">{item.order.orderNumber} · {label(item.status)}</p><p className="text-[10px] text-[#777168]">{item.note || "Status updated"}</p></div><time className="shrink-0 text-[10px] text-[#777168]">{formatDate(item.createdAt)}</time></div>) : <p className="text-sm text-[#777168]">No activity recorded.</p>}</div></Panel>
+        <Panel title="Quick management" eyebrow="Owner shortcuts"><div className="grid gap-2 sm:grid-cols-2">{[["Orders","/admin/orders"],["Products","/admin/products"],["Inventory","/admin/inventory"],["Customers","/admin/customers"],["Suppliers","/admin/sellers"],["Supplier mapping","/admin/seller-products"],["Pickup addresses","/admin/shipping/pickup-addresses"],["Finance & invoices","/admin/finance"],["Support","/admin/support"],["Admin profile","/admin/profile"]].map(([name, href]) => <Link key={href} href={href} className="border border-white/10 px-3 py-3 text-xs text-[#D6CFC4] hover:border-[#B99A68]/50 hover:text-[#E7C990]">{name} <span className="float-right text-[#B99A68]">↗</span></Link>)}</div></Panel>
+      </section>
+
+      <footer className="border-t border-[#B99A68]/15 pt-5 text-[10px] leading-5 text-[#716B62]">JEEVA private administration · Financial values are based on recorded payment/refund data. Supplier cost, shipping deduction and commission must be reconciled before profit or payable is reported. Supplier identity and pickup information remain internal to admin.</footer>
     </div>
   </main>;
 }
