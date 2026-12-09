@@ -652,34 +652,34 @@ export default function ProductManager() {
     .filter((address) => address.isActive);
 
   const statCards = [
-    { label: "Total products", value: statistics.total },
-    { label: "Active products", value: statistics.active },
-    { label: "Draft products", value: statistics.drafts },
-    { label: "Archived products", value: statistics.archived },
-    { label: "Total available stock", value: statistics.totalStock },
-    { label: "Low-stock variants", value: statistics.lowStock },
+    { label: "Total products", value: statistics.total, onClick: () => { setStatusFilter("ALL"); setStockFilter("ALL"); } },
+    { label: "Active products", value: statistics.active, onClick: () => { setStatusFilter("ACTIVE"); setStockFilter("ALL"); } },
+    { label: "Draft products", value: statistics.drafts, onClick: () => { setStatusFilter("DRAFT"); setStockFilter("ALL"); } },
+    { label: "Archived products", value: statistics.archived, onClick: () => { setStatusFilter("ARCHIVED"); setStockFilter("ALL"); } },
+    { label: "Total available stock", value: statistics.totalStock, onClick: () => { setStatusFilter("ALL"); setStockFilter("IN"); } },
+    { label: "Low-stock variants", value: statistics.lowStock, onClick: () => { setStatusFilter("ALL"); setStockFilter("LOW"); } },
   ];
 
   return (
     <div className="space-y-8">
-      <section id="product-overview" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <section id="product-overview" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {statCards.map((card) => (
-          <div
+          <button
             key={card.label}
-            className="border border-[#B99A68]/25 bg-[#111111] p-5"
+            type="button"
+            onClick={card.onClick}
+            className="group border border-[#B99A68]/25 bg-[#111111] p-5 text-left transition hover:border-[#D9BD8D]/70 hover:bg-[#171512] focus:outline-none focus:ring-2 focus:ring-[#B99A68]"
+            title={`Filter catalogue by ${card.label.toLowerCase()}`}
           >
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#A7A198]">
-              {card.label}
-            </p>
-            <p className="mt-3 font-display text-3xl text-[#D9BD8D]">
-              {card.value.toLocaleString("en-IN")}
-            </p>
-          </div>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#A7A198]">{card.label}</p>
+            <p className="mt-3 font-display text-3xl text-[#D9BD8D]">{card.value.toLocaleString("en-IN")}</p>
+            <p className="mt-2 text-[9px] uppercase tracking-wider text-[#8F887E] group-hover:text-[#D9BD8D]">Click to filter catalogue ↗</p>
+          </button>
         ))}
       </section>
 
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
-        <section className="border border-[#B99A68]/25 bg-[#111111] p-5 sm:p-7">
+        <section className="order-2 border border-[#B99A68]/25 bg-[#111111] p-5 sm:p-7 xl:order-1">
           <div className="mb-6 flex items-center justify-between gap-3">
             <div>
               <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">
@@ -1322,7 +1322,7 @@ export default function ProductManager() {
           </form>
         </section>
 
-        <section className="border border-[#B99A68]/25 bg-[#111111] p-5 sm:p-7">
+        <section className="order-1 border border-[#B99A68]/25 bg-[#111111] p-5 sm:p-7 xl:order-2">
           <div className="mb-5 flex items-start justify-between gap-3">
             <div>
               <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">
