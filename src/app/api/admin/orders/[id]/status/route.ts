@@ -31,9 +31,12 @@ const transitions: Record<string, string[]> = {
   CONFIRMED: ["PROCESSING", "CANCELLED"],
   PROCESSING: ["PACKING", "CANCELLED"],
   PACKING: ["CANCELLED"],
-  SHIPPED: ["OUT_FOR_DELIVERY"],
-  OUT_FOR_DELIVERY: ["DELIVERED"],
-  DELIVERED: ["RETURN_REQUESTED"],
+  // Parcel dispatch/delivery is controlled by shipment workflows, not this
+  // order-level shortcut endpoint.
+  SHIPPED: [],
+  OUT_FOR_DELIVERY: [],
+  DELIVERED: [],
+  // Returns/refunds have dedicated inspection and payment reconciliation flows.
   RETURN_REQUESTED: [],
   RETURNED: [],
   CANCELLED: [],
@@ -136,24 +139,30 @@ export async function PATCH(
           throw new Error("ORDER_CHANGED");
         }
 
-        // Restore stock and record the movement in this same transaction.
-        for (const item of order.items) {
-          await tx.productVariant.update({
-            where: { id: item.variantId },
-            data: {
-              stock: { increment: item.quantity },
-            },
-          });
+        // Restore only stock that this payment path actually reserved.
+        // Razorpay orders still in CREATED/PROCESSING have not deducted stock.
+        const stockWasReserved = order.payments.some(
+          (payment) =>
+            payment.provider === "COD" ||
+            ["CAPTURED", "COD_COLLECTED", "PARTIALLY_REFUNDED", "REFUNDED"].includes(payment.status),
+        );
+        if (stockWasReserved) {
+          for (const item of order.items) {
+            await tx.productVariant.update({
+              where: { id: item.variantId },
+              data: { stock: { increment: item.quantity } },
+            });
 
-          await tx.inventoryMovement.create({
-            data: {
-              variantId: item.variantId,
-              delta: item.quantity,
-              reason: "ORDER_CANCELLED",
-              orderId: order.id,
-              actorId: owner.id,
-            },
-          });
+            await tx.inventoryMovement.create({
+              data: {
+                variantId: item.variantId,
+                delta: item.quantity,
+                reason: "ORDER_CANCELLED",
+                orderId: order.id,
+                actorId: owner.id,
+              },
+            });
+          }
         }
       } else {
         const changed = await tx.order.updateMany({
@@ -220,7 +229,7 @@ export async function PATCH(
         orderNumber: order.orderNumber,
         previousStatus: order.status,
         status: nextStatus,
-        restoredItems: nextStatus === "CANCELLED" ? order.items.length : 0,
+        restoredItems: nextStatus === "CANCELLED" && order.payments.some((payment) => payment.provider === "COD" || ["CAPTURED", "COD_COLLECTED", "PARTIALLY_REFUNDED", "REFUNDED"].includes(payment.status)) ? order.items.length : 0,
       };
     });
 
