@@ -6,7 +6,7 @@ export const dynamic="force-dynamic";
 const pageSize=50;
 export default async function AdminNotificationsPage({searchParams}:{searchParams:Promise<{q?:string;status?:string;channel?:string;page?:string}>}){
  if(!await getOwnerSession())redirect("/admin/login?next=%2Fadmin%2Fnotifications");
- const p=await searchParams,q=(p.q||"").trim().slice(0,100),status=["PENDING","SENT","FAILED","SKIPPED"].includes(p.status||"")?p.status:undefined,channel=["EMAIL","WHATSAPP","IN_APP","SMS"].includes(p.channel||"")?p.channel:undefined;
+ const p=await searchParams,q=(p.q||"").trim().slice(0,100),status=["PENDING","SENT","FAILED","SKIPPED"].includes(p.status||"")?p.status:undefined,channel=["EMAIL","WHATSAPP","IN_APP"].includes(p.channel||"")?p.channel:undefined;
  const parsed=Number(p.page||"1"),page=Number.isSafeInteger(parsed)&&parsed>0?Math.min(parsed,100000):1;
  const where={audience:"OWNER",...(status?{status:status as never}:{}),...(channel?{channel:channel as never}:{}),...(q?{OR:[{title:{contains:q,mode:"insensitive" as const}},{body:{contains:q,mode:"insensitive" as const}},{recipient:{contains:q,mode:"insensitive" as const}},{type:{contains:q,mode:"insensitive" as const}}]}:{})};
  const [rows,total,groups]=await Promise.all([db.notification.findMany({where,orderBy:{createdAt:"desc"},skip:(page-1)*pageSize,take:pageSize}),db.notification.count({where}),db.notification.groupBy({by:["status"],where:{audience:"OWNER"},_count:{_all:true}})]);
