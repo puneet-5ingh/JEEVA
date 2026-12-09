@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
+import { DashboardCustomizer, DashboardWidget } from "@/components/admin/DashboardCustomizer";
 
 export const dynamic = "force-dynamic";
 
@@ -220,7 +221,8 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
         <form action="/admin" className="flex flex-wrap items-end gap-2"><input type="hidden" name="range" value="all"/><label className="text-[10px] text-[#A7A198]">From<input aria-label="From date" type="date" name="from" className="mt-1 block border border-white/15 bg-[#090909] px-3 py-2 text-xs text-white" defaultValue={params.from}/></label><label className="text-[10px] text-[#A7A198]">To<input aria-label="To date" type="date" name="to" className="mt-1 block border border-white/15 bg-[#090909] px-3 py-2 text-xs text-white" defaultValue={params.to}/></label><button className="bg-[#C7A46B] px-4 py-2.5 text-xs font-semibold text-black">Apply custom range</button></form>
       </section>
 
-      <section><div className="mb-3 flex items-end justify-between"><h2 className="font-display text-2xl">Business metrics</h2><span className="text-[10px] uppercase tracking-widest text-[#777168]">Selected period · INR</span></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-5">
+      <DashboardCustomizer>
+      <DashboardWidget id="metrics"><section><div className="mb-3 flex items-end justify-between"><h2 className="font-display text-2xl">Business metrics</h2><span className="text-[10px] uppercase tracking-widest text-[#777168]">Selected period · INR</span></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-5">
         <Stat title="Verified sales" value={money(grossCollected)} hint={`${count(captured._count._all + codCollected._count._all)} captured / collected payments`} href={orderHref} accent/>
         <Stat title="All-time captured" value={money(allTimeRevenue)} hint="Verified online captured payments" href={orderHref}/>
         <Stat title="Today's sales" value={money(todaySales._sum.amount)} hint="Captured online payments today" href={orderHref}/>
@@ -250,15 +252,15 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
         <Stat title="Repeat customer rate" value={identifiedCustomers ? `${repeatRate.toFixed(1)}%` : "Not available"} hint={`${count(repeatCustomers)} repeat buyers among ${count(identifiedCustomers)} identified buyers`} href="/admin/customers"/>
         <Stat title="Razorpay success rate" value={gatewaySuccessRate === null ? "Not available" : `${gatewaySuccessRate.toFixed(1)}%`} hint="Captured ÷ captured + failed gateway attempts" href={orderHref}/>
         <Stat title="Product views" value={count(productViews)} hint="Tracked product views in selected period" href="/admin/products"/>
-      </section>
+      </section></DashboardWidget>
 
-      <section className="grid gap-5 xl:grid-cols-3">
+      <DashboardWidget id="sales"><section className="grid gap-5 xl:grid-cols-3">
         <Panel title="Sales trend" eyebrow="Daily captured online revenue · last 7 days"><div className="flex h-44 items-end gap-2">{salesBars.map((bar) => <div key={bar.day} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-2"><div className="flex-1 flex items-end"><div title={money(bar.value)} className="w-full bg-[#B99A68]" style={{ height: `${Math.max(3, (bar.value / maxBar) * 100)}%` }}/></div><span className="text-center text-[9px] text-[#777168]">{bar.day}</span></div>)}</div><p className="mt-3 text-[10px] text-[#777168]">Verified captured online payments only; COD is reported separately after collection.</p></Panel>
         <Panel title="Order status" eyebrow="Selected period"><BarList rows={statusRows} total={maxStatus}/></Panel>
         <Panel title="Payment methods" eyebrow="Verified collected amount"><div className="space-y-3">{methodRows.length ? methodRows.map((row) => <div key={row.name} className="flex items-center justify-between border-b border-white/10 pb-2 text-sm"><span className="text-[#D6CFC4]">{row.name}</span><span className="tabular-nums text-[#D9BD8D]">{money(row.value)}</span></div>) : <p className="text-sm text-[#777168]">No verified payment records in this period.</p>}<p className="text-xs text-[#777168]">Total {money(methodTotal)}</p></div></Panel>
-      </section>
+      </section></DashboardWidget>
 
-      <section className="grid gap-5 xl:grid-cols-2">
+      <DashboardWidget id="insights"><section className="grid gap-5 xl:grid-cols-2">
         <Panel title="Smart business signals" eyebrow="Transparent rules · selected period">
           <div className="space-y-3">
             <div className="border-b border-white/10 pb-3"><p className="text-sm text-[#E7DCCB]">{revenueChange === null ? "Revenue comparison unavailable" : `Online captured revenue ${revenueChange >= 0 ? "increased" : "decreased"} ${Math.abs(revenueChange).toFixed(1)}%`}</p><p className="mt-1 text-[10px] text-[#777168]">{previousFrom && previousTo ? `Compared with the immediately preceding ${Math.round((previousTo.getTime() - previousFrom.getTime()) / 86400000)}-day period` : "Choose a bounded reporting period to compare."}</p></div>
@@ -270,20 +272,20 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
           {missedSearchTerms.length ? <div className="space-y-3">{missedSearchTerms.map(([query, total]) => <div key={query} className="flex items-center justify-between gap-3 border-b border-white/10 pb-2"><span className="truncate text-sm text-[#D6CFC4]">{query}</span><span className="shrink-0 text-xs text-[#D9BD8D]">{count(total)} searches</span></div>)}</div> : <p className="text-sm text-[#777168]">No zero-result search terms recorded in the latest 150 searches for this period.</p>}
           <p className="mt-3 text-[10px] text-[#777168]">Use these terms to identify missing catalogue opportunities; search volume is not a sales forecast.</p>
         </Panel>
-      </section>
+      </section></DashboardWidget>
 
-      <section className="grid gap-5 xl:grid-cols-2">
+      <DashboardWidget id="products"><section className="grid gap-5 xl:grid-cols-2">
         <Panel title="Top-selling products" eyebrow="By units ordered" href="/admin/products"><div className="space-y-3">{topItems.length ? topItems.slice(0, 5).map((item) => { const product = productMap.get(item.productId); return <div key={item.productId} className="flex items-center justify-between gap-3 border-b border-white/10 pb-3"><div className="min-w-0"><p className="truncate text-sm text-[#E7DCCB]">{product?.title ?? "Product"}</p><p className="text-[10px] text-[#777168]">{product?.category.name ?? "Uncategorised"}</p></div><div className="text-right"><p className="text-sm text-[#D9BD8D]">{count(item._sum.quantity ?? 0)} units</p><p className="text-[10px] text-[#777168]">{money(item._sum.lineTotal)}</p></div></div>}) : <p className="text-sm text-[#777168]">No product sales in this period.</p>}</div></Panel>
         <Panel title="Top categories" eyebrow="Units sold across recorded product groups"><BarList rows={topCategories} total={Math.max(1, ...topCategories.map((x) => x.value))}/></Panel>
         <Panel title="Top customers" eyebrow="By order value"><div className="space-y-3">{bestCustomers.length ? bestCustomers.map((entry) => { const customer = entry.userId ? customerMap.get(entry.userId) : null; return <div key={entry.userId ?? "guest"} className="flex items-center justify-between gap-3 border-b border-white/10 pb-3"><div className="min-w-0"><p className="truncate text-sm text-[#E7DCCB]">{customer?.name || customer?.email || "Customer"}</p><p className="text-[10px] text-[#777168]">{count(entry._count._all)} orders</p></div><p className="text-sm tabular-nums text-[#D9BD8D]">{money(entry._sum.grandTotal)}</p></div>}) : <p className="text-sm text-[#777168]">No registered-customer orders in this period.</p>}</div></Panel>
-      </section>
+      </section></DashboardWidget>
 
-      <section className="grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
+      <DashboardWidget id="orders"><section className="grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
         <Panel title="Recent orders" eyebrow="Latest orders in selected period" href={orderHref}><div className="overflow-x-auto"><table className="w-full min-w-[640px] text-left text-xs"><thead className="text-[9px] uppercase tracking-wider text-[#B99A68]"><tr><th className="pb-3">Order</th><th className="pb-3">Customer</th><th className="pb-3">Date</th><th className="pb-3">Status</th><th className="pb-3 text-right">Total</th></tr></thead><tbody>{recentOrders.map((order) => <tr key={order.id} className="border-t border-white/10"><td className="py-3"><Link className="text-[#E7C990] underline-offset-4 hover:underline" href={`/admin/orders/${order.id}`}>{order.orderNumber}</Link></td><td className="py-3 text-[#C5BFB5]">{order.email}</td><td className="py-3 text-[#A7A198]">{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(order.placedAt)}</td><td className="py-3 text-[#D9BD8D]">{label(order.status)}</td><td className="py-3 text-right tabular-nums">{money(order.grandTotal)}</td></tr>)}{!recentOrders.length && <tr><td colSpan={5} className="py-8 text-center text-[#777168]">No orders in this period.</td></tr>}</tbody></table></div></Panel>
         <Panel title="Action centre" eyebrow="Items requiring owner attention"><div className="space-y-2">{alerts.map((alert) => <Link key={alert.title} href={alert.href} className="flex items-center justify-between gap-3 border-b border-white/10 py-2.5"><div><p className="text-sm text-[#E7DCCB]">{alert.title}</p><p className="text-[10px] text-[#777168]">{alert.detail}</p></div><span className={`min-w-8 text-right text-lg tabular-nums ${alert.value ? "text-[#E7C990]" : "text-[#777168]"}`}>{count(alert.value)}</span></Link>)}</div></Panel>
-      </section>
+      </section></DashboardWidget>
 
-      <section className="grid gap-5 xl:grid-cols-2">
+      <DashboardWidget id="marketing"><section className="grid gap-5 xl:grid-cols-2">
         <Panel title="Marketing & audience" eyebrow="Recorded engagement">
           <div className="grid grid-cols-2 gap-3">
             <div className="border border-white/10 p-3"><p className="text-[10px] uppercase tracking-wider text-[#887B67]">Coupon redemptions</p><p className="mt-2 font-display text-2xl text-[#E7C990]">{count(couponRedemptions)}</p><p className="mt-1 text-[10px] text-[#777168]">Selected period</p></div>
@@ -301,15 +303,16 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
             <p className="text-[10px] text-[#777168]">This reports application records; it does not verify external uptime, server CPU, database backups or provider account health.</p>
           </div>
         </Panel>
-      </section>
+      </section></DashboardWidget>
 
-      <section className="grid gap-5 xl:grid-cols-2">
+      <DashboardWidget id="audit"><section className="grid gap-5 xl:grid-cols-2">
         <Panel title="Admin audit trail" eyebrow="Latest recorded changes">
           <div className="space-y-3">{recentAuditLogs.length ? recentAuditLogs.map((item) => <div key={item.id} className="flex justify-between gap-3 border-b border-white/10 pb-2"><div className="min-w-0"><p className="text-sm text-[#D6CFC4]">{label(item.action)} · {label(item.entity)}</p><p className="truncate text-[10px] text-[#777168]">{item.actor?.name || item.actor?.email || "System"} · {item.entityId}</p></div><time className="shrink-0 text-[10px] text-[#777168]">{formatDate(item.createdAt)}</time></div>) : <p className="text-sm text-[#777168]">No audit events recorded.</p>}</div>
         </Panel>
         <Panel title="Recent activity" eyebrow="Order status history"><div className="space-y-3">{recentActivity.length ? recentActivity.map((item) => <div key={item.id} className="flex justify-between gap-3 border-b border-white/10 pb-2"><div><p className="text-sm text-[#D6CFC4]">{item.order.orderNumber} · {label(item.status)}</p><p className="text-[10px] text-[#777168]">{item.note || "Status updated"}</p></div><time className="shrink-0 text-[10px] text-[#777168]">{formatDate(item.createdAt)}</time></div>) : <p className="text-sm text-[#777168]">No activity recorded.</p>}</div></Panel>
         <Panel title="Quick management" eyebrow="Owner shortcuts"><div className="grid gap-2 sm:grid-cols-2">{([{ name: "Orders", href: "/admin/orders" }, { name: "Products & stock", href: "/admin/products" }, { name: "Suppliers", href: "/admin/sellers" }, { name: "Supplier mapping", href: "/admin/seller-products" }, { name: "Pickup addresses", href: "/admin/shipping/pickup-addresses" }, { name: "Admin profile", href: "/admin/profile" }] as const).map(({ name, href }) => <Link key={href} href={href} className="border border-white/10 px-3 py-3 text-xs text-[#D6CFC4] hover:border-[#B99A68]/50 hover:text-[#E7C990]">{name} <span className="float-right text-[#B99A68]">↗</span></Link>)}</div></Panel>
-      </section>
+      </section></DashboardWidget>
+      </DashboardCustomizer>
 
       <footer className="border-t border-[#B99A68]/15 pt-5 text-[10px] leading-5 text-[#716B62]">JEEVA private administration · Financial values are based on recorded payment/refund data. Supplier cost, shipping deduction and commission must be reconciled before profit or payable is reported. Supplier identity and pickup information remain internal to admin.</footer>
     </div>
