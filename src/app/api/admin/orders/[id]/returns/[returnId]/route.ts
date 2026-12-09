@@ -40,7 +40,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
     const result = await db.$transaction(async (tx) => {
       const itemReturn = await tx.returnRequest.findFirst({
         where: { id: returnId, orderItem: { orderId: id } },
-        include: { orderItem: { include: { order: { select: { id: true, orderNumber: true, email: true, userId: true, isDemo: true } } } } },
+        include: { orderItem: { include: { order: { select: { id: true, orderNumber: true, email: true, phone: true, userId: true, isDemo: true } } } } },
       });
       if (!itemReturn) throw new Error("RETURN_NOT_FOUND");
       if (itemReturn.orderItem.order.isDemo) throw new Error("DEMO_ORDER");

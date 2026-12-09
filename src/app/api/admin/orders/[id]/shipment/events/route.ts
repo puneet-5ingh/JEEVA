@@ -103,6 +103,7 @@ export async function POST(
               userId: true,
               isDemo: true,
               status: true,
+              phone: true,
             },
           },
         },
