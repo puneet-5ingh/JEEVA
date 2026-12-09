@@ -231,6 +231,7 @@ function parseProduct(body: Record<string, unknown>) {
       compareAtPrice: variantCompare || null,
       stock,
       lowStockThreshold,
+      isActive: item.isActive !== false,
     };
   });
 
@@ -487,6 +488,7 @@ export async function POST(request: NextRequest) {
             compareAtPrice: variant.compareAtPrice,
             stock: variant.stock,
             lowStockThreshold: variant.lowStockThreshold,
+            isActive: variant.isActive,
           },
         });
 
