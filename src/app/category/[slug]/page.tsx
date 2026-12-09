@@ -12,6 +12,7 @@ function formatPrice(value: unknown) { const amount = Number(value); return Numb
 
 export default async function CategoryPage({ params }: PageProps) {
   const { slug } = await params;
+  const studio = await loadCategoryStudio();
   const category = await db.category.findFirst({ where: { slug, isActive: true }, include: { children: { where: { isActive: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] } } });
   if (!category) notFound();
   // Include every descendant so parent collections (e.g. Fashion) aggregate products
