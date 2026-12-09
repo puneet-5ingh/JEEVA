@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { getCustomerSession } from "@/lib/customer-auth";
 import { ProductPurchase } from "@/components/shop/ProductPurchase";
 import { ProductCustomerActions } from "@/components/shop/ProductCustomerActions";
 import { ProductReviews } from "@/components/shop/ProductReviews";
@@ -15,6 +16,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
   const product = await db.product.findFirst({ where: { slug, status: "ACTIVE", deletedAt: null, category: { isActive: true } } });
   if (!product) notFound();
+  const customer = await getCustomerSession();
+  if (customer) {
+    const recentView = await db.productView.findFirst({ where: { userId: customer.id, productId: product.id, viewedAt: { gte: new Date(Date.now() - 30 * 60 * 1000) } }, select: { id: true } });
+    if (!recentView) await db.productView.create({ data: { userId: customer.id, productId: product.id } });
+  }
 
   const [media, variants, brand, category, related] = await Promise.all([
     db.productMedia.findMany({ where: { productId: product.id }, orderBy: { sortOrder: "asc" } }),
