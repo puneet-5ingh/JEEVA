@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { ProductPurchase } from "@/components/shop/ProductPurchase";
 import { ProductCustomerActions } from "@/components/shop/ProductCustomerActions";
+import { ProductReviews } from "@/components/shop/ProductReviews";
 
 type ProductPageProps = {
   params: Promise<{ slug: string }>;
@@ -289,6 +290,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             )}
           </section>
         </div>
+        <ProductReviews productId={product.id} />
         {related.length > 0 && <section className="mt-20 border-t border-neutral-200 pt-12"><p className="text-[10px] uppercase tracking-[.25em] text-[#9a7b46]">Complete the edit</p><h2 className="mt-3 font-serif text-3xl">You may also like</h2><div className="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-4">{related.map((item) => <Link key={item.id} href={`/products/${item.slug}`} className="group"><div className="overflow-hidden bg-[#f0eee9]">{item.media[0]?.url ? <img src={item.media[0].url} alt={item.title} className="aspect-[4/5] w-full object-cover transition duration-500 group-hover:scale-105"/> : <div className="aspect-[4/5]"/>}</div><p className="mt-3 text-sm">{item.title}</p><p className="mt-1 text-xs text-neutral-500">{formatINR(item.price)}</p></Link>)}</div></section>}
       </div>
     </main>
