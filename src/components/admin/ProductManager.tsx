@@ -378,7 +378,9 @@ export default function ProductManager() {
 
     setError("");
     setNotice("");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.requestAnimationFrame(() => {
+      document.getElementById("product-form-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 
   function resetForm(clearMessages = true) {
@@ -683,7 +685,7 @@ export default function ProductManager() {
 
       <div className={`grid gap-8 ${isFormOpen ? "xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]" : "grid-cols-1"}`}>
         {isFormOpen && (
-        <section className="order-2 border border-[#B99A68]/25 bg-[#111111] p-5 sm:p-7 xl:order-1">
+        <section id="product-form-panel" className="order-2 scroll-mt-6 border border-[#B99A68]/25 bg-[#111111] p-5 sm:p-7 xl:order-1">
           <div className="mb-6 flex items-center justify-between gap-3">
             <div>
               <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">
@@ -694,15 +696,13 @@ export default function ProductManager() {
               </h2>
             </div>
 
-            {editingId && (
-              <button
-                type="button"
-                onClick={() => resetForm()}
-                className={buttonClass}
-              >
-                Cancel edit
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => resetForm()}
+              className={buttonClass}
+            >
+              Close form
+            </button>
           </div>
 
           {error && (
@@ -1339,7 +1339,7 @@ export default function ProductManager() {
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => { resetForm(); setIsFormOpen(true); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="bg-[#B99A68] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#090909] transition hover:bg-[#D9BD8D]">+ Add Product</button>
+              {!isFormOpen && <button type="button" onClick={() => { resetForm(); setIsFormOpen(true); setError(""); setNotice(""); window.requestAnimationFrame(() => document.getElementById("product-form-panel")?.scrollIntoView({ behavior: "smooth", block: "start" })); }} className="bg-[#B99A68] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#090909] transition hover:bg-[#D9BD8D]">+ Add Product</button>}
               <button type="button" onClick={exportCatalogueCsv} disabled={loading || filteredProducts.length === 0} className={buttonClass}>Export CSV</button>
               <button type="button" onClick={() => void loadProducts()} disabled={loading} className={buttonClass}>Refresh</button>
             </div>
