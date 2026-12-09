@@ -86,35 +86,62 @@ export async function POST(
         throw new Error("ORDER_NOT_READY");
       }
 
-      const activeShipment = order.shipments.some(
+      // Checkout creates a CREATED placeholder shipment for every order.
+      // Reuse that row on first dispatch; treating it as an active dispatched
+      // shipment would otherwise block every order from being shipped.
+      const activeShipment = order.shipments.find(
         (shipment) =>
           shipment.status !== "FAILED" &&
           shipment.status !== "RETURNED_TO_SENDER",
       );
+      const reusablePlaceholder =
+        activeShipment?.status === "CREATED" &&
+        !activeShipment.courier &&
+        !activeShipment.trackingNumber;
 
-      if (activeShipment) throw new Error("SHIPMENT_EXISTS");
+      if (activeShipment && !reusablePlaceholder) {
+        throw new Error("SHIPMENT_EXISTS");
+      }
 
       const now = new Date();
+      const shipmentData = {
+        courier: input.courier,
+        trackingNumber: input.trackingNumber,
+        trackingUrl: input.trackingUrl ?? null,
+        status: "PICKED_UP" as const,
+        shippedAt: now,
+        estimatedDeliveryAt: eta,
+      };
 
-      const shipment = await tx.shipment.create({
-        data: {
-          orderId: order.id,
-          courier: input.courier,
-          trackingNumber: input.trackingNumber,
-          trackingUrl: input.trackingUrl ?? null,
-          status: "PICKED_UP",
-          shippedAt: now,
-          estimatedDeliveryAt: eta,
-          events: {
-            create: {
-              status: "PICKED_UP",
-              note: input.note || "Parcel handed over to courier.",
-              occurredAt: now,
-              source: "admin",
+      const shipment = reusablePlaceholder
+        ? await tx.shipment.update({
+            where: { id: activeShipment.id },
+            data: {
+              ...shipmentData,
+              events: {
+                create: {
+                  status: "PICKED_UP",
+                  note: input.note || "Parcel handed over to courier.",
+                  occurredAt: now,
+                  source: "admin",
+                },
+              },
             },
-          },
-        },
-      });
+          })
+        : await tx.shipment.create({
+            data: {
+              orderId: order.id,
+              ...shipmentData,
+              events: {
+                create: {
+                  status: "PICKED_UP",
+                  note: input.note || "Parcel handed over to courier.",
+                  occurredAt: now,
+                  source: "admin",
+                },
+              },
+            },
+          });
 
       const changed = await tx.order.updateMany({
         where: {
