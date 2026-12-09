@@ -71,10 +71,10 @@ export async function POST(
 
       if (gatewayStatus !== "pending") {
         const totals = await tx.refund.aggregate({
-          where: { paymentId: refund.paymentId, status: "PROCESSED" },
+          where: { paymentId: refund.payment.id, status: "PROCESSED" },
           _sum: { amount: true },
         });
-        const payment = await tx.payment.findUnique({ where: { id: refund.paymentId } });
+        const payment = await tx.payment.findUnique({ where: { id: refund.payment.id } });
         if (payment) {
           const processedPaise = toPaise(totals._sum.amount ?? 0);
           const nextPaymentStatus = processedPaise >= toPaise(payment.amount)
