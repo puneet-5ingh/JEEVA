@@ -10,11 +10,11 @@ import { Logo } from "@/components/ui/Logo";
 
 type StorefrontChromeSettings = {
  header: { showHome:boolean; showShopAll:boolean; showNewArrivals:boolean; showBestSellers:boolean; showSale:boolean; showSearch:boolean; showAccount:boolean; showTrack:boolean; showBag:boolean };
- footer: { topline:string; toplineLinkLabel:string; toplineLinkHref:string; brandDescription:string; discoverHeading:string; customerHeading:string; houseHeading:string; bottomNote:string };
+ footer: { topline:string; toplineLinkLabel:string; toplineLinkHref:string; brandDescription:string; discoverHeading:string; customerHeading:string; houseHeading:string; bottomNote:string; discoverLinks:{label:string;href:string}[]; customerLinks:{label:string;href:string}[]; houseLinks:{label:string;href:string}[] };
 };
 const DEFAULT_STOREFRONT:StorefrontChromeSettings = {
  header:{showHome:true,showShopAll:true,showNewArrivals:true,showBestSellers:true,showSale:true,showSearch:true,showAccount:true,showTrack:true,showBag:true},
- footer:{topline:"Thoughtfully curated. Made to be yours.",toplineLinkLabel:"Explore collections",toplineLinkHref:"/categories",brandDescription:brand.description,discoverHeading:"Discover",customerHeading:"Customer care",houseHeading:"The house",bottomNote:"Made for the considered life · India"}
+ footer:{topline:"Thoughtfully curated. Made to be yours.",toplineLinkLabel:"Explore collections",toplineLinkHref:"/categories",brandDescription:brand.description,discoverHeading:"Discover",customerHeading:"Customer care",houseHeading:"The house",bottomNote:"Made for the considered life · India",discoverLinks:[{label:"Shop all categories",href:"/categories"},{label:"New arrivals",href:"/collections/new-arrivals"},{label:"Best sellers",href:"/collections/best-sellers"},{label:"Featured edit",href:"/collections/featured"},{label:"Sale",href:"/sale"}],customerLinks:[{label:"My account",href:"/account"},{label:"Track an order",href:"/track"},{label:"Shopping bag",href:"/cart"},{label:"Contact JEEVA",href:"/contact"},{label:"Secure checkout",href:"/checkout"}],houseLinks:[{label:"Our story",href:"/about"},{label:"Search the store",href:"/search"},{label:"Home",href:"/"}]}
 };
 
 type NavCategory = { id: string; name: string; slug: string; children: { id: string; name: string; slug: string }[] };
@@ -46,7 +46,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
     let active = true;
     fetch("/api/storefront-studio", { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
-      .then((data) => { if (active && data) setStoreSettings({ header: { ...DEFAULT_STOREFRONT.header, ...data.header }, footer: { ...DEFAULT_STOREFRONT.footer, ...data.footer } }); })
+      .then((data) => { if (active && data) setStoreSettings({ header: { ...DEFAULT_STOREFRONT.header, ...data.header }, footer: { ...DEFAULT_STOREFRONT.footer, ...data.footer, discoverLinks:data.footer.discoverLinks??DEFAULT_STOREFRONT.footer.discoverLinks, customerLinks:data.footer.customerLinks??DEFAULT_STOREFRONT.footer.customerLinks, houseLinks:data.footer.houseLinks??DEFAULT_STOREFRONT.footer.houseLinks } }); })
       .catch(() => undefined);
     fetch("/api/store/announcement", { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
@@ -176,29 +176,19 @@ export function StoreChrome({ children }: { children: ReactNode }) {
           <nav aria-label="Discover links">
             <h2 className="text-[10px] font-medium uppercase tracking-[0.24em] text-gold">{storeSettings.footer.discoverHeading}</h2>
             <ul className="mt-5 space-y-3.5 text-sm text-ivory/60">
-              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/categories">Shop all categories</Link></li>
-              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/collections/new-arrivals">New arrivals</Link></li>
-              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/collections/best-sellers">Best sellers</Link></li>
-              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/collections/featured">Featured edit</Link></li>
-              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/sale">Sale</Link></li>
+              {storeSettings.footer.discoverLinks.map((item,index)=><li key={index}><Link className="transition hover:translate-x-1 hover:text-gold" href={item.href}>{item.label}</Link></li>)}
             </ul>
           </nav>
           <nav aria-label="Customer care links">
             <h2 className="text-[10px] font-medium uppercase tracking-[0.24em] text-gold">{storeSettings.footer.customerHeading}</h2>
             <ul className="mt-5 space-y-3.5 text-sm text-ivory/60">
-              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/account">My account</Link></li>
-              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/track">Track an order</Link></li>
-              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/cart">Shopping bag</Link></li>
-              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/contact">Contact JEEVA</Link></li>
-              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/checkout">Secure checkout</Link></li>
+              {storeSettings.footer.customerLinks.map((item,index)=><li key={index}><Link className="transition hover:translate-x-1 hover:text-gold" href={item.href}>{item.label}</Link></li>)}
             </ul>
           </nav>
           <nav aria-label="About JEEVA links">
             <h2 className="text-[10px] font-medium uppercase tracking-[0.24em] text-gold">{storeSettings.footer.houseHeading}</h2>
             <ul className="mt-5 space-y-3.5 text-sm text-ivory/60">
-              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/about">Our story</Link></li>
-              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/search">Search the store</Link></li>
-              <li><Link className="transition hover:translate-x-1 hover:text-gold" href="/">Home</Link></li>
+              {storeSettings.footer.houseLinks.map((item,index)=><li key={index}><Link className="transition hover:translate-x-1 hover:text-gold" href={item.href}>{item.label}</Link></li>)}
             </ul>
           </nav>
         </Container>
