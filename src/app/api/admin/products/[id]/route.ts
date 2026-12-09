@@ -307,6 +307,8 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       return errorResponse("Enter a valid commission value.");
     }
 
+    const rawSpecs = isRecord(body.specs) ? body.specs : {};
+    const specs = Object.fromEntries(Object.entries(rawSpecs).filter(([key, value]) => typeof value === "string" && key.trim() && key.length <= 80 && value.trim()).slice(0, 30).map(([key, value]) => [key.trim(), String(value).trim().slice(0, 500)]));
     const mediaResult = parseMedia(body.media, body.images, title);
 
     if (!mediaResult.ok) {
