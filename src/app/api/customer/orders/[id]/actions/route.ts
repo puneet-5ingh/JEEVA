@@ -18,6 +18,9 @@ export async function POST(request:NextRequest,context:{params:Promise<{id:strin
    if(!order)throw new Error("ORDER_NOT_FOUND");if(order.isDemo)throw new Error("DEMO_ORDER");
    if(input.action==="cancel"){
     if(!["PENDING_CONFIRMATION","ORDER_PLACED","CONFIRMED","PROCESSING","PACKING"].includes(order.status))throw new Error("CANCEL_WINDOW_CLOSED");
+    // Captured money must go through the audited refund workflow; cancellation
+    // must not silently cancel a paid order or imply that money was returned.
+    if(order.payments.some(payment=>["CAPTURED","PARTIALLY_REFUNDED","COD_COLLECTED"].includes(payment.status)))throw new Error("REFUND_REQUIRED");
     const changed=await tx.order.updateMany({where:{id:order.id,userId:customer.id,status:order.status},data:{status:"CANCELLED",cancelReason:input.reason}});
     if(changed.count!==1)throw new Error("ORDER_CHANGED");
     const stockWasReserved = order.payments.some((payment) => payment.provider === "COD" || ["CAPTURED", "COD_COLLECTED", "PARTIALLY_REFUNDED", "REFUNDED"].includes(payment.status));
@@ -54,7 +57,7 @@ export async function POST(request:NextRequest,context:{params:Promise<{id:strin
   },{isolationLevel:"Serializable",maxWait:10000,timeout:20000});
   return NextResponse.json({ok:true,...result},{status:201});
  }catch(error){
-  const code=error instanceof Error?error.message:"";const map:Record<string,{message:string;status:number}>={ORDER_NOT_FOUND:{message:"Order not found.",status:404},DEMO_ORDER:{message:"Demo orders cannot be changed.",status:409},CANCEL_WINDOW_CLOSED:{message:"This order can no longer be cancelled online. Please contact support.",status:409},ORDER_CHANGED:{message:"Order changed while processing. Refresh and try again.",status:409},RETURN_ONLY_AFTER_DELIVERY:{message:"Returns and exchanges can be requested after delivery.",status:409},DELIVERY_DATE_MISSING:{message:"Delivery confirmation is not available. Please contact support.",status:409},RETURN_WINDOW_CLOSED:{message:"The return window has expired. Please contact support.",status:409},ITEM_NOT_FOUND:{message:"Order item not found.",status:404},RETURN_QUANTITY_EXCEEDED:{message:"Requested quantity exceeds the quantity available for return.",status:409}};
+  const code=error instanceof Error?error.message:"";const map:Record<string,{message:string;status:number}>={ORDER_NOT_FOUND:{message:"Order not found.",status:404},DEMO_ORDER:{message:"Demo orders cannot be changed.",status:409},CANCEL_WINDOW_CLOSED:{message:"This order can no longer be cancelled online. Please contact support.",status:409},REFUND_REQUIRED:{message:"This order has a captured payment. Please contact support to complete the refund before cancellation.",status:409},ORDER_CHANGED:{message:"Order changed while processing. Refresh and try again.",status:409},RETURN_ONLY_AFTER_DELIVERY:{message:"Returns and exchanges can be requested after delivery.",status:409},DELIVERY_DATE_MISSING:{message:"Delivery confirmation is not available. Please contact support.",status:409},RETURN_WINDOW_CLOSED:{message:"The return window has expired. Please contact support.",status:409},ITEM_NOT_FOUND:{message:"Order item not found.",status:404},RETURN_QUANTITY_EXCEEDED:{message:"Requested quantity exceeds the quantity available for return.",status:409}};
   const known=map[code];if(!known)console.error("Customer order action failed:",error);return NextResponse.json({error:known?.message||"Unable to process order request."},{status:known?.status||500});
  }
 }
