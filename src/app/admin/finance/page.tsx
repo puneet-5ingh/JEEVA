@@ -8,7 +8,7 @@ const date=(v:Date)=>new Intl.DateTimeFormat("en-IN",{dateStyle:"medium",timeSty
 export default async function AdminFinancePage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; range?: string }> }) {
  if(!await getOwnerSession()) redirect("/admin/login?next=%2Fadmin%2Ffinance");
  const params = await searchParams;
-const validDate = (value?: string) => { if (!value || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false; const [year, month, day] = value.split("-").map(Number); const parsed = new Date(Date.UTC(year, month - 1, day)); return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day; };
+const validDate = (value?: string) => { if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false; const [year, month, day] = value.split("-").map(Number); const parsed = new Date(Date.UTC(year, month - 1, day)); return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day; };
  const today = new Date();
  const preset = params.range || "30d";
  const fromDefault = new Date(today);
