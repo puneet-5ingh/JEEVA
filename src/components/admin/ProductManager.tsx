@@ -208,6 +208,8 @@ export default function ProductManager() {
   const [form, setForm] = useState<FormState>(createEmptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
+  const [variantSizeOptions, setVariantSizeOptions] = useState("S, M, L, XL");
+  const [variantColorOptions, setVariantColorOptions] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -330,6 +332,41 @@ export default function ProductManager() {
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((previous) => ({ ...previous, [key]: value }));
+  }
+
+  function generateVariantMatrix() {
+    const sizes = variantSizeOptions.split(",").map((value) => value.trim()).filter(Boolean);
+    const colors = variantColorOptions.split(",").map((value) => value.trim()).filter(Boolean);
+    if (!sizes.length && !colors.length) {
+      setError("Enter at least one size or colour to generate variants.");
+      return;
+    }
+    const combinations = (sizes.length ? sizes : [""]).flatMap((size) =>
+      (colors.length ? colors : [""]).map((color) => ({ size, color })),
+    );
+    const currentKeys = new Set(form.variants.map((item) => (item.size.trim().toLowerCase() + "|" + item.colorName.trim().toLowerCase())));
+    const pending = combinations.filter((item) => !currentKeys.has(item.size.toLowerCase() + "|" + item.color.toLowerCase()));
+    if (form.variants.length + pending.length > 100) {
+      setError("A product can have at most 100 variants. Reduce the size/colour combinations.");
+      return;
+    }
+    const usedSkus = new Set(form.variants.map((item) => item.sku.trim().toLowerCase()));
+    const generated = pending.map(({ size, color }) => {
+      const base = [slugify(form.title) || "product", size && slugify(size), color && slugify(color)].filter(Boolean).join("-").toUpperCase();
+      let sku = base;
+      let suffix = 2;
+      while (usedSkus.has(sku.toLowerCase())) sku = base + "-" + suffix++;
+      usedSkus.add(sku.toLowerCase());
+      return { ...emptyVariant(), sku, size, colorName: color };
+    });
+    if (!generated.length) {
+      setNotice("All entered size/colour combinations already exist.");
+      setError("");
+      return;
+    }
+    setForm((previous) => ({ ...previous, variants: [...previous.variants, ...generated] }));
+    setNotice(generated.length + " variant combination(s) generated. Review SKUs and stock before saving.");
+    setError("");
   }
 
   function updateVariant(index: number, key: keyof Variant, value: string) {
@@ -1207,10 +1244,18 @@ export default function ProductManager() {
               </div>
 
               <p className="mb-4 text-xs leading-5 text-[#8F887E]">
-                Each row represents one SKU. Add size and colour where
-                applicable. Existing variant IDs are retained during editing.
-                Removed variants are handled by the existing API workflow.
+                Each row represents one SKU. Existing variant IDs are retained during editing. Generate a size/colour matrix to create combinations quickly, then review every SKU and stock quantity.
               </p>
+
+              <div className="mb-4 grid gap-3 border border-[#B99A68]/20 bg-[#090909] p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                <label className={labelClass}>Sizes (comma separated)
+                  <input className={inputClass} value={variantSizeOptions} onChange={(event) => setVariantSizeOptions(event.target.value)} placeholder="S, M, L, XL" />
+                </label>
+                <label className={labelClass}>Colours (comma separated)
+                  <input className={inputClass} value={variantColorOptions} onChange={(event) => setVariantColorOptions(event.target.value)} placeholder="Black, Ivory, Champagne" />
+                </label>
+                <button type="button" className={buttonClass} onClick={generateVariantMatrix} disabled={form.variants.length >= 100}>Generate matrix</button>
+              </div>
 
               <div className="space-y-4">
                 {form.variants.map((variant, index) => (
