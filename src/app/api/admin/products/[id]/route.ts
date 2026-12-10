@@ -165,34 +165,33 @@ function parseVariants(value: unknown):
   return { ok: true, variants };
 }
 
-function parseImages(value: unknown):
-  | { ok: true; images: string[] }
+type MediaInput = { type: "IMAGE" | "VIDEO"; url: string; alt: string; sortOrder: number };
+
+function parseMedia(value: unknown, legacyImages: unknown, title: string):
+  | { ok: true; media: MediaInput[] }
   | { ok: false; error: string } {
-  if (!Array.isArray(value) || value.length > 20) {
-    return { ok: false, error: "Invalid images. Maximum 20 images are allowed." };
-  }
-
-  const images: string[] = [];
-
-  for (const item of value) {
-    const url = text(item, 2000);
-
+  const raw = Array.isArray(value) ? value : Array.isArray(legacyImages) ? legacyImages.map((url) => ({ type: "IMAGE", url })) : [];
+  if (raw.length > 25) return { ok: false, error: "A product can have at most 25 media files." };
+  const media: MediaInput[] = [];
+  const seen = new Set<string>();
+  for (const [index, item] of raw.entries()) {
+    if (!isRecord(item)) return { ok: false, error: "Invalid product media entry." };
+    const url = text(item.url, 2000);
     if (!url) continue;
-
     try {
       const parsed = new URL(url);
-
-      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-        return { ok: false, error: "Product image URLs must use HTTP or HTTPS." };
-      }
-    } catch {
-      return { ok: false, error: `Invalid product image URL: ${url}` };
-    }
-
-    if (!images.includes(url)) images.push(url);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return { ok: false, error: "Product media URLs must use HTTP or HTTPS." };
+    } catch { return { ok: false, error: "Every product media item must have a valid URL." }; }
+    const type = text(item.type, 10) || "IMAGE";
+    if (type !== "IMAGE" && type !== "VIDEO") return { ok: false, error: "Media type must be IMAGE or VIDEO." };
+    if (seen.has(type + ":" + url)) continue;
+    seen.add(type + ":" + url);
+    const requestedOrder = Number(item.sortOrder);
+    media.push({ type, url, alt: text(item.alt, 300) || title, sortOrder: Number.isInteger(requestedOrder) && requestedOrder >= 0 ? requestedOrder : index });
   }
-
-  return { ok: true, images };
+  if (media.filter((item) => item.type === "IMAGE").length > 20) return { ok: false, error: "A product can have at most 20 images." };
+  if (media.filter((item) => item.type === "VIDEO").length > 5) return { ok: false, error: "A product can have at most 5 videos." };
+  return { ok: true, media };
 }
 
 function errorResponse(message: string, status = 400) {
@@ -308,10 +307,12 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       return errorResponse("Enter a valid commission value.");
     }
 
-    const imagesResult = parseImages(body.images);
+    const rawSpecs = isRecord(body.specs) ? body.specs : {};
+    const specs = Object.fromEntries(Object.entries(rawSpecs).filter(([key, value]) => typeof value === "string" && key.trim() && key.length <= 80 && value.trim()).slice(0, 30).map(([key, value]) => [key.trim(), String(value).trim().slice(0, 500)]));
+    const mediaResult = parseMedia(body.media, body.images, title);
 
-    if (!imagesResult.ok) {
-      return errorResponse(imagesResult.error);
+    if (!mediaResult.ok) {
+      return errorResponse(mediaResult.error);
     }
 
     const variantsResult = parseVariants(body.variants);
@@ -416,6 +417,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
           title,
           slug: requestedSlug,
           description,
+          specs,
           categoryId,
           brandId,
           sellerId,
@@ -443,19 +445,19 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
         },
       });
 
-      // Replace product image records only; product, order and inventory records remain untouched.
+      // Replace product media records only; product, order and inventory records remain untouched.
       await tx.productMedia.deleteMany({
         where: { productId: id },
       });
 
-      if (imagesResult.images.length > 0) {
+      if (mediaResult.media.length > 0) {
         await tx.productMedia.createMany({
-          data: imagesResult.images.map((url, index) => ({
+          data: mediaResult.media.map((item) => ({
             productId: id,
-            type: "IMAGE",
-            url,
-            alt: title,
-            sortOrder: index,
+            type: item.type,
+            url: item.url,
+            alt: item.alt,
+            sortOrder: item.sortOrder,
           })),
         });
       }

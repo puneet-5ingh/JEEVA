@@ -114,6 +114,8 @@ function parseProduct(body: Record<string, unknown>) {
     throw new Error("Select a valid product status.");
   }
 
+  const rawSpecs = isRecord(body.specs) ? body.specs : {};
+  const specs = Object.fromEntries(Object.entries(rawSpecs).filter(([key, value]) => typeof value === "string" && key.trim() && key.length <= 80 && value.trim()).slice(0, 30).map(([key, value]) => [key.trim(), String(value).trim().slice(0, 500)]));
   const tags = Array.isArray(body.tags)
     ? body.tags
         .filter((item): item is string => typeof item === "string")
@@ -124,8 +126,8 @@ function parseProduct(body: Record<string, unknown>) {
 
   const rawMedia = Array.isArray(body.media) ? body.media : [];
 
-  if (rawMedia.length > 20) {
-    throw new Error("A product can have at most 20 images.");
+  if (rawMedia.length > 25) {
+    throw new Error("A product can have at most 25 media files.");
   }
 
   const media = rawMedia.map((item, index) => {
@@ -149,7 +151,10 @@ function parseProduct(body: Record<string, unknown>) {
 
     const requestedOrder = Number(item.sortOrder);
 
+    const type = text(item.type, 10) || "IMAGE";
+    if (type !== "IMAGE" && type !== "VIDEO") throw new Error("Media type must be IMAGE or VIDEO.");
     return {
+      type,
       url,
       alt: text(item.alt, 300) || title,
       sortOrder:
@@ -158,6 +163,9 @@ function parseProduct(body: Record<string, unknown>) {
           : index,
     };
   });
+
+  if (media.filter((item) => item.type === "IMAGE").length > 20) throw new Error("A product can have at most 20 images.");
+  if (media.filter((item) => item.type === "VIDEO").length > 5) throw new Error("A product can have at most 5 videos.");
 
   const rawVariants = Array.isArray(body.variants) ? body.variants : [];
 
@@ -261,6 +269,7 @@ function parseProduct(body: Record<string, unknown>) {
     gender,
     status,
     tags,
+    specs,
     hsnCode: text(body.hsnCode, 30) || null,
     badge: text(body.badge, 50) || null,
     metaTitle: text(body.metaTitle, 180) || null,
@@ -442,6 +451,7 @@ export async function POST(request: NextRequest) {
           title: data.title,
           slug,
           description: data.description,
+          specs: data.specs,
           categoryId: data.categoryId,
           brandId: data.brandId,
           sellerId: data.sellerId,
@@ -466,7 +476,7 @@ export async function POST(request: NextRequest) {
           metaDescription: data.metaDescription,
           media: {
             create: data.media.map((item) => ({
-              type: "IMAGE",
+              type: item.type as "IMAGE" | "VIDEO",
               url: item.url,
               alt: item.alt,
               angle: "FRONT",

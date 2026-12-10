@@ -20,6 +20,7 @@ type Product = {
   title: string;
   slug: string;
   description: string;
+  specsText: string;
   categoryId: string;
   brandId: string | null;
   gender: string;
@@ -37,9 +38,10 @@ type Product = {
   badge: string | null;
   metaTitle: string | null;
   metaDescription: string | null;
+  specs?: Record<string, unknown>;
   category: { id: string; name: string };
   brand: { id: string; name: string } | null;
-  media: { url: string; alt: string }[];
+  media: { type: "IMAGE" | "VIDEO"; url: string; alt: string; sortOrder?: number }[];
   sellerId: string | null;
   pickupAddressId: string | null;
   sellerCostPrice: string | number | null;
@@ -88,6 +90,7 @@ type FormState = {
   title: string;
   slug: string;
   description: string;
+  specsText: string;
   categoryId: string;
   brandId: string;
   gender: string;
@@ -106,6 +109,7 @@ type FormState = {
   metaTitle: string;
   metaDescription: string;
   imageUrls: string;
+  videoUrls: string;
   sellerId: string;
   pickupAddressId: string;
   sellerCostPrice: string;
@@ -130,6 +134,7 @@ const createEmptyForm = (): FormState => ({
   title: "",
   slug: "",
   description: "",
+  specsText: "",
   categoryId: "",
   brandId: "",
   gender: "UNISEX",
@@ -148,6 +153,7 @@ const createEmptyForm = (): FormState => ({
   metaTitle: "",
   metaDescription: "",
   imageUrls: "",
+  videoUrls: "",
   sellerId: "",
   pickupAddressId: "",
   sellerCostPrice: "",
@@ -207,6 +213,7 @@ export default function ProductManager() {
   const [supplierFilter, setSupplierFilter] = useState("ALL");
   const [stockFilter, setStockFilter] = useState("ALL");
   const [uploadingImages, setUploadingImages] = useState(false);
+  const [uploadingVideos, setUploadingVideos] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -322,6 +329,7 @@ export default function ProductManager() {
       title: product.title,
       slug: product.slug,
       description: product.description,
+      specsText: Object.entries(product.specs || {}).map(([key, value]) => key + ": " + String(value)).join("\n"),
       categoryId: product.categoryId,
       brandId: product.brandId || "",
       gender: product.gender,
@@ -341,7 +349,8 @@ export default function ProductManager() {
       badge: product.badge || "",
       metaTitle: product.metaTitle || "",
       metaDescription: product.metaDescription || "",
-      imageUrls: product.media.map((item) => item.url).join("\n"),
+      imageUrls: product.media.filter((item) => item.type === "IMAGE").map((item) => item.url).join("\n"),
+      videoUrls: product.media.filter((item) => item.type === "VIDEO").map((item) => item.url).join("\n"),
       sellerId: product.sellerId || "",
       pickupAddressId: product.pickupAddressId || "",
       sellerCostPrice: product.sellerCostPrice == null ? "" : String(product.sellerCostPrice),
@@ -381,6 +390,7 @@ export default function ProductManager() {
   function validateForm() {
     if (!form.title.trim()) return "Product title is required.";
     if (!form.description.trim()) return "Product description is required.";
+    if (form.compareAtPrice && Number(form.compareAtPrice) < Number(form.price)) return "Compare-at price must be greater than or equal to selling price.";
     if (!form.categoryId) return "Please select a category.";
     if (!form.sellerId) return "Please select the supplier for this product.";
     if (!form.pickupAddressId) return "Please select a pickup address belonging to this supplier.";
@@ -463,16 +473,11 @@ export default function ProductManager() {
       }
     }
 
-    const imageUrls = form.imageUrls
-      .split(/\r?\n/)
-      .map((url) => url.trim())
-      .filter(Boolean);
-
-    const invalidImage = imageUrls.find((url) => !validWebUrl(url));
-
-    if (invalidImage) {
-      return "Every product image must use a valid HTTP or HTTPS URL.";
-    }
+    const imageUrls = form.imageUrls.split(/\r?\n/).map((url) => url.trim()).filter(Boolean);
+    const videoUrls = form.videoUrls.split(/\r?\n/).map((url) => url.trim()).filter(Boolean);
+    if (imageUrls.length > 20) return "Maximum 20 product images are allowed.";
+    if (videoUrls.length > 5) return "Maximum 5 product videos are allowed.";
+    if ([...imageUrls, ...videoUrls].some((url) => !validWebUrl(url))) return "Every media URL must use HTTP or HTTPS.";
 
     return "";
   }
@@ -493,14 +498,9 @@ export default function ProductManager() {
     setNotice("");
 
     try {
-      const media = form.imageUrls
-        .split(/\r?\n/)
-        .map((url, index) => ({
-          url: url.trim(),
-          alt: form.title.trim(),
-          sortOrder: index,
-        }))
-        .filter((item) => item.url);
+      const imageMedia = form.imageUrls.split(/\r?\n/).map((url) => url.trim()).filter(Boolean).map((url, index) => ({ type: "IMAGE" as const, url, alt: form.title.trim(), sortOrder: index }));
+      const videoMedia = form.videoUrls.split(/\r?\n/).map((url) => url.trim()).filter(Boolean).map((url, index) => ({ type: "VIDEO" as const, url, alt: form.title.trim() + " product video", sortOrder: imageMedia.length + index }));
+      const media = [...imageMedia, ...videoMedia];
 
       const variants = form.variants.map((variant) => ({
         ...variant,
@@ -515,8 +515,15 @@ export default function ProductManager() {
         lowStockThreshold: Number(variant.lowStockThreshold),
       }));
 
+      const specs = Object.fromEntries(form.specsText.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
+        const separator = line.indexOf(":");
+        if (separator < 1) throw new Error("Product specifications must use one Label: Value per line.");
+        return [line.slice(0, separator).trim(), line.slice(separator + 1).trim()];
+      }).filter(([key, value]) => key && value));
+      if (Object.keys(specs).length > 30) throw new Error("Maximum 30 product specifications are allowed.");
       const payload = {
         ...form,
+        specs,
         title: form.title.trim(),
         slug: form.slug.trim() || slugify(form.title),
         description: form.description.trim(),
@@ -527,7 +534,7 @@ export default function ProductManager() {
           .map((tag) => tag.trim())
           .filter(Boolean),
         media,
-        images: media.map((item) => item.url),
+        images: imageMedia.map((item) => item.url),
         variants,
         sellerId: form.sellerId,
         pickupAddressId: form.pickupAddressId,
@@ -678,6 +685,18 @@ export default function ProductManager() {
             </p>
           )}
 
+          <div className="mb-5 border border-[#B99A68]/20 bg-[#090909] p-4">
+            <h3 className="text-xs font-semibold uppercase tracking-[.18em] text-[#D9BD8D]">Product listing checklist</h3>
+            <p className="mt-2 text-xs leading-5 text-[#A7A198]">A complete listing reduces customer confusion and returns. Add a clear title, accurate description, real product photos, a short demonstration video, useful specifications, correct variant stock and delivery weight. Never add claims or material details you have not verified.</p>
+            <div className="mt-3 grid gap-2 text-xs text-[#A7A198] sm:grid-cols-2">
+              <p><strong className="text-[#E8D8BD]">Title:</strong> helps customers and search engines identify the item.</p>
+              <p><strong className="text-[#E8D8BD]">Description:</strong> explains fit, use, benefits and what is included.</p>
+              <p><strong className="text-[#E8D8BD]">Photos & video:</strong> show appearance, texture, scale and movement.</p>
+              <p><strong className="text-[#E8D8BD]">Specifications:</strong> answer size, fabric, care and dimension questions.</p>
+              <p><strong className="text-[#E8D8BD]">Variants & stock:</strong> prevent wrong-size sales and overselling.</p>
+              <p><strong className="text-[#E8D8BD]">Weight & HSN/tax:</strong> support shipping and tax records.</p>
+            </div>
+          </div>
           <form id="product-form" onSubmit={submit} className="space-y-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <label className={labelClass}>
@@ -716,6 +735,12 @@ export default function ProductManager() {
                 placeholder="Describe the product, its features and details..."
               />
             </label>
+
+            <label className={`${labelClass} mt-4`}>
+              Product specifications (one Label: Value per line)
+              <textarea rows={4} maxLength={3000} className={inputClass} value={form.specsText} onChange={(event) => update("specsText", event.target.value)} placeholder={"Fabric: 100% cotton\nFit: Oversized\nCare: Machine wash cold\nCountry of origin: India"} />
+            </label>
+            <p className="text-xs leading-5 text-[#8F887E]">Specifications answer practical buying questions and appear on the product page. Add only accurate, product-specific facts such as fabric, fit, dimensions, care, material and origin.</p>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <label className={labelClass}>
@@ -983,7 +1008,7 @@ export default function ProductManager() {
 
               <label className={`${labelClass} mt-4 block`}>
                 Upload JPG/PNG from computer (max 10 MB each)
-                <input type="file" accept="image/jpeg,image/png" multiple disabled={uploadingImages || saving} className={inputClass} onChange={async (event) => {
+                <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={uploadingImages || uploadingVideos || saving} className={inputClass} onChange={async (event) => {
                   const files = Array.from(event.target.files || []); event.target.value = "";
                   if (!files.length) return;
                   const existing = form.imageUrls.split(/\r?\n/).map((v) => v.trim()).filter(Boolean);
@@ -992,8 +1017,8 @@ export default function ProductManager() {
                   try {
                     const urls: string[] = [];
                     for (const file of files) {
-                      if (!["image/jpeg", "image/png"].includes(file.type) || file.size > 10 * 1024 * 1024) throw new Error(file.name + ": JPG/PNG up to 10 MB only.");
-                      const data = new FormData(); data.append("file", file);
+                      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) throw new Error(file.name + ": JPG/PNG/WebP up to 10 MB only.");
+                      const data = new FormData(); data.append("file", file); data.append("mediaType", "IMAGE");
                       const response = await fetch("/api/admin/media/upload", { method: "POST", body: data });
                       const result = await response.json();
                       if (!response.ok || !result.url) throw new Error(result.error || "Image upload failed.");
@@ -1005,11 +1030,38 @@ export default function ProductManager() {
                 }} />
               </label>
               {uploadingImages && <p className="mt-2 text-xs text-[#D9BD8D]">Uploading images securely…</p>}
-              <p className="mt-2 text-xs leading-5 text-[#8F887E]">
-                Add publicly accessible image URLs. Direct computer-file upload
-                needs a separate storage integration and is not enabled by this form.
-              </p>
+              <p className="mt-2 text-xs leading-5 text-[#8F887E]">Upload product photos directly. Use a clean front image first, then back, side, fabric and detail shots.</p>
+              <label className={`${labelClass} mt-5 block`}>
+                Product video URLs — one HTTP or HTTPS URL per line
+                <textarea rows={2} className={inputClass} value={form.videoUrls} onChange={(event) => update("videoUrls", event.target.value)} placeholder="https://.../product-demo.mp4" />
+              </label>
+              <label className={`${labelClass} mt-3 block`}>
+                Upload MP4 / WebM / MOV videos (max 100 MB each, up to 5)
+                <input type="file" accept="video/mp4,video/webm,video/quicktime" multiple disabled={uploadingVideos || uploadingImages || saving} className={inputClass} onChange={async (event) => {
+                  const files = Array.from(event.target.files || []); event.target.value = "";
+                  if (!files.length) return;
+                  const existing = form.videoUrls.split(/\r?\n/).map((v) => v.trim()).filter(Boolean);
+                  if (existing.length + files.length > 5) { setError("Maximum 5 product videos allowed."); return; }
+                  setUploadingVideos(true); setError("");
+                  try {
+                    const urls: string[] = [];
+                    for (const file of files) {
+                      if (!["video/mp4", "video/webm", "video/quicktime"].includes(file.type) || file.size > 100 * 1024 * 1024) throw new Error(file.name + ": MP4/WebM/MOV up to 100 MB only.");
+                      const data = new FormData(); data.append("file", file); data.append("mediaType", "VIDEO");
+                      const response = await fetch("/api/admin/media/upload", { method: "POST", body: data });
+                      const result = await response.json();
+                      if (!response.ok || !result.url) throw new Error(result.error || "Video upload failed.");
+                      urls.push(result.url);
+                    }
+                    update("videoUrls", [...existing, ...urls].join("\n")); setNotice(urls.length + " video(s) uploaded.");
+                  } catch (err) { setError(getErrorMessage(err, "Video upload failed.")); }
+                  finally { setUploadingVideos(false); }
+                }} />
+              </label>
+              {uploadingVideos && <p className="mt-2 text-xs text-[#D9BD8D]">Uploading product video securely…</p>}
+              <p className="mt-2 text-xs leading-5 text-[#8F887E]">Videos help customers understand fit, fabric movement, texture, product scale and real-life appearance. Keep clips short, vertical-friendly and focused on the product.</p>
 
+              {form.videoUrls.trim() && <div className="mt-3 grid gap-3 sm:grid-cols-2">{form.videoUrls.split(/\r?\n/).map((url) => url.trim()).filter((url) => validWebUrl(url)).map((url, index, list) => <div key={url} className="border border-[#B99A68]/20 bg-[#090909] p-2"><video src={url} controls preload="metadata" className="aspect-video w-full bg-black" /><div className="flex justify-between p-2 text-xs"><span>Video {index + 1}</span><button type="button" className="text-red-300" onClick={() => update("videoUrls", list.filter((item) => item !== url).join("\n"))}>Remove</button></div></div>)}</div>}
               {form.imageUrls.trim() && (
                 <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {form.imageUrls.split(/\r?\n/).map((url) => url.trim()).filter((url) => validWebUrl(url)).map((url, index, list) => (
@@ -1194,6 +1246,7 @@ export default function ProductManager() {
 
             <div className="border-t border-[#B99A68]/20 pt-5">
               <h3 className="mb-4 font-display text-xl">SEO details</h3>
+              <p className="mb-4 text-xs leading-5 text-[#8F887E]">A unique page title and useful search description help search engines understand this product and can improve how the listing appears in search results. If left blank, the storefront can fall back to the product title and description.</p>
 
               <label className={labelClass}>
                 Meta title
@@ -1220,11 +1273,13 @@ export default function ProductManager() {
             </div>
 
             <button
-              disabled={saving || loading}
+              disabled={saving || loading || uploadingImages || uploadingVideos}
               type="submit"
               className="w-full bg-[#B99A68] px-6 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#090909] transition hover:bg-[#D9BD8D] disabled:opacity-50"
             >
-              {saving
+              {uploadingImages || uploadingVideos
+                ? "Finish media uploads first..."
+                : saving
                 ? "Saving product..."
                 : editingId
                   ? "Update product"
@@ -1305,10 +1360,10 @@ export default function ProductManager() {
                     className="border border-[#B99A68]/20 bg-[#090909] p-4"
                   >
                     <div className="flex gap-3">
-                      {product.media[0]?.url && (
+                      {product.media.find((item) => item.type === "IMAGE")?.url && (
                         <img
-                          src={product.media[0].url}
-                          alt={product.media[0].alt || product.title}
+                          src={product.media.find((item) => item.type === "IMAGE")!.url}
+                          alt={product.media.find((item) => item.type === "IMAGE")?.alt || product.title}
                           className="h-24 w-20 shrink-0 border border-[#B99A68]/20 object-cover"
                         />
                       )}
@@ -1328,8 +1383,7 @@ export default function ProductManager() {
                         </p>
 
                         <p className="mt-1 text-[10px] uppercase tracking-wider text-[#8F887E]">
-                          {product.status} · {activeVariants.length} active
-                          variants
+                          {product.status} · {activeVariants.length} active variants · {product.media.filter((item) => item.type === "IMAGE").length} photos · {product.media.filter((item) => item.type === "VIDEO").length} videos
                         </p>
 
                         <p className="mt-1 text-xs text-[#A7A198]">
