@@ -7,6 +7,7 @@ on:
       - feature/jeeva-ci-and-fulfilment-hardening-2026-12-09
       - feature/jeeva-owner-intelligence-suite
       - release/jeeva-final-2026-12-09
+      - feature/jeeva-production-readiness-centre
   pull_request:
     branches:
       - feature/jeeva-advanced-commerce-phase-1
