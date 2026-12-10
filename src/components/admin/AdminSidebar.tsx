@@ -12,6 +12,7 @@ const groups = [
     { href: "/admin/categories", label: "Categories", icon: "▦" },
   ]},
   { title: "Operations", links: [
+    { href: "/admin/operations", label: "Operations overview", icon: "◈" },
     { href: "/admin/orders", label: "Orders", icon: "▤" },
     { href: "/admin/customers", label: "Customers", icon: "♙" },
     { href: "/admin/inventory", label: "Inventory", icon: "▥" },

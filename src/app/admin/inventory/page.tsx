@@ -1,16 +1,27 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
+import InventoryOperationsClient from "@/components/admin/InventoryOperationsClient";
 
 export const dynamic = "force-dynamic";
+
 export default async function AdminInventoryPage() {
- if(!await getOwnerSession()) redirect("/admin/login");
- const variants=await db.productVariant.findMany({where:{product:{deletedAt:null}},include:{product:{select:{id:true,title:true,status:true,seller:{select:{name:true}}},},movements:{orderBy:{createdAt:"desc"},take:3}},orderBy:{stock:"asc"},take:300});
- const low=variants.filter(v=>v.stock>0&&v.stock<=v.lowStockThreshold),out=variants.filter(v=>v.stock<=0),units=variants.reduce((n,v)=>n+v.stock,0);
- return <main className="mx-auto max-w-7xl space-y-6 p-5 sm:p-8"><header><p className="text-xs uppercase tracking-[.2em] text-[#B99A68]">Stock control</p><h1 className="mt-2 font-display text-4xl">Inventory</h1><p className="mt-2 text-sm text-[#A7A198]">Live variant-level stock and movement history. Adjustments use the audited inventory endpoint.</p></header>
- <div className="grid gap-3 sm:grid-cols-4">{[{t:"Variants",v:variants.length},{t:"Sellable units",v:units},{t:"Low stock",v:low.length},{t:"Out of stock",v:out.length}].map(x=><div key={x.t} className="border border-white/10 bg-[#111] p-4"><p className="text-xs text-[#A7A198]">{x.t}</p><p className="mt-2 text-2xl">{x.v.toLocaleString("en-IN")}</p></div>)}</div>
- <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-[#A7A198]">Showing up to 300 active catalogue variants, lowest stock first.</p><Link href="/admin/products" className="border border-[#B99A68]/40 px-4 py-2 text-xs text-[#E7C990]">Manage products →</Link></div>
- <div className="overflow-x-auto border border-[#B99A68]/20"><table className="w-full min-w-[900px] text-left text-sm"><thead className="bg-[#171512] text-[10px] uppercase tracking-wider text-[#B99A68]"><tr>{["Product / variant","SKU","Supplier (internal)","Stock","Threshold","State","Latest movement"].map(x=><th key={x} className="px-4 py-3">{x}</th>)}</tr></thead><tbody>{variants.map(v=><tr key={v.id} className="border-t border-white/10"><td className="px-4 py-4"><Link href="/admin/products" className="text-[#E7C990] hover:underline">{v.product.title}</Link><p className="text-[10px] text-[#888]">{[v.size,v.colorName].filter(Boolean).join(" / ")||"Default variant"}</p></td><td className="px-4 py-4 text-xs">{v.sku}</td><td className="px-4 py-4 text-xs">{v.product.seller?.name??"Unassigned"}</td><td className="px-4 py-4 tabular-nums">{v.stock}</td><td className="px-4 py-4">{v.lowStockThreshold}</td><td className="px-4 py-4">{v.stock<=0?<span className="text-red-300">Out of stock</span>:v.stock<=v.lowStockThreshold?<span className="text-amber-200">Low stock</span>:<span className="text-emerald-200">Healthy</span>}</td><td className="px-4 py-4 text-xs text-[#A7A198]">{v.movements[0]?v.movements[0].reason.replaceAll("_"," ")+ " · "+new Intl.DateTimeFormat("en-IN",{dateStyle:"short"}).format(v.movements[0].createdAt):"No movement log"}</td></tr>)}{!variants.length&&<tr><td colSpan={7} className="p-10 text-center text-[#888]">No variants found.</td></tr>}</tbody></table></div>
- </main>;
+  if (!await getOwnerSession()) redirect("/admin/login?next=%2Fadmin%2Finventory");
+  const rows = await db.productVariant.findMany({
+    where: { product: { deletedAt: null } },
+    include: {
+      product: { select: { id: true, title: true, status: true, seller: { select: { name: true, businessName: true } } } },
+      movements: { orderBy: { createdAt: "desc" }, take: 5, select: { id: true, delta: true, reason: true, createdAt: true } },
+    },
+    orderBy: [{ stock: "asc" }, { product: { title: "asc" } }],
+    take: 500,
+  });
+  const variants = rows.map((v) => ({
+    id: v.id, productId: v.product.id, title: v.product.title, productStatus: v.product.status,
+    sku: v.sku, size: v.size, colorName: v.colorName, stock: v.stock,
+    threshold: v.lowStockThreshold, active: v.isActive,
+    supplier: v.product.seller?.businessName || v.product.seller?.name || "Unassigned",
+    movements: v.movements.map((m) => ({ id: m.id, delta: m.delta, reason: m.reason, createdAt: m.createdAt.toISOString() })),
+  }));
+  return <InventoryOperationsClient variants={variants} />;
 }
