@@ -30,7 +30,7 @@ const statusLabels: Record<string, string> = {
 };
 const label = (value: string) => statusLabels[value] ?? value.toLowerCase().replaceAll("_", " ");
 
-function formatDate(value: string | null) {
+function formatDate(value: string | null | undefined) {
   if (!value) return "Not available yet";
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "Not available yet" : new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(date);
