@@ -208,7 +208,7 @@ export default function ProductManager() {
   const [form, setForm] = useState<FormState>(createEmptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
-  const [variantSizeOptions, setVariantSizeOptions] = useState("S, M, L, XL");
+  const [variantSizeOptions, setVariantSizeOptions] = useState("");
   const [variantColorOptions, setVariantColorOptions] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -1252,7 +1252,7 @@ export default function ProductManager() {
 
               <div className="mb-4 grid gap-3 border border-[#B99A68]/20 bg-[#090909] p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
                 <label className={labelClass}>Sizes (comma separated)
-                  <input className={inputClass} value={variantSizeOptions} onChange={(event) => setVariantSizeOptions(event.target.value)} placeholder="S, M, L, XL" />
+                  <input className={inputClass} value={variantSizeOptions} onChange={(event) => setVariantSizeOptions(event.target.value)} placeholder="S, M, L, XL (optional)" />
                 </label>
                 <label className={labelClass}>Colours (comma separated)
                   <input className={inputClass} value={variantColorOptions} onChange={(event) => setVariantColorOptions(event.target.value)} placeholder="Black, Ivory, Champagne" />
