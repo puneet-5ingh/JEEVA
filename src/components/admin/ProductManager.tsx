@@ -344,13 +344,16 @@ export default function ProductManager() {
     const combinations = (sizes.length ? sizes : [""]).flatMap((size) =>
       (colors.length ? colors : [""]).map((color) => ({ size, color })),
     );
-    const currentKeys = new Set(form.variants.map((item) => (item.size.trim().toLowerCase() + "|" + item.colorName.trim().toLowerCase())));
+    const baseVariants = form.variants.length === 1 && !form.variants[0].id && !form.variants[0].sku.trim()
+      ? []
+      : form.variants;
+    const currentKeys = new Set(baseVariants.map((item) => (item.size.trim().toLowerCase() + "|" + item.colorName.trim().toLowerCase())));
     const pending = combinations.filter((item) => !currentKeys.has(item.size.toLowerCase() + "|" + item.color.toLowerCase()));
-    if (form.variants.length + pending.length > 100) {
+    if (baseVariants.length + pending.length > 100) {
       setError("A product can have at most 100 variants. Reduce the size/colour combinations.");
       return;
     }
-    const usedSkus = new Set(form.variants.map((item) => item.sku.trim().toLowerCase()));
+    const usedSkus = new Set(baseVariants.map((item) => item.sku.trim().toLowerCase()));
     const generated = pending.map(({ size, color }) => {
       const base = [slugify(form.title) || "product", size && slugify(size), color && slugify(color)].filter(Boolean).join("-").toUpperCase();
       let sku = base;
@@ -364,7 +367,7 @@ export default function ProductManager() {
       setError("");
       return;
     }
-    setForm((previous) => ({ ...previous, variants: [...previous.variants, ...generated] }));
+    setForm((previous) => ({ ...previous, variants: [...baseVariants, ...generated] }));
     setNotice(generated.length + " variant combination(s) generated. Review SKUs and stock before saving.");
     setError("");
   }
