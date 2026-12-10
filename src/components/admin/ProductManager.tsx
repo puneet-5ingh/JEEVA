@@ -207,11 +207,17 @@ export default function ProductManager() {
   const [sellers, setSellers] = useState<Seller[]>([]);
   const [form, setForm] = useState<FormState>(createEmptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
+  const [variantSizeOptions, setVariantSizeOptions] = useState("");
+  const [variantColorOptions, setVariantColorOptions] = useState("");
+  const [isFormOpen, setIsFormOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [categoryFilter, setCategoryFilter] = useState("ALL");
   const [supplierFilter, setSupplierFilter] = useState("ALL");
   const [stockFilter, setStockFilter] = useState("ALL");
+  const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
+  const [bulkBusy, setBulkBusy] = useState(false);
   const [uploadingImages, setUploadingImages] = useState(false);
   const [uploadingVideos, setUploadingVideos] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -255,6 +261,23 @@ export default function ProductManager() {
 
   useEffect(() => {
     void loadProducts();
+  }, []);
+
+  useEffect(() => {
+    function handleOpenProductForm() {
+      setEditingId(null);
+      setSlugManuallyEdited(false);
+      setForm(createEmptyForm());
+      setIsFormOpen(true);
+      setError("");
+      setNotice("");
+      window.requestAnimationFrame(() => {
+        document.getElementById("product-form-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+
+    window.addEventListener("jeeva:open-product-form", handleOpenProductForm);
+    return () => window.removeEventListener("jeeva:open-product-form", handleOpenProductForm);
   }, []);
 
   const filteredProducts = useMemo(() => {
@@ -311,6 +334,44 @@ export default function ProductManager() {
     setForm((previous) => ({ ...previous, [key]: value }));
   }
 
+  function generateVariantMatrix() {
+    const sizes = [...new Map(variantSizeOptions.split(",").map((value) => value.trim()).filter(Boolean).map((value) => [value.toLowerCase(), value])).values()];
+    const colors = [...new Map(variantColorOptions.split(",").map((value) => value.trim()).filter(Boolean).map((value) => [value.toLowerCase(), value])).values()];
+    if (!sizes.length && !colors.length) {
+      setError("Enter at least one size or colour to generate variants.");
+      return;
+    }
+    const combinations = (sizes.length ? sizes : [""]).flatMap((size) =>
+      (colors.length ? colors : [""]).map((color) => ({ size, color })),
+    );
+    const baseVariants = form.variants.length === 1 && !form.variants[0]?.id && !form.variants[0]?.sku.trim()
+      ? []
+      : form.variants;
+    const currentKeys = new Set(baseVariants.map((item) => (item.size.trim().toLowerCase() + "|" + item.colorName.trim().toLowerCase())));
+    const pending = combinations.filter((item) => !currentKeys.has(item.size.toLowerCase() + "|" + item.color.toLowerCase()));
+    if (baseVariants.length + pending.length > 100) {
+      setError("A product can have at most 100 variants. Reduce the size/colour combinations.");
+      return;
+    }
+    const usedSkus = new Set(baseVariants.map((item) => item.sku.trim().toLowerCase()));
+    const generated = pending.map(({ size, color }) => {
+      const base = [slugify(form.title) || "product", size && slugify(size), color && slugify(color)].filter(Boolean).join("-").toUpperCase();
+      let sku = base;
+      let suffix = 2;
+      while (usedSkus.has(sku.toLowerCase())) sku = base + "-" + suffix++;
+      usedSkus.add(sku.toLowerCase());
+      return { ...emptyVariant(), sku, size, colorName: color };
+    });
+    if (!generated.length) {
+      setNotice("All entered size/colour combinations already exist.");
+      setError("");
+      return;
+    }
+    setForm((previous) => ({ ...previous, variants: [...baseVariants, ...generated] }));
+    setNotice(generated.length + " variant combination(s) generated. Review SKUs and stock before saving.");
+    setError("");
+  }
+
   function updateVariant(index: number, key: keyof Variant, value: string) {
     setForm((previous) => ({
       ...previous,
@@ -324,6 +385,8 @@ export default function ProductManager() {
 
   function editProduct(product: Product) {
     setEditingId(product.id);
+    setSlugManuallyEdited(false);
+    setIsFormOpen(true);
 
     setForm({
       title: product.title,
@@ -374,11 +437,15 @@ export default function ProductManager() {
 
     setError("");
     setNotice("");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.requestAnimationFrame(() => {
+      document.getElementById("product-form-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 
   function resetForm(clearMessages = true) {
     setEditingId(null);
+    setSlugManuallyEdited(false);
+    setIsFormOpen(false);
     setForm(createEmptyForm());
 
     if (clearMessages) {
@@ -613,39 +680,95 @@ export default function ProductManager() {
     } catch (err) { setError(getErrorMessage(err, "Could not load stock history.")); }
   }
 
+  function exportCatalogueCsv() {
+    const rows = selectedProductIds.length ? products.filter((product) => selectedProductIds.includes(product.id)) : filteredProducts;
+    const escapeCell = (value: unknown) => '"' + String(value ?? "").replace(/"/g, '""') + '"';
+    const header = ["Product ID", "Title", "Slug", "Category", "Brand", "Status", "Selling price INR", "Compare at INR", "Supplier cost INR", "Stock", "Active variants", "SKUs", "Supplier ID", "Pickup address ID"];
+    const data = rows.map((product) => [
+      product.id, product.title, product.slug, product.category?.name, product.brand?.name ?? "",
+      product.status, product.price, product.compareAtPrice ?? "", product.sellerCostPrice ?? "",
+      product.variants.filter((variant) => variant.isActive).reduce((sum, variant) => sum + variant.stock, 0),
+      product.variants.filter((variant) => variant.isActive).length,
+      product.variants.map((variant) => variant.sku).join(" | "), product.sellerId ?? "", product.pickupAddressId ?? "",
+    ]);
+    const csv = [header, ...data].map((row) => row.map(escapeCell).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url; link.download = "jeeva-product-catalogue.csv"; link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function runBulkAction(action: "PUBLISH" | "DRAFT" | "ARCHIVE") {
+    if (!selectedProductIds.length) return;
+    const label = action === "PUBLISH" ? "publish" : action === "DRAFT" ? "move to draft" : "archive";
+    if (!window.confirm(`${label} ${selectedProductIds.length} selected product(s)?`)) return;
+    setBulkBusy(true); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/admin/products/bulk", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: selectedProductIds, action }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Bulk update failed.");
+      setNotice(`${result.updated} product(s) updated.`); setSelectedProductIds([]); await loadProducts(false);
+    } catch (err) { setError(getErrorMessage(err, "Bulk update failed.")); }
+    finally { setBulkBusy(false); }
+  }
+
+  async function setProductVisibility(product: Product) {
+    const action = product.status === "ACTIVE" ? "DRAFT" : "PUBLISH";
+    const nextLabel = action === "PUBLISH" ? "activate" : "deactivate";
+    if (!window.confirm(nextLabel + ' "' + product.title + '"? ' + (action === "DRAFT" ? "It will be hidden from the storefront." : "It will become visible on the storefront if its listing is eligible."))) return;
+    setBulkBusy(true); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/admin/products/bulk", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: [product.id], action }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || ("Could not " + nextLabel + " product."));
+      setNotice('"' + product.title + '" ' + (action === "PUBLISH" ? "activated" : "deactivated") + " successfully.");
+      setSelectedProductIds((current) => current.filter((id) => id !== product.id));
+      await loadProducts(false);
+    } catch (err) {
+      setError(getErrorMessage(err, "Could not " + nextLabel + " product."));
+    } finally {
+      setBulkBusy(false);
+    }
+  }
+
   const selectedSeller = sellers.find((seller) => seller.id === form.sellerId);
   const availablePickupAddresses = (selectedSeller?.pickupAddresses ?? [])
     .filter((address) => address.isActive);
 
   const statCards = [
-    { label: "Total products", value: statistics.total },
-    { label: "Active products", value: statistics.active },
-    { label: "Draft products", value: statistics.drafts },
-    { label: "Archived products", value: statistics.archived },
-    { label: "Total available stock", value: statistics.totalStock },
-    { label: "Low-stock variants", value: statistics.lowStock },
+    { label: "Total products", value: statistics.total, onClick: () => { setStatusFilter("ALL"); setStockFilter("ALL"); } },
+    { label: "Active products", value: statistics.active, onClick: () => { setStatusFilter("ACTIVE"); setStockFilter("ALL"); } },
+    { label: "Draft products", value: statistics.drafts, onClick: () => { setStatusFilter("DRAFT"); setStockFilter("ALL"); } },
+    { label: "Archived products", value: statistics.archived, onClick: () => { setStatusFilter("ARCHIVED"); setStockFilter("ALL"); } },
+    { label: "Total available stock", value: statistics.totalStock, onClick: () => { setStatusFilter("ALL"); setStockFilter("IN"); } },
+    { label: "Low-stock variants", value: statistics.lowStock, onClick: () => { setStatusFilter("ALL"); setStockFilter("LOW"); } },
   ];
 
   return (
     <div className="space-y-8">
-      <section id="product-overview" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <section id="product-overview" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {statCards.map((card) => (
-          <div
+          <button
             key={card.label}
-            className="border border-[#B99A68]/25 bg-[#111111] p-5"
+            type="button"
+            onClick={card.onClick}
+            className="group border border-[#B99A68]/25 bg-[#111111] p-5 text-left transition hover:border-[#D9BD8D]/70 hover:bg-[#171512] focus:outline-none focus:ring-2 focus:ring-[#B99A68]"
+            title={`Filter catalogue by ${card.label.toLowerCase()}`}
           >
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#A7A198]">
-              {card.label}
-            </p>
-            <p className="mt-3 font-display text-3xl text-[#D9BD8D]">
-              {card.value.toLocaleString("en-IN")}
-            </p>
-          </div>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#A7A198]">{card.label}</p>
+            <p className="mt-3 font-display text-3xl text-[#D9BD8D]">{card.value.toLocaleString("en-IN")}</p>
+            <p className="mt-2 text-[9px] uppercase tracking-wider text-[#8F887E] group-hover:text-[#D9BD8D]">Click to filter catalogue ↗</p>
+          </button>
         ))}
       </section>
 
-      <div className="grid gap-8 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
-        <section className="border border-[#B99A68]/25 bg-[#111111] p-5 sm:p-7">
+      <div className={`grid gap-8 ${isFormOpen ? "xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]" : "grid-cols-1"}`}>
+        {isFormOpen && (
+        <section id="product-form-panel" className="order-2 scroll-mt-6 border border-[#B99A68]/25 bg-[#111111] p-5 sm:p-7 xl:order-1">
           <div className="mb-6 flex items-center justify-between gap-3">
             <div>
               <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">
@@ -656,15 +779,13 @@ export default function ProductManager() {
               </h2>
             </div>
 
-            {editingId && (
-              <button
-                type="button"
-                onClick={() => resetForm()}
-                className={buttonClass}
-              >
-                Cancel edit
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => resetForm()}
+              className={buttonClass}
+            >
+              Close form
+            </button>
           </div>
 
           {error && (
@@ -698,6 +819,33 @@ export default function ProductManager() {
             </div>
           </div>
           <form id="product-form" onSubmit={submit} className="space-y-5">
+            <section className="grid gap-4 border border-[#B99A68]/25 bg-[#090909] p-4 lg:grid-cols-[minmax(0,1fr)_240px]">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">Live storefront preview</p>
+                <h3 className="mt-2 font-display text-xl text-[#F5F0E7]">{form.title.trim() || "Your product title"}</h3>
+                <p className="mt-1 text-xs text-[#8F887E]">{categories.find((item) => item.id === form.categoryId)?.name || "Choose a category"} · {form.gender}</p>
+                <div className="mt-3 flex flex-wrap items-baseline gap-2">
+                  <span className="text-lg text-[#D9BD8D]">{form.price ? money(form.price) : "₹—"}</span>
+                  {form.compareAtPrice && Number(form.compareAtPrice) >= Number(form.price) && <span className="text-xs text-[#8F887E] line-through">{money(form.compareAtPrice)}</span>}
+                  {form.badge.trim() && <span className="border border-[#B99A68]/40 px-2 py-1 text-[9px] uppercase tracking-wider text-[#D9BD8D]">{form.badge.trim()}</span>}
+                </div>
+                <p className="mt-2 line-clamp-3 text-xs leading-5 text-[#A7A198]">{form.description.trim() || "Your product description will appear here as you type."}</p>
+                <p className="mt-3 text-[10px] text-[#8F887E]">{form.variants.filter((item) => item.isActive).length} active variants · {form.variants.filter((item) => item.isActive).reduce((sum, item) => sum + (Number(item.stock) || 0), 0)} units in stock</p>
+              </div>
+              <div className="grid grid-cols-3 gap-2 lg:grid-cols-2">
+                {form.imageUrls.split(/\\r?\\n/).map((url) => url.trim()).filter(Boolean).slice(0, 4).map((url, index) => (
+                  <div key={url + index} className={`relative overflow-hidden border border-[#B99A68]/20 bg-[#111] ${index === 0 ? "col-span-2 row-span-2 aspect-square lg:col-span-2" : "aspect-square"}`}>
+                    <img src={url} alt={form.title.trim() || "Product preview"} className="h-full w-full object-cover" />
+                    <div className="absolute inset-x-0 bottom-0 flex justify-between gap-1 bg-black/75 p-1">
+                      <button type="button" disabled={index === 0} onClick={() => { const urls = form.imageUrls.split(/\\r?\\n/).map((v) => v.trim()).filter(Boolean); const current = urls[index] ?? ""; const previous = urls[index - 1] ?? ""; urls[index - 1] = current; urls[index] = previous; update("imageUrls", urls.join("\\n")); }} className="text-[9px] text-white disabled:opacity-30">←</button>
+                      <button type="button" onClick={() => update("imageUrls", form.imageUrls.split(/\\r?\\n/).map((v) => v.trim()).filter(Boolean).filter((_, i) => i !== index).join("\\n"))} className="text-[9px] text-rose-200">Remove</button>
+                      <button type="button" disabled={index === form.imageUrls.split(/\\r?\\n/).map((v) => v.trim()).filter(Boolean).length - 1} onClick={() => { const urls = form.imageUrls.split(/\\r?\\n/).map((v) => v.trim()).filter(Boolean); const current = urls[index] ?? ""; const next = urls[index + 1] ?? ""; urls[index] = next; urls[index + 1] = current; update("imageUrls", urls.join("\\n")); }} className="text-[9px] text-white disabled:opacity-30">→</button>
+                    </div>
+                  </div>
+                ))}
+                {form.imageUrls.split(/\\r?\\n/).map((v) => v.trim()).filter(Boolean).length === 0 && <div className="col-span-3 flex aspect-square items-center justify-center border border-dashed border-[#B99A68]/30 text-center text-xs text-[#8F887E] lg:col-span-2">Upload product photos to preview the listing.</div>}
+              </div>
+            </section>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className={labelClass}>
                 Product title
@@ -706,7 +854,10 @@ export default function ProductManager() {
                   maxLength={180}
                   className={inputClass}
                   value={form.title}
-                  onChange={(event) => update("title", event.target.value)}
+                  onChange={(event) => {
+                    const title = event.target.value;
+                    setForm((previous) => ({ ...previous, title, slug: slugManuallyEdited ? previous.slug : slugify(title) }));
+                  }}
                   placeholder="Product name"
                 />
               </label>
@@ -717,7 +868,7 @@ export default function ProductManager() {
                   maxLength={160}
                   className={inputClass}
                   value={form.slug}
-                  onChange={(event) => update("slug", event.target.value)}
+                  onChange={(event) => { setSlugManuallyEdited(true); update("slug", event.target.value); }}
                   placeholder={form.title ? slugify(form.title) : "Auto-generated if blank"}
                 />
               </label>
@@ -1096,10 +1247,18 @@ export default function ProductManager() {
               </div>
 
               <p className="mb-4 text-xs leading-5 text-[#8F887E]">
-                Each row represents one SKU. Add size and colour where
-                applicable. Existing variant IDs are retained during editing.
-                Removed variants are handled by the existing API workflow.
+                Each row represents one SKU. Existing variant IDs are retained during editing. Generate a size/colour matrix to create combinations quickly, then review every SKU and stock quantity.
               </p>
+
+              <div className="mb-4 grid gap-3 border border-[#B99A68]/20 bg-[#090909] p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                <label className={labelClass}>Sizes (comma separated)
+                  <input className={inputClass} value={variantSizeOptions} onChange={(event) => setVariantSizeOptions(event.target.value)} placeholder="S, M, L, XL (optional)" />
+                </label>
+                <label className={labelClass}>Colours (comma separated)
+                  <input className={inputClass} value={variantColorOptions} onChange={(event) => setVariantColorOptions(event.target.value)} placeholder="Black, Ivory, Champagne" />
+                </label>
+                <button type="button" className={buttonClass} onClick={generateVariantMatrix} disabled={form.variants.length >= 100}>Generate matrix</button>
+              </div>
 
               <div className="space-y-4">
                 {form.variants.map((variant, index) => (
@@ -1288,7 +1447,8 @@ export default function ProductManager() {
           </form>
         </section>
 
-        <section className="border border-[#B99A68]/25 bg-[#111111] p-5 sm:p-7">
+        )}
+        <section className={`order-1 border border-[#B99A68]/25 bg-[#111111] p-5 sm:p-7 ${isFormOpen ? "xl:order-2" : "xl:order-1"}`}>
           <div className="mb-5 flex items-start justify-between gap-3">
             <div>
               <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">
@@ -1299,14 +1459,10 @@ export default function ProductManager() {
               </h2>
             </div>
 
-            <button
-              type="button"
-              onClick={() => void loadProducts()}
-              disabled={loading}
-              className={buttonClass}
-            >
-              Refresh
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={exportCatalogueCsv} disabled={loading || filteredProducts.length === 0} className={buttonClass}>Export CSV</button>
+              <button type="button" onClick={() => void loadProducts()} disabled={loading} className={buttonClass}>Refresh</button>
+            </div>
           </div>
 
           <input
@@ -1332,6 +1488,15 @@ export default function ProductManager() {
             <option value="ARCHIVED">Archived</option>
           </select>
 
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border border-[#B99A68]/20 bg-[#090909] p-3">
+            <label className="flex items-center gap-2 text-xs text-[#D9BD8D]"><input type="checkbox" checked={filteredProducts.length > 0 && filteredProducts.every((product) => selectedProductIds.includes(product.id))} onChange={(event) => setSelectedProductIds(event.target.checked ? Array.from(new Set([...selectedProductIds, ...filteredProducts.map((product) => product.id)])).slice(0, 100) : selectedProductIds.filter((id) => !filteredProducts.some((product) => product.id === id)))} /> Select filtered ({filteredProducts.length})</label>
+            <span className="text-[10px] text-[#8F887E]">{selectedProductIds.length} selected · max 100 per action</span>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" disabled={!selectedProductIds.length || bulkBusy} onClick={() => void runBulkAction("PUBLISH")} className={buttonClass}>Publish</button>
+              <button type="button" disabled={!selectedProductIds.length || bulkBusy} onClick={() => void runBulkAction("DRAFT")} className={buttonClass}>Move to draft</button>
+              <button type="button" disabled={!selectedProductIds.length || bulkBusy} onClick={() => void runBulkAction("ARCHIVE")} className={buttonClass}>Archive</button>
+            </div>
+          </div>
           <div className="mt-5 space-y-3">
             {loading && (
               <p className="py-8 text-center text-sm text-[#A7A198]">
@@ -1360,6 +1525,7 @@ export default function ProductManager() {
                     className="border border-[#B99A68]/20 bg-[#090909] p-4"
                   >
                     <div className="flex gap-3">
+                      <input aria-label={`Select ${product.title}`} type="checkbox" checked={selectedProductIds.includes(product.id)} onChange={(event) => setSelectedProductIds((current) => event.target.checked ? (current.length < 100 ? [...current, product.id] : current) : current.filter((id) => id !== product.id))} className="mt-1 h-4 w-4 shrink-0 accent-[#B99A68]" />
                       {product.media.find((item) => item.type === "IMAGE")?.url && (
                         <img
                           src={product.media.find((item) => item.type === "IMAGE")!.url}
@@ -1391,6 +1557,9 @@ export default function ProductManager() {
                           {lowStockCount > 0 ? ` · ${lowStockCount} low-stock` : ""}
                         </p>
 
+                        <p className="mt-1 text-[10px] text-[#8F887E]">Listing health: {[
+                          Boolean(product.title.trim()), Boolean(product.description.trim()), Boolean(product.media.some((item) => item.type === "IMAGE")), product.variants.some((variant) => variant.isActive), Boolean(product.sellerId && product.pickupAddressId), Boolean(product.metaTitle && product.metaDescription),
+                        ].filter(Boolean).length}/6 essentials complete</p>
                         <div className="mt-2 flex flex-wrap gap-1">
                           {product.isNewArrival && (
                             <span className="bg-[#B99A68]/20 px-2 py-1 text-[9px] text-[#D9BD8D]">
@@ -1425,13 +1594,12 @@ export default function ProductManager() {
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => editProduct(product)}
-                      className={`${buttonClass} mt-4 w-full`}
-                    >
-                      Edit product
-                    </button>
+                    <div className="mt-4 grid grid-cols-2 gap-2">
+                      <button type="button" onClick={() => editProduct(product)} className={`${buttonClass} w-full`}>Edit product</button>
+                      <button type="button" disabled={bulkBusy} onClick={() => void setProductVisibility(product)} className={`w-full border px-3 py-2 text-xs font-semibold uppercase tracking-wider transition disabled:cursor-not-allowed disabled:opacity-50 ${product.status === "ACTIVE" ? "border-amber-500/40 text-amber-200 hover:border-amber-300" : "border-emerald-600/40 text-emerald-300 hover:border-emerald-400"}`}>
+                        {product.status === "ACTIVE" ? "Deactivate" : "Activate"}
+                      </button>
+                    </div>
                   </article>
                 );
               })}

@@ -95,6 +95,11 @@ export default function AdminCategoriesPage() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [activeFilter, setActiveFilter] = useState("ALL");
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [uploadingMedia, setUploadingMedia] = useState<"image" | "banner" | null>(null);
 
   const loadCategories = useCallback(async () => {
     setLoading(true);
@@ -218,6 +223,20 @@ export default function AdminCategoriesPage() {
     }
   }
 
+  async function runBulkAction(action: "ACTIVATE" | "DEACTIVATE") {
+    if (!selectedIds.length) return;
+    const label = action === "ACTIVATE" ? "activate" : "deactivate";
+    if (!window.confirm(`${label} ${selectedIds.length} selected categories?`)) return;
+    setBulkBusy(true); setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/admin/categories/bulk", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: selectedIds, action }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Bulk update failed.");
+      setMessage(`${data.updated} categories updated.`); setSelectedIds([]); await loadCategories();
+    } catch (err) { setError(getErrorMessage(err)); }
+    finally { setBulkBusy(false); }
+  }
+
   async function toggleActive(category: Category) {
     setError("");
     setMessage("");
@@ -256,6 +275,12 @@ export default function AdminCategoriesPage() {
     (total, category) => total + (category._count?.products ?? 0),
     0,
   );
+  const normalizedSearch = search.trim().toLowerCase();
+  const matchesSearch = (category: Category) => !normalizedSearch || category.name.toLowerCase().includes(normalizedSearch) || category.slug.toLowerCase().includes(normalizedSearch);
+  const matchesVisibility = (category: Category) => activeFilter === "ALL" || (activeFilter === "ACTIVE" ? category.isActive : !category.isActive);
+  const matchesCategory = (category: Category) => matchesSearch(category) && matchesVisibility(category);
+  const visibleRootCategories = rootCategories.filter((category) => matchesCategory(category) || categories.some((child) => child.parentId === category.id && matchesCategory(child)));
+  const visibleIds = categories.filter(matchesCategory).map((category) => category.id);
 
   return (
     <main className="min-h-screen bg-neutral-950 px-4 py-8 text-white sm:px-6 lg:px-8">
@@ -315,11 +340,20 @@ export default function AdminCategoriesPage() {
               </button>
             </div>
 
+            <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_180px]">
+              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search category name or URL slug…" className="w-full rounded-xl border border-neutral-700 bg-neutral-950 px-4 py-3 text-sm text-white outline-none focus:border-amber-500" />
+              <select value={activeFilter} onChange={(event) => setActiveFilter(event.target.value)} className="rounded-xl border border-neutral-700 bg-neutral-950 px-4 py-3 text-sm text-white"><option value="ALL">All visibility</option><option value="ACTIVE">Active only</option><option value="INACTIVE">Inactive only</option></select>
+            </div>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-800 bg-neutral-900 p-3">
+              <label className="flex items-center gap-2 text-xs text-neutral-300"><input type="checkbox" checked={visibleIds.length > 0 && visibleIds.every((id) => selectedIds.includes(id))} onChange={(event) => setSelectedIds(event.target.checked ? Array.from(new Set([...selectedIds, ...visibleIds])).slice(0, 100) : selectedIds.filter((id) => !visibleIds.includes(id)))} /> Select filtered ({visibleIds.length})</label>
+              <span className="text-xs text-neutral-500">{selectedIds.length} selected · max 100</span>
+              <div className="flex gap-2"><button type="button" disabled={!selectedIds.length || bulkBusy} onClick={() => void runBulkAction("ACTIVATE")} className="rounded-lg border border-emerald-800 px-3 py-2 text-xs text-emerald-300 disabled:opacity-40">Activate</button><button type="button" disabled={!selectedIds.length || bulkBusy} onClick={() => void runBulkAction("DEACTIVATE")} className="rounded-lg border border-neutral-700 px-3 py-2 text-xs text-neutral-300 disabled:opacity-40">Deactivate</button></div>
+            </div>
             {loading ? (
               <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-8 text-sm text-neutral-400">
                 Loading categories...
               </div>
-            ) : rootCategories.length === 0 ? (
+            ) : visibleRootCategories.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-neutral-700 p-8 text-center">
                 <p className="text-neutral-300">No categories found.</p>
                 <button
@@ -332,9 +366,9 @@ export default function AdminCategoriesPage() {
               </div>
             ) : (
               <div className="space-y-3">
-                {rootCategories.map((category) => {
+                {visibleRootCategories.map((category) => {
                   const children = categories.filter(
-                    (item) => item.parentId === category.id,
+                    (item) => item.parentId === category.id && (matchesCategory(item) || (matchesSearch(category) && matchesVisibility(item))),
                   );
 
                   return (
@@ -345,6 +379,7 @@ export default function AdminCategoriesPage() {
                       <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
+                            <input aria-label={`Select ${category.name}`} type="checkbox" checked={selectedIds.includes(category.id)} onChange={(event) => setSelectedIds((current) => event.target.checked ? (current.length < 100 ? [...current, category.id] : current) : current.filter((id) => id !== category.id))} className="h-4 w-4 accent-amber-500" />
                             <h3 className="font-semibold">{category.name}</h3>
                             <span className={`rounded-full px-2 py-1 text-[10px] font-semibold ${
                               category.isActive
@@ -398,11 +433,13 @@ export default function AdminCategoriesPage() {
                                 key={child.id}
                                 className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-800 px-3 py-3"
                               >
-                                <div>
-                                  <p className="text-sm font-medium">{child.name}</p>
+                                <div className="flex items-start gap-2">
+                                  <input aria-label={`Select ${child.name}`} type="checkbox" checked={selectedIds.includes(child.id)} onChange={(event) => setSelectedIds((current) => event.target.checked ? (current.length < 100 ? [...current, child.id] : current) : current.filter((id) => id !== child.id))} className="mt-1 h-4 w-4 accent-amber-500" />
+                                  <div><p className="text-sm font-medium">{child.name}</p>
                                   <p className="mt-1 text-xs text-neutral-500">
                                     /{child.slug} · {child._count?.products ?? 0} products
                                   </p>
+                                  </div>
                                 </div>
                                 <div className="flex items-center gap-2">
                                   <span className={`text-[10px] ${
@@ -571,25 +608,50 @@ export default function AdminCategoriesPage() {
 
               <label className={labelClass}>
                 Category image URL
-                <input
-                  className={inputClass}
-                  type="url"
-                  value={form.imageUrl}
-                  onChange={(event) => updateField("imageUrl", event.target.value)}
-                  placeholder="https://..."
-                />
+                <input className={inputClass} type="url" value={form.imageUrl} onChange={(event) => updateField("imageUrl", event.target.value)} placeholder="https://..." />
               </label>
+              <label className={labelClass}>
+                Upload category image (JPG / PNG / WebP · max 10 MB)
+                <input className={inputClass} type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingMedia !== null} onChange={async (event) => {
+                  const file = event.target.files?.[0]; event.target.value = "";
+                  if (!file) return;
+                  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) { setError("Choose a JPG, PNG or WebP image up to 10 MB."); return; }
+                  setUploadingMedia("image"); setError("");
+                  try {
+                    const body = new FormData(); body.append("file", file); body.append("mediaType", "IMAGE");
+                    const response = await fetch("/api/admin/media/upload", { method: "POST", body });
+                    const data = await response.json();
+                    if (!response.ok || !data.url) throw new Error(data.error || "Category image upload failed.");
+                    updateField("imageUrl", data.url); setMessage("Category image uploaded.");
+                  } catch (reason) { setError(reason instanceof Error ? reason.message : "Image upload failed."); }
+                  finally { setUploadingMedia(null); }
+                }} />
+              </label>
+              {form.imageUrl && <img src={form.imageUrl} alt="Category image preview" className="h-32 w-32 rounded-xl border border-neutral-700 object-cover" />}
 
               <label className={labelClass}>
                 Banner image URL
-                <input
-                  className={inputClass}
-                  type="url"
-                  value={form.bannerUrl}
-                  onChange={(event) => updateField("bannerUrl", event.target.value)}
-                  placeholder="https://..."
-                />
+                <input className={inputClass} type="url" value={form.bannerUrl} onChange={(event) => updateField("bannerUrl", event.target.value)} placeholder="https://..." />
               </label>
+              <label className={labelClass}>
+                Upload category banner (JPG / PNG / WebP · max 10 MB)
+                <input className={inputClass} type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingMedia !== null} onChange={async (event) => {
+                  const file = event.target.files?.[0]; event.target.value = "";
+                  if (!file) return;
+                  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) { setError("Choose a JPG, PNG or WebP image up to 10 MB."); return; }
+                  setUploadingMedia("banner"); setError("");
+                  try {
+                    const body = new FormData(); body.append("file", file); body.append("mediaType", "IMAGE");
+                    const response = await fetch("/api/admin/media/upload", { method: "POST", body });
+                    const data = await response.json();
+                    if (!response.ok || !data.url) throw new Error(data.error || "Category banner upload failed.");
+                    updateField("bannerUrl", data.url); setMessage("Category banner uploaded.");
+                  } catch (reason) { setError(reason instanceof Error ? reason.message : "Banner upload failed."); }
+                  finally { setUploadingMedia(null); }
+                }} />
+              </label>
+              {form.bannerUrl && <img src={form.bannerUrl} alt="Category banner preview" className="aspect-[16/5] w-full rounded-xl border border-neutral-700 object-cover" />}
+              {uploadingMedia && <p className="text-xs text-amber-300">Uploading category {uploadingMedia}…</p>}
 
               <label className={labelClass}>
                 Hero title
@@ -638,7 +700,7 @@ export default function AdminCategoriesPage() {
 
               <button
                 type="submit"
-                disabled={saving}
+                disabled={saving || uploadingMedia !== null}
                 className="w-full rounded-xl bg-amber-500 px-5 py-3.5 text-sm font-semibold text-black transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {saving

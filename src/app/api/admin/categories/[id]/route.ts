@@ -285,23 +285,34 @@ export async function PATCH(
       return errorResponse("No valid category changes were provided.");
     }
 
-    const category = await db.category.update({
-      where: { id },
-      data,
-      include: {
-        children: {
-          orderBy: [
-            { sortOrder: "asc" },
-            { name: "asc" },
-          ],
-        },
-        _count: {
-          select: {
-            products: true,
-            children: true,
+    const category = await db.$transaction(async (tx) => {
+      const updated = await tx.category.update({
+        where: { id },
+        data,
+        include: {
+          children: {
+            orderBy: [
+              { sortOrder: "asc" },
+              { name: "asc" },
+            ],
+          },
+          _count: {
+            select: {
+              products: true,
+              children: true,
+            },
           },
         },
-      },
+      });
+
+      // A hidden parent must not leave active child departments orphaned in the storefront.
+      if (data.isActive === false && existing.parentId === null) {
+        await tx.category.updateMany({
+          where: { parentId: id, isActive: true },
+          data: { isActive: false },
+        });
+      }
+      return updated;
     });
 
     return NextResponse.json({ category });
