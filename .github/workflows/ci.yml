@@ -6,7 +6,6 @@ on:
       - main
       - final-complete
       - release/jeeva-final-2026-12-09
-      - feature/jeeva-advanced-catalogue-centre
   pull_request:
   workflow_dispatch:
 
