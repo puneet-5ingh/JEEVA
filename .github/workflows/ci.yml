@@ -66,6 +66,12 @@ jobs:
       - name: Apply database constraints
         run: npm run db:constraints
 
+      - name: Dependency security audit
+        run: npm audit --audit-level=low
+
+      - name: Lint
+        run: npm run lint
+
       - name: Type check
         run: npm run typecheck
 
