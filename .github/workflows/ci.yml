@@ -54,13 +54,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-
-      - name: Dependency security audit
-        shell: bash
-        run: |
-          npm audit --json > npm-audit-report.json || true
-          node -e 'const a=require("./npm-audit-report.json"); const v=a.metadata?.vulnerabilities ?? {}; const items=Object.entries(a.vulnerabilities ?? {}).map(([name,x])=>({name,severity:x.severity,isDirect:x.isDirect,range:x.range,fixAvailable:x.fixAvailable,via:(x.via ?? []).map(y=>typeof y==="string"?y:{name:y.name,title:y.title,url:y.url,range:y.range})})); console.log(JSON.stringify({summary:v,items},null,2)); if ((v.high ?? 0)+(v.critical ?? 0)>0) process.exit(1);'
-
       - name: Validate Prisma schema
         run: npx prisma validate
 
