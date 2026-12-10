@@ -344,7 +344,7 @@ export default function ProductManager() {
     const combinations = (sizes.length ? sizes : [""]).flatMap((size) =>
       (colors.length ? colors : [""]).map((color) => ({ size, color })),
     );
-    const baseVariants = form.variants.length === 1 && !form.variants[0].id && !form.variants[0].sku.trim()
+    const baseVariants = form.variants.length === 1 && !form.variants[0]?.id && !form.variants[0]?.sku.trim()
       ? []
       : form.variants;
     const currentKeys = new Set(baseVariants.map((item) => (item.size.trim().toLowerCase() + "|" + item.colorName.trim().toLowerCase())));
@@ -837,9 +837,9 @@ export default function ProductManager() {
                   <div key={url + index} className={`relative overflow-hidden border border-[#B99A68]/20 bg-[#111] ${index === 0 ? "col-span-2 row-span-2 aspect-square lg:col-span-2" : "aspect-square"}`}>
                     <img src={url} alt={form.title.trim() || "Product preview"} className="h-full w-full object-cover" />
                     <div className="absolute inset-x-0 bottom-0 flex justify-between gap-1 bg-black/75 p-1">
-                      <button type="button" disabled={index === 0} onClick={() => { const urls = form.imageUrls.split(/\\r?\\n/).map((v) => v.trim()).filter(Boolean); [urls[index - 1], urls[index]] = [urls[index], urls[index - 1]]; update("imageUrls", urls.join("\\n")); }} className="text-[9px] text-white disabled:opacity-30">←</button>
+                      <button type="button" disabled={index === 0} onClick={() => { const urls = form.imageUrls.split(/\\r?\\n/).map((v) => v.trim()).filter(Boolean); const current = urls[index] ?? ""; const previous = urls[index - 1] ?? ""; urls[index - 1] = current; urls[index] = previous; update("imageUrls", urls.join("\\n")); }} className="text-[9px] text-white disabled:opacity-30">←</button>
                       <button type="button" onClick={() => update("imageUrls", form.imageUrls.split(/\\r?\\n/).map((v) => v.trim()).filter(Boolean).filter((_, i) => i !== index).join("\\n"))} className="text-[9px] text-rose-200">Remove</button>
-                      <button type="button" disabled={index === form.imageUrls.split(/\\r?\\n/).map((v) => v.trim()).filter(Boolean).length - 1} onClick={() => { const urls = form.imageUrls.split(/\\r?\\n/).map((v) => v.trim()).filter(Boolean); [urls[index], urls[index + 1]] = [urls[index + 1], urls[index]]; update("imageUrls", urls.join("\\n")); }} className="text-[9px] text-white disabled:opacity-30">→</button>
+                      <button type="button" disabled={index === form.imageUrls.split(/\\r?\\n/).map((v) => v.trim()).filter(Boolean).length - 1} onClick={() => { const urls = form.imageUrls.split(/\\r?\\n/).map((v) => v.trim()).filter(Boolean); const current = urls[index] ?? ""; const next = urls[index + 1] ?? ""; urls[index] = next; urls[index + 1] = current; update("imageUrls", urls.join("\\n")); }} className="text-[9px] text-white disabled:opacity-30">→</button>
                     </div>
                   </div>
                 ))}
