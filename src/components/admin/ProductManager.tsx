@@ -335,8 +335,8 @@ export default function ProductManager() {
   }
 
   function generateVariantMatrix() {
-    const sizes = variantSizeOptions.split(",").map((value) => value.trim()).filter(Boolean);
-    const colors = variantColorOptions.split(",").map((value) => value.trim()).filter(Boolean);
+    const sizes = [...new Map(variantSizeOptions.split(",").map((value) => value.trim()).filter(Boolean).map((value) => [value.toLowerCase(), value])).values()];
+    const colors = [...new Map(variantColorOptions.split(",").map((value) => value.trim()).filter(Boolean).map((value) => [value.toLowerCase(), value])).values()];
     if (!sizes.length && !colors.length) {
       setError("Enter at least one size or colour to generate variants.");
       return;
