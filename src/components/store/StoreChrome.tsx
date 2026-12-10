@@ -211,7 +211,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
           <Container className="flex flex-col gap-3 py-5 text-[9px] uppercase tracking-[0.16em] text-ivory/40 sm:flex-row sm:items-center sm:justify-between">
             <span>© {new Date().getFullYear()} {brand.name}. All rights reserved.</span>
             <span className="text-gold/70">{storeSettings.footer.bottomNote}</span>
-            <Link href="/categories" className="w-fit transition hover:text-gold">Back to discovering <span aria-hidden="true">↑</span></Link>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2"><Link href="/categories" className="w-fit transition hover:text-gold">Back to discovering <span aria-hidden="true">↑</span></Link><Link href="/admin/login" className="w-fit border-l border-white/15 pl-5 text-ivory/45 transition hover:text-gold">Admin Portal <span aria-hidden="true">↗</span></Link></div>
           </Container>
         </div>
       </footer>
