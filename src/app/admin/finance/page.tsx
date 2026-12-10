@@ -5,14 +5,29 @@ import { getOwnerSession } from "@/lib/owner-auth";
 export const dynamic="force-dynamic";
 const money=(v:unknown)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2}).format(Number(v??0));
 const date=(v:Date)=>new Intl.DateTimeFormat("en-IN",{dateStyle:"medium",timeStyle:"short"}).format(v);
-export default async function AdminFinancePage(){
+export default async function AdminFinancePage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; range?: string }> }) {
  if(!await getOwnerSession()) redirect("/admin/login?next=%2Fadmin%2Ffinance");
+ const params = await searchParams;
+const validDate = (value?: string) => { if (!value || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false; const [year, month, day] = value.split("-").map(Number); const parsed = new Date(Date.UTC(year, month - 1, day)); return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day; };
+ const today = new Date();
+ const preset = params.range || "30d";
+ const fromDefault = new Date(today);
+ if (preset === "7d") fromDefault.setDate(today.getDate() - 6);
+ else if (preset === "month") fromDefault.setDate(1);
+ else if (preset === "all") fromDefault.setFullYear(2000, 0, 1);
+ else fromDefault.setDate(today.getDate() - 29);
+ const from = validDate(params.from) ? new Date(params.from + "T00:00:00.000Z") : fromDefault;
+ const to = validDate(params.to) ? new Date(params.to + "T23:59:59.999Z") : new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59, 999);
+ const periodLabel = preset === "custom" || params.from || params.to ? "Custom period" : preset === "7d" ? "Last 7 days" : preset === "month" ? "This month" : preset === "all" ? "All time" : "Last 30 days";
+ const onlineWindow = { capturedAt: { gte: from, lte: to } };
+ const codWindow = { updatedAt: { gte: from, lte: to } };
+ const refundWindow = { processedAt: { gte: from, lte: to } };
  const [online,cod,processedRefunds,pendingRefunds,payments,sellers,payouts,ledgerTotals]=await Promise.all([
-  db.payment.aggregate({where:{status:{in:["CAPTURED","PARTIALLY_REFUNDED","REFUNDED"]},provider:"RAZORPAY",order:{isDemo:false}},_sum:{amount:true},_count:{_all:true}}),
-  db.payment.aggregate({where:{status:"COD_COLLECTED",provider:"COD",order:{isDemo:false}},_sum:{amount:true},_count:{_all:true}}),
-  db.refund.aggregate({where:{status:"PROCESSED",order:{isDemo:false}},_sum:{amount:true},_count:{_all:true}}),
+  db.payment.aggregate({where:{status:{in:["CAPTURED","PARTIALLY_REFUNDED","REFUNDED"]},provider:"RAZORPAY",order:{isDemo:false},...onlineWindow},_sum:{amount:true},_count:{_all:true}}),
+  db.payment.aggregate({where:{status:"COD_COLLECTED",provider:"COD",order:{isDemo:false},...codWindow},_sum:{amount:true},_count:{_all:true}}),
+  db.refund.aggregate({where:{status:"PROCESSED",order:{isDemo:false},...refundWindow},_sum:{amount:true},_count:{_all:true}}),
   db.refund.findMany({where:{status:"PENDING",order:{isDemo:false}},include:{order:{select:{id:true,orderNumber:true,email:true}},returnRequest:{select:{reason:true}}},orderBy:{createdAt:"desc"},take:100}),
-  db.payment.findMany({where:{status:{in:["CAPTURED","COD_COLLECTED","PARTIALLY_REFUNDED","REFUNDED","FAILED"]},order:{isDemo:false}},include:{order:{select:{id:true,orderNumber:true,email:true,isDemo:true}}},orderBy:{updatedAt:"desc"},take:100}),
+  db.payment.findMany({where:{status:{in:["CAPTURED","COD_COLLECTED","PARTIALLY_REFUNDED","REFUNDED","FAILED"]},order:{isDemo:false},updatedAt:{gte:from,lte:to}},include:{order:{select:{id:true,orderNumber:true,email:true,isDemo:true}}},orderBy:{updatedAt:"desc"},take:100}),
   db.seller.findMany({orderBy:{name:"asc"},select:{id:true,name:true,businessName:true,settlementMode:true}}),
   db.sellerPayout.findMany({include:{seller:{select:{name:true,businessName:true}}},orderBy:{createdAt:"desc"},take:100}),
   db.sellerLedgerEntry.groupBy({by:["sellerId"],_sum:{amount:true},_count:{_all:true}}),
@@ -21,7 +36,14 @@ export default async function AdminFinancePage(){
  const pendingPayouts=payouts.filter(p=>p.status!=="PAID");
  const netCollected=Number(online._sum.amount??0)+Number(cod._sum.amount??0)-Number(processedRefunds._sum.amount??0);
  return <main className="mx-auto max-w-7xl space-y-7 p-5 text-[#F5F0E7] sm:p-8">
-  <header><p className="text-xs uppercase tracking-[.2em] text-[#B99A68]">Reconciliation / Operations</p><h1 className="mt-2 font-display text-4xl">Finance control centre</h1><p className="mt-2 max-w-3xl text-sm text-[#A7A198]">Payment collection, refund reconciliation and supplier settlement visibility. These are recorded database totals, not a bank statement or accounting-certified profit report.</p></header>
+  <header><p className="text-xs uppercase tracking-[.2em] text-[#B99A68]">Reconciliation / Operations</p><h1 className="mt-2 font-display text-4xl">Finance control centre</h1><p className="mt-2 max-w-3xl text-sm text-[#A7A198]">Payment collection, refund reconciliation and supplier settlement visibility. These are recorded database totals, not a bank statement or accounting-certified profit report.</p>
+  <form method="GET" className="mt-5 flex flex-wrap items-end gap-3 border border-white/10 bg-[#111] p-4">
+   <label className="grid gap-1 text-[10px] uppercase tracking-wider text-[#A7A198]">From<input name="from" type="date" defaultValue={from.toISOString().slice(0,10)} className="border border-white/15 bg-[#090909] px-3 py-2 text-xs text-white"/></label>
+   <label className="grid gap-1 text-[10px] uppercase tracking-wider text-[#A7A198]">To<input name="to" type="date" defaultValue={to.toISOString().slice(0,10)} className="border border-white/15 bg-[#090909] px-3 py-2 text-xs text-white"/></label>
+   <button name="range" value="custom" className="border border-[#B99A68]/50 px-4 py-2 text-xs text-[#E7C990]">Apply report period</button>
+   <div className="flex flex-wrap gap-2 text-xs"><Link href="/admin/finance?range=7d" className="border border-white/10 px-3 py-2 text-[#C9C1B5]">7 days</Link><Link href="/admin/finance?range=30d" className="border border-white/10 px-3 py-2 text-[#C9C1B5]">30 days</Link><Link href="/admin/finance?range=month" className="border border-white/10 px-3 py-2 text-[#C9C1B5]">This month</Link><Link href="/admin/finance?range=all" className="border border-white/10 px-3 py-2 text-[#C9C1B5]">All time</Link></div>
+   <span className="ml-auto text-[10px] text-[#888]">{periodLabel}: {date(from)} – {date(to)}</span>
+  </form></header>
   <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[
    ["Razorpay gross collected",money(online._sum.amount),online._count._all+" captured / refunded payment records"],
    ["COD collected",money(cod._sum.amount),cod._count._all+" reconciled collections"],
