@@ -16,8 +16,9 @@ const updateSchema = z.object({
 }).refine((value) => value.quantity !== undefined || value.savedForLater !== undefined);
 
 const removeSchema = z.object({
-  variantId: z.string().min(1).max(100),
-});
+  variantId: z.string().min(1).max(100).optional(),
+  clear: z.boolean().optional(),
+}).refine((value) => Boolean(value.variantId) !== Boolean(value.clear), "Choose one cart removal action.");
 
 async function getGuestCartToken() {
   const store = await cookies();
@@ -34,7 +35,7 @@ export async function GET() {
   const token = await getGuestCartToken();
 
   if (!token) {
-    return NextResponse.json({ items: [], savedItems: [], subtotal: 0, itemCount: 0 });
+    return NextResponse.json({ items: [], savedItems: [], subtotal: 0, itemCount: 0, unavailableCount: 0, checkoutReady: false });
   }
 
   const cart = await db.cart.findUnique({
@@ -46,6 +47,7 @@ export async function GET() {
             include: {
               product: {
                 include: {
+                  category: { select: { isActive: true } },
                   media: { orderBy: { sortOrder: "asc" }, take: 1 },
                 },
               },
@@ -58,42 +60,60 @@ export async function GET() {
   });
 
   if (!cart) {
-    return NextResponse.json({ items: [], subtotal: 0, itemCount: 0 });
+    return NextResponse.json({ items: [], savedItems: [], subtotal: 0, itemCount: 0, unavailableCount: 0, checkoutReady: false });
   }
 
-  const items = cart.items
-    .filter((item) =>
+  const items = cart.items.map((item) => {
+    const product = item.variant.product;
+    const price = Number(item.variant.price ?? product.price);
+    const productActive =
       item.variant.isActive &&
-      item.variant.product.status === "ACTIVE" &&
-      item.variant.product.deletedAt === null
-    )
-    .map((item) => {
-      const product = item.variant.product;
-      const price = Number(item.variant.price ?? product.price);
+      product.status === "ACTIVE" &&
+      product.deletedAt === null &&
+      product.category.isActive;
+    const inStock = item.variant.stock >= item.quantity && item.variant.stock > 0;
+    const available = productActive && inStock;
 
-      return {
-        id: item.id,
-        variantId: item.variantId,
-        quantity: item.quantity,
-        stock: item.variant.stock,
-        title: product.title,
-        slug: product.slug,
-        image: product.media[0]?.url ?? null,
-        size: item.variant.size,
-        colorName: item.variant.colorName,
-        colorHex: item.variant.colorHex,
-        price,
-        lineTotal: price * item.quantity,
-        savedForLater: item.savedForLater,
-      };
-    });
+    return {
+      id: item.id,
+      variantId: item.variantId,
+      quantity: item.quantity,
+      stock: item.variant.stock,
+      title: product.title,
+      slug: product.slug,
+      image: product.media[0]?.url ?? null,
+      size: item.variant.size,
+      colorName: item.variant.colorName,
+      colorHex: item.variant.colorHex,
+      price,
+      lineTotal: price * item.quantity,
+      savedForLater: item.savedForLater,
+      available,
+      availabilityMessage: !productActive
+        ? "This product is no longer available."
+        : !item.variant.stock
+          ? "This variant is out of stock."
+          : !inStock
+            ? `Only ${item.variant.stock} units are available. Update the quantity to continue.`
+            : null,
+    };
+  });
 
   const savedItems = items.filter((item) => item.savedForLater);
   const activeItems = items.filter((item) => !item.savedForLater);
-  const subtotal = activeItems.reduce((sum, item) => sum + item.lineTotal, 0);
+  const purchasableItems = activeItems.filter((item) => item.available);
+  const subtotal = purchasableItems.reduce((sum, item) => sum + item.lineTotal, 0);
   const itemCount = activeItems.reduce((sum, item) => sum + item.quantity, 0);
+  const unavailableCount = activeItems.filter((item) => !item.available).length;
 
-  return NextResponse.json({ items: activeItems, savedItems, subtotal, itemCount });
+  return NextResponse.json({
+    items: activeItems,
+    savedItems,
+    subtotal,
+    itemCount,
+    unavailableCount,
+    checkoutReady: activeItems.length > 0 && unavailableCount === 0,
+  });
 }
 
 export async function POST(request: NextRequest) {
@@ -214,7 +234,7 @@ export async function PATCH(request: NextRequest) {
             variantId: parsed.data.variantId,
           },
         },
-        include: { variant: { include: { product: true } } },
+        include: { variant: { include: { product: { include: { category: { select: { isActive: true } } } } } } },
       });
 
       if (!item) throw new Error("ITEM_NOT_FOUND");
@@ -222,7 +242,8 @@ export async function PATCH(request: NextRequest) {
       if (
         !item.variant.isActive ||
         item.variant.product.status !== "ACTIVE" ||
-        item.variant.product.deletedAt !== null
+        item.variant.product.deletedAt !== null ||
+        !item.variant.product.category.isActive
       ) {
         throw new Error("PRODUCT_UNAVAILABLE");
       }
@@ -276,7 +297,7 @@ export async function DELETE(request: NextRequest) {
     await db.cartItem.deleteMany({
       where: {
         cartId: cart.id,
-        variantId: parsed.data.variantId,
+        ...(parsed.data.clear ? {} : { variantId: parsed.data.variantId }),
       },
     });
   }
