@@ -58,7 +58,7 @@ export default function OwnerLoginClient({
           </p>
 
           <h1 className="mb-2 text-center font-display text-4xl">
-            Owner Sign In
+            Super Admin Sign In
           </h1>
 
           <p className="mb-8 text-center text-sm text-[#A7A198]">
@@ -79,7 +79,7 @@ export default function OwnerLoginClient({
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 className="w-full border border-[#49433A] bg-[#090909] px-4 py-3 text-sm text-white outline-none transition focus:border-[#C7A46B]"
-                placeholder="Owner email"
+                placeholder="Super Admin email"
               />
             </div>
 
@@ -116,7 +116,7 @@ export default function OwnerLoginClient({
           </form>
 
           <p className="mt-8 text-center text-xs text-[#777168]">
-            Secure owner access Â· JEEVA
+            Secure Super Admin access Â· JEEVA
           </p>
         </div>
 
