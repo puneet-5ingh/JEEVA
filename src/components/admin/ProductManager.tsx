@@ -207,6 +207,7 @@ export default function ProductManager() {
   const [sellers, setSellers] = useState<Seller[]>([]);
   const [form, setForm] = useState<FormState>(createEmptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -263,6 +264,7 @@ export default function ProductManager() {
   useEffect(() => {
     function handleOpenProductForm() {
       setEditingId(null);
+      setSlugManuallyEdited(false);
       setForm(createEmptyForm());
       setIsFormOpen(true);
       setError("");
@@ -343,6 +345,7 @@ export default function ProductManager() {
 
   function editProduct(product: Product) {
     setEditingId(product.id);
+    setSlugManuallyEdited(false);
     setIsFormOpen(true);
 
     setForm({
@@ -401,6 +404,7 @@ export default function ProductManager() {
 
   function resetForm(clearMessages = true) {
     setEditingId(null);
+    setSlugManuallyEdited(false);
     setIsFormOpen(false);
     setForm(createEmptyForm());
 
@@ -775,6 +779,33 @@ export default function ProductManager() {
             </div>
           </div>
           <form id="product-form" onSubmit={submit} className="space-y-5">
+            <section className="grid gap-4 border border-[#B99A68]/25 bg-[#090909] p-4 lg:grid-cols-[minmax(0,1fr)_240px]">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">Live storefront preview</p>
+                <h3 className="mt-2 font-display text-xl text-[#F5F0E7]">{form.title.trim() || "Your product title"}</h3>
+                <p className="mt-1 text-xs text-[#8F887E]">{categories.find((item) => item.id === form.categoryId)?.name || "Choose a category"} · {form.gender}</p>
+                <div className="mt-3 flex flex-wrap items-baseline gap-2">
+                  <span className="text-lg text-[#D9BD8D]">{form.price ? money(form.price) : "₹—"}</span>
+                  {form.compareAtPrice && Number(form.compareAtPrice) >= Number(form.price) && <span className="text-xs text-[#8F887E] line-through">{money(form.compareAtPrice)}</span>}
+                  {form.badge.trim() && <span className="border border-[#B99A68]/40 px-2 py-1 text-[9px] uppercase tracking-wider text-[#D9BD8D]">{form.badge.trim()}</span>}
+                </div>
+                <p className="mt-2 line-clamp-3 text-xs leading-5 text-[#A7A198]">{form.description.trim() || "Your product description will appear here as you type."}</p>
+                <p className="mt-3 text-[10px] text-[#8F887E]">{form.variants.filter((item) => item.isActive).length} active variants · {form.variants.filter((item) => item.isActive).reduce((sum, item) => sum + (Number(item.stock) || 0), 0)} units in stock</p>
+              </div>
+              <div className="grid grid-cols-3 gap-2 lg:grid-cols-2">
+                {form.imageUrls.split(/\\r?\\n/).map((url) => url.trim()).filter(Boolean).slice(0, 4).map((url, index) => (
+                  <div key={url + index} className={`relative overflow-hidden border border-[#B99A68]/20 bg-[#111] ${index === 0 ? "col-span-2 row-span-2 aspect-square lg:col-span-2" : "aspect-square"}`}>
+                    <img src={url} alt={form.title.trim() || "Product preview"} className="h-full w-full object-cover" />
+                    <div className="absolute inset-x-0 bottom-0 flex justify-between gap-1 bg-black/75 p-1">
+                      <button type="button" disabled={index === 0} onClick={() => { const urls = form.imageUrls.split(/\\r?\\n/).map((v) => v.trim()).filter(Boolean); [urls[index - 1], urls[index]] = [urls[index], urls[index - 1]]; update("imageUrls", urls.join("\\n")); }} className="text-[9px] text-white disabled:opacity-30">←</button>
+                      <button type="button" onClick={() => update("imageUrls", form.imageUrls.split(/\\r?\\n/).map((v) => v.trim()).filter(Boolean).filter((_, i) => i !== index).join("\\n"))} className="text-[9px] text-rose-200">Remove</button>
+                      <button type="button" disabled={index === form.imageUrls.split(/\\r?\\n/).map((v) => v.trim()).filter(Boolean).length - 1} onClick={() => { const urls = form.imageUrls.split(/\\r?\\n/).map((v) => v.trim()).filter(Boolean); [urls[index], urls[index + 1]] = [urls[index + 1], urls[index]]; update("imageUrls", urls.join("\\n")); }} className="text-[9px] text-white disabled:opacity-30">→</button>
+                    </div>
+                  </div>
+                ))}
+                {form.imageUrls.split(/\\r?\\n/).map((v) => v.trim()).filter(Boolean).length === 0 && <div className="col-span-3 flex aspect-square items-center justify-center border border-dashed border-[#B99A68]/30 text-center text-xs text-[#8F887E] lg:col-span-2">Upload product photos to preview the listing.</div>}
+              </div>
+            </section>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className={labelClass}>
                 Product title
@@ -783,7 +814,10 @@ export default function ProductManager() {
                   maxLength={180}
                   className={inputClass}
                   value={form.title}
-                  onChange={(event) => update("title", event.target.value)}
+                  onChange={(event) => {
+                    const title = event.target.value;
+                    setForm((previous) => ({ ...previous, title, slug: slugManuallyEdited ? previous.slug : slugify(title) }));
+                  }}
                   placeholder="Product name"
                 />
               </label>
@@ -794,7 +828,7 @@ export default function ProductManager() {
                   maxLength={160}
                   className={inputClass}
                   value={form.slug}
-                  onChange={(event) => update("slug", event.target.value)}
+                  onChange={(event) => { setSlugManuallyEdited(true); update("slug", event.target.value); }}
                   placeholder={form.title ? slugify(form.title) : "Auto-generated if blank"}
                 />
               </label>
