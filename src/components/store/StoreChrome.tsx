@@ -41,6 +41,21 @@ export function StoreChrome({ children }: { children: ReactNode }) {
   const [saleOpen, setSaleOpen] = useState(false);
   const [storeSettings, setStoreSettings] = useState<StorefrontChromeSettings>(DEFAULT_STOREFRONT);
   const [announcement, setAnnouncement] = useState<{ enabled: boolean; messages: string[] }>({ enabled: true, messages: [brand.announcement, "Discover the latest arrivals at JEEVA", "Thoughtfully curated. Made to be yours."] });
+  const [customerName, setCustomerName] = useState<string | null>(null);
+  const [customerSignedIn, setCustomerSignedIn] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/customer/profile", { cache: "no-store", signal: controller.signal })
+      .then(async (response) => response.ok ? response.json() : null)
+      .then((data) => {
+        const name = typeof data?.customer?.name === "string" ? data.customer.name.trim() : "";
+        setCustomerSignedIn(Boolean(data?.customer));
+        setCustomerName(name || null);
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [pathname]);
 
   useEffect(() => {
     let active = true;
@@ -116,9 +131,9 @@ export function StoreChrome({ children }: { children: ReactNode }) {
           <button type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="z-10 inline-flex h-10 w-10 shrink-0 items-center justify-center border border-white/15 text-xl text-gold transition hover:border-gold md:hidden">{menuOpen ? "×" : "☰"}</button>
           <div className="pointer-events-auto absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2"><Logo className="text-2xl sm:text-[28px]" /></div>
           <div className="ml-auto flex shrink-0 items-center justify-end gap-1.5 sm:gap-2.5">
-            {storeSettings.header.showAccount && <Link href="/account" aria-label="My account" title="My account" className="group inline-flex h-9 w-9 items-center justify-center gap-2 border border-white/10 text-ivory/75 transition duration-200 hover:border-gold/70 hover:bg-white/[0.04] hover:text-gold sm:h-10 sm:w-10 lg:w-auto lg:px-3">
+            {storeSettings.header.showAccount && <Link href="/account" aria-label={customerSignedIn ? `Account for ${customerName || "customer"}` : "My account"} title={customerSignedIn ? (customerName || "My account") : "My account"} className="group inline-flex h-9 w-9 items-center justify-center gap-2 border border-white/10 text-ivory/75 transition duration-200 hover:border-gold/70 hover:bg-white/[0.04] hover:text-gold sm:h-10 sm:w-10 lg:w-auto lg:px-3">
               <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="12" cy="8" r="3.25"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg>
-              <span className="hidden text-[9px] font-medium uppercase tracking-[0.16em] lg:inline">Account</span>
+              <span className="hidden max-w-[150px] truncate text-[9px] font-medium uppercase tracking-[0.13em] lg:inline">{customerSignedIn ? (customerName || "My account") : "Account"}</span>
             </Link>}
             {storeSettings.header.showTrack && <Link href="/track" aria-label="Track order" title="Track order" className="group inline-flex h-9 w-9 items-center justify-center gap-2 border border-white/10 text-ivory/75 transition duration-200 hover:border-gold/70 hover:bg-white/[0.04] hover:text-gold sm:h-10 sm:w-10 lg:w-auto lg:px-3">
               <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="18" cy="18" r="1.5"/></svg>
@@ -147,7 +162,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
           {visibleLinks.map((item) => <Link key={item.href} href={item.href} onClick={closeMobile} className="border-b border-white/10 py-4 text-xs uppercase tracking-[0.2em] text-ivory/85 hover:text-gold">{item.label}</Link>)}
           {categoryMenu(true)}
           {storeSettings.header.showSale && <div className="border-b border-white/10 py-4"><button type="button" onClick={() => setSaleOpen((open) => !open)} aria-expanded={saleOpen} className="flex w-full justify-between text-xs font-semibold uppercase tracking-[0.2em] text-gold">Sale <span>{saleOpen ? "−" : "+"}</span></button>{saleOpen && <div className="mt-3 pl-3">{saleLinks.map((item) => <Link key={item.href} href={item.href} onClick={() => { closeMobile(); setSaleOpen(false); }} className="block py-2 text-xs text-ivory/75 hover:text-gold">{item.label}</Link>)}</div>}</div>}
-          {storeSettings.header.showAccount && <Link href="/account" onClick={closeMobile} className="border-b border-white/10 py-4 text-xs uppercase tracking-[0.2em] text-ivory/85 hover:text-gold">My account / Sign in</Link>}
+          {storeSettings.header.showAccount && <Link href="/account" onClick={closeMobile} className="border-b border-white/10 py-4 text-xs uppercase tracking-[0.2em] text-ivory/85 hover:text-gold">{customerSignedIn ? (customerName || "My account") : "My account / Sign in"}</Link>}
           {storeSettings.header.showTrack && <Link href="/track" onClick={closeMobile} className="border-b border-white/10 py-4 text-xs uppercase tracking-[0.2em] text-ivory/85 hover:text-gold">Track your order</Link>}
           {storeSettings.header.showSearch && <form action="/search" method="get" className="mt-5 flex border-b border-gold/60"><label htmlFor="store-search-mobile" className="sr-only">Search products</label><input id="store-search-mobile" name="q" type="search" placeholder="Search products" className="w-full bg-transparent py-3 text-sm text-white outline-none placeholder:text-white/40"/><button type="submit" className="px-3 text-[9px] uppercase tracking-wider text-gold">Search</button></form>}
         </nav></div>}

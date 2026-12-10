@@ -6,7 +6,7 @@ import OwnerDashboardActions from "@/components/admin/OwnerDashboardActions";
 import OwnerGlobalSearch from "@/components/admin/OwnerGlobalSearch";
 
 const groups = [
-  { title: "Overview", links: [{ href: "/admin", label: "Dashboard", icon: "◫" }, { href: "/admin/intelligence", label: "Business intelligence", icon: "✧" }, { href: "/admin/readiness", label: "Production readiness", icon: "✓" }] },
+  { title: "Overview", links: [{ href: "/admin", label: "Dashboard", icon: "◫" }, { href: "/admin/intelligence", label: "Business intelligence", icon: "✧" }, { href: "/admin/readiness", label: "Production readiness", icon: "✓" }, { href: "/admin/integrations", label: "Integrations", icon: "⇄" }, { href: "/admin/security", label: "Security centre", icon: "⌑" }] },
   { title: "Catalogue", links: [
     { href: "/admin/products", label: "Products", icon: "◇" },
     { href: "/admin/categories", label: "Categories", icon: "▦" },
