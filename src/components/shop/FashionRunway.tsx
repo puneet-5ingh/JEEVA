@@ -216,7 +216,7 @@ export function FashionRunway({
           transition={{ duration: 0.7 }}
           className="text-[9px] uppercase tracking-[.42em] text-[#c8a875]"
         >
-          JEEVA · The runway edit
+          {settings?.eyebrow || "JEEVA · The runway edit"}
         </motion.p>
         <motion.h2
           initial={reduce ? false : { opacity: 0, y: 20 }}
@@ -225,7 +225,7 @@ export function FashionRunway({
           transition={{ duration: 0.85, delay: 0.08 }}
           className="mt-4 font-serif text-4xl font-light sm:text-6xl"
         >
-          New Arrivals
+          {settings?.title || "New Arrivals"}
         </motion.h2>
         <p className="mx-auto mt-4 max-w-md text-xs leading-6 text-white/50">
           {settings?.description || "Discover the latest pieces, presented one look at a time."}
