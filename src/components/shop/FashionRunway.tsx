@@ -154,7 +154,7 @@ function RunwayStep({
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
           className="mx-auto w-full max-w-lg text-center text-[#f4ecdc] sm:text-left"
         >
-          <p className="text-[9px] uppercase tracking-[.38em] text-[#c8a875]">JEEVA · The runway edit</p>
+          <p className="text-[9px] uppercase tracking-[.38em] text-[#c8a875]">{settings?.eyebrow || "JEEVA · The runway edit"}</p>
           {product.brandName && (
             <p className="mt-4 text-[10px] uppercase tracking-[.24em] text-white/55">{product.brandName}</p>
           )}
@@ -181,7 +181,13 @@ function RunwayStep({
   );
 }
 
-export function FashionRunway({ products }: { products: RunwayProduct[] }) {
+export function FashionRunway({
+  products,
+  settings,
+}: {
+  products: RunwayProduct[];
+  settings?: { title?: string; eyebrow?: string; description?: string };
+}) {
   const reduce = useReducedMotion();
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -222,7 +228,7 @@ export function FashionRunway({ products }: { products: RunwayProduct[] }) {
           New Arrivals
         </motion.h2>
         <p className="mx-auto mt-4 max-w-md text-xs leading-6 text-white/50">
-          Discover the latest pieces, presented one look at a time.
+          {settings?.description || "Discover the latest pieces, presented one look at a time."}
         </p>
       </div>
 
