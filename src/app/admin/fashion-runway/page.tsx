@@ -9,7 +9,7 @@ type Rail = { enabled:boolean; mode:"RUNWAY"|"BOUTIQUE_RAIL"; title:string; eyeb
 const DEFAULT:Rail={enabled:true,mode:"RUNWAY",title:"New Arrivals",eyebrow:"JEEVA · The boutique edit",description:"Discover the latest pieces, presented one look at a time.",productIds:[]};
 const input="mt-2 w-full border border-white/15 bg-black/30 px-3 py-3 text-sm text-white outline-none focus:border-[#B99A68]";
 export default function FashionRunwayAdmin(){
- const [studio,setStudio]=useState<Studio|null>(null),[products,setProducts]=useState<Product[]>([]),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[note,setNote]=useState("");
+ const [studio,setStudio]=useState<Studio|null>(null),[products,setProducts]=useState<Product[]>([]),[categories,setCategories]=useState<Category[]>([]),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[note,setNote]=useState("");
  const rail:Rail={...DEFAULT,...studio?.category?.fashionRail};
  const fashionCategoryIds=useMemo(()=>{const root=categories.find(c=>c.name.trim().toLowerCase()==="fashion");if(!root)return new Set<string>();const ids=new Set([root.id]);let changed=true;while(changed){changed=false;for(const item of categories){if(item.parentId&&ids.has(item.parentId)&&!ids.has(item.id)){ids.add(item.id);changed=true}}}return ids},[categories]);
  const candidates=useMemo(()=>products.filter(p=>p.status==="ACTIVE"&&!p.deletedAt&&p.isNewArrival&&fashionCategoryIds.has(p.category.id)),[products,fashionCategoryIds]);
