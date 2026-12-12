@@ -35,6 +35,7 @@ export function FashionRunway({ products }: { products: RunwayProduct[] }) {
 
   if (!products.length) return null;
   const active = products[Math.min(activeIndex, products.length - 1)];
+  if (!active) return null;
 
   return (
     <section aria-label="Fashion new arrivals runway" className="fashion-runway relative bg-[#11100e] text-[#f8f5ef]">
