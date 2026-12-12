@@ -92,8 +92,8 @@ function RunwayStep({
   const end = (index + 1) / total;
   const opacity = useTransform(
     progress,
-    [Math.max(0, start - 0.035), start + 0.025, Math.max(start + 0.03, end - 0.025), Math.min(1.05, end + 0.035)],
-    [0, 1, 1, 0],
+    [start - 0.04, start + 0.02, end - 0.02, end + 0.04],
+    [index === 0 ? 1 : 0, 1, 1, index === total - 1 ? 1 : 0],
   );
   const rawY = useTransform(progress, [start, end], [42, -42]);
   const y = useSpring(rawY, { stiffness: 85, damping: 24, mass: 0.7 });
