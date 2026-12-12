@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-type Product = { id:string; title:string; slug:string; isNewArrival:boolean; status:string; deletedAt:string|null; media:{url:string;type:string}[]; category:{name:string}; price:string };
+type Product = { id:string; title:string; slug:string; isNewArrival:boolean; status:string; deletedAt:string|null; media:{url:string;type:string}[]; category:{id:string;name:string}; price:string };\ntype Category = {id:string;name:string;parentId:string|null};
 type Studio = { header:Record<string,unknown>; homepage:Record<string,unknown>; category:Record<string,any>; footer:Record<string,unknown> };
 type Rail = { enabled:boolean; mode:"RUNWAY"|"BOUTIQUE_RAIL"; title:string; eyebrow:string; description:string; productIds:string[] };
 const DEFAULT:Rail={enabled:true,mode:"RUNWAY",title:"New Arrivals",eyebrow:"JEEVA · The boutique edit",description:"Discover the latest pieces, presented one look at a time.",productIds:[]};
@@ -10,8 +10,8 @@ const input="mt-2 w-full border border-white/15 bg-black/30 px-3 py-3 text-sm te
 export default function FashionRunwayAdmin(){
  const [studio,setStudio]=useState<Studio|null>(null),[products,setProducts]=useState<Product[]>([]),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[note,setNote]=useState("");
  const rail:Rail={...DEFAULT,...studio?.category?.fashionRail};
- const candidates=useMemo(()=>products.filter(p=>p.status==="ACTIVE"&&!p.deletedAt&&p.isNewArrival),[products]);
- useEffect(()=>{let live=true;(async()=>{try{const [a,b]=await Promise.all([fetch("/api/admin/storefront-studio",{cache:"no-store"}),fetch("/api/admin/products",{cache:"no-store"})]);if(!a.ok||!b.ok)throw new Error(a.status===401||b.status===401?"Please sign in again.":"Could not load fashion editor.");const s=await a.json(),p=await b.json();if(live){setStudio(s);setProducts(p.products??[])}}catch(e){if(live)setNote(e instanceof Error?e.message:"Could not load editor.")}finally{if(live)setLoading(false)}})();return()=>{live=false}},[]);
+ const fashionCategoryIds=useMemo(()=>{const root=categories.find(c=>c.name.trim().toLowerCase()==="fashion");if(!root)return new Set<string>();const ids=new Set([root.id]);let changed=true;while(changed){changed=false;for(const item of categories){if(item.parentId&&ids.has(item.parentId)&&!ids.has(item.id)){ids.add(item.id);changed=true}}}return ids},[categories]);\n const candidates=useMemo(()=>products.filter(p=>p.status==="ACTIVE"&&!p.deletedAt&&p.isNewArrival&&fashionCategoryIds.has(p.category.id)),[products,fashionCategoryIds]);
+ useEffect(()=>{let live=true;(async()=>{try{const [a,b]=await Promise.all([fetch("/api/admin/storefront-studio",{cache:"no-store"}),fetch("/api/admin/products",{cache:"no-store"})]);if(!a.ok||!b.ok)throw new Error(a.status===401||b.status===401?"Please sign in again.":"Could not load fashion editor.");const s=await a.json(),p=await b.json();if(live){setStudio(s);setProducts(p.products??[]);setCategories(p.categories??[])}}catch(e){if(live)setNote(e instanceof Error?e.message:"Could not load editor.")}finally{if(live)setLoading(false)}})();return()=>{live=false}},[]);
  const update=(patch:Partial<Rail>)=>setStudio(old=>old?({...old,category:{...old.category,fashionRail:{...DEFAULT,...old.category.fashionRail,...patch}}}):old);
  const selected=rail.productIds.length?rail.productIds.map(id=>candidates.find(p=>p.id===id)).filter((p):p is Product=>Boolean(p)):candidates;
  const add=(id:string)=>{if(!id||rail.productIds.includes(id))return;update({productIds:[...rail.productIds,id]})};
