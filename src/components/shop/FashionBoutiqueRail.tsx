@@ -42,10 +42,11 @@ export function FashionBoutiqueRail({
 }) {
   const reduce = useReducedMotion();
   if (!settings.enabled || !products.length) return null;
-  const curated = settings.productIds.length
-    ? settings.productIds.map((id) => products.find((product) => product.id === id)).filter((p): p is RunwayProduct => Boolean(p))
-    : products;
-  const visible = curated.length ? curated : products;
+  const curated = settings.useAllProducts
+    ? products
+    : settings.productIds.map((id) => products.find((product) => product.id === id)).filter((p): p is RunwayProduct => Boolean(p));
+  const visible = curated;
+  if (!visible.length) return null;
 
   return (
     <section aria-label="JEEVA boutique rail new arrivals" className="overflow-hidden bg-[#0d0c0b] py-16 text-[#f4ecdc] sm:py-24">
