@@ -8,6 +8,7 @@ on:
       - feature/jeeva-owner-intelligence-suite
       - release/jeeva-final-2026-12-09
       - feature/jeeva-production-readiness-centre
+      - feature/fashion-runway-scroll-experience
   pull_request:
     branches:
       - feature/jeeva-advanced-commerce-phase-1
