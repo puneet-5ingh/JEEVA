@@ -10,8 +10,6 @@ export type BoutiqueRailSettings = {
   eyebrow: string;
   description: string;
   productIds: string[];
-  autoplay: boolean;
-  speed: number;
 };
 
 const inr = (value: string) => new Intl.NumberFormat("en-IN", {
