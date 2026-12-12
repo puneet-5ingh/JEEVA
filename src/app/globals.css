@@ -133,3 +133,19 @@ body { @apply bg-ivory text-onyx antialiased; }
 @media (prefers-reduced-motion: reduce) {
   .category-experience.experience-hanger .hanger-card.is-new-arrival { animation: none !important; }
 }
+
+
+/* Fashion runway: the featured New Arrival changes as the visitor scrolls. */
+@keyframes jeeva-runway-entrance {
+  0% { opacity: 0; transform: translate3d(0, 34px, 0) scale(.97); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.runway-product-enter {
+  animation: jeeva-runway-entrance .72s cubic-bezier(.2,.75,.25,1) both;
+}
+.fashion-runway-stage {
+  min-height: 78svh;
+}
+@media (prefers-reduced-motion: reduce) {
+  .runway-product-enter { animation: none !important; }
+}
