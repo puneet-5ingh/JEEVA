@@ -18,7 +18,17 @@ export default function FashionRunwayAdmin(){
  const selected=rail.productIds.length?rail.productIds.map(id=>candidates.find(p=>p.id===id)).filter((p):p is Product=>Boolean(p)):candidates;
  const add=(id:string)=>{if(!id||rail.productIds.includes(id))return;update({productIds:[...rail.productIds,id]})};
  const remove=(id:string)=>update({productIds:rail.productIds.filter(x=>x!==id)});
- const move=(index:number,delta:number)=>{const ids=[...selected.map(p=>p.id)];const next=index+delta;if(next<0||next>=ids.length)return;[ids[index],ids[next]]=[ids[next],ids[index]];update({productIds:ids})};
+ const move = (index: number, delta: number) => {
+  const ids = [...selected.map((p) => p.id)];
+  const next = index + delta;
+  if (next < 0 || next >= ids.length) return;
+  const currentId = ids[index];
+  const nextId = ids[next];
+  if (!currentId || !nextId) return;
+  ids[index] = nextId;
+  ids[next] = currentId;
+  update({ productIds: ids });
+};
  const save=async()=>{if(!studio)return;setSaving(true);setNote("");try{const response=await fetch("/api/admin/storefront-studio",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(studio)});const data=await response.json();if(!response.ok)throw new Error(data.error||"Save failed");setStudio(data);setNote("Fashion hero settings published successfully.")}catch(e){setNote(e instanceof Error?e.message:"Save failed.")}finally{setSaving(false)}};
  return <main className="min-h-screen bg-[#090909] px-5 py-8 text-[#F5F0E7] sm:px-8"><div className="mx-auto max-w-6xl">
  <p className="text-[10px] uppercase tracking-[.28em] text-[#B99A68]">JEEVA · Storefront control</p><div className="mt-3 flex flex-wrap items-end justify-between gap-4"><div><h1 className="font-serif text-3xl sm:text-4xl">Fashion arrival experience</h1><p className="mt-3 max-w-2xl text-sm leading-6 text-[#A9A196]">Configure the New Arrivals hero, choose its presentation and curate the exact products shown on the Fashion page.</p></div><button onClick={save} disabled={loading||saving||!studio} className="bg-[#B99A68] px-6 py-3 text-[10px] font-bold uppercase tracking-[.18em] text-[#17130D] disabled:opacity-40">{saving?"Publishing…":"Save & publish"}</button></div>
