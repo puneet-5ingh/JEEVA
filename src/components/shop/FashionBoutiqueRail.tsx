@@ -9,7 +9,7 @@ export type BoutiqueRailSettings = {
   title: string;
   eyebrow: string;
   description: string;
-  productIds: string[];
+  productIds: string[];\n  useAllProducts: boolean;
 };
 
 const inr = (value: string) => new Intl.NumberFormat("en-IN", {
