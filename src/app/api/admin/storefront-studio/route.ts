@@ -31,7 +31,8 @@ function links(v:unknown,fallback:{label:string;href:string}[]){if(!Array.isArra
 function trust(v:unknown,fallback:{heading:string;sub:string}[]){if(!Array.isArray(v))return fallback;return v.slice(0,4).map((x,i)=>({heading:str(x?.heading,fallback[i]?.heading??"Service",50),sub:str(x?.sub,fallback[i]?.sub??"",80)}));}
 function normalize(value:unknown){
  const d=value&&typeof value==="object"&&!Array.isArray(value)?value as Record<string,any>:{};
- const h=d.header&&typeof d.header==="object"?d.header:{},p=d.homepage&&typeof d.homepage==="object"?d.homepage:{},c=d.category&&typeof d.category==="object"?d.category:{},f=d.footer&&typeof d.footer==="object"?d.footer:{};\n const rail=c.fashionRail&&typeof c.fashionRail==="object"?c.fashionRail:{};
+ const h=d.header&&typeof d.header==="object"?d.header:{},p=d.homepage&&typeof d.homepage==="object"?d.homepage:{},c=d.category&&typeof d.category==="object"?d.category:{},f=d.footer&&typeof d.footer==="object"?d.footer:{};
+ const rail=c.fashionRail&&typeof c.fashionRail==="object"?c.fashionRail:{};
  return {
   header:Object.fromEntries(Object.entries(DEFAULT.header).map(([k,v])=>[k,bool(h[k],v)])) as typeof DEFAULT.header,
   homepage:{...Object.fromEntries(Object.entries(DEFAULT.homepage).filter(([k])=>k!=="trustItems").map(([k,v])=>[k,typeof v==="boolean"?bool(p[k],v):str(p[k],String(v),k.toLowerCase().includes("description")?360:100)])),trustItems:trust(p.trustItems,DEFAULT.homepage.trustItems),closingButtonHref:href(p.closingButtonHref,DEFAULT.homepage.closingButtonHref)} as typeof DEFAULT.homepage,
