@@ -44,9 +44,9 @@ export default async function CategoryPage({ params }: PageProps) {
   const brandById = new Map(brands.map((brand) => [brand.id, brand]));
   const displayProducts = products.map((product) => ({ ...product, media: mediaByProduct.get(product.id) ?? [], variants: variantsByProduct.get(product.id) ?? [], brand: product.brandId ? brandById.get(product.brandId) ?? null : null }));
   const newArrivals = displayProducts.filter((product) => product.isNewArrival);
-  const curatedNewArrivals = studio.fashionRail.productIds.length
-    ? studio.fashionRail.productIds.map((id) => newArrivals.find((product) => product.id === id)).filter((product): product is typeof newArrivals[number] => Boolean(product))
-    : newArrivals;
+  const curatedNewArrivals = studio.fashionRail.useAllProducts
+    ? newArrivals
+    : studio.fashionRail.productIds.map((id) => newArrivals.find((product) => product.id === id)).filter((product): product is typeof newArrivals[number] => Boolean(product));
   const clothingCategory = /(clothes|clothing|apparel|fashion|men|women|kids|kurta|shirt|t-?shirt|jeans|wear)/i.test(`${category.slug} ${category.name}`);
   const effectiveDisplayType = clothingCategory ? "HANGER" : category.displayType;
   const displayClass = DISPLAY_CLASSES[effectiveDisplayType] ?? "experience-grid";
