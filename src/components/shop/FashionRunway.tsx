@@ -80,6 +80,7 @@ function RunwayStep({
   progress,
   active,
   reduce,
+  eyebrow,
 }: {
   product: RunwayProduct;
   index: number;
@@ -87,6 +88,7 @@ function RunwayStep({
   progress: MotionValue<number>;
   active: boolean;
   reduce: boolean;
+  eyebrow?: string;
 }) {
   const start = index / total;
   const end = (index + 1) / total;
@@ -154,7 +156,7 @@ function RunwayStep({
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
           className="mx-auto w-full max-w-lg text-center text-[#f4ecdc] sm:text-left"
         >
-          <p className="text-[9px] uppercase tracking-[.38em] text-[#c8a875]">{settings?.eyebrow || "JEEVA · The runway edit"}</p>
+          <p className="text-[9px] uppercase tracking-[.38em] text-[#c8a875]">{eyebrow || "JEEVA · The runway edit"}</p>
           {product.brandName && (
             <p className="mt-4 text-[10px] uppercase tracking-[.24em] text-white/55">{product.brandName}</p>
           )}
@@ -247,6 +249,7 @@ export function FashionRunway({
               progress={scrollYProgress}
               active={index === activeIndex}
               reduce={Boolean(reduce)}
+              eyebrow={settings?.eyebrow}
             />
           ))}
 
