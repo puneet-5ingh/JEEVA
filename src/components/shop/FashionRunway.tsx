@@ -38,7 +38,7 @@ export function FashionRunway({ products }: { products: RunwayProduct[] }) {
 
   return (
     <section aria-label="Fashion new arrivals runway" className="fashion-runway relative bg-[#11100e] text-[#f8f5ef]">
-      <div className="fashion-runway-stage sticky top-0 z-10 flex min-h-[78svh] items-center overflow-hidden sm:min-h-screen">
+      <div className="fashion-runway-stage sticky top-0 z-10 flex min-h-[90svh] items-center overflow-hidden sm:min-h-screen">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(191,157,104,.22),transparent_38%),linear-gradient(110deg,#090909,#201c16_52%,#090909)]" />
         <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-[#c7a875]/40 to-transparent" />
         <div className="relative mx-auto grid w-full max-w-7xl items-center gap-5 px-5 py-10 sm:grid-cols-[.7fr_1.3fr_.7fr] sm:gap-8 sm:px-8">
@@ -51,7 +51,7 @@ export function FashionRunway({ products }: { products: RunwayProduct[] }) {
           </div>
           <div key={active.id} className="runway-product-enter order-1 mx-auto flex w-full max-w-[390px] flex-col items-center sm:order-2">
             <div className="relative w-full overflow-hidden border border-[#c8a875]/30 bg-[#24211d] shadow-[0_25px_90px_rgba(0,0,0,.45)]">
-              <div className="aspect-[3/4] w-full">
+              <div className="h-[42svh] w-full sm:h-[62svh]">
                 {active.image ? <img src={active.image} alt={active.title} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center font-display text-7xl text-[#c8a875]">J.</div>}
               </div>
               <span className="absolute left-3 top-3 bg-[#c8a875] px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[.18em] text-[#11100e]">New arrival</span>
@@ -71,8 +71,8 @@ export function FashionRunway({ products }: { products: RunwayProduct[] }) {
         </div>
         <div className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 text-[8px] uppercase tracking-[.32em] text-white/35">Scroll to explore ↓</div>
       </div>
-      <div className="fashion-runway-track relative z-0 -mt-[78svh] sm:-mt-[100svh]">
-        {products.map((product, index) => <div key={product.id} data-runway-step={index} className="h-[78svh] sm:h-screen" aria-hidden="true" />)}
+      <div className="fashion-runway-track relative z-0 -mt-[90svh] sm:-mt-[100svh]">
+        {products.map((product, index) => <div key={product.id} data-runway-step={index} className="h-[90svh] sm:h-screen" aria-hidden="true" />)}
       </div>
     </section>
   );
