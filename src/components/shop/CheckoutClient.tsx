@@ -589,7 +589,7 @@ export function CheckoutClient() {
               <>
                 <p className="mt-5 text-sm">
                   Delivery to <strong>{quote.pincode}</strong>
-                  {quote.city ? ` Â· ${quote.city}` : ""}
+                  {quote.city ? ` · ${quote.city}` : ""}
                   {quote.state ? `, ${quote.state}` : ""}
                 </p>
 
@@ -611,7 +611,7 @@ export function CheckoutClient() {
                           <span>{option.shipping === 0 ? "Free" : formatINR(option.shipping)}</span>
                         </span>
                         <span className="mt-2 block text-xs leading-5 text-mist">
-                          Estimated delivery: {dateLabel(option.earliest)} â€“ {dateLabel(option.latest)}
+                          Estimated delivery: {dateLabel(option.earliest)} – {dateLabel(option.latest)}
                         </span>
                       </span>
                     </label>
@@ -625,11 +625,11 @@ export function CheckoutClient() {
                   </div>
                   <div className="mt-3 flex justify-between text-sm">
                     <span className="text-mist">Shipping</span>
-                    <span>{selectedOption ? formatINR(selectedOption.shipping) : "â€”"}</span>
+                    <span>{selectedOption ? formatINR(selectedOption.shipping) : "—"}</span>
                   </div>
                   <div className="mt-5 flex justify-between border-t border-onyx/15 pt-5 font-medium">
                     <span>Estimated total</span>
-                    <span>{selectedOption ? formatINR(selectedOption.total) : "â€”"}</span>
+                    <span>{selectedOption ? formatINR(selectedOption.total) : "—"}</span>
                   </div>
                 </div>
 

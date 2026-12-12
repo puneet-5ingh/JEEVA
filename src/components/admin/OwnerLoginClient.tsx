@@ -116,7 +116,7 @@ export default function OwnerLoginClient({
           </form>
 
           <p className="mt-8 text-center text-xs text-[#777168]">
-            Secure Super Admin access Â· JEEVA
+            Secure Super Admin access · JEEVA
           </p>
         </div>
 

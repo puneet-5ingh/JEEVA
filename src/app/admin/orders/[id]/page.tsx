@@ -87,7 +87,7 @@ export default async function AdminOrderDetailPage({
 
       <div className="mx-auto max-w-7xl px-5 py-10">
         <Link href="/admin/orders" className="text-xs uppercase tracking-[0.15em] text-[#A7A198] hover:text-[#D9BD8D]">
-          ÃƒÂ¢Ã¢â‚¬Â Ã‚Â Back to orders
+          ← Back to orders
         </Link>
 
         <div className="mt-7 flex flex-wrap items-start justify-between gap-5">
@@ -99,7 +99,7 @@ export default async function AdminOrderDetailPage({
             <p className="mt-3 text-sm text-[#A7A198]">
               Placed {new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeStyle: "short" }).format(order.placedAt)}
             </p>
-            {order.isDemo && <p className="mt-2 text-xs uppercase tracking-wider text-amber-400">Demo order ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â not a live customer sale</p>}
+            {order.isDemo && <p className="mt-2 text-xs uppercase tracking-wider text-amber-400">Demo order — not a live customer sale</p>}
           </div>
           <span className="border border-[#B99A68]/40 px-4 py-2 text-xs uppercase tracking-[0.12em] text-[#D9BD8D]">
             {label(order.status)}
@@ -116,7 +116,7 @@ export default async function AdminOrderDetailPage({
                     <div>
                       <p className="text-sm font-medium text-[#E8D8BD]">{item.titleSnapshot}</p>
                       <p className="mt-1 text-xs text-[#A7A198]">
-                        SKU: {item.skuSnapshot} Ãƒâ€šÃ‚Â· Qty: {item.quantity}
+                        SKU: {item.skuSnapshot} · Qty: {item.quantity}
                       </p>
                       <p className="mt-1 text-xs text-[#A7A198]">
                         {[item.sizeSnapshot, item.colorSnapshot].filter(Boolean).join(" · ")}
@@ -174,7 +174,7 @@ export default async function AdminOrderDetailPage({
                     {entry.note && <p className="mt-1 text-xs text-[#A7A198]">{entry.note}</p>}
                     <p className="mt-1 text-[11px] text-[#777168]">
                       {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(entry.createdAt)}
-                      {" Ãƒâ€šÃ‚Â· "}{entry.source}
+                      {" · "}{entry.source}
                     </p>
                   </div>
                 ))}
@@ -239,14 +239,14 @@ export default async function AdminOrderDetailPage({
               <p className="text-sm text-[#E8D8BD]">{order.paymentMethodLabel || "Not specified"}</p>
               {order.payments.map((payment) => (
                 <div key={payment.id} className="mt-4 border-t border-[#B99A68]/15 pt-4">
-                  <p className="text-xs text-[#A7A198]">{payment.provider} Ãƒâ€šÃ‚Â· {payment.method || "Method unavailable"}</p>
+                  <p className="text-xs text-[#A7A198]">{payment.provider} · {payment.method || "Method unavailable"}</p>
                   <p className="mt-1 text-sm text-[#D9BD8D]">{label(payment.status)}</p>
                   <p className="mt-1 text-sm">{money(payment.amount)}</p>
                 </div>
               ))}
               {order.refunds.map((refund) => (
                 <div key={refund.id} className="mt-4 border-t border-[#B99A68]/15 pt-4 text-xs text-[#A7A198]">
-                  Refund: {money(refund.amount)} Ãƒâ€šÃ‚Â· {label(refund.status)}
+                  Refund: {money(refund.amount)} · {label(refund.status)}
                   <RefundReconcileControl orderId={order.id} refundId={refund.id} status={refund.status} providerRefundId={refund.providerRefundId} />
                 </div>
               ))}
