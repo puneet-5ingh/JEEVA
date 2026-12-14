@@ -6,7 +6,7 @@ import type { AnnouncementSettings } from "@/lib/store-announcement";
 const DEFAULTS: AnnouncementSettings = {
   enabled: true,
   messages: ["Free shipping across India on orders above ₹2,999", "Discover the latest arrivals at JEEVA", "Thoughtfully curated. Made to be yours."],
-  speed: 20, mode: "ticker", symbol: "✦", messageGap: 36, symbolGap: 20,
+  speed: 28, mode: "ticker", symbol: "✦", messageGap: 14, symbolGap: 12,
   fontSize: 9, fontWeight: "600", letterSpacing: 1.8,
   backgroundColor: "#B99A68", textColor: "#15120D", symbolColor: "#75603F",
   showDesktop: true, showMobile: true,
@@ -96,7 +96,7 @@ export default function AnnouncementSettingsPage() {
             </div>
             <div className="mt-5 flex items-center justify-between"><label className={label}>Movement speed</label><span className="text-xs tabular-nums text-[#E7C990]">{settings.speed} px/sec</span></div>
             <input aria-label="Ticker speed" type="range" min="8" max="60" step="1" value={settings.speed} onChange={event => update("speed", Number(event.target.value))} className="mt-3 w-full accent-[#B99A68]" />
-            <div className="flex justify-between text-[10px] text-[#81796D]"><span>Slow · 8</span><span>Original · 20</span><span>Fast · 60</span></div>
+            <div className="flex justify-between text-[10px] text-[#81796D]"><span>Slow · 8</span><span>Balanced · 28</span><span>Fast · 60</span></div>
             <p className="mt-3 text-[10px] leading-5 text-[#81796D]">Speed is configured in pixels per second, so message length does not intentionally change the movement rate.</p>
           </section>
 
