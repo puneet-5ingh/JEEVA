@@ -123,7 +123,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
   const todayInIndia = new Intl.DateTimeFormat("en-CA", { timeZone:"Asia/Kolkata", year:"numeric", month:"2-digit", day:"2-digit" }).format(new Date());
   const festivalWindowValid = Boolean(festivalSettings.startDate && festivalSettings.endDate && festivalSettings.startDate <= festivalSettings.endDate);
   const festivalInWindow = festivalWindowValid && todayInIndia >= festivalSettings.startDate && todayInIndia <= festivalSettings.endDate;
-  const festivalActive = festivalSettings.mode !== "OFF" && festivalSettings.effectsEnabled && (festivalSettings.mode === "MANUAL" || (festivalSettings.mode === "AUTO" && festivalInWindow)) && (typeof window === "undefined" || (window.matchMedia("(min-width: 768px)").matches ? festivalSettings.showDesktop : festivalSettings.showMobile));
+  const festivalActive = festivalSettings.mode !== "OFF" && festivalSettings.effectsEnabled && (festivalSettings.mode === "MANUAL" || (festivalSettings.mode === "AUTO" && festivalInWindow));
 
   const visibleLinks = links.filter((item) => item.href === "/" ? storeSettings.header.showHome : item.href === "/categories" ? storeSettings.header.showShopAll : item.href.includes("new-arrivals") ? storeSettings.header.showNewArrivals : storeSettings.header.showBestSellers);
 
@@ -203,7 +203,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
           <span className="relative z-20 hidden shrink-0 border-l border-current/15 px-4 py-2 text-[8px] font-bold uppercase tracking-[0.18em] sm:block sm:px-6">Est. JEEVA</span>
         </div>
       </div>}
-      <header data-festival-active={festivalActive ? "true" : "false"} data-festival={festivalSettings.festival.toLowerCase()} className={`jeeva-store-header sticky top-0 z-40 border-b border-white/10 bg-onyx text-ivory shadow-[0_8px_30px_rgba(0,0,0,.12)] ${festivalActive ? "jeeva-festival-header" : ""}`}>
+      <header data-festival-active={festivalActive ? "true" : "false"} data-festival={festivalSettings.festival.toLowerCase()} className={`jeeva-store-header sticky top-0 z-40 border-b border-white/10 bg-onyx text-ivory shadow-[0_8px_30px_rgba(0,0,0,.12)] ${festivalActive ? "jeeva-festival-header" : ""} ${!festivalSettings.showDesktop ? "jeeva-festival-no-desktop" : ""} ${!festivalSettings.showMobile ? "jeeva-festival-no-mobile" : ""}`}>
         {festivalActive && <div aria-hidden="true" className="jeeva-festival-ornament"><span>✦</span><span>✧</span><span>✦</span></div>}
         <Container className="relative flex min-h-[76px] w-full max-w-none items-center justify-between gap-3 px-4 sm:px-8 lg:px-12">
           <button type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="z-10 inline-flex h-10 w-10 shrink-0 items-center justify-center border border-white/15 text-xl text-gold transition hover:border-gold md:hidden">{menuOpen ? "×" : "☰"}</button>
