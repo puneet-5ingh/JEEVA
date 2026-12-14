@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { brand } from "@/config/brand";
 import { Container } from "@/components/ui/Container";
 import { Logo } from "@/components/ui/Logo";
@@ -43,32 +43,47 @@ export function StoreChrome({ children }: { children: ReactNode }) {
   const [storeSettings, setStoreSettings] = useState<StorefrontChromeSettings>(DEFAULT_STOREFRONT);
   const [announcement, setAnnouncement] = useState<AnnouncementSettings>({ ...DEFAULT_ANNOUNCEMENT_SETTINGS, messages: [brand.announcement, "Discover the latest arrivals at JEEVA", "Thoughtfully curated. Made to be yours."] });
   const [announcementPaused, setAnnouncementPaused] = useState(false);
+  const announcementViewportRef = useRef<HTMLDivElement>(null);
   const announcementTrackRef = useRef<HTMLDivElement>(null);
   const [announcementDuration, setAnnouncementDuration] = useState(36);
+  const [announcementSequenceWidth, setAnnouncementSequenceWidth] = useState(0);
+  const [announcementCopies, setAnnouncementCopies] = useState(3);
 
   useEffect(() => {
+    const viewport = announcementViewportRef.current;
     const track = announcementTrackRef.current;
-    if (!track || announcement.mode !== "ticker") return;
+    if (!viewport || !track || announcement.mode !== "ticker") return;
 
     const measure = () => {
-      const sequence = track.firstElementChild;
+      const sequence = track.firstElementChild as HTMLElement | null;
       if (!sequence) return;
-      const width = sequence.getBoundingClientRect().width;
-      if (width > 0) {
-        const duration = width / Math.max(1, announcement.speed);
-        setAnnouncementDuration((current) =>
-          Math.abs(current - duration) > 0.01 ? duration : current
-        );
-      }
+
+      const sequenceWidth = sequence.getBoundingClientRect().width;
+      const viewportWidth = viewport.getBoundingClientRect().width;
+      if (sequenceWidth <= 0 || viewportWidth <= 0) return;
+
+      // Keep enough identical sequences ahead of the moving track to cover
+      // the viewport even when a short message set is narrower than the screen.
+      const copies = Math.max(3, Math.ceil(viewportWidth / sequenceWidth) + 2);
+      const duration = sequenceWidth / Math.max(1, announcement.speed);
+
+      setAnnouncementSequenceWidth((current) =>
+        Math.abs(current - sequenceWidth) > 0.5 ? sequenceWidth : current
+      );
+      setAnnouncementCopies((current) => current !== copies ? copies : current);
+      setAnnouncementDuration((current) =>
+        Math.abs(current - duration) > 0.01 ? duration : current
+      );
     };
 
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(track);
-    if (track.firstElementChild) observer.observe(track.firstElementChild);
+    observer.observe(viewport);
+    const sequence = track.firstElementChild;
+    if (sequence) observer.observe(sequence);
 
     return () => observer.disconnect();
-  }, [announcement.mode, announcement.speed, announcement.messages, announcement.fontSize, announcement.messageGap, announcement.symbolGap, announcement.symbol]);
+  }, [announcement.mode, announcement.speed, announcement.messages, announcement.fontSize, announcement.fontWeight, announcement.letterSpacing, announcement.messageGap, announcement.symbolGap, announcement.symbol]);
   const [customerName, setCustomerName] = useState<string | null>(null);
   const [customerSignedIn, setCustomerSignedIn] = useState(false);
 
@@ -144,11 +159,11 @@ export function StoreChrome({ children }: { children: ReactNode }) {
         <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 sm:w-14" style={{ background: `linear-gradient(to left, ${announcement.backgroundColor}, transparent)` }} />
         <div className="flex min-h-9 items-center">
           <span className="relative z-20 hidden shrink-0 border-r border-current/15 px-4 py-2 text-[8px] font-bold uppercase tracking-[0.22em] sm:block sm:px-6">JEEVA <span className="ml-1 opacity-50">|</span> NEWS</span>
-          <div className="min-w-0 flex-1 overflow-hidden py-2">
+          <div ref={announcementViewportRef} className="min-w-0 flex-1 overflow-hidden py-2">
             {announcement.mode === "static" ? <div className="flex flex-wrap items-center justify-center py-1" style={{ gap: announcement.messageGap }}>
               {announcement.messages.map((message, index) => <span key={index} className="flex items-center whitespace-nowrap uppercase" style={{ fontSize: announcement.fontSize, fontWeight: Number(announcement.fontWeight), letterSpacing: announcement.letterSpacing }} >{message}<span aria-hidden="true" style={{ color: announcement.symbolColor, marginLeft: announcement.symbolGap }}>{announcement.symbol}</span></span>)}
-            </div> : <div ref={announcementTrackRef} className={`jeeva-announcement-track flex w-max items-center ${announcementPaused ? "is-paused" : ""}`} style={{ animationDuration: `${announcementDuration}s` }}>
-              {[0, 1].map((copy) => <div key={copy} className="jeeva-announcement-copy flex shrink-0 items-center" style={{ gap: announcement.messageGap, paddingRight: announcement.messageGap, boxSizing: "border-box" }} aria-hidden={copy === 1}>
+            </div> : <div ref={announcementTrackRef} className={`jeeva-announcement-track flex w-max items-center ${announcementPaused ? "is-paused" : ""}`} style={{ animationDuration: `${announcementDuration}s`, "--announcement-shift": `${announcementSequenceWidth}px` } as CSSProperties}>
+              {Array.from({ length: announcementCopies }, (_, copy) => <div key={copy} className="jeeva-announcement-copy flex shrink-0 items-center" style={{ gap: announcement.messageGap, paddingRight: announcement.messageGap, boxSizing: "border-box" }} aria-hidden={copy === 1}>
                 {announcement.messages.map((message, index) => <span key={index} className="flex shrink-0 items-center whitespace-nowrap uppercase" style={{ fontSize: announcement.fontSize, fontWeight: Number(announcement.fontWeight), letterSpacing: announcement.letterSpacing }}>{message}<span aria-hidden="true" style={{ color: announcement.symbolColor, marginLeft: announcement.symbolGap }}>{announcement.symbol}</span></span>)}
               </div>)}
             </div>}
@@ -200,9 +215,9 @@ export function StoreChrome({ children }: { children: ReactNode }) {
       </header>
       <div id="store-content">{children}</div>
       <style jsx>{`
-        .jeeva-announcement-track { animation: jeeva-marquee var(--announcement-duration, 36s) linear infinite; will-change: transform; }
+        .jeeva-announcement-track { animation: jeeva-marquee 36s linear infinite; will-change: transform; }
         .jeeva-announcement-track:hover, .jeeva-announcement-track:focus-within, .jeeva-announcement-track.is-paused { animation-play-state: paused; }
-        @keyframes jeeva-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        @keyframes jeeva-marquee { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(calc(-1 * var(--announcement-shift, 1000px)), 0, 0); } }
         @media (prefers-reduced-motion: reduce) { .jeeva-announcement-track { animation: none !important; transform: none; } }
       `}</style>
       <footer className="relative overflow-hidden bg-onyx text-ivory">
