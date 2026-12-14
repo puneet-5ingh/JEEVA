@@ -120,7 +120,9 @@ export function StoreChrome({ children }: { children: ReactNode }) {
   }, []);
 
   const festivalSettings = storeSettings.festival;
-  const todayInIndia = new Intl.DateTimeFormat("en-CA", { timeZone:"Asia/Kolkata", year:"numeric", month:"2-digit", day:"2-digit" }).format(new Date());
+  const indiaDateParts = new Intl.DateTimeFormat("en-US", { timeZone:"Asia/Kolkata", year:"numeric", month:"2-digit", day:"2-digit" }).formatToParts(new Date());
+  const indiaDatePart = (type:string) => indiaDateParts.find((part) => part.type === type)?.value ?? "";
+  const todayInIndia = `${indiaDatePart("year")}-${indiaDatePart("month")}-${indiaDatePart("day")}`;
   const festivalWindowValid = Boolean(festivalSettings.startDate && festivalSettings.endDate && festivalSettings.startDate <= festivalSettings.endDate);
   const festivalInWindow = festivalWindowValid && todayInIndia >= festivalSettings.startDate && todayInIndia <= festivalSettings.endDate;
   const festivalActive = festivalSettings.mode !== "OFF" && festivalSettings.effectsEnabled && (festivalSettings.mode === "MANUAL" || (festivalSettings.mode === "AUTO" && festivalInWindow));
