@@ -153,6 +153,12 @@ body { @apply bg-ivory text-onyx antialiased; }
 /* JEEVA festival header: restrained champagne accents, isolated from navigation layout. */
 .jeeva-store-header { position: sticky; isolation: isolate; }
 .jeeva-festival-header { border-bottom-color: rgba(212,175,114,.55); }
+.jeeva-festival-header[data-festival="eid"] { border-bottom-color: rgba(212,175,114,.7); }
+.jeeva-festival-header[data-festival="christmas"] { border-bottom-color: rgba(190,48,48,.55); }
+.jeeva-festival-header[data-festival="holi"] { border-bottom-color: rgba(210,170,115,.7); }
+.jeeva-festival-header[data-festival="navratri"] { border-bottom-color: rgba(177,126,207,.65); }
+.jeeva-festival-header[data-festival="onam"] { border-bottom-color: rgba(220,190,125,.7); }
+.jeeva-festival-header[data-festival="pongal"] { border-bottom-color: rgba(190,145,83,.7); }
 @media (min-width: 768px) { .jeeva-festival-no-desktop::before { display:none; } .jeeva-festival-no-desktop { border-bottom-color: rgba(255,255,255,.1); } .jeeva-festival-no-desktop .jeeva-festival-ornament { display:none; } }
 @media (max-width: 767px) { .jeeva-festival-no-mobile::before { display:none; } .jeeva-festival-no-mobile { border-bottom-color: rgba(255,255,255,.1); } .jeeva-festival-no-mobile .jeeva-festival-ornament { display:none; } }
 .jeeva-festival-header::before {
