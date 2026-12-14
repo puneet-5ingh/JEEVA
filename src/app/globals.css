@@ -153,8 +153,8 @@ body { @apply bg-ivory text-onyx antialiased; }
 /* JEEVA festival header: restrained champagne accents, isolated from navigation layout. */
 .jeeva-store-header { position: sticky; isolation: isolate; }
 .jeeva-festival-header { border-bottom-color: rgba(212,175,114,.55); }
-@media (min-width: 768px) { .jeeva-festival-no-desktop .jeeva-festival-ornament { display:none; } }
-@media (max-width: 767px) { .jeeva-festival-no-mobile .jeeva-festival-ornament { display:none; } }
+@media (min-width: 768px) { .jeeva-festival-no-desktop::before { display:none; } .jeeva-festival-no-desktop { border-bottom-color: rgba(255,255,255,.1); } .jeeva-festival-no-desktop .jeeva-festival-ornament { display:none; } }
+@media (max-width: 767px) { .jeeva-festival-no-mobile::before { display:none; } .jeeva-festival-no-mobile { border-bottom-color: rgba(255,255,255,.1); } .jeeva-festival-no-mobile .jeeva-festival-ornament { display:none; } }
 .jeeva-festival-header::before {
   content: ""; position: absolute; inset: 0 0 auto; height: 1px; z-index: 2;
   background: linear-gradient(90deg, transparent, rgba(212,175,114,.95), rgba(255,244,218,.75), rgba(212,175,114,.95), transparent);
