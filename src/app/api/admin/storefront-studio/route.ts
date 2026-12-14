@@ -29,7 +29,7 @@ const DEFAULT = {
 const bool=(v:unknown,d:boolean)=>typeof v==="boolean"?v:d;
 const str=(v:unknown,d:string,max=220)=>typeof v==="string"?v.trim().slice(0,max):d;
 const href=(v:unknown,d:string)=>{const s=str(v,d,300);return (s.startsWith("/")&&!s.startsWith("//"))||/^https:\/\//i.test(s)?s:d;};
-const dateOnly=(v:unknown)=>{const value=str(v,"",10);if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return "";const date=new Date(`${value}T00:00:00.000Z`);return !Number.isNaN(date.getTime())&&date.toISOString().slice(0,10)===value?value:"";};
+const dateOnly=(v:unknown)=>{const value=str(v,"",10);if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return "";const date=new Date(`${value}T00:00:00.000Z`);return !Number.isNaN(date.getTime())&&date.toISOString().slice(0,10)===value?value:"";};
 function links(v:unknown,fallback:{label:string;href:string}[]){if(!Array.isArray(v))return fallback;return v.slice(0,12).map((x,i)=>({label:str(x?.label,fallback[i]?.label??"Link",60),href:href(x?.href,fallback[i]?.href??"/")})).filter(x=>x.label);}
 function trust(v:unknown,fallback:{heading:string;sub:string}[]){if(!Array.isArray(v))return fallback;return v.slice(0,4).map((x,i)=>({heading:str(x?.heading,fallback[i]?.heading??"Service",50),sub:str(x?.sub,fallback[i]?.sub??"",80)}));}
 function normalize(value:unknown){
