@@ -75,7 +75,7 @@ export default function AnnouncementSettingsPage() {
           <div className="mt-6 flex justify-end"><button type="button" onClick={save} disabled={loading || saving || messages.length > 5 || messages.some((item) => item.length > 140) || (enabled && messages.length === 0)} className="border border-[#B99A68] bg-[#B99A68] px-6 py-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[#17130D] transition hover:bg-[#E7C990] disabled:cursor-not-allowed disabled:opacity-40">{saving ? "Saving…" : "Save announcement"}</button></div>
         </section>
       </div>
-      <style jsx>{".jeeva-announcement-preview-track { animation: jeeva-announcement-preview 36s linear infinite; will-change: transform; } @keyframes jeeva-announcement-preview { from { transform: translateX(0); } to { transform: translateX(-50%); } } @media (prefers-reduced-motion: reduce) { .jeeva-announcement-preview-track { animation: none; transform: none; } }"}</style>
+      <style jsx>{".jeeva-announcement-preview-track { animation: jeeva-announcement-preview 36s linear infinite; will-change: transform; } @keyframes jeeva-announcement-preview { from { transform: translateX(0); } to { transform: translateX(-50%); } } @media (prefers-reduced-motion: reduce) { .jeeva-announcement-preview-track { animation: none !important; transform: none; } }"}</style>
     </main>
   );
 }
