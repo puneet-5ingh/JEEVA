@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { getOwnerSession } from "@/lib/owner-auth";
+import { requireAdminPermission } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -13,8 +13,9 @@ function validOrigin(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const owner = await getOwnerSession();
-    if (!owner) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+    const guard = await requireAdminPermission("inventory:update");
+    if (guard.error) return guard.error;
+    const owner = guard.actor;
     if (!validOrigin(request)) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
 
     const body = await request.json() as { variantId?: unknown; delta?: unknown; note?: unknown };
@@ -64,8 +65,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-  const owner = await getOwnerSession();
-  if (!owner) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  const guard = await requireAdminPermission("inventory:update");
+  if (guard.error) return guard.error;
   const variantId = request.nextUrl.searchParams.get("variantId")?.trim();
   if (!variantId) return NextResponse.json({ error: "Variant ID is required." }, { status: 400 });
   const variant = await db.productVariant.findFirst({

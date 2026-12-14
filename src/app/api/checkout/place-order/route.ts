@@ -2,11 +2,14 @@
 import { queueOwnerOrderAlert } from "@/lib/order-notifications";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
+import { claimCouponUse, resolveCoupon } from "@/lib/coupon-service";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCustomerSession } from "@/lib/customer-auth";
 import { estimateDelivery } from "@/lib/delivery";
 import { createOrderTrackingToken } from "@/lib/order-tracking";
+
+class CouponError extends Error {}
 
 export const runtime = "nodejs";
 
@@ -23,6 +26,7 @@ const placeOrderSchema = z.object({
   pincode: z.string().regex(/^[1-9][0-9]{5}$/),
   shippingMethodId: z.string().min(1).max(100),
   paymentMethod: z.literal("COD"),
+  couponCode: z.string().trim().max(40).optional(),
 });
 
 function toPaise(value: unknown) {
@@ -196,6 +200,7 @@ export async function POST(request: NextRequest) {
           sellerId: product.sellerId,
           sellerName: product.seller?.name ?? null,
           sellerBusinessName: product.seller?.businessName ?? null,
+          settlementMode: product.seller?.settlementMode ?? null,
           sellerCostPrice: product.sellerCostPrice,
           commissionType: product.commissionType,
           commissionValue: product.commissionValue,
@@ -214,12 +219,35 @@ export async function POST(request: NextRequest) {
           ? null
           : toPaise(shippingMethod.freeAbove);
 
-      const shippingPaise =
+      const baseShippingPaise =
         freeAbovePaise !== null && subtotalPaise >= freeAbovePaise
           ? 0
           : toPaise(shippingMethod.price);
 
-      const grandTotalPaise = subtotalPaise + shippingPaise;
+      // Coupon is re-validated inside the transaction with database prices.
+      let discountPaise = 0;
+      let shippingPaise = baseShippingPaise;
+      let couponId: string | null = null;
+      if (input.couponCode) {
+        const coupon = await resolveCoupon(tx, {
+          code: input.couponCode,
+          subtotalPaise,
+          shippingPaise: baseShippingPaise,
+          userId: customer?.id ?? null,
+          email,
+        });
+        if (!coupon.ok || !coupon.couponId) throw new CouponError(coupon.ok ? "This coupon cannot be applied." : coupon.reason);
+        const limit = await tx.coupon.findUnique({ where: { id: coupon.couponId }, select: { usageLimit: true } });
+        if (!(await claimCouponUse(tx, coupon.couponId, limit?.usageLimit ?? null))) throw new CouponError("This coupon has just reached its usage limit.");
+        discountPaise = coupon.discountPaise;
+        shippingPaise = baseShippingPaise - coupon.shippingDiscountPaise;
+        couponId = coupon.couponId;
+      }
+
+      const grandTotalPaise = subtotalPaise - discountPaise + shippingPaise;
+      if (couponId && grandTotalPaise <= 0) {
+        throw new CouponError("This coupon cannot cover the full order value. Please use a different coupon.");
+      }
 
       if (
         !Number.isSafeInteger(grandTotalPaise) ||
@@ -281,7 +309,8 @@ export async function POST(request: NextRequest) {
           phone: input.phone,
           status: "PENDING_CONFIRMATION",
           subtotal: fromPaise(subtotalPaise),
-          discountTotal: 0,
+          discountTotal: fromPaise(discountPaise),
+          couponId,
           shippingTotal: fromPaise(shippingPaise),
           // Product prices are GST-inclusive in this project's schema.
           taxTotal: 0,
@@ -299,6 +328,7 @@ export async function POST(request: NextRequest) {
               variantId: item.variantId,
               sellerId: item.sellerId,
               sellerNameSnapshot: item.sellerName,
+              settlementModeSnapshot: item.settlementMode,
               sellerBusinessNameSnapshot: item.sellerBusinessName,
               sellerCostPriceSnapshot: item.sellerCostPrice,
               commissionTypeSnapshot: item.commissionType,
@@ -340,6 +370,10 @@ export async function POST(request: NextRequest) {
           estimatedDeliveryAt: true,
         },
       });
+
+      if (couponId) {
+        await tx.couponRedemption.create({ data: { couponId, userId: customer?.id ?? null, orderId: order.id } });
+      }
 
       if (customer) {
         const existingAddress = await tx.address.findFirst({
@@ -466,7 +500,7 @@ export async function POST(request: NextRequest) {
         total: Number(order.grandTotal),
         estimatedDeliveryAt: order.estimatedDeliveryAt,
       };
-    });
+    }, { isolationLevel: "Serializable", maxWait: 10000, timeout: 20000 });
 
     return NextResponse.json({
       ok: true,
@@ -512,6 +546,15 @@ export async function POST(request: NextRequest) {
           ),
         });
       }
+    }
+
+    if (error instanceof CouponError) {
+      return errorResponse(error.message, 409);
+    }
+
+    // Serializable conflict (e.g. two checkouts using the same coupon/stock at once).
+    if (typeof error === "object" && error !== null && "code" in error && error.code === "P2034") {
+      return errorResponse("Your order could not be completed because something changed at the same moment. Please try again.", 409);
     }
 
     const messages: Record<string, { message: string; status: number }> = {

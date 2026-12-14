@@ -1,11 +1,16 @@
 ﻿import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
+import { getCustomerSession } from "@/lib/customer-auth";
+import { resolveCoupon } from "@/lib/coupon-service";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { estimateDelivery } from "@/lib/delivery";
+import { isRazorpayEnabled } from "@/lib/payment-flags";
+import { checkCheckoutServiceability, isLiveServiceabilityEnabled } from "@/lib/checkout-serviceability";
 
 const quoteSchema = z.object({
   pincode: z.string().regex(/^[1-9][0-9]{5}$/, "Enter a valid 6-digit PIN code."),
+  couponCode: z.string().trim().max(40).optional(),
 });
 
 export async function POST(request: NextRequest) {
@@ -34,7 +39,7 @@ export async function POST(request: NextRequest) {
             variant: {
               include: {
                 product: {
-                  include: { category: true },
+                  include: { category: true, pickupAddress: true },
                 },
               },
             },
@@ -76,6 +81,44 @@ export async function POST(request: NextRequest) {
       subtotal += Number(variant.price ?? product.price) * item.quantity;
     }
 
+    if (isLiveServiceabilityEnabled()) {
+      // Group the bag by pickup origin; check every origin → destination route.
+      const defaultPickup = await db.pickupAddress.findFirst({
+        where: { isActive: true, isDefault: true },
+        select: { pincode: true },
+      });
+      const groups = new Map<string, { weightKg: number; declaredValue: number }>();
+      for (const item of cart.items) {
+        const product = item.variant.product;
+        const pickupPincode = product.pickupAddress?.isActive
+          ? product.pickupAddress.pincode
+          : defaultPickup?.pincode;
+        if (!pickupPincode) {
+          return NextResponse.json(
+            { error: "Delivery cannot be confirmed for an item in your bag. Please contact JEEVA support.", serviceable: false },
+            { status: 422 },
+          );
+        }
+        const group = groups.get(pickupPincode) ?? { weightKg: 0, declaredValue: 0 };
+        group.weightKg += ((product.weightGrams || 400) * item.quantity) / 1000;
+        group.declaredValue += Number(item.variant.price ?? product.price) * item.quantity;
+        groups.set(pickupPincode, group);
+      }
+      try {
+        await checkCheckoutServiceability({
+          deliveryPostcode: parsed.data.pincode,
+          parcels: [...groups.entries()].map(([pickupPincode, group]) => ({ pickupPincode, ...group })),
+        });
+      } catch (error) {
+        // Fail closed: never assume a PIN is serviceable when the courier check fails.
+        console.error("Live serviceability check failed:", error);
+        return NextResponse.json(
+          { error: "We could not confirm delivery to this PIN code right now. Please try again in a moment.", serviceable: false },
+          { status: 503 },
+        );
+      }
+    }
+
     const serviceability = await db.pincodeServiceability.findUnique({
       where: { pincode: parsed.data.pincode },
     });
@@ -103,8 +146,10 @@ export async function POST(request: NextRequest) {
     }
 
     const now = new Date();
+    const customer = await getCustomerSession();
+    const subtotalPaise = Math.round(subtotal * 100);
 
-    const options = methods.map((method) => {
+    const options = await Promise.all(methods.map(async (method) => {
       const freeAbove = method.freeAbove === null ? null : Number(method.freeAbove);
       const shipping = freeAbove !== null && subtotal >= freeAbove
         ? 0
@@ -114,18 +159,40 @@ export async function POST(request: NextRequest) {
       const maxDays = serviceability.etaDays ?? method.maxDays;
       const delivery = estimateDelivery(now, minDays, maxDays);
 
+      // Coupon preview: the same server-side rules place-order enforces.
+      let discount = 0;
+      let shippingAfter = shipping;
+      let coupon: { code: string; ok: boolean; message: string } | null = null;
+      if (parsed.data.couponCode) {
+        const result = await resolveCoupon(db, {
+          code: parsed.data.couponCode,
+          subtotalPaise,
+          shippingPaise: Math.round(shipping * 100),
+          userId: customer?.id ?? null,
+          // Only the signed-in customer's own history; guests are checked at order time.
+          email: customer?.email ?? null,
+        });
+        coupon = { code: result.code, ok: result.ok, message: result.ok ? result.label : result.reason };
+        if (result.ok) {
+          discount = result.discountPaise / 100;
+          shippingAfter = Math.max(0, shipping - result.shippingDiscountPaise / 100);
+        }
+      }
+
       return {
         id: method.id,
         name: method.name,
-        shipping,
+        shipping: shippingAfter,
+        discount,
+        coupon,
         subtotal,
-        total: Math.round((subtotal + shipping) * 100) / 100,
+        total: Math.round((subtotal - discount + shippingAfter) * 100) / 100,
         minDays,
         maxDays,
         earliest: delivery.earliest.toISOString(),
         latest: delivery.latest.toISOString(),
       };
-    });
+    }));
 
     return NextResponse.json({
       serviceable: true,
@@ -133,6 +200,7 @@ export async function POST(request: NextRequest) {
       city: serviceability.city,
       state: serviceability.state,
       codAvailable: serviceability.codAvailable,
+      onlinePaymentEnabled: isRazorpayEnabled(),
       options,
     });
   } catch (error) {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
+import { isSameOriginRequest } from "@/lib/request-origin";
 export const dynamic = "force-dynamic";
 const KEY = "store.home-hero";
 const DEFAULT = { enabled:true, eyebrow:"The JEEVA collection · India", title:"The art of considered living", description:"Discover thoughtful pieces, considered essentials and signature styles curated for everyday distinction.", primaryLabel:"Explore the collection", primaryHref:"/categories", secondaryLabel:"Discover new arrivals", secondaryHref:"/collections/new-arrivals", imageUrl:"", imageAlt:"JEEVA featured collection", imageEyebrow:"A quieter kind of statement", imageCaption:"The art of considered living", imageFooter:"Est. JEEVA", theme:"dark" };
@@ -13,6 +14,7 @@ const validHref=(s:string)=>s.startsWith("/")&&!s.startsWith("//")||/^https:\/\/
 export async function GET(){ const owner=await getOwnerSession(); if(!owner)return NextResponse.json({error:"Unauthorized"},{status:401}); const row=await db.siteSetting.findUnique({where:{key:KEY}}); return NextResponse.json(normalize(row?.value)); }
 export async function PUT(req:NextRequest){
  const owner=await getOwnerSession(); if(!owner)return NextResponse.json({error:"Unauthorized"},{status:401});
+ if(!isSameOriginRequest(req))return NextResponse.json({error:"Cross-origin request rejected."},{status:403});
  let body:unknown; try{body=await req.json();}catch{return NextResponse.json({error:"Invalid request body."},{status:400});}
  if(!body||typeof body!=="object"||Array.isArray(body))return NextResponse.json({error:"Invalid hero settings."},{status:400});
  const hero=normalize(body); if(!hero.title||!hero.description||!hero.primaryLabel||!hero.secondaryLabel)return NextResponse.json({error:"Hero title, description and both button labels are required."},{status:400});

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { secretsMatch } from "@/lib/request-origin";
 import type { Prisma } from "@prisma/client";
 
 export const runtime = "nodejs";
@@ -40,7 +41,7 @@ async function sendWhatsApp(to: string, body: string) {
 export async function POST(request: NextRequest) {
   const secret = process.env.CRON_SECRET?.trim();
   const provided = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") || request.headers.get("x-cron-secret");
-  if (!secret || !provided || provided !== secret) return fail("Cron authentication required.", 401);
+  if (!secret || !secretsMatch(provided, secret)) return fail("Cron authentication required.", 401);
   const stockAlerts = await db.stockAlert.findMany({
     where: { notifiedAt: null, variant: { stock: { gt: 0 }, isActive: true, product: { status: "ACTIVE", deletedAt: null } } },
     include: { variant: { include: { product: { select: { title: true, slug: true } } } } },

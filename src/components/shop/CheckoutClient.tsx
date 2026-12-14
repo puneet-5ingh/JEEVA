@@ -11,6 +11,8 @@ type ShippingOption = {
   shipping: number;
   subtotal: number;
   total: number;
+  discount?: number;
+  coupon?: { code: string; ok: boolean; message: string } | null;
   minDays: number;
   maxDays: number;
   earliest: string;
@@ -23,6 +25,7 @@ type Quote = {
   city: string | null;
   state: string | null;
   codAvailable: boolean;
+  onlinePaymentEnabled?: boolean;
   options: ShippingOption[];
 };
 
@@ -125,6 +128,8 @@ export function CheckoutClient() {
   const [checkoutLocked, setCheckoutLocked] = useState(false);
   const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null);
   const idempotencyKey = useRef<string | null>(null);
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState("");
 
   function updateField(name: keyof typeof form, value: string) {
     setForm((current) => ({ ...current, [name]: value }));
@@ -136,6 +141,17 @@ export function CheckoutClient() {
 
   async function checkDelivery(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    await loadQuote(appliedCoupon);
+  }
+
+  async function applyCoupon(code: string) {
+    // A new coupon changes the total: never reuse the old idempotency key.
+    idempotencyKey.current = null;
+    setAppliedCoupon(code);
+    await loadQuote(code, selectedMethod);
+  }
+
+  async function loadQuote(couponCode: string, keepMethod?: string) {
     setLoading(true);
     setError("");
     setQuote(null);
@@ -145,7 +161,7 @@ export function CheckoutClient() {
       const response = await fetch("/api/checkout/quote", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pincode: form.pincode }),
+        body: JSON.stringify({ pincode: form.pincode, ...(couponCode ? { couponCode } : {}) }),
       });
 
       const data = await response.json();
@@ -157,11 +173,11 @@ export function CheckoutClient() {
       const result = data as Quote;
       setQuote(result);
 
-      if (!result.codAvailable) {
+      if (!result.codAvailable && result.onlinePaymentEnabled) {
         setPaymentMethod("RAZORPAY");
       }
 
-      const firstOption = result.options[0];
+      const firstOption = result.options.find((option) => option.id === keepMethod) ?? result.options[0];
 
       if (firstOption) {
         setSelectedMethod(firstOption.id);
@@ -188,7 +204,21 @@ export function CheckoutClient() {
     }
 
     if (paymentMethod === "COD" && !quote.codAvailable) {
-      setError("Cash on Delivery is not available for this PIN code. Please choose online payment.");
+      setError(
+        quote.onlinePaymentEnabled
+          ? "Cash on Delivery is not available for this PIN code. Please choose online payment."
+          : "Cash on Delivery is not available for this PIN code, and online payment is coming soon. Please contact JEEVA support.",
+      );
+      return;
+    }
+
+    if (paymentMethod === "RAZORPAY" && !quote.onlinePaymentEnabled) {
+      setError("Online payment is coming soon. Please use Cash on Delivery.");
+      return;
+    }
+
+    if (paymentMethod === "RAZORPAY" && selectedOption?.coupon?.ok) {
+      setError("Coupons currently apply to Cash on Delivery orders only. Remove the coupon or choose Cash on Delivery.");
       return;
     }
 
@@ -210,6 +240,7 @@ export function CheckoutClient() {
             shippingMethodId: selectedMethod,
             paymentMethod: "COD",
             idempotencyKey: key,
+            ...(selectedOption?.coupon?.ok ? { couponCode: selectedOption.coupon.code } : {}),
           }),
         });
 
@@ -623,10 +654,39 @@ export function CheckoutClient() {
                     <span className="text-mist">Items subtotal</span>
                     <span>{formatINR(selectedOption?.subtotal ?? quote.options[0]?.subtotal ?? 0)}</span>
                   </div>
+                  {selectedOption?.discount ? (
+                    <div className="mt-3 flex justify-between text-sm text-gold-deep">
+                      <span>Coupon {selectedOption.coupon?.code}</span>
+                      <span>−{formatINR(selectedOption.discount)}</span>
+                    </div>
+                  ) : null}
                   <div className="mt-3 flex justify-between text-sm">
                     <span className="text-mist">Shipping</span>
                     <span>{selectedOption ? formatINR(selectedOption.shipping) : "—"}</span>
                   </div>
+                  <div className="mt-4 flex gap-2">
+                    <input
+                      value={couponInput}
+                      onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                      placeholder="Coupon code"
+                      aria-label="Coupon code"
+                      disabled={checkoutLocked || loading}
+                      className="min-w-0 flex-1 border border-onyx/20 bg-white px-3 py-2 text-xs uppercase tracking-wider outline-none focus:border-onyx"
+                    />
+                    {appliedCoupon ? (
+                      <button type="button" disabled={checkoutLocked || loading} onClick={() => { setCouponInput(""); void applyCoupon(""); }} className="border border-onyx/20 px-3 py-2 text-[10px] uppercase tracking-luxe">Remove</button>
+                    ) : (
+                      <button type="button" disabled={checkoutLocked || loading || couponInput.trim().length < 3} onClick={() => void applyCoupon(couponInput.trim())} className="border border-onyx px-3 py-2 text-[10px] uppercase tracking-luxe disabled:opacity-40">Apply</button>
+                    )}
+                  </div>
+                  {selectedOption?.coupon?.ok && paymentMethod === "RAZORPAY" && (
+                    <p className="mt-2 text-xs text-red-700">Coupons apply to Cash on Delivery only. Online payment would be charged without this discount.</p>
+                  )}
+                  {selectedOption?.coupon && (
+                    <p role="status" className={`mt-2 text-xs ${selectedOption.coupon.ok ? "text-gold-deep" : "text-red-700"}`}>
+                      {selectedOption.coupon.ok ? `Applied: ${selectedOption.coupon.message}` : selectedOption.coupon.message}
+                    </p>
+                  )}
                   <div className="mt-5 flex justify-between border-t border-onyx/15 pt-5 font-medium">
                     <span>Estimated total</span>
                     <span>{selectedOption ? formatINR(selectedOption.total) : "—"}</span>
@@ -638,7 +698,9 @@ export function CheckoutClient() {
                   <p className="mt-2 text-sm text-mist">
                     {quote.codAvailable
                       ? "Cash on Delivery is available for this PIN code."
-                      : "Cash on Delivery is not available for this PIN code. Prepaid payment options will be shown in the next checkout stage."}
+                      : quote.onlinePaymentEnabled
+                        ? "Cash on Delivery is not available for this PIN code. Please choose online payment."
+                        : "Cash on Delivery is not available for this PIN code, and online payment is coming soon. Please contact JEEVA support."}
                   </p>
                 </div>
 
@@ -660,23 +722,33 @@ export function CheckoutClient() {
                           <span>Cash on Delivery</span>
                         </label>
                       )}
-                      <label className="flex cursor-pointer items-center gap-3 border border-onyx/15 p-4 text-sm">
+                      <label
+                        className={`flex items-center gap-3 border border-onyx/15 p-4 text-sm ${quote.onlinePaymentEnabled ? "cursor-pointer" : "cursor-not-allowed opacity-60"}`}
+                      >
                         <input
                           type="radio"
                           name="paymentMethod"
                           value="RAZORPAY"
                           checked={paymentMethod === "RAZORPAY"}
-                          disabled={checkoutLocked}
+                          disabled={checkoutLocked || !quote.onlinePaymentEnabled}
                           onChange={() => setPaymentMethod("RAZORPAY")}
                           className="accent-onyx"
                         />
                         <span>Pay online with Razorpay (UPI, cards & net banking)</span>
+                        {!quote.onlinePaymentEnabled && (
+                          <span className="ml-auto text-[10px] uppercase tracking-luxe text-gold-deep">Coming soon</span>
+                        )}
                       </label>
                     </div>
                     <button
                       type="button"
                       onClick={placeOrder}
-                      disabled={placing || checkoutLocked}
+                      disabled={
+                        placing ||
+                        checkoutLocked ||
+                        (paymentMethod === "COD" && !quote.codAvailable) ||
+                        (paymentMethod === "RAZORPAY" && !quote.onlinePaymentEnabled)
+                      }
                       className="mt-5 w-full bg-onyx px-6 py-4 text-xs uppercase tracking-luxe text-white transition hover:bg-gold disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {placing

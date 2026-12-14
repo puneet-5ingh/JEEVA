@@ -36,6 +36,11 @@ export default function OwnerLoginClient({
         return;
       }
 
+      // Owner: second step is mandatory before any admin access.
+      if (result.twoFactorRequired) {
+        router.replace(`/admin/two-factor?next=${encodeURIComponent(returnTo)}`);
+        return;
+      }
       router.replace(returnTo);
       router.refresh();
     } catch {

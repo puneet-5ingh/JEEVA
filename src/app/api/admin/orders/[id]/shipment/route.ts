@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { queueCustomerWhatsAppNotification } from "@/lib/order-notifications";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { getOwnerSession } from "@/lib/owner-auth";
+import { requireAdminPermission } from "@/lib/admin-guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,11 +36,9 @@ export async function POST(
   request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  const owner = await getOwnerSession();
-
-  if (!owner) {
-    return fail("Owner authentication required.", 401);
-  }
+  const guard = await requireAdminPermission("shipping:manage");
+  if (guard.error) return guard.error;
+  const owner = guard.actor;
 
   const origin = request.headers.get("origin");
   const appUrl = process.env.APP_URL;
@@ -95,7 +93,10 @@ export async function POST(
       if (
         targetShipment.status !== "CREATED" ||
         targetShipment.courier ||
-        targetShipment.trackingNumber
+        targetShipment.trackingNumber ||
+        // A Shiprocket booking exists or is in flight: manual dispatch would
+        // create a second, conflicting courier record.
+        (targetShipment.bookingState && targetShipment.bookingState !== "CANCELLED")
       ) {
         throw new Error("SHIPMENT_ALREADY_DISPATCHED");
       }

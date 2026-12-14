@@ -5,7 +5,7 @@ import { getOwnerSession } from "@/lib/owner-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-const schema = z.object({ paymentId: z.string().min(1), confirmedCashReceived: z.literal(true), note: z.string().trim().max(300).optional() });
+const schema = z.object({ paymentId: z.string().min(1), confirmedCashReceived: z.literal(true), note: z.string().trim().min(10, "Describe the settlement evidence (e.g. bank UTR / courier remittance id).").max(300) });
 function fail(message: string, status: number) { return NextResponse.json({ error: message }, { status }); }
 
 export async function POST(request: NextRequest, context: { params: Promise<{ id: string }> }) {
@@ -19,12 +19,15 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
   const { id } = await context.params;
   try {
     const result = await db.$transaction(async (tx) => {
-      const order = await tx.order.findUnique({ where: { id }, include: { payments: true } });
+      const order = await tx.order.findUnique({ where: { id }, include: { payments: true, shipments: { select: { trackingNumber: true, status: true } } } });
       if (!order) throw new Error("ORDER_NOT_FOUND");
       if (order.isDemo) throw new Error("DEMO_ORDER");
       if (order.status !== "DELIVERED") throw new Error("ORDER_NOT_DELIVERED");
+      // Courier-shipped COD must be settled through the remittance ledger (bank UTR + per-parcel amounts).
+      if (order.shipments.some((s) => s.status !== "CANCELLED" && s.trackingNumber)) throw new Error("USE_REMITTANCE");
       const payment = order.payments.find((item) => item.id === parsed.data.paymentId && item.provider === "COD");
       if (!payment) throw new Error("COD_PAYMENT_NOT_FOUND");
+      if (payment.amount.toFixed(2) !== order.grandTotal.toFixed(2)) throw new Error("COD_AMOUNT_MISMATCH");
       const changed = await tx.payment.updateMany({ where: { id: payment.id, status: "COD_PENDING" }, data: { status: "COD_COLLECTED", capturedAt: new Date() } });
       if (changed.count !== 1) throw new Error("COD_ALREADY_RECONCILED");
       await tx.auditLog.create({ data: { actorId: owner.id, action: "COD_CASH_COLLECTED", entity: "Payment", entityId: payment.id, before: { status: payment.status }, after: { status: "COD_COLLECTED", amount: payment.amount.toString(), note: parsed.data.note || null }, ip: request.headers.get("x-real-ip")?.slice(0,64) ?? null } });
@@ -37,6 +40,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     const errors: Record<string,{message:string;status:number}> = {
       ORDER_NOT_FOUND:{message:"Order not found.",status:404},
       ORDER_NOT_DELIVERED:{message:"Confirm COD collection only after the order is delivered.",status:409},
+      COD_AMOUNT_MISMATCH:{message:"The COD payment amount does not match the order total. Review the order before confirming.",status:409},
+      USE_REMITTANCE:{message:"This order was shipped by courier. Record its COD through Finance → COD remittances with the bank UTR.",status:409},
       COD_PAYMENT_NOT_FOUND:{message:"COD payment record not found.",status:404},
       COD_ALREADY_RECONCILED:{message:"This COD payment has already been reconciled or changed.",status:409},
       DEMO_ORDER:{message:"Demo orders are read-only.",status:409},

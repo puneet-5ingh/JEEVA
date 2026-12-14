@@ -2,7 +2,7 @@
 import { queueCustomerWhatsAppNotification } from "@/lib/order-notifications";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { getOwnerSession } from "@/lib/owner-auth";
+import { requireAdminPermission } from "@/lib/admin-guard";
 import { aggregateOrderStatus } from "@/lib/shipment-workflow";
 
 export const runtime = "nodejs";
@@ -46,6 +46,10 @@ const transitions: Record<string, string[]> = {
   PICKED_UP: ["IN_TRANSIT", "FAILED"],
   IN_TRANSIT: ["OUT_FOR_DELIVERY", "FAILED", "RETURNED_TO_SENDER"],
   OUT_FOR_DELIVERY: ["DELIVERED", "FAILED", "RETURNED_TO_SENDER"],
+  // Manual fallback for courier exception states (courier must have confirmed).
+  NDR: ["OUT_FOR_DELIVERY", "DELIVERED", "RETURNED_TO_SENDER"],
+  RTO_INITIATED: ["RETURNED_TO_SENDER"],
+  RTO_IN_TRANSIT: ["RETURNED_TO_SENDER"],
   FAILED: [],
 };
 
@@ -57,11 +61,9 @@ export async function POST(
   request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  const owner = await getOwnerSession();
-
-  if (!owner) {
-    return fail("Owner authentication required.", 401);
-  }
+  const guard = await requireAdminPermission("shipping:manage");
+  if (guard.error) return guard.error;
+  const owner = guard.actor;
 
   const origin = request.headers.get("origin");
   const appUrl = process.env.APP_URL;
@@ -113,6 +115,8 @@ export async function POST(
 
       if (!shipment) throw new Error("SHIPMENT_NOT_FOUND");
       if (shipment.order.isDemo) throw new Error("DEMO_ORDER");
+      // Shiprocket-booked parcels are driven only by courier tracking events.
+      if (shipment.bookingState && shipment.bookingState !== "CANCELLED") throw new Error("COURIER_MANAGED");
 
       const allowed = transitions[shipment.status] ?? [];
 
@@ -252,6 +256,10 @@ export async function POST(
       },
       DEMO_ORDER: {
         message: "Demo orders cannot receive shipment updates.",
+        status: 409,
+      },
+      COURIER_MANAGED: {
+        message: "This parcel is booked with Shiprocket; its status updates automatically from courier tracking. Use “Sync tracking” instead.",
         status: 409,
       },
       INVALID_TRANSITION: {

@@ -1,5 +1,8 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { publicProductWhere } from "@/lib/catalog";
+import { absoluteUrl, jsonLd } from "@/lib/seo";
 import { db } from "@/lib/db";
 import { getCustomerSession } from "@/lib/customer-auth";
 import { ProductPurchase } from "@/components/shop/ProductPurchase";
@@ -8,6 +11,23 @@ import { ProductReviews } from "@/components/shop/ProductReviews";
 import BackInStockForm from "@/components/shop/BackInStockForm";
 
 type ProductPageProps = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const product = await db.product.findFirst({
+    where: { slug, ...publicProductWhere },
+    select: { title: true, description: true, metaTitle: true, metaDescription: true, media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } } },
+  });
+  if (!product) return { title: "Product not found", robots: { index: false } };
+  const description = (product.metaDescription || product.description).replace(/\s+/g, " ").slice(0, 160);
+  const image = product.media[0]?.url;
+  return {
+    title: product.metaTitle || product.title,
+    description,
+    alternates: { canonical: absoluteUrl(`/products/${slug}`) },
+    openGraph: { type: "website", title: product.metaTitle || product.title, description, url: absoluteUrl(`/products/${slug}`), ...(image ? { images: [{ url: image }] } : {}) },
+  };
+}
 
 function formatINR(value: unknown) {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value ?? 0));
@@ -38,7 +58,27 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const basePrice = product.price.toString();
   const compareAtPrice = product.compareAtPrice ? Number(product.compareAtPrice) : null;
 
+  // Product structured data: values come from the database, never invented.
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.title,
+    description: product.description.slice(0, 5000),
+    sku: variants[0]?.sku,
+    ...(images.length ? { image: images.slice(0, 6).map((item) => item.url) } : {}),
+    ...(brand ? { brand: { "@type": "Brand", name: brand.name } } : {}),
+    offers: {
+      "@type": "Offer",
+      url: absoluteUrl(`/products/${product.slug}`),
+      priceCurrency: "INR",
+      price: Number(product.price).toFixed(2),
+      availability: availableStock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      itemCondition: "https://schema.org/NewCondition",
+    },
+  };
+
   return <main className="min-h-screen bg-[#faf9f6] text-[#171717]">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(productJsonLd) }} />
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       <nav className="mb-7 flex flex-wrap items-center gap-2 text-sm text-neutral-500">
         <Link href="/" className="transition hover:text-black">Home</Link><span>/</span>

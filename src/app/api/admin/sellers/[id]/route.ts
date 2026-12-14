@@ -1,4 +1,5 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
+import { isSameOriginRequest } from "@/lib/request-origin";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
@@ -19,14 +20,9 @@ const updateSchema = z.object({
   status: z.enum(["ACTIVE", "INACTIVE"]).optional(),
 });
 
+// Strict same-origin check: requests without an Origin header are rejected.
 function validOrigin(request: NextRequest) {
-  const origin = request.headers.get("origin");
-  if (!origin) return true;
-  try {
-    return new URL(origin).origin === new URL(request.url).origin;
-  } catch {
-    return false;
-  }
+  return isSameOriginRequest(request);
 }
 
 export async function PATCH(

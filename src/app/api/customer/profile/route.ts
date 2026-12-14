@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isSameOriginRequest } from "@/lib/request-origin";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCustomerSession } from "@/lib/customer-auth";
@@ -13,7 +14,7 @@ export async function GET() {
   return NextResponse.json({ customer, addresses, orders }, { headers: { "Cache-Control": "no-store" } });
 }
 const schema = z.object({ name: z.string().trim().min(2).max(80), phone: z.string().trim().regex(/^[6-9][0-9]{9}$/).or(z.literal("")) });
-export async function PATCH(request: NextRequest) {
+export async function PATCH(request: NextRequest) {if(!isSameOriginRequest(request))return NextResponse.json({error:"Cross-origin request rejected."},{status:403});
   const customer = await getCustomerSession();
   if (!customer) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
   const parsed = schema.safeParse(await request.json().catch(() => null));

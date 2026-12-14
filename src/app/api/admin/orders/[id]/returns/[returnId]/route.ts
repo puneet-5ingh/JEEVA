@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { queueCustomerWhatsAppNotification } from "@/lib/order-notifications";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { getOwnerSession } from "@/lib/owner-auth";
+import { requireAdminPermission } from "@/lib/admin-guard";
+import { reverseAccrualForReturn } from "@/lib/finance/supplier-ledger";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,8 +26,9 @@ function fail(message: string, status: number) {
 }
 
 export async function PATCH(request: NextRequest, context: { params: Promise<{ id: string; returnId: string }> }) {
-  const owner = await getOwnerSession();
-  if (!owner) return fail("Owner authentication required.", 401);
+  const guard = await requireAdminPermission("returns:manage");
+  if (guard.error) return guard.error;
+  const owner = guard.actor;
   const origin = request.headers.get("origin");
   const appUrl = process.env.APP_URL;
   if (!origin || !appUrl) return fail("Request origin could not be verified.", 403);
@@ -49,6 +51,11 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
       if (!itemReturn) throw new Error("RETURN_NOT_FOUND");
       if (itemReturn.orderItem.order.isDemo) throw new Error("DEMO_ORDER");
       if (!transitions[itemReturn.status]?.includes(input.status)) throw new Error("INVALID_TRANSITION");
+      // With an active courier reverse pickup, in-transit/received come from courier scans only.
+      if ((input.status === "IN_TRANSIT" || input.status === "RECEIVED")) {
+        const pickup = await tx.returnPickup.findUnique({ where: { returnRequestId: itemReturn.id }, select: { state: true } });
+        if (pickup && !["FAILED", "CANCELLED"].includes(pickup.state)) throw new Error("COURIER_MANAGED");
+      }
       const changed = await tx.returnRequest.updateMany({
         where: { id: itemReturn.id, status: itemReturn.status },
         data: { status: input.status, decisionNote: input.decisionNote || null },
@@ -72,11 +79,17 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
         });
         inventoryRestocked = true;
       }
+      // If the supplier payable was already recorded (return completed after the
+      // window), add an immutable reversal so the supplier is not paid for it.
+      let supplierReversed = false;
+      if (input.status === "COMPLETED") {
+        supplierReversed = await reverseAccrualForReturn(tx, { returnId: itemReturn.id, orderItemId: itemReturn.orderItemId, returnedQty: itemReturn.quantity });
+      }
       await tx.auditLog.create({
         data: {
           actorId: owner.id, action: "RETURN_REQUEST_UPDATED", entity: "ReturnRequest", entityId: itemReturn.id,
           before: { status: itemReturn.status },
-          after: { status: input.status, decisionNote: input.decisionNote || null, inventoryRestocked, restockedQuantity: inventoryRestocked ? itemReturn.quantity : 0 },
+          after: { status: input.status, decisionNote: input.decisionNote || null, inventoryRestocked, restockedQuantity: inventoryRestocked ? itemReturn.quantity : 0, supplierReversed },
           ip: request.headers.get("x-real-ip")?.slice(0, 64) ?? null,
         },
       });
@@ -102,6 +115,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
       INVALID_TRANSITION: { message: "This return status transition is not allowed.", status: 409 },
       RETURN_CHANGED: { message: "The return request changed. Refresh and try again.", status: 409 },
       RETURN_VARIANT_NOT_FOUND: { message: "The product variant no longer exists; the return was not completed.", status: 409 },
+      COURIER_MANAGED: { message: "A courier reverse pickup is active; this status updates from courier tracking. Use “Sync pickup”.", status: 409 },
     };
     const item = known[reason];
     if (!item) console.error("Admin return update error:", error);

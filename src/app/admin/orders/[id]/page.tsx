@@ -1,13 +1,17 @@
 ﻿import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { getOwnerSession } from "@/lib/owner-auth";
+import { requirePagePermission } from "@/lib/admin-page-guard";
+import { hasPermission } from "@/lib/permissions";
 import OrderStatusControl from "@/components/admin/OrderStatusControl";
 import ShipmentDispatchForm from "@/components/admin/ShipmentDispatchForm";
 import ShipmentProgressForm from "@/components/admin/ShipmentProgressForm";
 import ReturnRequestControl from "@/components/admin/ReturnRequestControl";
 import OrderFinanceControls from "@/components/admin/OrderFinanceControls";
 import RefundReconcileControl from "@/components/admin/RefundReconcileControl";
+import CourierBookingPanel from "@/components/admin/CourierBookingPanel";
+import ReturnPickupPanel from "@/components/admin/ReturnPickupPanel";
+import { isShiprocketConfigured } from "@/lib/shiprocket";
 
 export const dynamic = "force-dynamic";
 
@@ -37,18 +41,20 @@ export default async function AdminOrderDetailPage({
 }) {
   const { id } = await params;
 
-  const owner = await getOwnerSession();
-  if (!owner) {
-    redirect(`/admin/login?next=${encodeURIComponent(`/admin/orders/${id}`)}`);
-  }
+  const actor = await requirePagePermission("orders:read", `/admin/orders/${id}`);
+  const isOwner = actor.isOwner;
+  const can = (permission: Parameters<typeof hasPermission>[2]) => hasPermission(actor.role, actor.permissions, permission);
 
   const order = await db.order.findUnique({
     where: { id },
     include: {
-      items: { include: { seller: { select: { id: true, name: true, businessName: true } }, returns: { orderBy: { createdAt: "desc" } } } },
+      items: { include: { seller: { select: { id: true, name: true, businessName: true } }, returns: { orderBy: { createdAt: "desc" }, include: { pickup: true } } } },
       payments: { orderBy: { createdAt: "desc" } },
       shipments: {
-        include: { events: { orderBy: { occurredAt: "desc" } } },
+        include: {
+          events: { orderBy: { occurredAt: "desc" } },
+          items: { select: { quantity: true, orderItem: { select: { product: { select: { weightGrams: true } } } } } },
+        },
         orderBy: { createdAt: "desc" },
       },
       history: { orderBy: { createdAt: "desc" } },
@@ -58,7 +64,7 @@ export default async function AdminOrderDetailPage({
 
   if (!order) notFound();
 
-  const sellerLedger = await db.sellerLedgerEntry.findMany({ where: { orderId: order.id }, include: { seller: { select: { name: true, businessName: true } } }, orderBy: { createdAt: "asc" } });
+  const sellerLedger = !isOwner ? [] : await db.sellerLedgerEntry.findMany({ where: { orderId: order.id }, include: { seller: { select: { name: true, businessName: true } } }, orderBy: { createdAt: "asc" } });
 
   const address = order.shippingAddress;
   const fullAddress = [
@@ -121,15 +127,18 @@ export default async function AdminOrderDetailPage({
                       <p className="mt-1 text-xs text-[#A7A198]">
                         {[item.sizeSnapshot, item.colorSnapshot].filter(Boolean).join(" · ")}
                       </p>
+                      {isOwner && (<>
                       <p className="mt-2 text-xs text-[#777168]">Internal supplier: {item.sellerBusinessNameSnapshot || item.sellerNameSnapshot || item.seller?.businessName || item.seller?.name || "Not mapped"}</p>
                       <p className="mt-1 text-xs text-[#777168]">Supplier cost snapshot: {item.sellerCostPriceSnapshot ? money(item.sellerCostPriceSnapshot) : "Not recorded"} · Commission: {item.commissionTypeSnapshot ? label(item.commissionTypeSnapshot) : "Not recorded"} {item.commissionValueSnapshot ? item.commissionTypeSnapshot === "PERCENTAGE" ? item.commissionValueSnapshot.toString() + "%" : money(item.commissionValueSnapshot) : ""}</p>
+                      </>)}
                       {item.returns.map((returnItem) => (
                         <div key={returnItem.id} className="mt-3 border border-[#B99A68]/20 p-3">
                           <p className="text-xs text-[#D9BD8D]">Return request · Qty {returnItem.quantity} · {label(returnItem.status)}</p>
                           <p className="mt-1 text-xs text-[#A7A198]">Reason: {returnItem.reason}</p>
                           {returnItem.details && <p className="mt-1 text-xs text-[#A7A198]">{returnItem.details}</p>}
                           {returnItem.decisionNote && <p className="mt-1 text-xs text-[#777168]">Decision: {returnItem.decisionNote}</p>}
-                          <ReturnRequestControl orderId={order.id} returnId={returnItem.id} status={returnItem.status} demo={order.isDemo} />
+                          {can("returns:manage") && <ReturnPickupPanel orderId={order.id} returnId={returnItem.id} returnStatus={returnItem.status} pickup={returnItem.pickup ? { state: returnItem.pickup.state, trackingNumber: returnItem.pickup.trackingNumber, courier: returnItem.pickup.courier, providerStatus: returnItem.pickup.providerStatus, lastProviderError: returnItem.pickup.lastProviderError } : null} shiprocketConfigured={isShiprocketConfigured()} demo={order.isDemo} />}
+                          {can("returns:manage") && <ReturnRequestControl orderId={order.id} returnId={returnItem.id} status={returnItem.status} demo={order.isDemo} />}
                         </div>
                       ))}
                     </div>
@@ -154,6 +163,7 @@ export default async function AdminOrderDetailPage({
               </div>
             </section>
 
+            {isOwner && (
             <section className="border border-[#B99A68]/25 bg-[#111111] p-6">
               <h2 className="mb-5 font-display text-2xl">Supplier settlement ledger</h2>
               <p className="mb-4 text-xs text-[#777168]">Internal owner-only supplier accounting. Ledger entries are shown exactly as recorded; no estimated payout is marked as paid.</p>
@@ -164,6 +174,7 @@ export default async function AdminOrderDetailPage({
                 </div>
               ))}</div> : <p className="text-sm text-[#A7A198]">No supplier ledger entries are recorded for this order yet.</p>}
             </section>
+            )}
 
             <section className="border border-[#B99A68]/25 bg-[#111111] p-6">
               <h2 className="mb-5 font-display text-2xl">Order status history</h2>
@@ -212,11 +223,33 @@ export default async function AdminOrderDetailPage({
                       note: event.note,
                       occurredAt: event.occurredAt.toISOString(),
                     }))}
-                    disabled={order.isDemo}
+                    disabled={order.isDemo || !can("shipping:manage") || Boolean(shipment.bookingState && shipment.bookingState !== "CANCELLED")}
                   />
+                  {!order.isDemo && can("shipping:manage") && (
+                    <CourierBookingPanel
+                      orderId={order.id}
+                      shipmentId={shipment.id}
+                      shipmentStatus={shipment.status}
+                      bookingState={shipment.bookingState}
+                      trackingNumber={shipment.trackingNumber}
+                      courier={shipment.courier}
+                      labelUrl={shipment.labelUrl}
+                      manifestUrl={shipment.manifestUrl}
+                      lastProviderError={shipment.lastProviderError}
+                      providerStatus={shipment.providerStatus}
+                      pickupScheduledAt={shipment.pickupScheduledAt?.toISOString() ?? null}
+                      ndrReason={shipment.ndrReason}
+                      ndrAttempts={shipment.ndrAttempts}
+                      canBook={["CONFIRMED", "PROCESSING", "PACKING", "SHIPPED"].includes(order.status)}
+                      shiprocketConfigured={isShiprocketConfigured()}
+                      defaultWeightGrams={Math.max(50, shipment.items.reduce((sum, item) => sum + item.quantity * (item.orderItem.product.weightGrams || 400), 0))}
+                    />
+                  )}
                   {shipment.status === "CREATED" &&
+                    !shipment.bookingState &&
                     (order.status === "PACKING" || order.status === "SHIPPED") &&
-                    !order.isDemo && (
+                    !order.isDemo &&
+                    can("shipping:manage") && (
                       <ShipmentDispatchForm orderId={order.id} shipmentId={shipment.id} />
                     )}
                 </div>
@@ -244,6 +277,7 @@ export default async function AdminOrderDetailPage({
                   <p className="mt-1 text-sm">{money(payment.amount)}</p>
                 </div>
               ))}
+              {isOwner && (<>
               {order.refunds.map((refund) => (
                 <div key={refund.id} className="mt-4 border-t border-[#B99A68]/15 pt-4 text-xs text-[#A7A198]">
                   Refund: {money(refund.amount)} · {label(refund.status)}
@@ -257,12 +291,13 @@ export default async function AdminOrderDetailPage({
                 delivered={order.status === "DELIVERED"}
                 returns={order.items.flatMap((item) => item.returns.map((returnItem) => ({ id: returnItem.id, status: returnItem.status, title: item.titleSnapshot, quantity: returnItem.quantity })))}
               />
+              </>)}
             </section>
 
             <section className="border border-[#B99A68]/40 bg-[#15130F] p-6">
               <p className="mb-2 text-xs uppercase tracking-[0.2em] text-[#B99A68]">Owner action</p>
               <h2 className="mb-5 font-display text-2xl">Update order</h2>
-              <OrderStatusControl orderId={order.id} currentStatus={order.status} />
+              {can("orders:update") ? <OrderStatusControl orderId={order.id} currentStatus={order.status} /> : <p className="text-xs text-[#777168]">You can view this order but not change its status.</p>}
             </section>
           </aside>
         </div>

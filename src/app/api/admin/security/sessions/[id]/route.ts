@@ -2,12 +2,14 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getOwnerSession, OWNER_COOKIE, hashSessionToken } from "@/lib/owner-auth";
+import { isSameOriginRequest } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
 
-export async function DELETE(_request: Request, context: { params: Promise<{ id: string }> }) {
+export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
   const owner = await getOwnerSession();
   if (!owner) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  if (!isSameOriginRequest(request)) return NextResponse.json({ error: "Cross-origin request rejected." }, { status: 403 });
   const { id } = await context.params;
   if (!id || id.length > 100) return NextResponse.json({ error: "Invalid session." }, { status: 400 });
 

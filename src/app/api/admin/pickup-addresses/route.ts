@@ -87,6 +87,7 @@ export async function POST(request: NextRequest) {
           pincode: input.pincode,
           country: "India",
           gstin: input.gstin ?? null,
+          shiprocketPickupLocation: input.shiprocketPickupLocation ?? null,
           isActive: input.isActive,
           isDefault: makeDefault,
         },

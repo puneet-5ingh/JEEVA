@@ -5,6 +5,17 @@ import { verifyOrderTrackingToken } from "@/lib/order-tracking";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+function customerSafeNote(note: string | null): string | null {
+  if (!note) return null;
+  // Only courier-generated events start with "Courier: <label>"; everything in
+  // parentheses and every admin/provider note stays internal.
+  const match = note.match(/^Courier: ([^()]+?)(?:\s*\(|$)/);
+  return match?.[1] ? match[1].trim().slice(0, 160) : null;
+}
+
+/** First-mile scans (before the parcel leaves origin) could reveal the supplier's city. */
+const FIRST_MILE = new Set(["CREATED", "PICKED_UP"]);
+
 function json(data: unknown, status = 200) {
   return NextResponse.json(data, {
     status,
@@ -147,8 +158,10 @@ export async function GET(request: NextRequest) {
           })),
           events: shipment.events.map((event) => ({
             status: event.status,
-            location: event.location,
-            note: event.note,
+            location: FIRST_MILE.has(event.status) ? null : event.location,
+            // Admin notes and provider bookkeeping (booking ids, NDR actions,
+            // review flags) are internal; customers see only courier wording.
+            note: customerSafeNote(event.note),
             occurredAt: event.occurredAt,
           })),
         })),

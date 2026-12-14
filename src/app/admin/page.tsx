@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { getOwnerSession } from "@/lib/owner-auth";
+import { getAdminSession, getOwnerSession } from "@/lib/owner-auth";
 import { DashboardCustomizer, DashboardWidget } from "@/components/admin/DashboardCustomizer";
 
 export const dynamic = "force-dynamic";
@@ -57,7 +57,11 @@ function Panel({ title, eyebrow, children, href }: { title: string; eyebrow?: st
 
 export default async function OwnerDashboardPage({ searchParams }: { searchParams: Promise<{ range?: string; from?: string; to?: string }> }) {
   const owner = await getOwnerSession();
-  if (!owner) redirect("/admin/login?next=%2Fadmin");
+  if (!owner) {
+    // Signed-in staff go to their own home; everyone else to login.
+    if (await getAdminSession()) redirect("/admin/staff-home");
+    redirect("/admin/login?next=%2Fadmin");
+  }
   const params = await searchParams;
   const allowed: RangeKey[] = ["today", "yesterday", "7d", "30d", "month", "last-month", "all"];
   const range = allowed.includes(params.range as RangeKey) ? params.range as RangeKey : "30d";

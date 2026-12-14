@@ -22,8 +22,14 @@ const transitions: Record<string, string[]> = {
   PICKED_UP: ["IN_TRANSIT", "FAILED"],
   IN_TRANSIT: ["OUT_FOR_DELIVERY", "FAILED", "RETURNED_TO_SENDER"],
   OUT_FOR_DELIVERY: ["DELIVERED", "FAILED", "RETURNED_TO_SENDER"],
+  // Courier-driven exception states: manual fallback only toward a confirmed outcome.
+  NDR: ["OUT_FOR_DELIVERY", "DELIVERED", "RETURNED_TO_SENDER"],
+  RTO_INITIATED: ["RETURNED_TO_SENDER"],
+  RTO_IN_TRANSIT: ["RETURNED_TO_SENDER"],
   FAILED: [],
   RETURNED_TO_SENDER: [],
+  RTO_DELIVERED: [],
+  CANCELLED: [],
   DELIVERED: [],
 };
 
@@ -33,6 +39,11 @@ const labels: Record<string, string> = {
   DELIVERED: "Delivered",
   FAILED: "Delivery failed",
   RETURNED_TO_SENDER: "Returned to sender",
+  NDR: "Delivery attempt failed (NDR)",
+  RTO_INITIATED: "Return to origin initiated",
+  RTO_IN_TRANSIT: "Returning to origin",
+  RTO_DELIVERED: "Returned to origin",
+  CANCELLED: "Cancelled",
 };
 
 export default function ShipmentProgressForm({

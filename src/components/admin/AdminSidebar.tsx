@@ -19,32 +19,45 @@ const groups = [
     { href: "/admin/shipping", label: "Shipping", icon: "⌁" },
     { href: "/admin/returns", label: "Returns & refunds", icon: "↩" },
     { href: "/admin/finance", label: "Finance", icon: "₹" },
+    { href: "/admin/finance/cod-remittances", label: "COD remittances", icon: "⇆" },
+    { href: "/admin/finance/suppliers", label: "Supplier settlements", icon: "⚖" },
+    { href: "/admin/coupons", label: "Coupons", icon: "%" },
     { href: "/admin/support", label: "Support", icon: "✉" },
     { href: "/admin/notifications", label: "Notifications", icon: "◉" },
     { href: "/admin/sellers", label: "Suppliers", icon: "♧" },
     { href: "/admin/seller-products", label: "Supplier mapping", icon: "⇄" },
     { href: "/admin/shipping/pickup-addresses", label: "Pickup addresses", icon: "⌖" },
+    { href: "/admin/store-settings", label: "Delivery & policies", icon: "⚙" },
   ]},
   { title: "Storefront", links: [{ href: "/admin/storefront-studio", label: "Storefront Studio", icon: "✧" }, { href: "/admin/fashion-runway", label: "Fashion arrival experience", icon: "♧" }, { href: "/admin/announcement", label: "Announcement bar", icon: "✦" }, { href: "/admin/home-hero", label: "Homepage hero", icon: "▣" }] },
-  { title: "Account", links: [{ href: "/admin/profile", label: "Admin profile", icon: "◎" }] },
+  { title: "Account", links: [{ href: "/admin/profile", label: "Admin profile", icon: "◎" }, { href: "/admin/staff", label: "Staff & permissions", icon: "⚿" }] },
 ];
 
-export default function AdminSidebar() {
+/**
+ * `staffPaths` = null for the owner (full menu). For staff, only links whose
+ * path starts with an allowed prefix are shown (pages are also guarded server-side).
+ */
+export default function AdminSidebar({ staffPaths = null }: { staffPaths?: string[] | null }) {
   const pathname = usePathname();
-  if (pathname === "/admin/login") return null;
+  if (pathname === "/admin/login" || pathname === "/admin/two-factor") return null;
+  const visibleGroups = staffPaths === null
+    ? groups
+    : [{ title: "Staff", links: [{ href: "/admin/staff-home", label: "Staff home", icon: "◫" }] }, ...groups
+        .map((group) => ({ ...group, links: group.links.filter((link) => staffPaths.some((prefix) => link.href === prefix)) }))
+        .filter((group) => group.links.length > 0)];
 
   return (
     <aside className="z-30 w-full shrink-0 border-b border-[#B99A68]/25 bg-[#0D0D0C] lg:sticky lg:top-0 lg:h-screen lg:w-[264px] lg:overflow-y-auto lg:border-b-0 lg:border-r">
       <div className="flex items-center justify-between gap-3 px-5 py-5 lg:block lg:px-6 lg:py-7">
-        <Link href="/admin" className="block">
+        <Link href={staffPaths === null ? "/admin" : "/admin/staff-home"} className="block">
           <span className="font-display text-2xl tracking-[0.22em] text-[#F5F0E7]">JEEVA</span>
-          <span className="mt-1 block text-[9px] uppercase tracking-[0.28em] text-[#B99A68]">Owner administration</span>
+          <span className="mt-1 block text-[9px] uppercase tracking-[0.28em] text-[#B99A68]">{staffPaths === null ? "Owner administration" : "Staff console"}</span>
         </Link>
         <div className="lg:hidden"><OwnerDashboardActions /></div>
       </div>
-      <OwnerGlobalSearch />
+      {staffPaths === null && <OwnerGlobalSearch />}
       <nav aria-label="Admin navigation" className="flex gap-5 overflow-x-auto px-4 pb-4 lg:block lg:space-y-7 lg:px-4 lg:pb-6">
-        {groups.map((group) => (
+        {visibleGroups.map((group) => (
           <div key={group.title} className="shrink-0 lg:w-full">
             <p className="mb-2 px-3 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#887B67]">{group.title}</p>
             <div className="flex gap-1 lg:block">

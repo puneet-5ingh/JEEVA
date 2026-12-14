@@ -1,12 +1,11 @@
-import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { getOwnerSession } from "@/lib/owner-auth";
+import { requirePagePermission } from "@/lib/admin-page-guard";
 import InventoryOperationsClient from "@/components/admin/InventoryOperationsClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminInventoryPage() {
-  if (!await getOwnerSession()) redirect("/admin/login?next=%2Fadmin%2Finventory");
+  const actor = await requirePagePermission("inventory:update", "/admin/inventory");
   const rows = await db.productVariant.findMany({
     where: { product: { deletedAt: null } },
     include: {
@@ -20,7 +19,8 @@ export default async function AdminInventoryPage() {
     id: v.id, productId: v.product.id, title: v.product.title, productStatus: v.product.status,
     sku: v.sku, size: v.size, colorName: v.colorName, stock: v.stock,
     threshold: v.lowStockThreshold, active: v.isActive,
-    supplier: v.product.seller?.businessName || v.product.seller?.name || "Unassigned",
+    // Supplier identity is owner-only.
+    supplier: actor.isOwner ? v.product.seller?.businessName || v.product.seller?.name || "Unassigned" : "Restricted",
     movements: v.movements.map((m) => ({ id: m.id, delta: m.delta, reason: m.reason, createdAt: m.createdAt.toISOString() })),
   }));
   return <InventoryOperationsClient variants={variants} />;

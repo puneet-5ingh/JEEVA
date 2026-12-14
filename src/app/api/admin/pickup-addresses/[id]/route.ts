@@ -73,6 +73,7 @@ export async function PATCH(
       if (input.state !== undefined) updateData.state = input.state;
       if (input.pincode !== undefined) updateData.pincode = input.pincode;
       if (input.gstin !== undefined) updateData.gstin = input.gstin;
+      if (input.shiprocketPickupLocation !== undefined) updateData.shiprocketPickupLocation = input.shiprocketPickupLocation;
       if (input.isActive !== undefined) updateData.isActive = input.isActive;
 
       const shouldSetDefault = input.isDefault === true;

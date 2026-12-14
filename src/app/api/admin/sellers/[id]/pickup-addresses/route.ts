@@ -1,4 +1,5 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
+import { isSameOriginRequest } from "@/lib/request-origin";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
@@ -18,17 +19,13 @@ const addressSchema = z.object({
   state: z.string().trim().min(2).max(100),
   pincode: z.string().trim().regex(/^[0-9]{6}$/, "PIN code must be 6 digits."),
   gstin: z.string().trim().max(20).optional(),
+  shiprocketPickupLocation: z.string().trim().max(80).optional(),
   isDefault: z.boolean().default(false),
 });
 
+// Strict same-origin check: requests without an Origin header are rejected.
 function validOrigin(request: NextRequest) {
-  const origin = request.headers.get("origin");
-  if (!origin) return true;
-  try {
-    return new URL(origin).origin === new URL(request.url).origin;
-  } catch {
-    return false;
-  }
+  return isSameOriginRequest(request);
 }
 
 export async function GET(
@@ -95,6 +92,7 @@ export async function POST(
           pincode: data.pincode,
           country: "India",
           gstin: data.gstin || null,
+          shiprocketPickupLocation: data.shiprocketPickupLocation || null,
           isDefault: data.isDefault,
           isActive: true,
         },

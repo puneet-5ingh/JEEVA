@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { db } from "@/lib/db";
 import { getCustomerSession } from "@/lib/customer-auth";
+import { isRazorpayEnabled } from "@/lib/payment-flags";
 import { estimateDelivery } from "@/lib/delivery";
 import { createRazorpayOrder } from "@/lib/razorpay";
 
@@ -91,12 +92,11 @@ export async function POST(request: NextRequest) {
     return errorResponse("Your shopping bag is empty.", 400);
   }
 
-  if (
-    !process.env.RAZORPAY_KEY_ID?.trim() ||
-    !process.env.RAZORPAY_KEY_SECRET?.trim()
-  ) {
+  // Online payment is "Coming Soon" until the owner explicitly enables it
+  // after verified test-mode and live-mode flows. Keys alone are not enough.
+  if (!isRazorpayEnabled()) {
     return errorResponse(
-      "Online payments are temporarily unavailable. Please use Cash on Delivery.",
+      "Online payment is coming soon. Please use Cash on Delivery.",
       503,
     );
   }
@@ -224,6 +224,7 @@ export async function POST(request: NextRequest) {
         variantId: variant.id,
         sellerId: product.sellerId,
         sellerNameSnapshot: product.seller?.name ?? null,
+        settlementModeSnapshot: product.seller?.settlementMode ?? null,
         sellerBusinessNameSnapshot: product.seller?.businessName ?? null,
         sellerCostPriceSnapshot: product.sellerCostPrice,
         commissionTypeSnapshot: product.commissionType,

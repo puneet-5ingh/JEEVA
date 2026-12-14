@@ -83,6 +83,70 @@ export async function getShiprocketToken(): Promise<string> {
   return tokenRequest;
 }
 
+export function isShiprocketConfigured(): boolean {
+  return Boolean(process.env.SHIPROCKET_EMAIL?.trim() && process.env.SHIPROCKET_PASSWORD?.trim());
+}
+
+export type ShiprocketRawResult = {
+  /** HTTP status; 0 means the request never got a response (network error / timeout). */
+  status: number;
+  ok: boolean;
+  data: unknown;
+  /** True when the outcome is unknown (timeout / network). Reconcile before retrying. */
+  uncertain: boolean;
+};
+
+/**
+ * Like shiprocketRequest, but never throws on HTTP or network errors, so the
+ * caller can read provider error bodies and distinguish "failed" from
+ * "unknown outcome" (timeouts must be reconciled, never blindly retried).
+ */
+export async function shiprocketRaw(
+  path: string,
+  init: RequestInit = {},
+): Promise<ShiprocketRawResult> {
+  if (!path.startsWith("/") || path.startsWith("//")) {
+    throw new Error("Invalid Shiprocket API path.");
+  }
+
+  async function send(token: string): Promise<Response> {
+    const headers = new Headers(init.headers);
+    headers.set("Authorization", `Bearer ${token}`);
+    headers.set("Accept", "application/json");
+    if (init.body !== undefined && !headers.has("Content-Type")) {
+      headers.set("Content-Type", "application/json");
+    }
+    return fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers,
+      cache: "no-store",
+      signal: init.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+  }
+
+  try {
+    let token = await getShiprocketToken();
+    let response = await send(token);
+    if (response.status === 401) {
+      tokenCache = null;
+      token = await getShiprocketToken();
+      response = await send(token);
+    }
+    let data: unknown = {};
+    try {
+      data = await readJson(response);
+    } catch {
+      data = { message: "Shiprocket returned a non-JSON response." };
+    }
+    return { status: response.status, ok: response.ok, data, uncertain: false };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Network error";
+    // Authentication/config errors are definite failures, not uncertain outcomes.
+    const definite = /not configured|authentication/i.test(message);
+    return { status: 0, ok: false, data: { message }, uncertain: !definite };
+  }
+}
+
 export async function shiprocketRequest<T>(
   path: string,
   init: RequestInit = {},

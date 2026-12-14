@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { releaseCouponUse } from "@/lib/coupon-service";
 import { queueCustomerWhatsAppNotification } from "@/lib/order-notifications";
 import { z } from "zod";
 import type { OrderStatus } from "@prisma/client";
 import { db } from "@/lib/db";
-import { getOwnerSession } from "@/lib/owner-auth";
+import { requireAdminPermission } from "@/lib/admin-guard";
 
 export const runtime = "nodejs";
 
@@ -51,11 +52,9 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  const owner = await getOwnerSession();
-
-  if (!owner) {
-    return fail("Owner authentication required.", 401);
-  }
+  const guard = await requireAdminPermission("orders:update");
+  if (guard.error) return guard.error;
+  const owner = guard.actor;
 
   // Same-origin protection for browser mutations.
   const origin = request.headers.get("origin");
@@ -110,6 +109,11 @@ export async function PATCH(
         throw new Error("INVALID_TRANSITION");
       }
 
+      // Cancelling restores stock and affects money: owner only.
+      if (nextStatus === "CANCELLED" && !owner.isOwner) {
+        throw new Error("OWNER_ONLY_CANCEL");
+      }
+
       if (nextStatus === "CANCELLED") {
         // A captured prepaid payment requires a real refund workflow.
         const hasProtectedPayment = order.payments.some(
@@ -138,6 +142,9 @@ export async function PATCH(
         if (changed.count !== 1) {
           throw new Error("ORDER_CHANGED");
         }
+
+        // A cancelled order gives its coupon use back.
+        await releaseCouponUse(tx, order.id);
 
         // Restore only stock that this payment path actually reserved.
         // Razorpay orders still in CREATED/PROCESSING have not deducted stock.
@@ -252,6 +259,10 @@ export async function PATCH(
       INVALID_TRANSITION: {
         message: "This order status transition is not allowed.",
         status: 409,
+      },
+      OWNER_ONLY_CANCEL: {
+        message: "Only the owner can cancel orders.",
+        status: 403,
       },
       REFUND_REQUIRED: {
         message: "This order has a captured payment or collected COD payment. Complete the appropriate refund workflow before cancellation.",

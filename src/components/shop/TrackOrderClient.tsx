@@ -27,6 +27,9 @@ const statusLabels: Record<string, string> = {
   CONFIRMED: "Confirmed", PROCESSING: "Processing", PACKING: "Packed",
   SHIPPED: "Shipped", OUT_FOR_DELIVERY: "Out for delivery", DELIVERED: "Delivered",
   CANCELLED: "Cancelled", RETURN_REQUESTED: "Return requested", RETURNED: "Returned", REFUNDED: "Refunded",
+  PICKED_UP: "Picked up", IN_TRANSIT: "In transit", NDR: "Delivery attempt unsuccessful",
+  RTO_INITIATED: "Being returned", RTO_IN_TRANSIT: "Being returned", RTO_DELIVERED: "Returned",
+  RETURNED_TO_SENDER: "Returned", FAILED: "Delivery issue", CREATED: "Preparing",
 };
 const label = (value: string) => statusLabels[value] ?? value.toLowerCase().replaceAll("_", " ");
 

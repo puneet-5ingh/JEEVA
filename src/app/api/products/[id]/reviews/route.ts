@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isSameOriginRequest } from "@/lib/request-origin";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCustomerSession } from "@/lib/customer-auth";
@@ -18,7 +19,7 @@ export async function GET(_request: NextRequest, context: Context) {
   return NextResponse.json({ reviews: reviews.map(r => ({ ...r, verifiedPurchase: Boolean(r.orderItemId), customerName: r.user.name || "JEEVA customer" })) }, { headers: { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" } });
 }
 
-export async function POST(request: NextRequest, context: Context) {
+export async function POST(request: NextRequest, context: Context) {if(!isSameOriginRequest(request))return NextResponse.json({error:"Cross-origin request rejected."},{status:403});
   const customer = await getCustomerSession();
   if (!customer) return NextResponse.json({ error: "Sign in to write a review." }, { status: 401 });
   const { id } = await context.params;

@@ -1,4 +1,6 @@
 import { NextRequest,NextResponse } from "next/server";
+import { releaseCouponUse } from "@/lib/coupon-service";
+import { isSameOriginRequest } from "@/lib/request-origin";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCustomerSession } from "@/lib/customer-auth";
@@ -8,7 +10,7 @@ const schema=z.discriminatedUnion("action",[
  z.object({action:z.literal("return"),orderItemId:z.string().min(1),quantity:z.number().int().min(1).max(20),reason:z.string().trim().min(3).max(120),details:z.string().trim().max(1000).optional()}),
  z.object({action:z.literal("exchange"),orderItemId:z.string().min(1),quantity:z.number().int().min(1).max(20),reason:z.string().trim().min(3).max(120),details:z.string().trim().max(1000).optional()}),
 ]);
-export async function POST(request:NextRequest,context:{params:Promise<{id:string}>}) {
+export async function POST(request:NextRequest,context:{params:Promise<{id:string}>}) {if(!isSameOriginRequest(request))return NextResponse.json({error:"Cross-origin request rejected."},{status:403});
  const customer=await getCustomerSession();if(!customer)return NextResponse.json({error:"Sign in required."},{status:401});
  const {id}=await context.params;const parsed=schema.safeParse(await request.json().catch(()=>null));if(!parsed.success)return NextResponse.json({error:"Invalid order action details."},{status:400});
  const input=parsed.data;
@@ -23,6 +25,7 @@ export async function POST(request:NextRequest,context:{params:Promise<{id:strin
     if(order.payments.some(payment=>["CAPTURED","PARTIALLY_REFUNDED","COD_COLLECTED"].includes(payment.status)))throw new Error("REFUND_REQUIRED");
     const changed=await tx.order.updateMany({where:{id:order.id,userId:customer.id,status:order.status},data:{status:"CANCELLED",cancelReason:input.reason}});
     if(changed.count!==1)throw new Error("ORDER_CHANGED");
+    await releaseCouponUse(tx,order.id);
     const stockWasReserved = order.payments.some((payment) => payment.provider === "COD" || ["CAPTURED", "COD_COLLECTED", "PARTIALLY_REFUNDED", "REFUNDED"].includes(payment.status));
     if (stockWasReserved) {
      for(const item of order.items) {

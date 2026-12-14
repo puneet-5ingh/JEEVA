@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isSameOriginRequest } from "@/lib/request-origin";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCustomerSession } from "@/lib/customer-auth";
@@ -11,7 +12,7 @@ export async function GET() {
  const tickets=await db.supportTicket.findMany({where:{userId:customer.id},orderBy:{updatedAt:"desc"},take:30,include:{messages:{orderBy:{createdAt:"asc"},take:50,select:{id:true,body:true,fromStaff:true,createdAt:true}}}});
  return NextResponse.json({tickets},{headers:{"Cache-Control":"no-store"}});
 }
-export async function POST(request:NextRequest) {
+export async function POST(request:NextRequest) {if(!isSameOriginRequest(request))return NextResponse.json({error:"Cross-origin request rejected."},{status:403});
  const customer=await getCustomerSession();
  if(!customer) return NextResponse.json({error:"Sign in to create a support ticket."},{status:401});
  const body=await request.json().catch(()=>null);

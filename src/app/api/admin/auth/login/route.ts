@@ -3,9 +3,11 @@ import { compare } from "bcryptjs";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { checkSchemaReady, SCHEMA_FIX_HINT } from "@/lib/schema-health";
 import {
   OWNER_COOKIE,
   OWNER_SESSION_DAYS,
+  PENDING_2FA_MINUTES,
   createSessionToken,
   hashSessionToken,
 } from "@/lib/owner-auth";
@@ -48,7 +50,8 @@ export async function POST(request: NextRequest) {
     });
 
     // Do not reveal whether an email belongs to an owner account.
-    if (!user || user.role !== "SUPER_ADMIN" || !user.isActive || !user.passwordHash) {
+    // Owner (SUPER_ADMIN) or staff (ADMIN). Staff permissions are enforced per route.
+    if (!user || (user.role !== "SUPER_ADMIN" && user.role !== "ADMIN") || !user.isActive || !user.passwordHash) {
       return NextResponse.json(
         { error: "Invalid email or password." },
         { status: 401 }
@@ -89,6 +92,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const isOwner = user.role === "SUPER_ADMIN";
+    const clientIp = request.headers.get("x-real-ip")?.slice(0, 64) ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim().slice(0, 64) ?? null;
+    const userAgent = request.headers.get("user-agent")?.slice(0, 300) ?? null;
     const token = createSessionToken();
     const expires = new Date(
       Date.now() + OWNER_SESSION_DAYS * 24 * 60 * 60 * 1000
@@ -99,7 +105,7 @@ export async function POST(request: NextRequest) {
       const activeOwner = await tx.user.findFirst({
         where: {
           id: user.id,
-          role: "SUPER_ADMIN",
+          role: { in: ["SUPER_ADMIN", "ADMIN"] },
           isActive: true,
         },
         select: { id: true },
@@ -109,34 +115,44 @@ export async function POST(request: NextRequest) {
         throw new Error("OWNER_ACCOUNT_UNAVAILABLE");
       }
 
+      // Staff sessions are complete after the password. Owner sessions start
+      // PENDING (secondFactorAt = null) and grant nothing until 2FA succeeds.
       await tx.session.create({
         data: {
           sessionToken: hashSessionToken(token),
           userId: user.id,
-          expires,
+          expires: isOwner ? new Date(Date.now() + PENDING_2FA_MINUTES * 60000) : expires,
+          secondFactorAt: isOwner ? null : new Date(),
+          ip: clientIp,
+          userAgent,
         },
       });
 
-      await tx.user.update({
-        where: { id: user.id },
-        data: {
-          failedLoginCount: 0,
-          lockedUntil: null,
-        },
-      });
+      // The password lockout counter resets only for staff here; for the owner
+      // it resets after the second factor succeeds.
+      if (!isOwner) {
+        await tx.user.update({
+          where: { id: user.id },
+          data: {
+            failedLoginCount: 0,
+            lockedUntil: null,
+          },
+        });
+      }
 
       await tx.auditLog.create({
         data: {
           actorId: user.id,
-          action: "OWNER_LOGIN",
+          action: isOwner ? "OWNER_PASSWORD_OK_2FA_PENDING" : "STAFF_LOGIN",
           entity: "User",
           entityId: user.id,
-          ip: request.headers.get("x-real-ip")?.slice(0, 64) ?? null,
+          ip: clientIp,
+          after: { userAgent },
         },
       });
     });
 
-    const response = NextResponse.json({ success: true });
+    const response = NextResponse.json({ success: true, twoFactorRequired: isOwner, next: isOwner ? "/admin/two-factor" : undefined });
 
     response.cookies.set({
       name: OWNER_COOKIE,
@@ -159,6 +175,16 @@ export async function POST(request: NextRequest) {
     }
 
     console.error("Owner login error:", error);
+
+    // Most common cause after an update: new migrations not applied yet.
+    const schema = await checkSchemaReady();
+    if (!schema.ok) {
+      console.error("[JEEVA] Missing migrations:", schema.missing.join(", "));
+      return NextResponse.json(
+        { error: process.env.NODE_ENV === "production" ? "Sign-in is temporarily unavailable. Please try again shortly." : SCHEMA_FIX_HINT },
+        { status: 503 }
+      );
+    }
 
     return NextResponse.json(
       { error: "Unable to sign in right now." },

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { getOwnerSession } from "@/lib/owner-auth";
+import { requireAdminPermission } from "@/lib/admin-guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,8 +12,9 @@ const schema = z.discriminatedUnion("action", [
 ]);
 
 export async function POST(request: NextRequest, context: { params: Promise<{ id: string }> }) {
-  const owner = await getOwnerSession();
-  if (!owner) return NextResponse.json({ error: "Owner authentication required." }, { status: 401 });
+  const guard = await requireAdminPermission("support:manage");
+  if (guard.error) return guard.error;
+  const owner = guard.actor;
   const origin = request.headers.get("origin");
   const appUrl = process.env.APP_URL;
   if (!origin || !appUrl) return NextResponse.json({ error: "Request origin could not be verified." }, { status: 403 });

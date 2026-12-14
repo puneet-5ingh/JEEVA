@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { getOwnerSession } from "@/lib/owner-auth";
+import { requirePagePermission } from "@/lib/admin-page-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -23,13 +22,13 @@ function validDate(value?: string) {
 export default async function AdminOrdersPage({ searchParams }: {
   searchParams: Promise<{ q?: string; status?: string; payment?: string; supplier?: string; from?: string; to?: string; page?: string; sort?: string }>;
 }) {
-  const owner = await getOwnerSession();
-  if (!owner) redirect("/admin/login?next=%2Fadmin%2Forders");
+  const actor = await requirePagePermission("orders:read", "/admin/orders");
   const params = await searchParams;
   const query = (params.q ?? "").trim().slice(0, 100);
   const status = statuses.includes(params.status ?? "") ? params.status : undefined;
   const payment = (params.payment ?? "").trim().slice(0, 40);
-  const supplier = (params.supplier ?? "").trim().slice(0, 80);
+  // Supplier filtering is owner-only (prevents staff inferring supplier mapping).
+  const supplier = actor.isOwner ? (params.supplier ?? "").trim().slice(0, 80) : "";
   const from = validDate(params.from);
   const toDate = validDate(params.to);
   const to = toDate ? new Date(toDate.getTime() + 86400000) : undefined;
@@ -90,7 +89,7 @@ export default async function AdminOrdersPage({ searchParams }: {
             ["All orders", String(statusCounts.reduce((sum, item) => sum + item._count._all, 0))],
             ["Needs attention", String((counts.get("PENDING_CONFIRMATION") ?? 0) + (counts.get("RETURN_REQUESTED") ?? 0))],
             ["In fulfilment", String(["CONFIRMED","PROCESSING","PACKING","SHIPPED","OUT_FOR_DELIVERY"].reduce((sum, key) => sum + (counts.get(key as never) ?? 0), 0))],
-            ["Delivered sales", money(deliveredTotals._sum.grandTotal ?? 0)],
+            ["Delivered sales", actor.isOwner ? money(deliveredTotals._sum.grandTotal ?? 0) : "Owner only"],
           ].map(([title, value]) => <div key={title} className="border border-[#B99A68]/25 bg-[#111111] p-5"><p className="text-[10px] uppercase tracking-[0.16em] text-[#A7A198]">{title}</p><p className="mt-3 text-2xl font-medium text-[#E8D8BD] tabular-nums">{value}</p></div>)}
         </div>
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -101,7 +100,7 @@ export default async function AdminOrdersPage({ searchParams }: {
           <input type="search" name="q" defaultValue={query} placeholder="Order number, email or phone" className="min-w-0 border border-[#49433A] bg-[#090909] px-4 py-3 text-sm text-white outline-none focus:border-[#C7A46B]" />
           <select name="status" defaultValue={status ?? ""} className="border border-[#49433A] bg-[#090909] px-4 py-3 text-sm text-white"><option value="">All order statuses</option>{statuses.map((value) => <option key={value} value={value}>{label(value)}</option>)}</select>
           <select name="payment" defaultValue={payment} className="border border-[#49433A] bg-[#090909] px-4 py-3 text-sm text-white"><option value="">All payment methods</option><option value="COD">Cash on delivery</option><option value="Razorpay">Razorpay / prepaid</option><option value="UPI">UPI</option><option value="Card">Card</option></select>
-          <select name="supplier" defaultValue={supplier} className="border border-[#49433A] bg-[#090909] px-4 py-3 text-sm text-white"><option value="">All suppliers</option>{suppliers.map((item) => <option key={item.id} value={item.id}>{item.businessName || item.name}</option>)}</select>
+          <select name="supplier" defaultValue={supplier} className="border border-[#49433A] bg-[#090909] px-4 py-3 text-sm text-white"><option value="">All suppliers</option>{(actor.isOwner ? suppliers : []).map((item) => <option key={item.id} value={item.id}>{item.businessName || item.name}</option>)}</select>
           <label className="text-xs text-[#A7A198]">From date<input type="date" name="from" defaultValue={params.from ?? ""} className="mt-2 w-full border border-[#49433A] bg-[#090909] px-3 py-3 text-sm text-white" /></label>
           <label className="text-xs text-[#A7A198]">To date<input type="date" name="to" defaultValue={params.to ?? ""} className="mt-2 w-full border border-[#49433A] bg-[#090909] px-3 py-3 text-sm text-white" /></label>
           <select name="sort" defaultValue={sort} className="border border-[#49433A] bg-[#090909] px-4 py-3 text-sm text-white"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="amount_high">Highest amount</option><option value="amount_low">Lowest amount</option></select>
@@ -113,7 +112,7 @@ export default async function AdminOrdersPage({ searchParams }: {
           <table className="w-full min-w-[1050px] text-left text-sm">
             <thead className="bg-[#171512] text-[10px] uppercase tracking-[0.16em] text-[#B99A68]"><tr><th className="px-5 py-4 font-medium">Order</th><th className="px-5 py-4 font-medium">Customer</th><th className="px-5 py-4 font-medium">Supplier</th><th className="px-5 py-4 font-medium">Date</th><th className="px-5 py-4 font-medium">Payment</th><th className="px-5 py-4 font-medium">Status</th><th className="px-5 py-4 text-right font-medium">Total</th><th className="px-5 py-4 text-right font-medium">Action</th></tr></thead>
             <tbody>{orders.map((order) => {
-              const names = [...new Set(order.items.map((item) => item.sellerBusinessNameSnapshot || item.sellerNameSnapshot).filter(Boolean))];
+              const names = actor.isOwner ? [...new Set(order.items.map((item) => item.sellerBusinessNameSnapshot || item.sellerNameSnapshot).filter(Boolean))] : [];
               return <tr key={order.id} className="border-t border-[#B99A68]/15 hover:bg-[#15130F]">
                 <td className="px-5 py-4"><span className="font-medium text-[#E8D8BD]">{order.orderNumber}</span>{order.isDemo && <span className="ml-2 text-[9px] uppercase text-amber-400">Demo</span>}</td>
                 <td className="px-5 py-4 text-[#C5BFB5]"><div>{order.email}</div>{order.phone && <div className="mt-1 text-xs text-[#777168]">{order.phone}</div>}</td>

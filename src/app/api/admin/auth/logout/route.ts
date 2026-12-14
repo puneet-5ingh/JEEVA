@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
 
       const session = await db.session.findUnique({
         where: { sessionToken },
-        select: { id: true, userId: true },
+        select: { id: true, userId: true, user: { select: { role: true } } },
       });
 
       if (session) {
@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
           db.auditLog.create({
             data: {
               actorId: session.userId,
-              action: "OWNER_LOGOUT",
+              action: session.user.role === "SUPER_ADMIN" ? "OWNER_LOGOUT" : "STAFF_LOGOUT",
               entity: "User",
               entityId: session.userId,
               ip: request.headers.get("x-real-ip")?.slice(0, 64) ?? null,

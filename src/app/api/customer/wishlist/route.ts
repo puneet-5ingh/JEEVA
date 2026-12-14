@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isSameOriginRequest } from "@/lib/request-origin";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCustomerSession } from "@/lib/customer-auth";
@@ -22,7 +23,7 @@ export async function GET() {
   })) }, { headers: { "Cache-Control": "no-store" } });
 }
 
-export async function POST(request: NextRequest) {
+export async function POST(request: NextRequest) {if(!isSameOriginRequest(request))return NextResponse.json({error:"Cross-origin request rejected."},{status:403});
   const customer = await getCustomerSession();
   if (!customer) return NextResponse.json({ error: "Sign in to save wishlist items." }, { status: 401 });
   const parsed = schema.safeParse(await request.json().catch(() => null));
@@ -37,7 +38,7 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({ ok: true });
 }
 
-export async function DELETE(request: NextRequest) {
+export async function DELETE(request: NextRequest) {if(!isSameOriginRequest(request))return NextResponse.json({error:"Cross-origin request rejected."},{status:403});
   const customer = await getCustomerSession();
   if (!customer) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
   const parsed = schema.safeParse(await request.json().catch(() => null));

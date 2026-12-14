@@ -36,6 +36,7 @@ const addressFields = z.object({
       .nullable()
       .optional(),
   ),
+  shiprocketPickupLocation: optionalText(80),
 });
 
 export const createPickupAddressSchema = addressFields.extend({

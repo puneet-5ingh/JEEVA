@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
+import { isSameOriginRequest } from "@/lib/request-origin";
 
 export const dynamic = "force-dynamic";
 const KEY = "storefront.studio";
@@ -43,6 +44,7 @@ function normalize(value:unknown){
 export async function GET(){const owner=await getOwnerSession();if(!owner)return NextResponse.json({error:"Unauthorized"},{status:401});const row=await db.siteSetting.findUnique({where:{key:KEY}});return NextResponse.json(normalize(row?.value));}
 export async function PUT(request:NextRequest){
  const owner=await getOwnerSession();if(!owner)return NextResponse.json({error:"Unauthorized"},{status:401});
+ if(!isSameOriginRequest(request))return NextResponse.json({error:"Cross-origin request rejected."},{status:403});
  let body:unknown;try{body=await request.json();}catch{return NextResponse.json({error:"Invalid request body."},{status:400});}
  if(!body||typeof body!=="object"||Array.isArray(body))return NextResponse.json({error:"Invalid storefront settings."},{status:400});
  const settings=normalize(body);

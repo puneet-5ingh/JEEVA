@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { brand } from "@/config/brand";
+import { siteUrl } from "@/lib/seo";
 import { StoreChrome } from "@/components/store/StoreChrome";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: { default: `${brand.name} — ${brand.tagline}`, template: `%s | ${brand.name}` },
   description: brand.description,
   applicationName: brand.name,

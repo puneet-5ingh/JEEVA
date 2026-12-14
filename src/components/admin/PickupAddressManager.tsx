@@ -16,6 +16,7 @@ type PickupAddress = {
   pincode: string;
   country: string;
   gstin: string | null;
+  shiprocketPickupLocation: string | null;
   isDefault: boolean;
   isActive: boolean;
   createdAt: string;
@@ -34,6 +35,7 @@ type AddressForm = {
   state: string;
   pincode: string;
   gstin: string;
+  shiprocketPickupLocation: string;
   isDefault: boolean;
 };
 
@@ -49,6 +51,7 @@ const emptyForm: AddressForm = {
   state: "",
   pincode: "",
   gstin: "",
+  shiprocketPickupLocation: "",
   isDefault: false,
 };
 
@@ -118,6 +121,7 @@ export default function PickupAddressManager() {
       state: address.state,
       pincode: address.pincode,
       gstin: address.gstin ?? "",
+      shiprocketPickupLocation: address.shiprocketPickupLocation ?? "",
       isDefault: address.isDefault,
     });
     setMessage("");
@@ -153,6 +157,7 @@ export default function PickupAddressManager() {
           line2: form.line2.trim(),
           landmark: form.landmark.trim(),
           gstin: form.gstin.trim().toUpperCase(),
+          shiprocketPickupLocation: form.shiprocketPickupLocation.trim(),
           ...(editingId ? {} : { isActive: true }),
         }),
       });
@@ -374,6 +379,18 @@ export default function PickupAddressManager() {
             />
           </div>
 
+          <div>
+            <label className={labelClass} htmlFor="pickup-shiprocket">Shiprocket pickup location name (for automated booking)</label>
+            <input
+              id="pickup-shiprocket"
+              className={inputClass}
+              value={form.shiprocketPickupLocation}
+              onChange={(e) => updateField("shiprocketPickupLocation", e.target.value)}
+              placeholder="Exact nickname from Shiprocket → Settings → Pickup Addresses"
+              maxLength={80}
+            />
+          </div>
+
           <label className="flex cursor-pointer items-start gap-3 text-sm text-[#D8CCB9]">
             <input
               type="checkbox"
@@ -498,6 +515,7 @@ export default function PickupAddressManager() {
                   {address.landmark && <p>Landmark: {address.landmark}</p>}
                   <p>{address.city}, {address.state} — {address.pincode}</p>
                   {address.gstin && <p className="pt-1 text-xs text-[#A7A198]">GSTIN: {address.gstin}</p>}
+                  <p className="pt-1 text-xs text-[#A7A198]">Shiprocket location: {address.shiprocketPickupLocation || "not linked (automated booking disabled)"}</p>
                 </div>
 
                 <div className="mt-6 flex flex-wrap gap-3 border-t border-[#B99A68]/15 pt-4">

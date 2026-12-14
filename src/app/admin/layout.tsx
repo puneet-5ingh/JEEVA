@@ -1,12 +1,45 @@
 import type { ReactNode } from "react";
 import AdminSidebar from "@/components/admin/AdminSidebar";
+import { getAdminSession } from "@/lib/owner-auth";
+import { hasPermission, STAFF_PAGES } from "@/lib/permissions";
+import { checkSchemaReady } from "@/lib/schema-health";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminLayout({ children }: { children: ReactNode }) {
+export default async function AdminLayout({ children }: { children: ReactNode }) {
+  // A database behind the code crashes every admin page with a Prisma error.
+  // Show the exact fix instead.
+  const schema = await checkSchemaReady();
+  if (!schema.ok) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#090909] p-6 text-[#F5F0E7]">
+        <div className="max-w-xl border border-amber-500/30 bg-[#111] p-8">
+          <p className="text-[10px] uppercase tracking-[0.28em] text-[#B99A68]">JEEVA admin</p>
+          <h1 className="mt-3 font-display text-3xl">Database update required</h1>
+          <p className="mt-3 text-sm text-[#A7A198]">The code was updated but the database has not received its new migrations yet. Your data is safe; nothing has been changed.</p>
+          {process.env.NODE_ENV !== "production" && (
+            <>
+              <ol className="mt-5 list-decimal space-y-2 pl-5 text-sm text-[#E8D8BD]">
+                <li>Stop the server: press <code>Ctrl + C</code> in its terminal.</li>
+                <li>Run <code className="bg-black px-2 py-1">npx prisma migrate deploy</code> (safe: it only adds new changes, never deletes data).</li>
+                <li>Run <code className="bg-black px-2 py-1">npx prisma generate</code></li>
+                <li>Start again: <code className="bg-black px-2 py-1">npm run dev</code></li>
+              </ol>
+              <p className="mt-4 text-xs text-[#777168]">Pending: {schema.missing.join(", ")}</p>
+            </>
+          )}
+        </div>
+      </main>
+    );
+  }
+  const actor = await getAdminSession();
+  // Owner (or signed-out, e.g. login page): full menu. Staff: only permitted areas.
+  const staffPaths = actor && !actor.isOwner
+    ? STAFF_PAGES.filter((page) => hasPermission(actor.role, actor.permissions, page.permission)).map((page) => page.prefix)
+    : null;
   return (
     <div className="min-h-screen bg-[#090909] text-[#F5F0E7] lg:flex">
-      <AdminSidebar />
+      <AdminSidebar staffPaths={staffPaths} />
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );

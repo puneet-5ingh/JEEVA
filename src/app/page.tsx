@@ -5,6 +5,7 @@ import { publicProductWhere } from "@/lib/catalog";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { ProductGrid } from "@/components/store/ProductGrid";
+import { ShowcaseRail3D, TEST_TSHIRT_MODELS } from "@/components/shop/ShowcaseRail3D";
 import type { StoreProduct } from "@/components/shop/CategoryProductCard";
 
 export const dynamic = "force-dynamic";
@@ -57,6 +58,13 @@ export default async function HomePage() {
     <section className="bg-white py-16 sm:py-24"><Container><div className="mb-10 flex flex-wrap items-end justify-between gap-5"><div><p className="text-[9px] uppercase tracking-[0.32em] text-gold-deep">{studio.homepage.arrivalsEyebrow}</p><h2 className="mt-3 font-display text-4xl sm:text-5xl">{studio.homepage.arrivalsTitle}</h2><p className="mt-3 text-sm text-onyx/50">{studio.homepage.arrivalsDescription}</p></div><Link href="/collections/new-arrivals" className="border-b border-gold-deep pb-2 text-[9px] uppercase tracking-[0.2em]">Shop new arrivals ↗</Link></div>{data.error?<p className="border border-onyx/10 bg-ivory p-6 text-sm">{data.error}</p>:<ProductGrid products={data.arrivals} emptyTitle="New arrivals are on their way"/>}</Container></section>
     
     )}
+    {(() => {
+      // 3D showcase: real New Arrivals when there are enough; otherwise clearly
+      // labelled test models, only when explicitly enabled for visual testing.
+      const real = data.arrivals.filter((p) => p.image).map((p) => ({ id: p.id, title: p.title, href: `/products/${p.slug}`, price: p.price, image: p.image, brandName: p.brandName, isNewArrival: true }));
+      const items = real.length >= 3 ? real : process.env.SHOWCASE_TEST_MODELS === "true" ? TEST_TSHIRT_MODELS : [];
+      return items.length ? <ShowcaseRail3D items={items} eyebrow={studio.homepage.arrivalsEyebrow} title={real.length >= 3 ? "The new arrivals, in motion" : "Showcase preview (test models)"} /> : null;
+    })()}
     {studio.homepage.bestSellersEnabled && (
     <section className="bg-[#eee9df] py-16 sm:py-24"><Container><div className="mb-10 flex flex-wrap items-end justify-between gap-5"><div><p className="text-[9px] uppercase tracking-[0.32em] text-gold-deep">{studio.homepage.bestSellersEyebrow}</p><h2 className="mt-3 font-display text-4xl sm:text-5xl">{studio.homepage.bestSellersTitle}</h2><p className="mt-3 text-sm text-onyx/55">{studio.homepage.bestSellersDescription}</p></div><Link href="/collections/best-sellers" className="border-b border-gold-deep pb-2 text-[9px] uppercase tracking-[0.2em]">Shop best sellers ↗</Link></div><ProductGrid products={data.bestSellers} emptyTitle="A best-selling edit is coming soon"/></Container></section>
     

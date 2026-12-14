@@ -17,8 +17,9 @@
     "db:deploy": "prisma migrate deploy",
     "db:constraints": "prisma db execute --file prisma/extra_constraints.sql --schema prisma/schema.prisma",
     "db:seed": "tsx prisma/seed.ts",
-    "db:fresh": "prisma migrate reset --force --skip-seed && npm run db:constraints && npm run db:seed",
+    "db:fresh": "node --env-file=.env scripts/assert-local-db.mjs && prisma migrate reset --force --skip-seed && npm run db:constraints && npm run db:seed",
     "db:studio": "prisma studio",
+    "admin:reset-2fa": "node --env-file=.env scripts/admin-reset-2fa.mjs",
     "db:seed:categories": "tsx prisma/seed-categories.ts"
   },
   "prisma": {

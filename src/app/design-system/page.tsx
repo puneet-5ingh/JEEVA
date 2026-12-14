@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/Container";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -16,6 +17,8 @@ const swatches = [
 ];
 
 export default function DesignSystemPage() {
+  // Internal reference page: never exposed on the production storefront.
+  if (process.env.NODE_ENV === "production") notFound();
   return (
     <main className="py-16">
       <Container className="space-y-16">

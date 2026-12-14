@@ -9,7 +9,10 @@ const db = new PrismaClient();
 
 async function main() {
   if (process.env.NODE_ENV === "production") throw new Error("Refusing to seed demo data in production.");
-  const pw = process.env.SEED_PASSWORD ?? "ChangeMe!Local123";
+  const pw = process.env.SEED_PASSWORD;
+if (!pw || pw.length < 16) {
+  throw new Error("SEED_PASSWORD must be set to at least 16 characters before running the seed.");
+}
   const passwordHash = await bcrypt.hash(pw, 12);
 
   // ── Roles & users ──
@@ -113,7 +116,7 @@ async function main() {
   for (const [slug, title] of [["privacy-policy", "Privacy Policy"], ["terms", "Terms and Conditions"], ["shipping-return-policy", "Shipping and Return Policy"], ["about", "About JEEVA"]] as const)
     await db.cmsPage.upsert({ where: { slug }, update: {}, create: { slug, title, body: placeholder } });
 
-  console.log("\nSeed complete. Demo accounts (password: " + pw + "):");
+  console.log("\nSeed complete. Demo account password is not displayed.");
   console.log("  owner@jeeva.local     SUPER_ADMIN");
   console.log("  manager@jeeva.local   ADMIN (Order Manager role, restricted)");
   console.log("  customer@jeeva.local  CUSTOMER\n");

@@ -1,12 +1,11 @@
-import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { getOwnerSession } from "@/lib/owner-auth";
+import { requirePagePermission } from "@/lib/admin-page-guard";
 import SupportOperationsClient from "@/components/admin/SupportOperationsClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminSupportPage() {
-  if (!await getOwnerSession()) redirect("/admin/login?next=%2Fadmin%2Fsupport");
+  await requirePagePermission("support:manage", "/admin/support");
   const tickets = await db.supportTicket.findMany({
     include: { messages: { orderBy: { createdAt: "asc" }, take: 100, select: { id: true, body: true, fromStaff: true, createdAt: true } } },
     orderBy: { updatedAt: "desc" }, take: 200,
