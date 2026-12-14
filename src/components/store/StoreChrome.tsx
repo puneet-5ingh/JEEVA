@@ -123,16 +123,39 @@ export function StoreChrome({ children }: { children: ReactNode }) {
 
   const closeMobile = () => setMenuOpen(false);
   const categoryMenu = (mobile = false) => categories.map((category) => (
-    <div key={category.id} className={mobile ? "border-b border-white/10" : "group relative"}>
+    <div
+      key={category.id}
+      className={mobile ? "border-b border-white/10" : "group relative"}
+      onMouseEnter={() => {
+        if (!mobile) {
+          setSaleOpen(false);
+          setOpenCategory(category.id);
+        }
+      }}
+      onMouseLeave={() => {
+        if (!mobile) {
+          setOpenCategory((current) => current === category.id ? null : current);
+        }
+      }}
+    >
       <button type="button" aria-expanded={openCategory === category.id}
         onMouseEnter={() => !mobile && setOpenCategory(category.id)}
-        onFocus={() => !mobile && setOpenCategory(category.id)}
-        onClick={() => setOpenCategory((current) => current === category.id ? null : category.id)}
+        onFocus={() => {
+          if (!mobile) {
+            setSaleOpen(false);
+            setOpenCategory(category.id);
+          }
+        }}
+        onClick={() => {
+          setSaleOpen(false);
+          setOpenCategory(category.id);
+        }}
         className={mobile ? "flex w-full items-center justify-between py-4 text-left text-xs uppercase tracking-[0.18em] text-ivory/85" : "flex items-center gap-2 whitespace-nowrap py-4 text-[9px] font-semibold uppercase tracking-[0.14em] text-ivory/75 transition-colors duration-200 hover:text-gold"}>
         {category.name}<span aria-hidden="true" className="text-gold">{openCategory === category.id ? "−" : "+"}</span>
       </button>
-      {openCategory === category.id && <div onMouseLeave={() => !mobile && setOpenCategory(null)}
-        className={mobile ? "pb-4 pl-3" : "absolute left-1/2 top-full z-50 w-[min(900px,90vw)] -translate-x-1/2 border border-white/10 bg-[#111] p-6 shadow-2xl"}>
+      {openCategory === category.id && <div
+        className={mobile ? "pb-4 pl-3" : "absolute left-1/2 top-full z-50 w-[min(900px,90vw)] -translate-x-1/2 border border-white/10 bg-[#111] p-6 shadow-2xl"}
+      >
         <div className={mobile ? "space-y-1" : "grid grid-cols-[1.1fr_2fr] gap-8"}>
           <div className="border-white/10 md:border-r md:pr-6">
             <p className="text-[9px] uppercase tracking-[0.24em] text-gold">Explore the collection</p>
@@ -195,9 +218,19 @@ export function StoreChrome({ children }: { children: ReactNode }) {
           <Container className="relative flex w-full max-w-none flex-nowrap items-center gap-6 overflow-visible whitespace-nowrap px-5 py-0 sm:px-8 lg:gap-7 lg:px-12">
             {visibleLinks.map((item) => <Link key={item.href} href={item.href} className={`shrink-0 whitespace-nowrap py-4 text-[9px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 hover:text-gold ${pathname === item.href ? "text-gold" : "text-ivory/75"}`}>{item.label}</Link>)}
             {categoryMenu()}
-            {storeSettings.header.showSale && <div className="relative shrink-0" onMouseEnter={() => setSaleOpen(true)} onMouseLeave={() => setSaleOpen(false)}>
-              <button type="button" aria-expanded={saleOpen} onClick={() => setSaleOpen((open) => !open)} className="flex items-center gap-2 whitespace-nowrap py-4 text-[9px] font-semibold uppercase tracking-[0.14em] text-gold transition-colors duration-200 hover:text-white">Sale <span aria-hidden="true">⌄</span></button>
-              {saleOpen && <div className="absolute left-1/2 top-full z-50 mt-2 w-56 -translate-x-1/2 border border-white/10 bg-[#111] p-2 shadow-2xl">
+            {storeSettings.header.showSale && <div
+              className="relative shrink-0"
+              onMouseEnter={() => {
+                setOpenCategory(null);
+                setSaleOpen(true);
+              }}
+              onMouseLeave={() => setSaleOpen(false)}
+            >
+              <button type="button" aria-expanded={saleOpen} onClick={() => {
+                  setOpenCategory(null);
+                  setSaleOpen(true);
+                }} className="flex items-center gap-2 whitespace-nowrap py-4 text-[9px] font-semibold uppercase tracking-[0.14em] text-ivory/75 transition-colors duration-200 hover:text-gold">Sale <span aria-hidden="true">⌄</span></button>
+              {saleOpen && <div className="absolute left-1/2 top-full z-50 w-56 -translate-x-1/2 border border-white/10 bg-[#111] p-2 shadow-2xl">
                 {saleLinks.map((item) => <Link key={item.href} href={item.href} onClick={() => setSaleOpen(false)} className="block px-3 py-2.5 text-xs text-ivory/80 transition hover:bg-white/5 hover:text-gold">{item.label}</Link>)}
               </div>}
             </div>}
