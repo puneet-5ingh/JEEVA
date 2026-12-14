@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { brand } from "@/config/brand";
 import { Container } from "@/components/ui/Container";
 import { Logo } from "@/components/ui/Logo";
+import { DEFAULT_ANNOUNCEMENT_SETTINGS, parseAnnouncementSettings, type AnnouncementSettings } from "@/lib/store-announcement";
 
 
 type StorefrontChromeSettings = {
@@ -40,7 +41,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
   const [openCategory, setOpenCategory] = useState<string | null>(null);
   const [saleOpen, setSaleOpen] = useState(false);
   const [storeSettings, setStoreSettings] = useState<StorefrontChromeSettings>(DEFAULT_STOREFRONT);
-  const [announcement, setAnnouncement] = useState<{ enabled: boolean; messages: string[] }>({ enabled: true, messages: [brand.announcement, "Discover the latest arrivals at JEEVA", "Thoughtfully curated. Made to be yours."] });
+  const [announcement, setAnnouncement] = useState<AnnouncementSettings>({ ...DEFAULT_ANNOUNCEMENT_SETTINGS, messages: [brand.announcement, "Discover the latest arrivals at JEEVA", "Thoughtfully curated. Made to be yours."] });
   const [announcementPaused, setAnnouncementPaused] = useState(false);
   const [customerName, setCustomerName] = useState<string | null>(null);
   const [customerSignedIn, setCustomerSignedIn] = useState(false);
@@ -66,7 +67,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
       .catch(() => undefined);
     fetch("/api/store/announcement", { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
-      .then((data) => { if (active && data && Array.isArray(data.messages)) { setAnnouncement({ enabled: data.enabled !== false, messages: data.messages }); setAnnouncementPaused(false); } })
+      .then((data) => { if (active && data && Array.isArray(data.messages)) { setAnnouncement(parseAnnouncementSettings(data)); setAnnouncementPaused(false); } })
       .catch(() => undefined);
     fetch("/api/store/navigation", { cache: "no-store" })
       .then((response) => response.ok ? response.json() : [])
@@ -112,20 +113,22 @@ export function StoreChrome({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-ivory text-onyx">
       <a href="#store-content" className="skip-link">Skip to content</a>
-      {announcement.enabled && announcement.messages.length > 0 && <div className="jeeva-announcement relative isolate overflow-hidden bg-gold text-onyx" role="region" aria-label="Store announcements">
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-gold to-transparent sm:w-16" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-gold to-transparent sm:w-16" />
+      {announcement.enabled && announcement.messages.length > 0 && <div className={`jeeva-announcement relative isolate overflow-hidden ${!announcement.showDesktop ? "md:hidden" : ""} ${!announcement.showMobile ? "hidden md:block" : ""}`} style={{ backgroundColor: announcement.backgroundColor, color: announcement.textColor }} role="region" aria-label="Store announcements">
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 sm:w-14" style={{ background: `linear-gradient(to right, ${announcement.backgroundColor}, transparent)` }} />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 sm:w-14" style={{ background: `linear-gradient(to left, ${announcement.backgroundColor}, transparent)` }} />
         <div className="flex min-h-9 items-center">
-          <span className="relative z-20 hidden shrink-0 border-r border-onyx/15 px-4 py-2 text-[8px] font-bold uppercase tracking-[0.22em] sm:block sm:px-6">JEEVA <span className="ml-1 opacity-50">|</span> NEWS</span>
+          <span className="relative z-20 hidden shrink-0 border-r border-current/15 px-4 py-2 text-[8px] font-bold uppercase tracking-[0.22em] sm:block sm:px-6">JEEVA <span className="ml-1 opacity-50">|</span> NEWS</span>
           <div className="min-w-0 flex-1 overflow-hidden py-2">
-            <div className={`jeeva-announcement-track flex w-max items-center hover:[animation-play-state:paused] focus-within:[animation-play-state:paused] ${announcementPaused ? "[animation-play-state:paused]" : ""}`} style={{ animationDuration: `${Math.max(18, Math.min(72, announcement.messages.reduce((total, message) => total + message.length, 0) * 0.22 + announcement.messages.length * 3))}s` }>
-              {[0, 1].map((copy) => <div key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1}>
-                {announcement.messages.map((message, index) => <span key={index} className="flex items-center whitespace-nowrap px-7 text-[8px] font-semibold uppercase tracking-[0.18em] sm:px-10 sm:text-[9px]">{message}<span className="ml-7 text-onyx/45 sm:ml-10" aria-hidden="true">✦</span></span>)}
+            {announcement.mode === "static" ? <div className="flex flex-wrap items-center justify-center py-1" style={{ gap: announcement.messageGap }}>
+              {announcement.messages.map((message, index) => <span key={index} className="flex items-center whitespace-nowrap uppercase" style={{ fontSize: announcement.fontSize, fontWeight: Number(announcement.fontWeight), letterSpacing: announcement.letterSpacing }} >{message}<span aria-hidden="true" style={{ color: announcement.symbolColor, marginLeft: announcement.symbolGap }}>{announcement.symbol}</span></span>)}
+            </div> : <div className={`jeeva-announcement-track flex w-max items-center ${announcementPaused ? "is-paused" : ""}`} style={{ animationDuration: `${Math.max(8, announcement.messages.reduce((sum, message) => sum + message.length * announcement.fontSize * 0.62 + announcement.messageGap + announcement.symbolGap * 2 + announcement.symbol.length * announcement.fontSize, 0) / announcement.speed)}s` }}>
+              {[0, 1].map((copy) => <div key={copy} className="jeeva-announcement-copy flex shrink-0 items-center" style={{ gap: announcement.messageGap }} aria-hidden={copy === 1}>
+                {announcement.messages.map((message, index) => <span key={index} className="flex shrink-0 items-center whitespace-nowrap uppercase" style={{ fontSize: announcement.fontSize, fontWeight: Number(announcement.fontWeight), letterSpacing: announcement.letterSpacing }}>{message}<span aria-hidden="true" style={{ color: announcement.symbolColor, marginLeft: announcement.symbolGap }}>{announcement.symbol}</span></span>)}
               </div>)}
-            </div>
+            </div>}
           </div>
-          <button type="button" aria-label={announcementPaused ? "Resume announcement ticker" : "Pause announcement ticker"} aria-pressed={announcementPaused} onClick={() => setAnnouncementPaused((paused) => !paused)} className="relative z-20 inline-flex min-h-9 shrink-0 items-center justify-center border-l border-onyx/15 px-3 text-[8px] font-bold uppercase tracking-[0.12em] transition hover:bg-onyx/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-onyx sm:px-4"><span aria-hidden="true">{announcementPaused ? "▶" : "Ⅱ"}</span><span className="sr-only">{announcementPaused ? "Resume" : "Pause"}</span></button>
-          <span className="relative z-20 hidden shrink-0 border-l border-onyx/15 px-4 py-2 text-[8px] font-bold uppercase tracking-[0.18em] sm:block sm:px-6">Est. JEEVA</span>
+          {announcement.mode === "ticker" && <button type="button" aria-label={announcementPaused ? "Resume announcement ticker" : "Pause announcement ticker"} aria-pressed={announcementPaused} onClick={() => setAnnouncementPaused((paused) => !paused)} className="relative z-20 inline-flex min-h-9 shrink-0 items-center justify-center border-l border-current/15 px-3 text-[8px] font-bold uppercase tracking-[0.12em] transition hover:bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-current sm:px-4"><span aria-hidden="true">{announcementPaused ? "▶" : "Ⅱ"}</span><span className="sr-only">{announcementPaused ? "Resume" : "Pause"}</span></button>}
+          <span className="relative z-20 hidden shrink-0 border-l border-current/15 px-4 py-2 text-[8px] font-bold uppercase tracking-[0.18em] sm:block sm:px-6">Est. JEEVA</span>
         </div>
       </div>}
       <header className="sticky top-0 z-40 border-b border-white/10 bg-onyx text-ivory shadow-[0_8px_30px_rgba(0,0,0,.12)]">
@@ -172,6 +175,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
       <div id="store-content">{children}</div>
       <style jsx>{`
         .jeeva-announcement-track { animation: jeeva-marquee 36s linear infinite; will-change: transform; }
+        .jeeva-announcement-track:hover, .jeeva-announcement-track:focus-within, .jeeva-announcement-track.is-paused { animation-play-state: paused; }
         @keyframes jeeva-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
         @media (prefers-reduced-motion: reduce) { .jeeva-announcement-track { animation: none !important; transform: none; } }
       `}</style>
