@@ -162,7 +162,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
           <div ref={announcementViewportRef} className="min-w-0 flex-1 overflow-hidden py-2">
             {announcement.mode === "static" ? <div className="flex flex-wrap items-center justify-center py-1" style={{ gap: announcement.messageGap }}>
               {announcement.messages.map((message, index) => <span key={index} className="flex items-center whitespace-nowrap uppercase" style={{ fontSize: announcement.fontSize, fontWeight: Number(announcement.fontWeight), letterSpacing: announcement.letterSpacing }} >{message}<span aria-hidden="true" style={{ color: announcement.symbolColor, marginLeft: announcement.symbolGap }}>{announcement.symbol}</span></span>)}
-            </div> : <div ref={announcementTrackRef} className={`jeeva-announcement-track flex w-max items-center ${announcementPaused ? "is-paused" : ""}`} style={{ animationDuration: `${announcementDuration}s`, "--announcement-shift": `${announcementSequenceWidth}px` } as CSSProperties}>
+            </div> : <div ref={announcementTrackRef} className={`jeeva-announcement-track flex w-max items-center ${announcementPaused ? "is-paused" : ""}`} style={{ animationDuration: `${announcementDuration}s`, "--announcement-shift": `-${announcementSequenceWidth}px` } as CSSProperties}>
               {Array.from({ length: announcementCopies }, (_, copy) => <div key={copy} className="jeeva-announcement-copy flex shrink-0 items-center" style={{ gap: announcement.messageGap, paddingRight: announcement.messageGap, boxSizing: "border-box" }} aria-hidden={copy === 1}>
                 {announcement.messages.map((message, index) => <span key={index} className="flex shrink-0 items-center whitespace-nowrap uppercase" style={{ fontSize: announcement.fontSize, fontWeight: Number(announcement.fontWeight), letterSpacing: announcement.letterSpacing }}>{message}<span aria-hidden="true" style={{ color: announcement.symbolColor, marginLeft: announcement.symbolGap }}>{announcement.symbol}</span></span>)}
               </div>)}
@@ -217,7 +217,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
       <style jsx>{`
         .jeeva-announcement-track { animation: jeeva-marquee 36s linear infinite; will-change: transform; }
         .jeeva-announcement-track:hover, .jeeva-announcement-track:focus-within, .jeeva-announcement-track.is-paused { animation-play-state: paused; }
-        @keyframes jeeva-marquee { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(calc(-1 * var(--announcement-shift, 1000px)), 0, 0); } }
+        @keyframes jeeva-marquee { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--announcement-shift, -1000px), 0, 0); } }
         @media (prefers-reduced-motion: reduce) { .jeeva-announcement-track { animation: none !important; transform: none; } }
       `}</style>
       <footer className="relative overflow-hidden bg-onyx text-ivory">
