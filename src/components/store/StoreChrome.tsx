@@ -118,7 +118,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
         <div className="flex min-h-9 items-center">
           <span className="relative z-20 hidden shrink-0 border-r border-onyx/15 px-4 py-2 text-[8px] font-bold uppercase tracking-[0.22em] sm:block sm:px-6">JEEVA <span className="ml-1 opacity-50">|</span> NEWS</span>
           <div className="min-w-0 flex-1 overflow-hidden py-2">
-            <div className="jeeva-announcement-track flex w-max items-center hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]" style={{ animationDuration: `${Math.max(18, Math.min(72, announcement.messages.reduce((total, message) => total + message.length, 0) * 0.22 + announcement.messages.length * 3))}s`, animationPlayState: announcementPaused ? "paused" : "running" }}>
+            <div className={`jeeva-announcement-track flex w-max items-center hover:[animation-play-state:paused] focus-within:[animation-play-state:paused] ${announcementPaused ? "[animation-play-state:paused]" : ""}`} style={{ animationDuration: `${Math.max(18, Math.min(72, announcement.messages.reduce((total, message) => total + message.length, 0) * 0.22 + announcement.messages.length * 3))}s` }>
               {[0, 1].map((copy) => <div key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1}>
                 {announcement.messages.map((message, index) => <span key={index} className="flex items-center whitespace-nowrap px-7 text-[8px] font-semibold uppercase tracking-[0.18em] sm:px-10 sm:text-[9px]">{message}<span className="ml-7 text-onyx/45 sm:ml-10" aria-hidden="true">✦</span></span>)}
               </div>)}
@@ -173,7 +173,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
       <style jsx>{`
         .jeeva-announcement-track { animation: jeeva-marquee 36s linear infinite; will-change: transform; }
         @keyframes jeeva-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-        @media (prefers-reduced-motion: reduce) { .jeeva-announcement-track { animation: none; transform: none; } }
+        @media (prefers-reduced-motion: reduce) { .jeeva-announcement-track { animation: none !important; transform: none; } }
       `}</style>
       <footer className="relative overflow-hidden bg-onyx text-ivory">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent" />
