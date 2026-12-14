@@ -10,6 +10,7 @@ export default function AnnouncementSettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
+  const [previewPaused, setPreviewPaused] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -22,6 +23,7 @@ export default function AnnouncementSettingsPage() {
   }, []);
 
   const messages = messagesText.split("\n").map((item) => item.trim()).filter(Boolean);
+  const previewDuration = `${Math.max(18, Math.min(72, messages.reduce((total, message) => total + message.length, 0) * 0.22 + messages.length * 3))}s`;
   const save = async () => {
     setSaving(true); setNotice("");
     try {
@@ -48,14 +50,32 @@ export default function AnnouncementSettingsPage() {
           <label htmlFor="announcement-messages" className="mt-7 block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#B99A68]">Announcement messages</label>
           <textarea id="announcement-messages" value={messagesText} onChange={(event) => setMessagesText(event.target.value)} rows={6} maxLength={720} disabled={loading} placeholder={"Free shipping across India\nDiscover the latest arrivals"} className="mt-3 w-full resize-y border border-white/15 bg-black/30 px-4 py-3 text-sm leading-7 text-white outline-none transition placeholder:text-white/25 focus:border-[#B99A68] disabled:opacity-50" />
           <div className="mt-2 flex flex-wrap justify-between gap-2 text-[10px] text-[#81796D]"><span>One message per line · Up to 5 messages · 140 characters each</span><span>{messages.length}/5 messages</span></div>
-          <div className="mt-7 border border-[#B99A68]/20 bg-[#B99A68]/[0.07] p-4">
-            <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#B99A68]">Live preview</p>
-            <div className="mt-3 overflow-hidden bg-[#B99A68] px-4 py-3 text-center text-[9px] font-semibold uppercase tracking-[0.16em] text-[#15120D]">{enabled ? (messages[0] || "Your announcement will appear here") : "Announcement bar is currently hidden"}</div>
+          <div className="mt-7 border border-[#B99A68]/20 bg-[#B99A68]/[0.07] p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#B99A68]">Live storefront preview</p>
+              <span className="text-[9px] uppercase tracking-[0.14em] text-[#81796D]">Desktop &amp; mobile</span>
+            </div>
+            <div className="mt-3 overflow-hidden border border-[#B99A68]/30 bg-[#B99A68] text-[#15120D]" role="region" aria-label="Announcement bar preview">
+              {enabled ? <div className="flex min-h-10 items-center">
+                <span className="hidden shrink-0 border-r border-[#15120D]/15 px-4 py-3 text-[8px] font-bold uppercase tracking-[0.2em] sm:block">JEEVA <span className="ml-1 opacity-50">|</span> NEWS</span>
+                <div className="min-w-0 flex-1 overflow-hidden py-3">
+                  <div className="jeeva-announcement-preview-track flex w-max items-center" style={{ animationDuration: previewDuration, animationPlayState: previewPaused ? "paused" : "running" }}>
+                    {[0, 1].map((copy) => <div key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1}>
+                      {messages.map((message, index) => <span key={index} className="flex items-center whitespace-nowrap px-6 text-[8px] font-semibold uppercase tracking-[0.16em] sm:px-9 sm:text-[9px]">{message}<span className="ml-6 text-[#15120D]/45 sm:ml-9" aria-hidden="true">✦</span></span>)}
+                    </div>)}
+                  </div>
+                </div>
+                <button type="button" aria-label={previewPaused ? "Resume preview ticker" : "Pause preview ticker"} aria-pressed={previewPaused} onClick={() => setPreviewPaused((paused) => !paused)} className="min-h-10 shrink-0 border-l border-[#15120D]/15 px-3 text-[8px] font-bold uppercase tracking-[0.12em] transition hover:bg-[#15120D]/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#15120D]"><span aria-hidden="true">{previewPaused ? "▶" : "Ⅱ"}</span><span className="sr-only">{previewPaused ? "Resume" : "Pause"} preview</span></button>
+                <span className="hidden shrink-0 border-l border-[#15120D]/15 px-4 py-3 text-[8px] font-bold uppercase tracking-[0.16em] sm:block">Est. JEEVA</span>
+              </div> : <p className="px-4 py-3 text-center text-[9px] font-semibold uppercase tracking-[0.16em]">Announcement bar is currently hidden</p>}
+            </div>
+            <p className="mt-2 text-[10px] text-[#81796D]">Preview scrolls continuously. Hover or use the pause control to stop the ticker.</p>
           </div>
           {notice && <p role="status" className="mt-5 text-xs text-[#E7C990]">{notice}</p>}
           <div className="mt-6 flex justify-end"><button type="button" onClick={save} disabled={loading || saving || messages.length > 5 || messages.some((item) => item.length > 140) || (enabled && messages.length === 0)} className="border border-[#B99A68] bg-[#B99A68] px-6 py-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[#17130D] transition hover:bg-[#E7C990] disabled:cursor-not-allowed disabled:opacity-40">{saving ? "Saving…" : "Save announcement"}</button></div>
         </section>
       </div>
+      <style jsx>{".jeeva-announcement-preview-track { animation: jeeva-announcement-preview 36s linear infinite; will-change: transform; } @keyframes jeeva-announcement-preview { from { transform: translateX(0); } to { transform: translateX(-50%); } } @media (prefers-reduced-motion: reduce) { .jeeva-announcement-preview-track { animation: none; transform: none; } }"}</style>
     </main>
   );
 }
