@@ -25,7 +25,7 @@ export type AnnouncementSettings = {
 export const DEFAULT_ANNOUNCEMENT_SETTINGS: AnnouncementSettings = {
   enabled: true,
   messages: DEFAULT_ANNOUNCEMENT_MESSAGES,
-  speed: 42,
+  speed: 20,
   mode: "ticker",
   symbol: "✦",
   messageGap: 36,
@@ -54,7 +54,7 @@ export function parseAnnouncementSettings(value: unknown): AnnouncementSettings 
   return {
     enabled: raw.enabled !== false,
     messages: messages.length ? messages : DEFAULT_ANNOUNCEMENT_MESSAGES,
-    speed: typeof raw.speed === "number" && Number.isFinite(raw.speed) ? Math.min(100, Math.max(15, raw.speed)) : 42,
+    speed: typeof raw.speed === "number" && Number.isFinite(raw.speed) ? Math.min(100, Math.max(15, raw.speed)) : 20,
     mode: raw.mode === "static" ? "static" : "ticker",
     symbol: typeof raw.symbol === "string" && raw.symbol.length <= 8 ? raw.symbol : "✦",
     messageGap: typeof raw.messageGap === "number" ? Math.min(120, Math.max(8, raw.messageGap)) : 36,
