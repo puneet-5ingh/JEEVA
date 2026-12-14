@@ -10,10 +10,12 @@ import { DEFAULT_ANNOUNCEMENT_SETTINGS, parseAnnouncementSettings, type Announce
 
 
 type StorefrontChromeSettings = {
+ festival: { mode:"AUTO"|"MANUAL"|"OFF"; festival:string; startDate:string; endDate:string; showDesktop:boolean; showMobile:boolean; effectsEnabled:boolean };
  header: { showHome:boolean; showShopAll:boolean; showNewArrivals:boolean; showBestSellers:boolean; showSale:boolean; showSearch:boolean; showAccount:boolean; showTrack:boolean; showBag:boolean };
  footer: { topline:string; toplineLinkLabel:string; toplineLinkHref:string; brandDescription:string; discoverHeading:string; customerHeading:string; houseHeading:string; bottomNote:string; discoverLinks:{label:string;href:string}[]; customerLinks:{label:string;href:string}[]; houseLinks:{label:string;href:string}[] };
 };
 const DEFAULT_STOREFRONT:StorefrontChromeSettings = {
+ festival:{mode:"OFF",festival:"DIWALI",startDate:"",endDate:"",showDesktop:true,showMobile:true,effectsEnabled:true},
  header:{showHome:true,showShopAll:true,showNewArrivals:true,showBestSellers:true,showSale:true,showSearch:true,showAccount:true,showTrack:true,showBag:true},
  footer:{topline:"Thoughtfully curated. Made to be yours.",toplineLinkLabel:"Explore collections",toplineLinkHref:"/categories",brandDescription:brand.description,discoverHeading:"Discover",customerHeading:"Customer care",houseHeading:"The house",bottomNote:"Made for the considered life · India",discoverLinks:[{label:"Shop all categories",href:"/categories"},{label:"New arrivals",href:"/collections/new-arrivals"},{label:"Best sellers",href:"/collections/best-sellers"},{label:"Featured edit",href:"/collections/featured"},{label:"Sale",href:"/sale"}],customerLinks:[{label:"My account",href:"/account"},{label:"Track an order",href:"/track"},{label:"Shopping bag",href:"/cart"},{label:"Contact JEEVA",href:"/contact"},{label:"Secure checkout",href:"/checkout"}],houseLinks:[{label:"Our story",href:"/about"},{label:"Search the store",href:"/search"},{label:"Home",href:"/"}]}
 };
@@ -104,7 +106,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
     let active = true;
     fetch("/api/storefront-studio", { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
-      .then((data) => { if (active && data) setStoreSettings({ header: { ...DEFAULT_STOREFRONT.header, ...data.header }, footer: { ...DEFAULT_STOREFRONT.footer, ...data.footer, discoverLinks:data.footer.discoverLinks??DEFAULT_STOREFRONT.footer.discoverLinks, customerLinks:data.footer.customerLinks??DEFAULT_STOREFRONT.footer.customerLinks, houseLinks:data.footer.houseLinks??DEFAULT_STOREFRONT.footer.houseLinks } }); })
+      .then((data) => { if (active && data) setStoreSettings({ header: { ...DEFAULT_STOREFRONT.header, ...data.header }, festival:{...DEFAULT_STOREFRONT.festival,...data.festival}, footer: { ...DEFAULT_STOREFRONT.footer, ...data.footer, discoverLinks:data.footer.discoverLinks??DEFAULT_STOREFRONT.footer.discoverLinks, customerLinks:data.footer.customerLinks??DEFAULT_STOREFRONT.footer.customerLinks, houseLinks:data.footer.houseLinks??DEFAULT_STOREFRONT.footer.houseLinks } }); })
       .catch(() => undefined);
     fetch("/api/store/announcement", { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
@@ -116,6 +118,12 @@ export function StoreChrome({ children }: { children: ReactNode }) {
       .catch(() => { if (active) setCategories([]); });
     return () => { active = false; };
   }, []);
+
+  const festivalSettings = storeSettings.festival;
+  const todayInIndia = new Intl.DateTimeFormat("en-CA", { timeZone:"Asia/Kolkata", year:"numeric", month:"2-digit", day:"2-digit" }).format(new Date());
+  const festivalWindowValid = Boolean(festivalSettings.startDate && festivalSettings.endDate && festivalSettings.startDate <= festivalSettings.endDate);
+  const festivalInWindow = festivalWindowValid && todayInIndia >= festivalSettings.startDate && todayInIndia <= festivalSettings.endDate;
+  const festivalActive = festivalSettings.mode !== "OFF" && festivalSettings.effectsEnabled && (festivalSettings.mode === "MANUAL" || (festivalSettings.mode === "AUTO" && festivalInWindow)) && (typeof window === "undefined" || (window.matchMedia("(min-width: 768px)").matches ? festivalSettings.showDesktop : festivalSettings.showMobile));
 
   const visibleLinks = links.filter((item) => item.href === "/" ? storeSettings.header.showHome : item.href === "/categories" ? storeSettings.header.showShopAll : item.href.includes("new-arrivals") ? storeSettings.header.showNewArrivals : storeSettings.header.showBestSellers);
 
@@ -195,7 +203,8 @@ export function StoreChrome({ children }: { children: ReactNode }) {
           <span className="relative z-20 hidden shrink-0 border-l border-current/15 px-4 py-2 text-[8px] font-bold uppercase tracking-[0.18em] sm:block sm:px-6">Est. JEEVA</span>
         </div>
       </div>}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-onyx text-ivory shadow-[0_8px_30px_rgba(0,0,0,.12)]">
+      <header data-festival-active={festivalActive ? "true" : "false"} data-festival={festivalSettings.festival.toLowerCase()} className={`jeeva-store-header sticky top-0 z-40 border-b border-white/10 bg-onyx text-ivory shadow-[0_8px_30px_rgba(0,0,0,.12)] ${festivalActive ? "jeeva-festival-header" : ""}`}>
+        {festivalActive && <div aria-hidden="true" className="jeeva-festival-ornament"><span>✦</span><span>✧</span><span>✦</span></div>}
         <Container className="relative flex min-h-[76px] w-full max-w-none items-center justify-between gap-3 px-4 sm:px-8 lg:px-12">
           <button type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="z-10 inline-flex h-10 w-10 shrink-0 items-center justify-center border border-white/15 text-xl text-gold transition hover:border-gold md:hidden">{menuOpen ? "×" : "☰"}</button>
           <div className="pointer-events-auto absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2"><Logo className="text-2xl sm:text-[28px]" /></div>
