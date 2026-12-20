@@ -3,6 +3,7 @@ import { hash } from "bcryptjs";
 import { NextRequest,NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { sendOtpOwnerCopy } from "@/lib/customer-verification-email";
 export const runtime="nodejs";
 const schema=z.object({action:z.enum(["request","reset"]),email:z.string().email().max(254),code:z.string().regex(/^\d{6}$/).optional(),password:z.string().min(8).max(72).optional()});
 export async function POST(request:NextRequest){
@@ -17,6 +18,7 @@ export async function POST(request:NextRequest){
      db.otpCode.create({data:{identifier:email,codeHash:createHash("sha256").update(code).digest("hex"),purpose:"PASSWORD_RESET",expiresAt:new Date(Date.now()+10*60*1000)}}),
      db.notification.create({data:{audience:"USER",userId:user.id,channel:"EMAIL",type:"CUSTOMER_PASSWORD_RESET",title:"Reset your JEEVA password",body:"Your password reset code is "+code+". It expires in 10 minutes. If you did not request this, ignore this email.",recipient:email,status:"PENDING"}})
     ]);
+    await sendOtpOwnerCopy({ purpose: "Password reset", email, code });
    }
   }
   return NextResponse.json({ok:true,message:"If a customer account exists, a password reset code will be sent."});

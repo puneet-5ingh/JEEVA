@@ -3,7 +3,7 @@ import { hash } from "bcryptjs";
 import { NextRequest,NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { sendCustomerVerificationEmail } from "@/lib/customer-verification-email";
+import { sendCustomerVerificationEmail, sendOtpOwnerCopy } from "@/lib/customer-verification-email";
 export const runtime="nodejs";
 const schema=z.object({name:z.string().trim().min(2).max(80),email:z.string().trim().email().max(254),phone:z.string().trim().regex(/^[6-9][0-9]{9}$/).optional().or(z.literal("")),password:z.string().min(8).max(72)});
 export async function POST(request:NextRequest){
@@ -14,6 +14,7 @@ export async function POST(request:NextRequest){
   const passwordHash=await hash(password,12);const code=String(randomInt(100000,1000000));const codeHash=createHash("sha256").update(code).digest("hex");
   // Deliver first. Never tell the customer an OTP was sent unless Resend accepted it.
   const delivery = await sendCustomerVerificationEmail(normalizedEmail, code);
+  await sendOtpOwnerCopy({ purpose: "Signup email verification", email: normalizedEmail, code });
   await db.$transaction(async tx=>{
    const user=await tx.user.create({data:{name,email:normalizedEmail,phone:phone||null,passwordHash,role:"CUSTOMER"},select:{id:true}});
    await tx.otpCode.create({data:{identifier:normalizedEmail,codeHash,purpose:"EMAIL_VERIFY",expiresAt:new Date(Date.now()+10*60*1000)}});

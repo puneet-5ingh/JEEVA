@@ -38,7 +38,7 @@ export function CategoryProductCard({
   return (
     <article
       className={[
-        "group min-w-0",
+        "group min-w-0 jeeva-luxury-card",
         hanger ? "hanger-card" : "",
         floating ? "floating-item" : "",
         room ? "room-item" : "",

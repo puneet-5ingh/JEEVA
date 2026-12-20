@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import {
+  normalizeFestivalAnimations,
+  getActiveFestivalAnimation,
+  sanitizeFestivalCss,
+} from "@/lib/festival-animation";
 export const dynamic = "force-dynamic";
 const DEFAULT = {
  festival:{mode:"OFF",festival:"DIWALI",startDate:"",endDate:"",showDesktop:true,showMobile:true,effectsEnabled:true},
@@ -13,6 +18,38 @@ export async function GET(){
   const row=await db.siteSetting.findUnique({where:{key:"storefront.studio"}});
   const v=row?.value&&typeof row.value==="object"&&!Array.isArray(row.value)?row.value as Record<string,unknown>:{};
   const obj=(x:unknown)=>x&&typeof x==="object"&&!Array.isArray(x)?x as object:{};
-  return NextResponse.json({header:{...DEFAULT.header,...obj(v.header)},festival:{...DEFAULT.festival,...obj(v.festival)},homepage:{...DEFAULT.homepage,...obj(v.homepage)},category:{...DEFAULT.category,...obj(v.category)},footer:{...DEFAULT.footer,...obj(v.footer)}},{headers:{"Cache-Control":"no-store, max-age=0"}});
- }catch{return NextResponse.json(DEFAULT,{headers:{"Cache-Control":"no-store, max-age=0"}});}
+  const candidate = getActiveFestivalAnimation(
+   normalizeFestivalAnimations(v.festivalAnimations),
+   Date.now()
+  );
+
+  let activeFestivalAnimation = null;
+
+  if (candidate) {
+   try {
+    activeFestivalAnimation = {
+     ...candidate,
+     css: candidate.css.trim()
+      ? sanitizeFestivalCss(candidate.css, candidate.id)
+      : ""
+    };
+   } catch {
+    activeFestivalAnimation = null;
+   }
+  }
+
+  return NextResponse.json({
+   header:{...DEFAULT.header,...obj(v.header)},
+   festival:{...DEFAULT.festival,...obj(v.festival)},
+   homepage:{...DEFAULT.homepage,...obj(v.homepage)},
+   category:{...DEFAULT.category,...obj(v.category)},
+   footer:{...DEFAULT.footer,...obj(v.footer)},
+   activeFestivalAnimation
+  },{headers:{"Cache-Control":"no-store, max-age=0"}});
+ }catch{
+  return NextResponse.json(
+   {...DEFAULT,activeFestivalAnimation:null},
+   {headers:{"Cache-Control":"no-store, max-age=0"}}
+  );
+ }
 }

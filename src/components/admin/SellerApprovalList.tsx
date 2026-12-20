@@ -1,0 +1,72 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
+export type PendingProduct = {
+  id: string;
+  title: string;
+  price: string;
+  sellerCostPrice: string | null;
+  createdAt: string;
+  seller: string;
+  totalStock: number;
+  variantCount: number;
+  mediaCount: number;
+};
+
+const inr = (value: string | null) => (value ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value)) : "—");
+
+export default function SellerApprovalList({ products }: { products: PendingProduct[] }) {
+  const router = useRouter();
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+
+  async function act(id: string, action: "approve" | "reject") {
+    setBusy(id);
+    setMessage(null);
+    const response = await fetch("/api/admin/seller-approvals", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, action, note: notes[id] ?? "" }),
+    });
+    const body = await response.json().catch(() => ({}));
+    setBusy(null);
+    if (!response.ok) {
+      setMessage(body.error ?? "Could not save the decision.");
+      return;
+    }
+    router.refresh();
+  }
+
+  if (!products.length) return <p className="text-sm text-[#777168]">No products are waiting for approval.</p>;
+
+  return (
+    <div className="space-y-4">
+      {message && <p className="text-xs text-amber-300">{message}</p>}
+      {products.map((product) => (
+        <div key={product.id} className="border border-white/10 p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-display text-xl text-[#F5F0E7]">{product.title}</p>
+              <p className="mt-1 text-xs text-[#A7A198]">Seller: {product.seller} · Submitted {new Date(product.createdAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</p>
+              <p className="mt-2 text-xs text-[#D6CFC4]">Price {inr(product.price)} · Cost {inr(product.sellerCostPrice)} · {product.variantCount} variants · {product.totalStock} units · {product.mediaCount} images</p>
+              {product.mediaCount === 0 && <p className="mt-2 text-xs text-amber-300">No images yet. Add images before approving, or approval will go live without photos.</p>}
+            </div>
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <input
+              value={notes[product.id] ?? ""}
+              onChange={(event) => setNotes((current) => ({ ...current, [product.id]: event.target.value }))}
+              placeholder="Reason for rejection (required to reject)"
+              className="min-w-[260px] flex-1 border border-white/15 bg-black px-3 py-2 text-xs text-[#F5F0E7] outline-none focus:border-[#B99A68]"
+            />
+            <button type="button" disabled={busy === product.id} onClick={() => act(product.id, "reject")} className="border border-white/20 px-4 py-2 text-[10px] uppercase tracking-[0.16em] text-[#D6CFC4] disabled:opacity-50">Reject</button>
+            <button type="button" disabled={busy === product.id} onClick={() => act(product.id, "approve")} className="bg-[#C7A46B] px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-black disabled:opacity-50">{busy === product.id ? "Saving…" : "Approve"}</button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

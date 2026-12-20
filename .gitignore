@@ -33,3 +33,14 @@ backups/
 *.backup*
 *.dump
 backups/
+
+# Seller KYC documents (encrypted, local dev only)
+private-uploads/
+
+# Dev-only seller product photo fallback (no Cloudinary)
+public/uploads/seller-products/
+
+# Local e2e artifacts (contain login sessions)
+owner.json
+test-results/
+playwright-report/

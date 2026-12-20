@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -19,14 +19,16 @@ type Props = {
 };
 
 const transitions: Record<string, string[]> = {
-  PICKED_UP: ["IN_TRANSIT", "FAILED"],
-  IN_TRANSIT: ["OUT_FOR_DELIVERY", "FAILED", "RETURNED_TO_SENDER"],
-  OUT_FOR_DELIVERY: ["DELIVERED", "FAILED", "RETURNED_TO_SENDER"],
+  PICKED_UP: ["IN_TRANSIT", "FAILED", "LOST", "DAMAGED"],
+  IN_TRANSIT: ["OUT_FOR_DELIVERY", "FAILED", "LOST", "DAMAGED", "RETURNED_TO_SENDER"],
+  OUT_FOR_DELIVERY: ["DELIVERED", "FAILED", "LOST", "DAMAGED", "RETURNED_TO_SENDER"],
   // Courier-driven exception states: manual fallback only toward a confirmed outcome.
   NDR: ["OUT_FOR_DELIVERY", "DELIVERED", "RETURNED_TO_SENDER"],
   RTO_INITIATED: ["RETURNED_TO_SENDER"],
   RTO_IN_TRANSIT: ["RETURNED_TO_SENDER"],
   FAILED: [],
+  LOST: [],
+  DAMAGED: [],
   RETURNED_TO_SENDER: [],
   RTO_DELIVERED: [],
   CANCELLED: [],
@@ -38,6 +40,8 @@ const labels: Record<string, string> = {
   OUT_FOR_DELIVERY: "Out for delivery",
   DELIVERED: "Delivered",
   FAILED: "Delivery failed",
+  LOST: "Lost in transit",
+  DAMAGED: "Damaged in transit",
   RETURNED_TO_SENDER: "Returned to sender",
   NDR: "Delivery attempt failed (NDR)",
   RTO_INITIATED: "Return to origin initiated",
@@ -73,7 +77,7 @@ export default function ShipmentProgressForm({
     }
 
     if (
-      (status === "FAILED" || status === "RETURNED_TO_SENDER") &&
+      (status === "FAILED" || status === "LOST" || status === "DAMAGED" || status === "RETURNED_TO_SENDER") &&
       !note.trim()
     ) {
       setError("A reason is required for this shipment update.");

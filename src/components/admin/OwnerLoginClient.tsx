@@ -83,7 +83,7 @@ export default function OwnerLoginClient({
                 maxLength={254}
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                className="w-full border border-[#49433A] bg-[#090909] px-4 py-3 text-sm text-white outline-none transition focus:border-[#C7A46B]"
+                className="w-full border border-[#B99A68]/25 bg-[#090909] px-4 py-3 text-sm text-white outline-none transition focus:border-[#B99A68]"
                 placeholder="Super Admin email"
               />
             </div>
@@ -100,7 +100,7 @@ export default function OwnerLoginClient({
                 maxLength={200}
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                className="w-full border border-[#49433A] bg-[#090909] px-4 py-3 text-sm text-white outline-none transition focus:border-[#C7A46B]"
+                className="w-full border border-[#B99A68]/25 bg-[#090909] px-4 py-3 text-sm text-white outline-none transition focus:border-[#B99A68]"
                 placeholder="Enter your password"
               />
             </div>

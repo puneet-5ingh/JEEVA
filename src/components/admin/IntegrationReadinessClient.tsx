@@ -17,7 +17,7 @@ export default function IntegrationReadinessClient() {
     } catch (e) { setError(e instanceof Error ? e.message : "Connection check failed."); }
     finally { setLoading(false); }
   }
-  return <main className="mx-auto max-w-6xl space-y-6 p-5 text-[#F5F0E7] sm:p-8">
+  return <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
     <header><p className="text-xs uppercase tracking-[.2em] text-[#B99A68]">Owner control / Deployment</p><h1 className="mt-2 font-display text-4xl">Integration readiness</h1><p className="mt-2 max-w-3xl text-sm text-[#A7A198]">Verify that the server can authenticate with each provider. This check never sends customer messages, creates payments, books shipments or uploads files.</p></header>
     <div className="flex flex-wrap items-center gap-3"><button onClick={check} disabled={loading} className="bg-[#C7A46B] px-5 py-3 text-xs font-bold uppercase tracking-wider text-black disabled:opacity-50">{loading ? "Checking providers…" : "Run connection checks"}</button>{result && <span className="text-xs text-[#A7A198]">Checked {new Date(result.checkedAt).toLocaleString("en-IN")}</span>}</div>
     {error && <p role="alert" className="border border-red-500/30 bg-red-950/20 p-4 text-sm text-red-200">{error}</p>}

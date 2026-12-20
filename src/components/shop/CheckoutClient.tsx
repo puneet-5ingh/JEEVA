@@ -4,6 +4,26 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
+import CodVerifyForm from "@/components/shop/CodVerifyForm";
+
+/** Parses an API response without throwing on HTML/empty bodies (e.g. a proxy error page). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function readJson(response: Response): Promise<any> {
+  try {
+    return await response.json();
+  } catch {
+    return {};
+  }
+}
+
+/** Turns browser-level failures (offline, dropped connection) into plain language. */
+function friendlyError(err: unknown, fallback: string): string {
+  if (err instanceof TypeError) {
+    return "We could not reach JEEVA. Please check your internet connection and try again.";
+  }
+  return err instanceof Error && err.message ? err.message : fallback;
+}
+
 
 type ShippingOption = {
   id: string;
@@ -26,6 +46,7 @@ type Quote = {
   state: string | null;
   codAvailable: boolean;
   onlinePaymentEnabled?: boolean;
+  onlineGateway?: "RAZORPAY" | null;
   options: ShippingOption[];
 };
 
@@ -34,8 +55,10 @@ type PlacedOrder = {
   total: number;
   estimatedDeliveryAt: string | null;
   trackingUrl: string | null;
-  paymentMethod: "COD" | "RAZORPAY";
+  paymentMethod: "COD" | "ONLINE";
   needsReview?: boolean;
+  codVerificationRequired?: boolean;
+  email?: string;
 };
 
 type RazorpaySuccessResponse = {
@@ -121,7 +144,7 @@ export function CheckoutClient() {
 
   const [quote, setQuote] = useState<Quote | null>(null);
   const [selectedMethod, setSelectedMethod] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<"COD" | "RAZORPAY">("COD");
+  const [paymentMethod, setPaymentMethod] = useState<"COD" | "ONLINE">("COD");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [placing, setPlacing] = useState(false);
@@ -164,17 +187,17 @@ export function CheckoutClient() {
         body: JSON.stringify({ pincode: form.pincode, ...(couponCode ? { couponCode } : {}) }),
       });
 
-      const data = await response.json();
+      const data = await readJson(response);
 
       if (!response.ok) {
-        throw new Error(data.error || "Unable to check delivery.");
+        throw new Error(data.error || "Unable to check delivery. Please try again.");
       }
 
       const result = data as Quote;
       setQuote(result);
 
       if (!result.codAvailable && result.onlinePaymentEnabled) {
-        setPaymentMethod("RAZORPAY");
+        setPaymentMethod("ONLINE");
       }
 
       const firstOption = result.options.find((option) => option.id === keepMethod) ?? result.options[0];
@@ -191,7 +214,7 @@ export function CheckoutClient() {
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to check delivery.");
+      setError(friendlyError(err, "Unable to check delivery. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -212,12 +235,12 @@ export function CheckoutClient() {
       return;
     }
 
-    if (paymentMethod === "RAZORPAY" && !quote.onlinePaymentEnabled) {
+    if (paymentMethod === "ONLINE" && !quote.onlinePaymentEnabled) {
       setError("Online payment is coming soon. Please use Cash on Delivery.");
       return;
     }
 
-    if (paymentMethod === "RAZORPAY" && selectedOption?.coupon?.ok) {
+    if (paymentMethod === "ONLINE" && selectedOption?.coupon?.ok) {
       setError("Coupons currently apply to Cash on Delivery orders only. Remove the coupon or choose Cash on Delivery.");
       return;
     }
@@ -244,7 +267,7 @@ export function CheckoutClient() {
           }),
         });
 
-        const data = await response.json();
+        const data = await readJson(response);
 
         if (!response.ok) {
           idempotencyKey.current = null;
@@ -261,12 +284,15 @@ export function CheckoutClient() {
           estimatedDeliveryAt: data.estimatedDeliveryAt ?? null,
           trackingUrl: `/track?token=${encodeURIComponent(data.trackingToken)}`,
           paymentMethod: "COD",
+          codVerificationRequired: Boolean(data.codVerificationRequired),
+          email: form.email,
         });
         return;
       }
 
-      // Create the pending order and Razorpay order on the server.
-      const createResponse = await fetch("/api/checkout/razorpay/create-order", {
+      // Create the pending order with the gateway the owner selected. The
+      // server decides the provider; this request never names one.
+      const createResponse = await fetch("/api/checkout/online/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -276,10 +302,14 @@ export function CheckoutClient() {
         }),
       });
 
-      const createData = await createResponse.json();
+      const createData = await readJson(createResponse);
 
       if (!createResponse.ok) {
         throw new Error(createData.error || "Unable to start online payment.");
+      }
+
+      if (createData.gateway !== "RAZORPAY") {
+        throw new Error("Online payment is temporarily unavailable. Please try again shortly.");
       }
 
       const razorpayData = createData.razorpay;
@@ -333,7 +363,7 @@ export function CheckoutClient() {
               }),
             });
 
-            const verifyData = await verifyResponse.json();
+            const verifyData = await readJson(verifyResponse);
 
             if (!verifyResponse.ok || !verifyData.ok) {
               throw new Error(
@@ -348,7 +378,7 @@ export function CheckoutClient() {
               total: Number(createData.total),
               estimatedDeliveryAt: createData.estimatedDeliveryAt ?? null,
               trackingUrl: !verifyData.needsReview && verifyData.trackingToken ? `/track?token=${encodeURIComponent(verifyData.trackingToken)}` : null,
-              paymentMethod: "RAZORPAY",
+              paymentMethod: "ONLINE",
               needsReview: Boolean(verifyData.needsReview),
             });
           } catch (verifyError) {
@@ -366,11 +396,7 @@ export function CheckoutClient() {
 
       razorpay.open();
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to complete checkout. Please retry.",
-      );
+      setError(friendlyError(err, "Unable to complete checkout. Please retry."));
       setPlacing(false);
       setCheckoutLocked(false);
     }
@@ -396,6 +422,10 @@ export function CheckoutClient() {
                   ? "Your Cash on Delivery order has been received. Our team will review and confirm it before dispatch."
                   : "Your online payment has been verified and your order is confirmed."}
             </p>
+
+            {placedOrder.codVerificationRequired && placedOrder.email && (
+              <CodVerifyForm orderNumber={placedOrder.orderNumber} email={placedOrder.email} />
+            )}
 
             <div className="mt-9 border-y border-onyx/15 py-6 text-left">
               <div className="flex justify-between gap-4 text-sm">
@@ -679,7 +709,7 @@ export function CheckoutClient() {
                       <button type="button" disabled={checkoutLocked || loading || couponInput.trim().length < 3} onClick={() => void applyCoupon(couponInput.trim())} className="border border-onyx px-3 py-2 text-[10px] uppercase tracking-luxe disabled:opacity-40">Apply</button>
                     )}
                   </div>
-                  {selectedOption?.coupon?.ok && paymentMethod === "RAZORPAY" && (
+                  {selectedOption?.coupon?.ok && paymentMethod === "ONLINE" && (
                     <p className="mt-2 text-xs text-red-700">Coupons apply to Cash on Delivery only. Online payment would be charged without this discount.</p>
                   )}
                   {selectedOption?.coupon && (
@@ -728,13 +758,15 @@ export function CheckoutClient() {
                         <input
                           type="radio"
                           name="paymentMethod"
-                          value="RAZORPAY"
-                          checked={paymentMethod === "RAZORPAY"}
+                          value="ONLINE"
+                          checked={paymentMethod === "ONLINE"}
                           disabled={checkoutLocked || !quote.onlinePaymentEnabled}
-                          onChange={() => setPaymentMethod("RAZORPAY")}
+                          onChange={() => setPaymentMethod("ONLINE")}
                           className="accent-onyx"
                         />
-                        <span>Pay online with Razorpay (UPI, cards & net banking)</span>
+                        <span>
+                          Pay online (UPI, cards & net banking)
+                        </span>
                         {!quote.onlinePaymentEnabled && (
                           <span className="ml-auto text-[10px] uppercase tracking-luxe text-gold-deep">Coming soon</span>
                         )}
@@ -747,7 +779,7 @@ export function CheckoutClient() {
                         placing ||
                         checkoutLocked ||
                         (paymentMethod === "COD" && !quote.codAvailable) ||
-                        (paymentMethod === "RAZORPAY" && !quote.onlinePaymentEnabled)
+                        (paymentMethod === "ONLINE" && !quote.onlinePaymentEnabled)
                       }
                       className="mt-5 w-full bg-onyx px-6 py-4 text-xs uppercase tracking-luxe text-white transition hover:bg-gold disabled:cursor-not-allowed disabled:opacity-50"
                     >
@@ -760,6 +792,11 @@ export function CheckoutClient() {
                   </div>
                 )}
 
+                <ul className="mt-6 grid gap-2 border-t border-onyx/15 pt-5 text-[11px] uppercase tracking-luxe text-mist" aria-label="Why shop with JEEVA">
+                  <li>Secure checkout</li>
+                  <li>Cash on Delivery where available</li>
+                  <li>Easy order tracking</li>
+                </ul>
                 <p className="mt-6 text-xs leading-5 text-mist">
                   This is a delivery quote, not an order confirmation. Your order will only
                   be created after the next checkout step.

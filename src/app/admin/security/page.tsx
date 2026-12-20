@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { getOwnerSession, OWNER_COOKIE, hashSessionToken } from "@/lib/owner-auth";
 import SecuritySessionManager from "@/components/admin/SecuritySessionManager";
 import RecoveryCodesPanel from "@/components/admin/RecoveryCodesPanel";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -35,8 +36,8 @@ export default async function AdminSecurityPage() {
 
   const twoFactorConfigured = Boolean(ownerTwoFactor?.totpEnabledAt);
   const recoveryLeft = ownerTwoFactor?.recoveryCodeHashes.length ?? 0;
-  return <main className="mx-auto max-w-7xl space-y-7 p-5 text-[#F5F0E7] sm:p-8">
-    <header><p className="text-xs uppercase tracking-[.2em] text-[#B99A68]">JEEVA · Access governance</p><h1 className="mt-2 font-display text-4xl">Security centre</h1><p className="mt-2 max-w-3xl text-sm text-[#A7A198]">Admin access visibility, session control, account lock monitoring and authentication audit history.</p></header>
+  return <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+    <AdminPageHeader eyebrow={"JEEVA · Access governance"} title={"Security centre"} description={"Admin access visibility, session control, account lock monitoring and authentication audit history."} />
     <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <article className="border border-white/10 bg-[#111] p-5"><p className="text-[10px] uppercase tracking-wider text-[#888]">Active admin sessions</p><p className="mt-2 text-3xl text-[#E7C990]">{sessions.length}</p><p className="mt-1 text-[10px] text-[#777]">Latest 100 unexpired sessions</p></article>
       <article className="border border-white/10 bg-[#111] p-5"><p className="text-[10px] uppercase tracking-wider text-[#888]">Locked admin accounts</p><p className="mt-2 text-3xl text-amber-200">{lockedAccounts}</p><p className="mt-1 text-[10px] text-[#777]">Currently inside lock window</p></article>

@@ -1,0 +1,243 @@
+import Link from "next/link";
+import type { Prisma } from "@prisma/client";
+import { db } from "@/lib/db";
+import { requirePagePermission } from "@/lib/admin-page-guard";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
+export const dynamic = "force-dynamic";
+
+const PROVIDERS = ["RAZORPAY", "COD"] as const;
+const STATUS_GROUPS = {
+  success: ["CAPTURED", "COD_COLLECTED"],
+  failed: ["FAILED"],
+  pending: ["CREATED", "PROCESSING", "COD_PENDING"],
+  refunded: ["REFUNDED", "PARTIALLY_REFUNDED"],
+} as const;
+type StatusGroup = keyof typeof STATUS_GROUPS;
+const NAME: Record<string, string> = { RAZORPAY: "Razorpay", COD: "Cash on Delivery" };
+const PAGE_SIZE = 40;
+
+function money(value: { toString(): string } | number | null | undefined) {
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number(value?.toString() ?? 0));
+}
+function when(value: Date) {
+  return new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(value);
+}
+function validDate(value?: string) {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+  const date = new Date(value + "T00:00:00.000Z");
+  return Number.isNaN(date.getTime()) ? undefined : date;
+}
+/** Show enough of a provider reference to search for it, not the whole thing. */
+function maskRef(value: string | null) {
+  if (!value) return "—";
+  return value.length <= 10 ? value : `${value.slice(0, 6)}…${value.slice(-4)}`;
+}
+function tone(status: string) {
+  if (status === "CAPTURED" || status === "COD_COLLECTED") return "border-emerald-600/40 text-emerald-300";
+  if (status === "FAILED") return "border-red-500/40 text-red-300";
+  if (status === "REFUNDED" || status === "PARTIALLY_REFUNDED") return "border-sky-500/40 text-sky-300";
+  return "border-amber-500/40 text-amber-200";
+}
+const cardCls = "border border-[#B99A68]/20 bg-[#111111] p-5";
+const labelCls = "grid gap-1.5 text-[10px] uppercase tracking-[0.16em] text-[#B99A68]";
+const fieldCls = "border border-[#B99A68]/25 bg-[#090909] px-3 py-2.5 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68] [color-scheme:dark]";
+
+export default async function PaymentMonitoringPage({ searchParams }: {
+  searchParams: Promise<{ provider?: string; status?: string; from?: string; to?: string; page?: string }>;
+}) {
+  const actor = await requirePagePermission("payments:read", "/admin/payments");
+  const params = await searchParams;
+  const provider = (PROVIDERS as readonly string[]).includes(params.provider ?? "") ? (params.provider as (typeof PROVIDERS)[number]) : undefined;
+  const statusGroup = (Object.keys(STATUS_GROUPS) as StatusGroup[]).includes(params.status as StatusGroup) ? (params.status as StatusGroup) : undefined;
+  const from = validDate(params.from);
+  const toDate = validDate(params.to);
+  const to = toDate ? new Date(toDate.getTime() + 86400000) : undefined;
+  const parsedPage = Number(params.page ?? "1");
+  const page = Number.isSafeInteger(parsedPage) && parsedPage > 0 ? Math.min(parsedPage, 10000) : 1;
+
+  const dateWhere: Prisma.PaymentWhereInput = from || to ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {};
+  const base: Prisma.PaymentWhereInput = { ...dateWhere, order: { isDemo: false } };
+  const where: Prisma.PaymentWhereInput = {
+    ...base,
+    ...(provider ? { provider } : {}),
+    ...(statusGroup ? { status: { in: [...STATUS_GROUPS[statusGroup]] } } : {}),
+  };
+
+  const [rows, total, byStatus, byProvider, refunds] = await Promise.all([
+    db.payment.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
+      select: {
+        id: true, provider: true, status: true, providerStatus: true, amount: true, currency: true,
+        providerOrderId: true, providerPaymentId: true, createdAt: true, capturedAt: true, failureReason: true,
+        order: { select: { id: true, orderNumber: true, status: true } },
+      },
+    }),
+    db.payment.count({ where }),
+    db.payment.groupBy({ by: ["status"], where: { ...base, ...(provider ? { provider } : {}) }, _count: { _all: true }, _sum: { amount: true } }),
+    db.payment.groupBy({ by: ["provider", "status"], where: base, _count: { _all: true }, _sum: { amount: true } }),
+    db.refund.aggregate({ where: { status: "PROCESSED", ...(from || to ? { createdAt: dateWhere.createdAt as Prisma.DateTimeFilter } : {}), ...(provider ? { payment: { provider } } : {}) }, _count: { _all: true }, _sum: { amount: true } }),
+  ]);
+
+  const count = (statuses: readonly string[]) => byStatus.filter((r) => statuses.includes(r.status)).reduce((n, r) => n + r._count._all, 0);
+  const totalCount = byStatus.reduce((n, r) => n + r._count._all, 0);
+  const stats = [
+    { label: "Total payments", value: totalCount.toLocaleString("en-IN") },
+    { label: "Successful", value: count(STATUS_GROUPS.success).toLocaleString("en-IN"), tone: "text-emerald-300" },
+    { label: "Pending", value: count(STATUS_GROUPS.pending).toLocaleString("en-IN"), tone: "text-amber-200" },
+    { label: "Failed", value: count(STATUS_GROUPS.failed).toLocaleString("en-IN"), tone: "text-red-300" },
+    { label: "Refunds processed", value: `${refunds._count._all} · ${money(refunds._sum.amount)}`, tone: "text-sky-300" },
+  ];
+
+  const gatewayRows = PROVIDERS.map((p) => {
+    const items = byProvider.filter((r) => r.provider === p);
+    const success = items.filter((r) => (STATUS_GROUPS.success as readonly string[]).includes(r.status) || (STATUS_GROUPS.refunded as readonly string[]).includes(r.status));
+    return {
+      provider: p,
+      transactions: items.reduce((n, r) => n + r._count._all, 0),
+      successCount: success.reduce((n, r) => n + r._count._all, 0),
+      successAmount: success.reduce((n, r) => n + Number(r._sum.amount ?? 0), 0),
+      pending: items.filter((r) => (STATUS_GROUPS.pending as readonly string[]).includes(r.status)).reduce((n, r) => n + r._count._all, 0),
+    };
+  });
+
+  const qs = (patch: Record<string, string | undefined>) => {
+    const next = new URLSearchParams();
+    const merged = { provider, status: statusGroup, from: params.from, to: params.to, ...patch };
+    for (const [k, v] of Object.entries(merged)) if (v) next.set(k, v);
+    const s = next.toString();
+    return s ? `/admin/payments?${s}` : "/admin/payments";
+  };
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const chip = (active: boolean) => `border px-3 py-1.5 text-[10px] uppercase tracking-[0.16em] transition ${active ? "border-[#E7C990] bg-[#B99A68]/15 text-[#E7C990]" : "border-white/10 text-[#A7A198] hover:border-[#B99A68]/50"}`;
+
+  return (
+    <main className="mx-auto max-w-7xl px-5 py-10 text-[#F5F0E7] sm:px-8">
+      <AdminPageHeader
+        eyebrow="Payments · Monitoring"
+        title="Payment monitoring"
+        description="Every payment record across Razorpay and COD. Customer contact details are intentionally hidden on this page."
+        actions={
+          <Link href="/admin/settings/payment-gateway" className="border border-[#B99A68]/40 px-4 py-2.5 text-[11px] uppercase tracking-[0.18em] text-[#E7C990] transition hover:border-[#E7C990]">Gateway settings →</Link>
+        }
+      />
+
+      <section aria-label="Payment totals" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        {stats.map((st) => (
+          <article key={st.label} className={cardCls}>
+            <p className="text-[10px] uppercase tracking-[0.16em] text-[#A7A198]">{st.label}</p>
+            <p className={`mt-3 font-display text-2xl tabular-nums ${st.tone ?? "text-[#F5F0E7]"}`}>{st.value}</p>
+          </article>
+        ))}
+      </section>
+
+      <section aria-labelledby="gateway-summary" className="mt-10 space-y-4">
+        <div>
+          <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Gateways</p>
+          <h2 id="gateway-summary" className="mt-1.5 font-display text-2xl">Gateway-wise summary</h2>
+        </div>
+        <div className="overflow-x-auto border border-[#B99A68]/20">
+          <table className="w-full min-w-[640px] text-left text-sm">
+            <thead className="bg-[#090909] text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">
+              <tr className="border-b border-[#B99A68]/20">
+                <th scope="col" className="px-5 py-3 font-semibold">Gateway</th>
+                <th scope="col" className="px-5 py-3 text-right font-semibold">Transactions</th>
+                <th scope="col" className="px-5 py-3 text-right font-semibold">Successful</th>
+                <th scope="col" className="px-5 py-3 text-right font-semibold">Successful amount</th>
+                <th scope="col" className="px-5 py-3 text-right font-semibold">Pending</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#B99A68]/15">
+              {gatewayRows.map((g) => (
+                <tr key={g.provider} className="transition hover:bg-[#15130F]">
+                  <td className="px-5 py-3 font-medium">{NAME[g.provider]}</td>
+                  <td className="px-5 py-3 text-right tabular-nums">{g.transactions}</td>
+                  <td className="px-5 py-3 text-right tabular-nums text-emerald-300">{g.successCount}</td>
+                  <td className="px-5 py-3 text-right tabular-nums">{money(g.successAmount)}</td>
+                  <td className="px-5 py-3 text-right tabular-nums text-amber-200">{g.pending}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-label="Payment filters" className="mt-10 space-y-4 border border-[#B99A68]/20 bg-[#111111] p-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="mr-2 w-20 text-[10px] uppercase tracking-[0.18em] text-[#887B67]">Gateway</span>
+          <Link className={chip(!provider)} href={qs({ provider: undefined, page: undefined })}>All</Link>
+          {PROVIDERS.map((p) => <Link key={p} className={chip(provider === p)} href={qs({ provider: p, page: undefined })}>{NAME[p]}</Link>)}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="mr-2 w-20 text-[10px] uppercase tracking-[0.18em] text-[#887B67]">Status</span>
+          <Link className={chip(!statusGroup)} href={qs({ status: undefined, page: undefined })}>All</Link>
+          {(Object.keys(STATUS_GROUPS) as StatusGroup[]).map((st) => <Link key={st} className={chip(statusGroup === st)} href={qs({ status: st, page: undefined })}>{st}</Link>)}
+        </div>
+        <form className="flex flex-wrap items-end gap-3 border-t border-[#B99A68]/15 pt-4" action="/admin/payments">
+          {provider && <input type="hidden" name="provider" value={provider} />}
+          {statusGroup && <input type="hidden" name="status" value={statusGroup} />}
+          <label className={labelCls}>From<input type="date" name="from" defaultValue={params.from ?? ""} className={fieldCls} /></label>
+          <label className={labelCls}>To<input type="date" name="to" defaultValue={params.to ?? ""} className={fieldCls} /></label>
+          <button className="bg-[#C7A46B] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-black transition hover:bg-[#D9BD8D]">Apply dates</button>
+          {(params.from || params.to) && <Link href={qs({ from: undefined, to: undefined, page: undefined })} className="pb-2.5 text-[11px] text-[#A7A198] underline underline-offset-4">Clear dates</Link>}
+        </form>
+      </section>
+
+      <section aria-label="Payment records" className="mt-6 overflow-hidden border border-[#B99A68]/20">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[980px] text-left text-xs">
+            <caption className="sr-only">Payment records</caption>
+            <thead className="bg-[#090909] text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">
+              <tr className="border-b border-[#B99A68]/20">
+                {["Date & time", "Order", "Gateway", "Status", "Provider state", "Amount", "Provider reference", "Transaction"].map((h) => (
+                  <th key={h} scope="col" className="px-4 py-3 text-left font-semibold">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#B99A68]/15">
+              {rows.map((p) => (
+                <tr key={p.id} className="transition hover:bg-[#15130F]">
+                  <td className="whitespace-nowrap px-4 py-3 text-[#A7A198]">{when(p.createdAt)}</td>
+                  <td className="px-4 py-3">
+                    {actor.isOwner || actor.permissions.includes("orders:read") ? (
+                      <Link href={`/admin/orders/${p.order.id}`} className="text-[#E7C990] underline underline-offset-4">{p.order.orderNumber}</Link>
+                    ) : (
+                      p.order.orderNumber
+                    )}
+                  </td>
+                  <td className="px-4 py-3">{NAME[p.provider] ?? p.provider}</td>
+                  <td className="px-4 py-3">
+                    <span className={`border px-2 py-0.5 text-[10px] uppercase tracking-wider ${tone(p.status)}`}>{p.status.replaceAll("_", " ").toLowerCase()}</span>
+                  </td>
+                  <td className="px-4 py-3 text-[#A7A198]" title={p.failureReason ?? undefined}>{p.providerStatus ?? "—"}</td>
+                  <td className="px-4 py-3 text-right tabular-nums">{money(p.amount)}</td>
+                  <td className="px-4 py-3 font-mono text-[11px] text-[#A7A198]" title={actor.isOwner ? p.providerOrderId ?? undefined : undefined}>
+                    {actor.isOwner ? p.providerOrderId ?? "—" : maskRef(p.providerOrderId)}
+                  </td>
+                  <td className="px-4 py-3 font-mono text-[11px] text-[#A7A198]">{actor.isOwner ? p.providerPaymentId ?? "—" : maskRef(p.providerPaymentId)}</td>
+                </tr>
+              ))}
+              {!rows.length && (
+                <tr><td colSpan={8} className="px-4 py-12 text-center text-sm text-[#8F887E]">No payments match these filters.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <nav aria-label="Pagination" className="flex items-center justify-between border-t border-[#B99A68]/20 bg-[#090909] px-4 py-3 text-[11px] text-[#8F887E]">
+          <span>{total.toLocaleString("en-IN")} payments · page {page} of {pages}</span>
+          <span className="flex gap-4">
+            {page > 1 ? <Link className="text-[#E7C990] underline underline-offset-4" href={qs({ page: String(page - 1) })}>← Previous</Link> : <span className="opacity-40">← Previous</span>}
+            {page < pages ? <Link className="text-[#E7C990] underline underline-offset-4" href={qs({ page: String(page + 1) })}>Next →</Link> : <span className="opacity-40">Next →</span>}
+          </span>
+        </nav>
+      </section>
+
+      <aside aria-label="Monitoring notes" className="mt-8 border-l-2 border-[#B99A68]/60 bg-[#111111] p-4 text-xs leading-6 text-[#8F887E]">
+        Customer names, emails and phone numbers are intentionally not shown here. Staff see masked provider references. Demo orders are excluded.
+      </aside>
+    </main>
+  );
+}

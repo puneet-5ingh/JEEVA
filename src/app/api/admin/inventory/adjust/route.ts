@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireAdminPermission } from "@/lib/admin-guard";
+import { randomUUID } from "node:crypto";
+import { defaultWarehouseId, adjustOnHand, ensureStockRow } from "@/lib/inventory/stock-engine";
 
 export const dynamic = "force-dynamic";
 
@@ -33,17 +35,22 @@ export async function POST(request: NextRequest) {
         select: { id: true, sku: true, stock: true, productId: true },
       });
       if (!before) throw new Error("Variant not found.");
-      const changed = await tx.productVariant.updateMany({
-        where: { id: variantId, stock: { gte: delta < 0 ? Math.abs(delta) : 0 } },
-        data: { stock: { increment: delta } },
+      const warehouseId = await defaultWarehouseId(tx);
+      await ensureStockRow(tx, variantId, warehouseId);
+      const adjustKey = `admin-adjust:${randomUUID()}`;
+      await adjustOnHand(tx, {
+        variantId,
+        warehouseId,
+        delta,
+        type: delta > 0 ? "MANUAL_INCREASE" : "MANUAL_DECREASE",
+        reason: note,
+        idempotencyKey: adjustKey,
+        actorId: owner.id,
       });
-      if (changed.count !== 1) throw new Error("Insufficient stock or concurrent update. Refresh and try again.");
+      const entry = await tx.inventoryLedgerEntry.findUnique({ where: { idempotencyKey: adjustKey }, select: { id: true } });
       const after = await tx.productVariant.findUniqueOrThrow({
         where: { id: variantId },
         select: { id: true, sku: true, stock: true, productId: true },
-      });
-      const movement = await tx.inventoryMovement.create({
-        data: { variantId, delta, reason: "ADMIN_ADJUSTMENT", actorId: owner.id },
       });
       await tx.auditLog.create({
         data: {
@@ -55,7 +62,7 @@ export async function POST(request: NextRequest) {
           after: { stock: after.stock, sku: after.sku, delta, note },
         },
       });
-      return { variant: after, movement };
+      return { variant: after, movement: { id: entry?.id ?? "" } };
     });
     return NextResponse.json(result);
   } catch (error) {
@@ -74,12 +81,21 @@ export async function GET(request: NextRequest) {
     select: { id: true },
   });
   if (!variant) return NextResponse.json({ error: "Variant not found." }, { status: 404 });
-  const movements = await db.inventoryMovement.findMany({
+  const ledger = await db.inventoryLedgerEntry.findMany({
     where: { variantId },
     orderBy: { createdAt: "desc" },
     take: 50,
-    select: { id: true, delta: true, reason: true, orderId: true, actorId: true, createdAt: true },
+    select: { id: true, delta: true, type: true, referenceType: true, reference: true, actorId: true, createdAt: true },
   });
+  const movements = ledger.map((row) => ({
+    id: row.id,
+    delta: row.delta,
+    reason: row.type,
+    referenceType: row.referenceType,
+    reference: row.reference,
+    actorId: row.actorId,
+    createdAt: row.createdAt,
+  }));
   const notes = await db.auditLog.findMany({
     where: { entity: "ProductVariant", entityId: variantId, action: "INVENTORY_ADJUSTMENT" },
     orderBy: { createdAt: "desc" },

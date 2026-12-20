@@ -37,7 +37,7 @@ export default function StaffManager({ roles, staff, catalogue }: { roles: Role[
   const toggle = (p: string) => setRoleForm((f) => ({ ...f, permissions: f.permissions.includes(p) ? f.permissions.filter((x) => x !== p) : [...f.permissions, p] }));
 
   return (
-    <main className="mx-auto max-w-6xl space-y-6 p-5 text-[#F5F0E7] sm:p-8">
+    <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
       <header>
         <p className="text-xs uppercase tracking-[.2em] text-[#B99A68]">Security</p>
         <h1 className="mt-2 font-display text-4xl">Staff & permissions</h1>

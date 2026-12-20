@@ -17,8 +17,10 @@ describe("staff permissions", () => {
   it("has no finance, supplier, staff or settings permission in the catalogue", () => {
     for (const p of ALL_PERMISSIONS) expect(/finance|payout|supplier|seller|staff|setting|integration|security|product:write|products:write/.test(p)).toBe(false);
   });
-  it("only opens fulfilment pages to staff", () => {
-    for (const page of STAFF_PAGES) expect(/^\/admin\/(orders|shipping|returns|inventory|support)$/.test(page.prefix)).toBe(true);
+  it("only opens fulfilment pages (plus read-only payment monitoring) to staff", () => {
+    for (const page of STAFF_PAGES) expect(/^\/admin\/(orders|shipping|returns|inventory|warehouse|support|payments|settings\/payment-gateway)$/.test(page.prefix)).toBe(true);
+    // Payment pages are only ever gated by the read-only permission.
+    for (const page of STAFF_PAGES.filter((p) => p.prefix.includes("payment"))) expect(page.permission).toBe("payments:read");
   });
   it("rejects unknown permission strings", () => {
     expect(isPermission("orders:read")).toBe(true);

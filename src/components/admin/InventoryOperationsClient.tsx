@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 type Movement = { id: string; delta: number; reason: string; createdAt: string };
 type Variant = {
@@ -9,101 +10,333 @@ type Variant = {
   active: boolean; supplier: string; movements: Movement[];
 };
 
-const money = (n: number) => new Intl.NumberFormat("en-IN").format(n);
+const units = (n: number) => new Intl.NumberFormat("en-IN").format(n);
 const date = (v: string) => new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(v));
+const stockState = (v: Pick<Variant, "stock" | "threshold">) => (v.stock <= 0 ? "OUT" : v.stock <= v.threshold ? "LOW" : "HEALTHY");
+const field = "mt-1.5 w-full border border-[#B99A68]/25 bg-[#090909] px-3 py-2.5 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68]";
+const labelCls = "block text-[10px] uppercase tracking-[0.16em] text-[#B99A68]";
+const rowButton = "whitespace-nowrap border border-[#B99A68]/35 px-2.5 py-1.5 text-[11px] uppercase tracking-[0.12em] text-[#E7C990] transition hover:border-[#E7C990] hover:bg-[#B99A68]/10";
 
 export default function InventoryOperationsClient({ variants: initial }: { variants: Variant[] }) {
-  const [variants, setVariants] = useState(initial);
+  const [items, setItems] = useState(initial);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("ALL");
-  const [selectedId, setSelectedId] = useState("");
+
+  const [drawerId, setDrawerId] = useState<string | null>(null);
+  const [mode, setMode] = useState<"adjust" | "history">("adjust");
+  const [movements, setMovements] = useState<Movement[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
   const [delta, setDelta] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
-  const [history, setHistory] = useState<Movement[]>([]);
-  const [historyOpen, setHistoryOpen] = useState(false);
+  const [drawerMessage, setDrawerMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  const [pageMessage, setPageMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
 
-  const filtered = useMemo(() => variants.filter(v => {
-    const q = query.trim().toLowerCase();
-    const match = !q || [v.title, v.sku, v.supplier, v.colorName || "", v.size || ""].some(x => x.toLowerCase().includes(q));
-    const state = v.stock <= 0 ? "OUT" : v.stock <= v.threshold ? "LOW" : "HEALTHY";
-    return match && (filter === "ALL" || filter === state);
-  }), [variants, query, filter]);
-  const selected = variants.find(v => v.id === selectedId);
-  const low = variants.filter(v => v.stock > 0 && v.stock <= v.threshold).length;
-  const out = variants.filter(v => v.stock <= 0).length;
-  const units = variants.reduce((n, v) => n + v.stock, 0);
+  const filtered = useMemo(
+    () =>
+      items.filter((v) => {
+        const q = query.trim().toLowerCase();
+        const match = !q || [v.title, v.sku, v.supplier, v.colorName || "", v.size || ""].some((x) => x.toLowerCase().includes(q));
+        return match && (filter === "ALL" || filter === stockState(v));
+      }),
+    [items, query, filter],
+  );
+  const low = items.filter((v) => v.stock > 0 && v.stock <= v.threshold).length;
+  const out = items.filter((v) => v.stock <= 0).length;
+  const totalUnits = items.reduce((n, v) => n + v.stock, 0);
+  const healthy = items.length - low - out;
+  const current = items.find((v) => v.id === drawerId) ?? null;
+  const amount = Number(delta);
+  const amountValid = delta !== "" && Number.isInteger(amount) && amount !== 0;
+  const projected = current && amountValid ? current.stock + amount : null;
+  const adjustProblem = !current
+    ? ""
+    : !delta
+      ? ""
+      : !Number.isInteger(amount) || amount === 0
+        ? "Enter a non-zero whole number (use + to add, − to remove)."
+        : projected !== null && projected < 0
+          ? "Stock cannot become negative. Reduce the amount."
+          : !note.trim() && amountValid
+            ? "A reason is required for every adjustment."
+            : "";
 
-  async function adjust() {
-    const amount = Number(delta);
-    if (!selected || !Number.isInteger(amount) || amount === 0 || !note.trim()) {
-      setMessage("Select a variant, enter a non-zero whole-number adjustment and add a reason.");
-      return;
-    }
-    if (selected.stock + amount < 0) {
-      setMessage("Stock cannot become negative. Reduce the adjustment amount.");
-      return;
-    }
-    if (!window.confirm(`Confirm stock adjustment for ${selected.sku}: ${amount > 0 ? "+" : ""}${amount} units?`)) return;
-    setBusy(true); setMessage("");
+  useEffect(() => {
+    if (!drawerId) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawerId(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [drawerId]);
+
+  async function openDrawer(v: Variant, nextMode: "adjust" | "history") {
+    setDrawerId(v.id);
+    setMode(nextMode);
+    setDelta("");
+    setNote("");
+    setDrawerMessage(null);
+    setMovements([]);
+    setHistoryLoading(true);
     try {
-      const response = await fetch("/api/admin/inventory/adjust", {
-        method: "POST", credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ variantId: selected.id, delta: amount, note: note.trim() }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Stock adjustment failed.");
-      setVariants(current => current.map(v => v.id === selected.id ? { ...v, stock: data.variant.stock, movements: [{ id: data.movement.id, delta: amount, reason: "ADMIN_ADJUSTMENT", createdAt: new Date().toISOString() }, ...v.movements].slice(0, 5) } : v));
-      setDelta(""); setNote(""); setMessage(`Stock updated. ${selected.sku}: ${data.variant.stock} units now available.`);
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Stock adjustment failed."); }
-    finally { setBusy(false); }
+      const response = await fetch("/api/admin/inventory/adjust?variantId=" + encodeURIComponent(v.id), { cache: "no-store", credentials: "same-origin" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Could not load stock history.");
+      setMovements(data.movements || []);
+    } catch (error) {
+      setDrawerMessage({ tone: "error", text: error instanceof Error ? error.message : "Could not load stock history." });
+    } finally {
+      setHistoryLoading(false);
+    }
   }
 
-  async function showHistory(v: Variant) {
-    setSelectedId(v.id); setHistoryOpen(true); setMessage("");
+  async function submitAdjustment() {
+    if (!current || !amountValid || !note.trim() || adjustProblem) return;
+    if (!window.confirm(`Confirm stock change for ${current.sku}: ${amount > 0 ? "+" : ""}${amount} units (new stock ${projected})?`)) return;
+    setBusy(true);
+    setDrawerMessage(null);
     try {
-      const response = await fetch("/api/admin/inventory/adjust?variantId=" + encodeURIComponent(v.id), { cache: "no-store" });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Could not load stock history.");
-      setHistory(data.movements || []);
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not load stock history."); }
+      const response = await fetch("/api/admin/inventory/adjust", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ variantId: current.id, delta: amount, note: note.trim() }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Stock adjustment failed.");
+      const newStock: number = data.variant.stock;
+      setItems((list) => list.map((v) => (v.id === current.id ? { ...v, stock: newStock } : v)));
+      setMovements((list) => [{ id: data.movement.id, delta: amount, reason: "ADMIN_ADJUSTMENT", createdAt: new Date().toISOString() }, ...list]);
+      setDelta("");
+      setNote("");
+      setPageMessage({ tone: "ok", text: `Stock updated. ${current.sku} now has ${newStock} units.` });
+      setDrawerMessage({ tone: "ok", text: `Saved. New stock is ${newStock}.` });
+    } catch (error) {
+      setDrawerMessage({ tone: "error", text: error instanceof Error ? error.message : "Stock adjustment failed." });
+    } finally {
+      setBusy(false);
+    }
   }
 
   function exportCsv() {
-    const rows = [["Product","SKU","Variant","Supplier (internal)","Stock","Low stock threshold","State"], ...filtered.map(v => [v.title,v.sku,[v.size,v.colorName].filter(Boolean).join(" / "),v.supplier,v.stock,v.threshold,v.stock <= 0 ? "OUT" : v.stock <= v.threshold ? "LOW" : "HEALTHY"])];
-    const csv = "\uFEFF" + rows.map(row => row.map(value => '"' + String(value ?? "").replace(/"/g, '""') + '"').join(",")).join("\r\n");
+    const rows = [
+      ["Product", "SKU", "Variant", "Supplier (internal)", "Stock", "Low stock threshold", "State"],
+      ...filtered.map((v) => [v.title, v.sku, [v.size, v.colorName].filter(Boolean).join(" / "), v.supplier, v.stock, v.threshold, stockState(v)]),
+    ];
+    const csv = "\uFEFF" + rows.map((row) => row.map((value) => '"' + String(value ?? "").replace(/"/g, '""') + '"').join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    const a = document.createElement("a"); a.href = url; a.download = "jeeva-inventory.csv"; a.click(); URL.revokeObjectURL(url);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "jeeva-inventory.csv";
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
-  return <main className="mx-auto max-w-7xl space-y-6 p-5 text-[#F5F0E7] sm:p-8">
-    <header className="flex flex-wrap items-end justify-between gap-4">
-      <div><p className="text-xs uppercase tracking-[.2em] text-[#B99A68]">Stock control / Operations</p><h1 className="mt-2 font-display text-4xl">Inventory command centre</h1><p className="mt-2 text-sm text-[#A7A198]">Variant-level stock, risk monitoring, audited adjustments and movement history.</p></div>
-      <button onClick={exportCsv} className="border border-[#B99A68]/40 px-4 py-3 text-xs uppercase tracking-wider text-[#E7C990]">Export filtered CSV</button>
-    </header>
-    <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      {[["Tracked variants", variants.length, "ALL"],["Sellable units", money(units), "ALL"],["Low stock", low, "LOW"],["Out of stock", out, "OUT"]].map(([label,value,key]) => <button key={String(label)} onClick={() => setFilter(String(key))} className={`border bg-[#111] p-5 text-left transition hover:border-[#B99A68]/70 ${filter===key?"border-[#B99A68]":"border-white/10"}`}><p className="text-xs uppercase tracking-wider text-[#A7A198]">{label}</p><p className="mt-2 text-2xl tabular-nums text-[#E7C990]">{value}</p><p className="mt-2 text-[10px] text-[#777]">Click to filter</p></button>)}
-    </section>
-    {message && <div role="status" className="border border-[#B99A68]/30 bg-[#171512] px-4 py-3 text-sm text-[#E7D4B3]">{message}</div>}
-    <section className="grid gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(320px,.8fr)]">
-      <div className="space-y-3">
-        <div className="flex flex-col gap-3 sm:flex-row"><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search product, SKU, supplier, size or colour" className="min-w-0 flex-1 border border-white/15 bg-[#111] px-4 py-3 text-sm outline-none focus:border-[#B99A68]"/><select value={filter} onChange={e=>setFilter(e.target.value)} className="border border-white/15 bg-[#111] px-4 py-3 text-sm"><option value="ALL">All stock states</option><option value="LOW">Low stock</option><option value="OUT">Out of stock</option><option value="HEALTHY">Healthy</option></select></div>
-        <div className="overflow-x-auto border border-white/10"><table className="w-full min-w-[850px] text-left text-sm"><thead className="bg-[#171512] text-[10px] uppercase tracking-wider text-[#B99A68]"><tr>{["Product / variant","SKU","Supplier (internal)","Available","Threshold","Stock health","Actions"].map(x=><th key={x} className="px-4 py-3">{x}</th>)}</tr></thead><tbody>{filtered.map(v=><tr key={v.id} className="border-t border-white/10 hover:bg-white/[.025]"><td className="px-4 py-4"><p>{v.title}</p><p className="text-[10px] text-[#888]">{[v.size,v.colorName].filter(Boolean).join(" / ")||"Default"} · {v.productStatus}</p></td><td className="px-4 py-4 text-xs">{v.sku}</td><td className="px-4 py-4 text-xs">{v.supplier}</td><td className="px-4 py-4 tabular-nums">{v.stock}</td><td className="px-4 py-4">{v.threshold}</td><td className="px-4 py-4">{v.stock<=0?<span className="text-red-300">Out of stock</span>:v.stock<=v.threshold?<span className="text-amber-200">Low stock</span>:<span className="text-emerald-200">Healthy</span>}</td><td className="px-4 py-4"><div className="flex gap-3 text-xs"><button onClick={()=>{setSelectedId(v.id);setHistoryOpen(false);}} className="text-[#E7C990] underline">Adjust</button><button onClick={()=>void showHistory(v)} className="text-[#A7C7D8] underline">History</button></div></td></tr>)}{!filtered.length&&<tr><td colSpan={7} className="p-10 text-center text-[#888]">No matching inventory variants.</td></tr>}</tbody></table></div>
-        <p className="text-[10px] text-[#777]">Showing {filtered.length} of {variants.length} variants. Supplier and pickup information is private internal data.</p>
-      </div>
-      <aside className="h-fit border border-[#B99A68]/25 bg-[#111] p-5">
-        <p className="text-[10px] uppercase tracking-[.2em] text-[#B99A68]">Controlled stock operation</p><h2 className="mt-2 font-display text-2xl">{historyOpen?"Movement history":"Adjust inventory"}</h2>
-        {historyOpen ? <><p className="mt-2 text-sm text-[#A7A198]">{selected?.title} · {selected?.sku}</p><div className="mt-4 space-y-3">{history.map(m=><div key={m.id} className="border-t border-white/10 pt-3 text-xs"><div className="flex justify-between"><span>{m.reason.replaceAll("_"," ")}</span><strong className={m.delta>=0?"text-emerald-300":"text-red-300"}>{m.delta>0?"+":""}{m.delta}</strong></div><p className="mt-1 text-[#777]">{date(m.createdAt)}</p></div>)}{!history.length&&<p className="text-sm text-[#888]">No movement history recorded.</p>}</div><button onClick={()=>setHistoryOpen(false)} className="mt-5 border border-white/15 px-4 py-2 text-xs">Back to adjustment</button></> : <>
-          <label className="mt-4 block text-xs text-[#A7A198]">Product variant<select value={selectedId} onChange={e=>setSelectedId(e.target.value)} className="mt-2 w-full border border-white/15 bg-[#090909] px-3 py-3 text-sm"><option value="">Choose variant</option>{variants.map(v=><option key={v.id} value={v.id}>{v.sku} — {v.title} ({v.stock} available)</option>)}</select></label>
-          {selected&&<div className="mt-3 border border-white/10 bg-[#090909] p-3 text-xs"><p>{selected.title}</p><p className="mt-1 text-[#888]">SKU {selected.sku} · Current stock: <strong className="text-[#E7C990]">{selected.stock}</strong></p></div>}
-          <label className="mt-4 block text-xs text-[#A7A198]">Adjustment quantity (+ add / − remove)<input type="number" step="1" value={delta} onChange={e=>setDelta(e.target.value)} className="mt-2 w-full border border-white/15 bg-[#090909] px-3 py-3 text-sm" placeholder="e.g. 12 or -2"/></label>
-          <label className="mt-4 block text-xs text-[#A7A198]">Reason / audit note<textarea value={note} onChange={e=>setNote(e.target.value)} maxLength={300} rows={3} className="mt-2 w-full border border-white/15 bg-[#090909] px-3 py-3 text-sm" placeholder="Purchase received, damaged stock, cycle count correction..."/></label>
-          <button disabled={busy||!selectedId||!delta||!note.trim()} onClick={()=>void adjust()} className="mt-4 w-full bg-[#C7A46B] px-4 py-3 text-xs font-bold uppercase tracking-wider text-black disabled:opacity-40">{busy?"Saving adjustment...":"Confirm stock adjustment"}</button>
-          <p className="mt-3 text-[10px] leading-5 text-[#777]">Every adjustment requires a reason and creates an immutable inventory movement and owner audit record. Stock cannot fall below zero.</p>
-        </>}
-      </aside>
-    </section>
-  </main>;
+  const cards = [
+    { key: "ALL", label: "Tracked variants", value: units(items.length), hint: `${healthy} healthy` },
+    { key: "UNITS", label: "Sellable units", value: units(totalUnits), hint: "Across active variants" },
+    { key: "LOW", label: "Low stock", value: units(low), hint: "At or below threshold" },
+    { key: "OUT", label: "Out of stock", value: units(out), hint: "Zero available" },
+  ];
+
+  return (
+    <main className="mx-auto w-full max-w-7xl px-4 py-8 text-[#F5F0E7] sm:px-8 sm:py-10">
+      <AdminPageHeader
+        eyebrow="Stock control · Operations"
+        title="Inventory"
+        description="Variant-level stock health, audited adjustments and movement history."
+        actions={
+          <button type="button" onClick={exportCsv} disabled={!filtered.length} className="border border-[#B99A68]/40 px-4 py-2.5 text-[11px] uppercase tracking-[0.14em] text-[#E7C990] transition hover:border-[#E7C990] disabled:opacity-40">
+            Export filtered CSV
+          </button>
+        }
+      />
+
+      <section aria-label="Stock summary" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {cards.map((c) => {
+          const clickable = c.key !== "UNITS";
+          const active = clickable && filter === c.key;
+          return (
+            <button
+              key={c.label}
+              type="button"
+              disabled={!clickable}
+              aria-pressed={clickable ? active : undefined}
+              onClick={() => setFilter(c.key)}
+              className={`min-w-0 border bg-[#111111] p-4 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E7C990] disabled:cursor-default sm:p-5 ${active ? "border-[#E7C990]" : "border-[#B99A68]/20 hover:border-[#B99A68]/50"}`}
+            >
+              <p className="truncate text-[10px] uppercase tracking-[0.14em] text-[#A7A198]">{c.label}</p>
+              <p className={`mt-2 font-display text-2xl tabular-nums sm:text-3xl ${c.key === "OUT" && out ? "text-red-300" : c.key === "LOW" && low ? "text-amber-200" : "text-[#E7C990]"}`}>{c.value}</p>
+              <p className="mt-1.5 truncate text-[11px] text-[#777168]">{active ? "Showing this view" : c.hint}</p>
+            </button>
+          );
+        })}
+      </section>
+
+      {pageMessage && (
+        <div role="status" aria-live="polite" className={`mt-4 flex items-center justify-between gap-4 border px-4 py-3 text-sm ${pageMessage.tone === "ok" ? "border-emerald-700/40 bg-emerald-950/20 text-emerald-200" : "border-red-500/30 bg-red-950/20 text-red-200"}`}>
+          <span>{pageMessage.text}</span>
+          <button type="button" onClick={() => setPageMessage(null)} className="text-xs underline underline-offset-4 opacity-80 hover:opacity-100">Dismiss</button>
+        </div>
+      )}
+
+      <section aria-label="Inventory list" className="mt-6 space-y-3">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search product, SKU, supplier, size or colour" aria-label="Search inventory" className={`${field} mt-0 min-w-0 flex-1 bg-[#111111] px-4 py-3`} />
+          <select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Stock state" className="border border-[#B99A68]/25 bg-[#111111] px-4 py-3 text-sm text-[#F5F0E7] [color-scheme:dark] sm:w-52">
+            <option value="ALL">All stock states</option>
+            <option value="LOW">Low stock</option>
+            <option value="OUT">Out of stock</option>
+            <option value="HEALTHY">Healthy</option>
+          </select>
+        </div>
+
+        <div className="border border-[#B99A68]/20">
+          <table className="w-full table-fixed text-left text-sm">
+            <caption className="sr-only">Inventory variants</caption>
+            <colgroup>
+              <col />
+              <col className="w-0 xl:w-36" />
+              <col className="w-0 xl:w-40" />
+              <col className="w-20" />
+              <col className="w-0 xl:w-24" />
+              <col className="w-24" />
+              <col className="w-40 sm:w-48" />
+            </colgroup>
+            <thead className="bg-[#090909] text-[10px] uppercase tracking-[0.14em] text-[#B99A68]">
+              <tr className="border-b border-[#B99A68]/20">
+                <th scope="col" className="px-3 py-3 font-semibold sm:px-4">Product / variant</th>
+                <th scope="col" className="hidden px-4 py-3 font-semibold xl:table-cell">SKU</th>
+                <th scope="col" className="hidden px-4 py-3 font-semibold xl:table-cell">Supplier (internal)</th>
+                <th scope="col" className="px-3 py-3 text-right font-semibold sm:px-4">Available</th>
+                <th scope="col" className="hidden px-4 py-3 text-right font-semibold xl:table-cell">Threshold</th>
+                <th scope="col" className="px-3 py-3 font-semibold sm:px-4">Health</th>
+                <th scope="col" className="px-3 py-3 text-right font-semibold sm:px-4">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#B99A68]/15">
+              {filtered.map((v) => {
+                const state = stockState(v);
+                const open = drawerId === v.id;
+                return (
+                  <tr key={v.id} className={`align-middle transition hover:bg-[#15130F] ${open ? "bg-[#191711]" : ""}`}>
+                    <td className="px-3 py-3 sm:px-4">
+                      <p className="truncate font-medium">{v.title}</p>
+                      <p className="mt-0.5 truncate text-[11px] text-[#8F887E]">{[v.size, v.colorName].filter(Boolean).join(" / ") || "Default"} · {v.productStatus.toLowerCase()}</p>
+                      <p className="mt-0.5 truncate font-mono text-[11px] text-[#777168] xl:hidden">{v.sku}</p>
+                    </td>
+                    <td className="hidden truncate px-4 py-3 font-mono text-xs text-[#A7A198] xl:table-cell">{v.sku}</td>
+                    <td className="hidden truncate px-4 py-3 text-xs text-[#A7A198] xl:table-cell">{v.supplier}</td>
+                    <td className="px-3 py-3 text-right font-medium tabular-nums sm:px-4">{v.stock}</td>
+                    <td className="hidden px-4 py-3 text-right tabular-nums text-[#A7A198] xl:table-cell">{v.threshold}</td>
+                    <td className="px-3 py-3 sm:px-4">
+                      <span className={`inline-block whitespace-nowrap border px-2 py-0.5 text-[10px] uppercase tracking-wider ${state === "OUT" ? "border-red-500/40 text-red-300" : state === "LOW" ? "border-amber-500/40 text-amber-200" : "border-emerald-600/40 text-emerald-300"}`}>
+                        {state === "OUT" ? "Out" : state === "LOW" ? "Low" : "Healthy"}
+                      </span>
+                    </td>
+                    <td className="px-3 py-3 sm:px-4">
+                      <div className="flex justify-end gap-2">
+                        <button type="button" onClick={() => void openDrawer(v, "adjust")} aria-label={`Adjust stock for ${v.sku}`} className={rowButton}>Adjust</button>
+                        <button type="button" onClick={() => void openDrawer(v, "history")} aria-label={`View history for ${v.sku}`} className={`${rowButton} border-[#A7C7D8]/35 text-[#A7C7D8] hover:border-[#A7C7D8] hover:bg-[#A7C7D8]/10`}>History</button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+              {!filtered.length && <tr><td colSpan={7} className="px-4 py-12 text-center text-sm text-[#8F887E]">No matching inventory variants.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-[11px] text-[#777168]">Showing {filtered.length} of {items.length} variants. Supplier and pickup information is private internal data.</p>
+      </section>
+
+      {drawerId && current && (
+        <div className="fixed inset-0 z-50 flex justify-end">
+          <button type="button" aria-label="Close panel" onClick={() => setDrawerId(null)} className="absolute inset-0 bg-black/60" />
+          <aside role="dialog" aria-modal="true" aria-labelledby="stock-drawer-title" className="relative flex h-full w-full max-w-md flex-col overflow-y-auto border-l border-[#B99A68]/30 bg-[#0D0D0C] shadow-2xl">
+            <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#B99A68]/20 bg-[#0D0D0C] px-5 py-4">
+              <div className="min-w-0">
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Stock · Variant</p>
+                <h2 id="stock-drawer-title" className="mt-1 truncate font-display text-xl">{current.title}</h2>
+                <p className="mt-1 font-mono text-xs text-[#8F887E]">{current.sku} · {[current.size, current.colorName].filter(Boolean).join(" / ") || "Default"}</p>
+              </div>
+              <button type="button" onClick={() => setDrawerId(null)} className="shrink-0 border border-[#B99A68]/35 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-[#E7C990] hover:border-[#E7C990]">Close</button>
+            </header>
+
+            <div role="tablist" aria-label="Stock panel" className="grid grid-cols-2 border-b border-[#B99A68]/20 text-xs uppercase tracking-[0.14em]">
+              {(["adjust", "history"] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === tab}
+                  onClick={() => setMode(tab)}
+                  className={`py-3 transition ${mode === tab ? "border-b-2 border-[#E7C990] text-[#E7C990]" : "text-[#8F887E] hover:text-[#F5F0E7]"}`}
+                >
+                  {tab === "adjust" ? "Adjust stock" : "Movement history"}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-3 gap-px bg-[#B99A68]/15 text-center">
+              <div className="bg-[#111111] px-3 py-4"><p className="text-[10px] uppercase tracking-wider text-[#A7A198]">Available</p><p className="mt-1.5 font-display text-2xl tabular-nums text-[#E7C990]">{current.stock}</p></div>
+              <div className="bg-[#111111] px-3 py-4"><p className="text-[10px] uppercase tracking-wider text-[#A7A198]">Threshold</p><p className="mt-1.5 font-display text-2xl tabular-nums">{current.threshold}</p></div>
+              <div className="bg-[#111111] px-3 py-4"><p className="text-[10px] uppercase tracking-wider text-[#A7A198]">Health</p><p className={`mt-2 text-xs uppercase tracking-wider ${stockState(current) === "OUT" ? "text-red-300" : stockState(current) === "LOW" ? "text-amber-200" : "text-emerald-300"}`}>{stockState(current) === "OUT" ? "Out" : stockState(current) === "LOW" ? "Low" : "Healthy"}</p></div>
+            </div>
+
+            {mode === "adjust" && (
+            <section role="tabpanel" aria-labelledby="adjust-heading" className="space-y-4 px-5 py-6">
+              <h3 id="adjust-heading" className="font-display text-lg">Adjust stock</h3>
+              <label className={labelCls}>
+                Change (+ add / − remove)
+                <input type="number" step="1" inputMode="numeric" autoFocus value={delta} onChange={(e) => setDelta(e.target.value)} placeholder="e.g. 12 or -2" className={`${field} normal-case tracking-normal`} />
+              </label>
+              <label className={labelCls}>
+                Reason / audit note
+                <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} rows={3} placeholder="Purchase received, damaged stock, cycle count…" className={`${field} normal-case tracking-normal`} />
+              </label>
+              <div className="flex items-center justify-between border border-[#B99A68]/15 bg-[#090909] px-4 py-3 text-xs">
+                <span className="text-[#A7A198]">New stock will be</span>
+                <strong className={`font-display text-lg tabular-nums ${projected !== null && projected < 0 ? "text-red-300" : "text-[#E7C990]"}`}>{projected ?? "—"}</strong>
+              </div>
+              {adjustProblem && <p className="text-xs text-amber-200" aria-live="polite">{adjustProblem}</p>}
+              {drawerMessage && (
+                <p role="status" aria-live="polite" className={`border px-3 py-2 text-xs ${drawerMessage.tone === "ok" ? "border-emerald-700/40 bg-emerald-950/20 text-emerald-200" : "border-red-500/30 bg-red-950/20 text-red-200"}`}>{drawerMessage.text}</p>
+              )}
+              <button
+                type="button"
+                disabled={busy || !amountValid || !note.trim() || Boolean(adjustProblem)}
+                onClick={() => void submitAdjustment()}
+                className="w-full bg-[#C7A46B] px-4 py-3 text-xs font-semibold uppercase tracking-wider text-black transition hover:bg-[#D9BD8D] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {busy ? "Saving…" : "Confirm stock change"}
+              </button>
+              <p className="text-[11px] leading-5 text-[#777168]">Each change creates an inventory movement and an owner audit record. Stock never drops below zero.</p>
+            </section>
+            )}
+
+            {mode === "history" && (
+            <section role="tabpanel" aria-labelledby="history-heading" className="px-5 py-6">
+              <h3 id="history-heading" className="font-display text-lg">Movement history</h3>
+              {historyLoading ? (
+                <p className="mt-4 text-sm text-[#777168]">Loading history…</p>
+              ) : (
+                <ul className="mt-3 divide-y divide-[#B99A68]/15">
+                  {movements.map((m) => (
+                    <li key={m.id} className="flex items-center justify-between gap-4 py-3 text-sm">
+                      <div className="min-w-0">
+                        <p className="truncate text-[#E8D8BD]">{m.reason.replaceAll("_", " ").toLowerCase()}</p>
+                        <p className="mt-0.5 text-xs text-[#777168]">{date(m.createdAt)}</p>
+                      </div>
+                      <strong className={`shrink-0 tabular-nums ${m.delta >= 0 ? "text-emerald-300" : "text-red-300"}`}>{m.delta > 0 ? "+" : ""}{m.delta}</strong>
+                    </li>
+                  ))}
+                  {!movements.length && <li className="py-6 text-sm text-[#777168]">No movement history recorded yet.</li>}
+                </ul>
+              )}
+            </section>
+            )}
+          </aside>
+        </div>
+      )}
+    </main>
+  );
 }

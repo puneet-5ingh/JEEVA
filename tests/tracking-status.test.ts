@@ -21,7 +21,8 @@ describe("courier status mapping", () => {
     expect(status("RTO IN TRANSIT")).toBe("RTO_IN_TRANSIT");
     expect(status("RTO DELIVERED")).toBe("RTO_DELIVERED");
     expect(status("CANCELED")).toBe("CANCELLED");
-    expect(status("LOST")).toBe("FAILED");
+    expect(status("LOST")).toBe("LOST");
+    expect(status("DAMAGED IN TRANSIT")).toBe("DAMAGED");
   });
   it("treats pre-pickup steps as informational, never as picked up", () => {
     expect(status("OUT FOR PICKUP")).toBe("informational");
@@ -46,7 +47,7 @@ describe("parcel status transitions", () => {
     expect(nextParcelStatus("CREATED", "DELIVERED")).toBe("DELIVERED");
   });
   it("never changes a terminal parcel", () => {
-    for (const terminal of ["DELIVERED", "RTO_DELIVERED", "RETURNED_TO_SENDER", "CANCELLED", "FAILED"]) {
+    for (const terminal of ["DELIVERED", "RTO_DELIVERED", "RETURNED_TO_SENDER", "CANCELLED", "FAILED", "LOST", "DAMAGED"]) {
       expect(nextParcelStatus(terminal, "IN_TRANSIT")).toBeNull();
       expect(nextParcelStatus(terminal, "DELIVERED")).toBeNull();
     }
@@ -66,8 +67,9 @@ describe("parcel status transitions", () => {
     expect(nextParcelStatus("CREATED", "RTO_INITIATED")).toBeNull();
   });
   it("never fails a parcel the courier has not picked up", () => {
-    expect(nextParcelStatus("CREATED", "FAILED")).toBeNull();
-    expect(nextParcelStatus("IN_TRANSIT", "FAILED")).toBe("FAILED");
+    expect(nextParcelStatus("CREATED", "LOST")).toBeNull();
+    expect(nextParcelStatus("IN_TRANSIT", "LOST")).toBe("LOST");
+    expect(nextParcelStatus("IN_TRANSIT", "DAMAGED")).toBe("DAMAGED");
   });
   it("only cancels parcels the courier does not have", () => {
     expect(nextParcelStatus("CREATED", "CANCELLED")).toBe("CANCELLED");

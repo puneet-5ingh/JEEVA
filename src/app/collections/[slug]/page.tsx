@@ -6,6 +6,7 @@ import { publicProductWhere } from "@/lib/catalog";
 import { Container } from "@/components/ui/Container";
 import { ProductGrid } from "@/components/store/ProductGrid";
 import type { StoreProduct } from "@/components/shop/CategoryProductCard";
+import { absoluteUrl } from "@/lib/seo";
 
 const collections: Record<string, { title: string; eyebrow: string; description: string }> = {
   "new-arrivals": { title: "New arrivals", eyebrow: "Fresh from the house", description: "Discover the latest pieces added to the JEEVA collection." },
@@ -14,7 +15,9 @@ const collections: Record<string, { title: string; eyebrow: string; description:
   trending: { title: "Trending now", eyebrow: "In the moment", description: "Explore the styles currently highlighted by JEEVA." },
 };
 export const dynamic = "force-dynamic";
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> { const { slug } = await params; return { title: collections[slug]?.title ?? "Collection" }; }
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> { const { slug } = await params; const info = collections[slug];
+  if (!info) return { title: "Collection", robots: { index: false, follow: true } };
+  return { title: `${info.title}`, description: info.description, alternates: { canonical: absoluteUrl(`/collections/${slug}`) } }; }
 
 export default async function CollectionPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

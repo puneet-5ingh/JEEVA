@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requirePagePermission } from "@/lib/admin-page-guard";
@@ -48,7 +48,7 @@ export default async function AdminOrderDetailPage({
   const order = await db.order.findUnique({
     where: { id },
     include: {
-      items: { include: { seller: { select: { id: true, name: true, businessName: true } }, returns: { orderBy: { createdAt: "desc" }, include: { pickup: true } } } },
+      items: { include: { seller: { select: { id: true, name: true, businessName: true } }, returns: { orderBy: { createdAt: "desc" }, include: { pickup: true, inspection: true } } } },
       payments: { orderBy: { createdAt: "desc" } },
       shipments: {
         include: {
@@ -59,6 +59,7 @@ export default async function AdminOrderDetailPage({
       },
       history: { orderBy: { createdAt: "desc" } },
       refunds: { orderBy: { createdAt: "desc" } },
+      coupon: { select: { code: true } },
     },
   });
 
@@ -80,41 +81,60 @@ export default async function AdminOrderDetailPage({
     addressValue(address, "country"),
   ].filter(Boolean);
 
+  const num = (value: { toString(): string }) => Number(value.toString());
+  const expectedTotal = num(order.subtotal) - num(order.discountTotal) + num(order.shippingTotal) + num(order.taxTotal) + num(order.codFee);
+  const totalsMismatch = Math.abs(expectedTotal - num(order.grandTotal)) > 0.009;
+
   return (
     <main className="min-h-screen bg-[#090909] text-[#F5F0E7]">
-      <header className="border-b border-[#B99A68]/25">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-6">
-          <Link href="/admin" className="font-display text-3xl tracking-[0.2em]">JEEVA</Link>
-          <Link href="/admin/orders" className="text-xs uppercase tracking-[0.15em] text-[#D9BD8D]">
-            All orders
-          </Link>
+      <header className="border-b border-[#B99A68]/20 bg-[#0D0D0C]">
+        <div className="mx-auto max-w-7xl px-5 py-7 sm:px-8">
+          <nav aria-label="Breadcrumb" className="text-[11px] uppercase tracking-[0.16em] text-[#8F887E]">
+            <Link href="/admin/orders" className="hover:text-[#E7C990]">Orders</Link>
+            <span aria-hidden="true" className="mx-2">/</span>
+            <span className="text-[#C9C1B5]">{order.orderNumber}</span>
+          </nav>
+
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-5">
+            <div className="min-w-0">
+              <p className="text-[10px] uppercase tracking-[0.22em] text-[#B99A68]">Order details</p>
+              <h1 className="mt-2 font-display text-3xl sm:text-4xl">{order.orderNumber}</h1>
+              <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-[#A7A198]">
+                Placed {new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeStyle: "short" }).format(order.placedAt)}
+                {order.isDemo && <span className="border border-amber-500/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-300">Demo · not a live sale</span>}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="border border-[#E7C990]/50 bg-[#B99A68]/10 px-4 py-2 text-xs uppercase tracking-[0.14em] text-[#E7C990]">{label(order.status)}</span>
+              <Link href="/admin/orders" className="border border-[#B99A68]/40 px-4 py-2 text-[11px] uppercase tracking-[0.14em] text-[#D9BD8D] transition hover:border-[#E7C990]">All orders</Link>
+            </div>
+          </div>
+
+          <dl className="mt-7 grid gap-px bg-[#B99A68]/15 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="bg-[#111111] p-4">
+              <dt className="text-[10px] uppercase tracking-[0.16em] text-[#887B67]">Order total</dt>
+              <dd className="mt-1.5 font-display text-2xl tabular-nums text-[#E7C990]">{money(order.grandTotal)}</dd>
+            </div>
+            <div className="bg-[#111111] p-4">
+              <dt className="text-[10px] uppercase tracking-[0.16em] text-[#887B67]">Payment</dt>
+              <dd className="mt-1.5 text-sm text-[#E8D8BD]">{order.payments[0] ? `${label(order.payments[0].status)} · ${order.payments[0].provider}` : "Not recorded"}</dd>
+            </div>
+            <div className="bg-[#111111] p-4">
+              <dt className="text-[10px] uppercase tracking-[0.16em] text-[#887B67]">Shipment</dt>
+              <dd className="mt-1.5 text-sm text-[#E8D8BD]">{order.shipments[0] ? label(order.shipments[0].status) : "Not dispatched"}</dd>
+            </div>
+            <div className="bg-[#111111] p-4">
+              <dt className="text-[10px] uppercase tracking-[0.16em] text-[#887B67]">Customer</dt>
+              <dd className="mt-1.5 truncate text-sm text-[#E8D8BD]">{order.email}</dd>
+            </div>
+          </dl>
         </div>
       </header>
 
-      <div className="mx-auto max-w-7xl px-5 py-10">
-        <Link href="/admin/orders" className="text-xs uppercase tracking-[0.15em] text-[#A7A198] hover:text-[#D9BD8D]">
-          ← Back to orders
-        </Link>
-
-        <div className="mt-7 flex flex-wrap items-start justify-between gap-5">
-          <div>
-            <p className="mb-2 text-xs uppercase tracking-[0.2em] text-[#B99A68]">
-              Order details
-            </p>
-            <h1 className="font-display text-3xl sm:text-5xl">{order.orderNumber}</h1>
-            <p className="mt-3 text-sm text-[#A7A198]">
-              Placed {new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeStyle: "short" }).format(order.placedAt)}
-            </p>
-            {order.isDemo && <p className="mt-2 text-xs uppercase tracking-wider text-amber-400">Demo order — not a live customer sale</p>}
-          </div>
-          <span className="border border-[#B99A68]/40 px-4 py-2 text-xs uppercase tracking-[0.12em] text-[#D9BD8D]">
-            {label(order.status)}
-          </span>
-        </div>
-
+      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
         <div className="mt-9 grid gap-6 lg:grid-cols-[1.35fr_0.65fr]">
           <div className="space-y-6">
-            <section className="border border-[#B99A68]/25 bg-[#111111] p-6">
+            <section className="border border-[#B99A68]/20 bg-[#111111] p-6">
               <h2 className="mb-5 font-display text-2xl">Items ordered</h2>
               <div className="space-y-4">
                 {order.items.map((item) => (
@@ -138,7 +158,7 @@ export default async function AdminOrderDetailPage({
                           {returnItem.details && <p className="mt-1 text-xs text-[#A7A198]">{returnItem.details}</p>}
                           {returnItem.decisionNote && <p className="mt-1 text-xs text-[#777168]">Decision: {returnItem.decisionNote}</p>}
                           {can("returns:manage") && <ReturnPickupPanel orderId={order.id} returnId={returnItem.id} returnStatus={returnItem.status} pickup={returnItem.pickup ? { state: returnItem.pickup.state, trackingNumber: returnItem.pickup.trackingNumber, courier: returnItem.pickup.courier, providerStatus: returnItem.pickup.providerStatus, lastProviderError: returnItem.pickup.lastProviderError } : null} shiprocketConfigured={isShiprocketConfigured()} demo={order.isDemo} />}
-                          {can("returns:manage") && <ReturnRequestControl orderId={order.id} returnId={returnItem.id} status={returnItem.status} demo={order.isDemo} />}
+                          {can("returns:manage") && <ReturnRequestControl orderId={order.id} returnId={returnItem.id} status={returnItem.status} demo={order.isDemo} quantity={returnItem.quantity} inspection={returnItem.inspection ? { condition: returnItem.inspection.condition, restockQty: returnItem.inspection.restockQty, damagedQty: returnItem.inspection.damagedQty, note: returnItem.inspection.note, inspectedAt: returnItem.inspection.inspectedAt.toISOString() } : null} />}
                         </div>
                       ))}
                     </div>
@@ -154,17 +174,19 @@ export default async function AdminOrderDetailPage({
 
               <div className="mt-6 space-y-2 border-t border-[#B99A68]/20 pt-5 text-sm">
                 <div className="flex justify-between text-[#A7A198]"><span>Subtotal</span><span>{money(order.subtotal)}</span></div>
-                <div className="flex justify-between text-[#A7A198]"><span>Discount</span><span>-{money(order.discountTotal)}</span></div>
+                <div className="flex justify-between text-[#A7A198]"><span>Discount{order.coupon ? ` (${order.coupon.code})` : ""}</span><span>-{money(order.discountTotal)}</span></div>
                 <div className="flex justify-between text-[#A7A198]"><span>Shipping</span><span>{money(order.shippingTotal)}</span></div>
+                {num(order.codFee) > 0 && <div className="flex justify-between text-[#A7A198]"><span>COD fee</span><span>{money(order.codFee)}</span></div>}
                 <div className="flex justify-between text-[#A7A198]"><span>Tax</span><span>{money(order.taxTotal)}</span></div>
                 <div className="flex justify-between border-t border-[#B99A68]/20 pt-4 text-lg font-medium text-[#E8D8BD]">
                   <span>Order total</span><span>{money(order.grandTotal)}</span>
                 </div>
+                {totalsMismatch && <p className="pt-2 text-xs text-amber-300">Check totals: line items add up to {new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(expectedTotal)}, but the recorded total differs. Verify before refunding or invoicing.</p>}
               </div>
             </section>
 
             {isOwner && (
-            <section className="border border-[#B99A68]/25 bg-[#111111] p-6">
+            <section className="border border-[#B99A68]/20 bg-[#111111] p-6">
               <h2 className="mb-5 font-display text-2xl">Supplier settlement ledger</h2>
               <p className="mb-4 text-xs text-[#777168]">Internal owner-only supplier accounting. Ledger entries are shown exactly as recorded; no estimated payout is marked as paid.</p>
               {sellerLedger.length ? <div className="space-y-3">{sellerLedger.map((entry) => (
@@ -176,11 +198,11 @@ export default async function AdminOrderDetailPage({
             </section>
             )}
 
-            <section className="border border-[#B99A68]/25 bg-[#111111] p-6">
+            <section className="border border-[#B99A68]/20 bg-[#111111] p-6">
               <h2 className="mb-5 font-display text-2xl">Order status history</h2>
               <div className="space-y-5">
                 {order.history.map((entry) => (
-                  <div key={entry.id} className="border-l border-[#B99A68]/50 pl-4">
+                  <div key={entry.id} className="border-l-2 border-[#B99A68]/40 pl-4">
                     <p className="text-sm text-[#E8D8BD]">{label(entry.status)}</p>
                     {entry.note && <p className="mt-1 text-xs text-[#A7A198]">{entry.note}</p>}
                     <p className="mt-1 text-[11px] text-[#777168]">
@@ -193,7 +215,7 @@ export default async function AdminOrderDetailPage({
               </div>
             </section>
 
-            <section className="border border-[#B99A68]/25 bg-[#111111] p-6">
+            <section className="border border-[#B99A68]/20 bg-[#111111] p-6">
               <h2 className="mb-5 font-display text-2xl">Shipping information</h2>
               <p className="text-sm text-[#E8D8BD]">{order.shippingMethodName || "Shipping method not recorded"}</p>
               {fullAddress.map((line, index) => (
@@ -258,16 +280,17 @@ export default async function AdminOrderDetailPage({
           </div>
 
           <aside className="space-y-6">
-            <section className="border border-[#B99A68]/25 bg-[#111111] p-6">
+            <section className="border border-[#B99A68]/20 bg-[#111111] p-6">
               <h2 className="mb-5 font-display text-2xl">Customer</h2>
-              <p className="text-sm text-[#E8D8BD]">{order.email}</p>
-              <p className="mt-2 text-sm text-[#A7A198]">{order.phone || "Phone not provided"}</p>
+              <a href={`mailto:${order.email}`} className="block break-all text-sm text-[#E8D8BD] underline-offset-4 hover:underline">{order.email}</a>
+              {order.phone ? <a href={`tel:${order.phone}`} className="mt-2 block text-sm text-[#A7A198] underline-offset-4 hover:underline">{order.phone}</a> : <p className="mt-2 text-sm text-[#A7A198]">Phone not provided</p>}
               <p className="mt-2 text-xs text-[#777168]">
                 {order.userId ? "Registered customer" : "Guest checkout"}
               </p>
+              {order.userId && <Link href={`/admin/customers/${order.userId}`} className="mt-3 inline-block text-[11px] uppercase tracking-[0.14em] text-[#E7C990] hover:underline">View customer profile</Link>}
             </section>
 
-            <section className="border border-[#B99A68]/25 bg-[#111111] p-6">
+            <section className="border border-[#B99A68]/20 bg-[#111111] p-6">
               <h2 className="mb-5 font-display text-2xl">Payment</h2>
               <p className="text-sm text-[#E8D8BD]">{order.paymentMethodLabel || "Not specified"}</p>
               {order.payments.map((payment) => (
@@ -286,7 +309,7 @@ export default async function AdminOrderDetailPage({
               ))}
               <OrderFinanceControls
                 orderId={order.id}
-                payments={order.payments.map((payment) => ({ id: payment.id, provider: payment.provider, status: payment.status, amount: payment.amount.toString(), providerPaymentId: payment.providerPaymentId }))}
+                payments={order.payments.filter((payment) => payment.provider === "RAZORPAY" || payment.provider === "COD").map((payment) => ({ id: payment.id, provider: payment.provider as "RAZORPAY" | "COD", status: payment.status, amount: payment.amount.toString(), providerPaymentId: payment.providerPaymentId }))}
                 demo={order.isDemo}
                 delivered={order.status === "DELIVERED"}
                 returns={order.items.flatMap((item) => item.returns.map((returnItem) => ({ id: returnItem.id, status: returnItem.status, title: item.titleSnapshot, quantity: returnItem.quantity })))}
@@ -294,9 +317,9 @@ export default async function AdminOrderDetailPage({
               </>)}
             </section>
 
-            <section className="border border-[#B99A68]/40 bg-[#15130F] p-6">
-              <p className="mb-2 text-xs uppercase tracking-[0.2em] text-[#B99A68]">Owner action</p>
-              <h2 className="mb-5 font-display text-2xl">Update order</h2>
+            <section className="border border-[#B99A68]/30 bg-[#15130F] p-6">
+              <p className="mb-2 text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Order actions</p>
+              <h2 className="mb-5 font-display text-2xl">Change status</h2>
               {can("orders:update") ? <OrderStatusControl orderId={order.id} currentStatus={order.status} /> : <p className="text-xs text-[#777168]">You can view this order but not change its status.</p>}
             </section>
           </aside>

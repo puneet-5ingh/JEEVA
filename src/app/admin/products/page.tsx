@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getOwnerSession } from "@/lib/owner-auth";
 import ProductManager from "@/components/admin/ProductManager";
 import ProductManagerHeaderActions from "@/components/admin/ProductManagerHeaderActions";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -10,19 +11,14 @@ export default async function AdminProductsPage() {
   if (!owner) redirect("/admin/login?next=%2Fadmin%2Fproducts");
 
   return (
-    <main className="min-h-screen bg-[#090909] text-[#F5F0E7]">
+    <main className="mx-auto min-h-screen max-w-[1600px] bg-[#090909] px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl px-5 py-10">
-        <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-          <div>
-            <p className="mb-2 text-xs uppercase tracking-[0.25em] text-[#B99A68]">Catalogue control</p>
-            <h1 className="font-display text-4xl sm:text-5xl">Product Manager</h1>
-            <p className="mt-3 max-w-3xl text-sm leading-6 text-[#A7A198]">
-              Create, edit and organise JEEVA products, variants, images, supplier mapping,
-              inventory and merchandising. New Arrival animation is controlled per product.
-            </p>
-          </div>
-          <ProductManagerHeaderActions />
-        </div>
+        <AdminPageHeader
+          eyebrow="Catalogue control"
+          title="Product Manager"
+          description="Create, edit and organise JEEVA products, variants, images, supplier mapping, inventory and merchandising. New Arrival animation is controlled per product."
+          actions={<ProductManagerHeaderActions />}
+        />
         <ProductManager />
       </div>
     </main>

@@ -1,8 +1,9 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { CheckoutClient } from "@/components/shop/CheckoutClient";
 
 export const metadata: Metadata = {
-  title: "Checkout | JEEVA",
+  title: "Checkout",
+  robots: { index: false, follow: false },
   description: "Enter your delivery details for your JEEVA order.",
 };
 

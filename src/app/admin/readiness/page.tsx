@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -68,10 +69,7 @@ export default async function ProductionReadinessPage() {
 
   return <main className="min-h-screen bg-[#090909] px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
     <div className="mx-auto max-w-[1500px] space-y-7">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div><p className="text-[10px] uppercase tracking-[0.25em] text-[#B99A68]">JEEVA · System control</p><h1 className="mt-2 font-display text-3xl sm:text-4xl">Production readiness centre</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-[#A7A198]">Live configuration and database checks, plus clearly identified tasks that still require human or provider verification.</p></div>
-        <Link href="/admin/operations" className="border border-[#B99A68]/40 px-4 py-3 text-xs uppercase tracking-wider text-[#E7C990]">Operations overview ↗</Link>
-      </header>
+      <AdminPageHeader eyebrow={"JEEVA · System control"} title={"Production readiness centre"} description={"Live configuration and database checks, plus clearly identified tasks that still require human or provider verification."} actions={<Link href="/admin/operations" className="border border-[#B99A68]/40 px-4 py-3 text-xs uppercase tracking-wider text-[#E7C990]">Operations overview ↗</Link>} />
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <article className="border border-[#B99A68]/25 bg-[#111] p-5"><p className="text-[10px] uppercase tracking-wider text-[#A7A198]">Readiness indicator</p><p className="mt-2 font-display text-4xl text-[#E7C990]">{score}%</p><p className="mt-2 text-[10px] text-[#777]">Share of checks currently verified as ready; not a certification.</p></article>

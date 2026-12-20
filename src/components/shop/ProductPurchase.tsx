@@ -102,6 +102,7 @@ export function ProductPurchase({
   }
 
   return (
+    <>
     <div className="space-y-5">
       <div>
         <p className="text-xs uppercase tracking-[0.18em] text-[#777]">Price</p>
@@ -210,5 +211,23 @@ export function ProductPurchase({
         <p aria-live="polite" className="text-sm text-[#80602D]">{message}</p>
       )}
     </div>
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-black/10 bg-white/95 px-4 pt-3 backdrop-blur md:hidden" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
+      <div className="flex items-center gap-4">
+        <div className="min-w-0 shrink-0">
+          <p className="text-[10px] uppercase tracking-[0.16em] text-[#777]">Price</p>
+          <p className="text-lg tabular-nums">{formatINR(price)}</p>
+        </div>
+        <button
+          type="button"
+          disabled={busy || !selected || available < 1}
+          onClick={addToCart}
+          className="flex-1 bg-[#090909] px-5 py-3.5 text-xs uppercase tracking-[0.18em] text-white transition hover:bg-[#A17A3F] disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {busy ? "Adding..." : !selected ? "Select size & colour" : available < 1 ? "Sold out" : "Add to bag"}
+        </button>
+      </div>
+    </div>
+    <div aria-hidden="true" className="h-24 md:hidden" />
+    </>
   );
 }

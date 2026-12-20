@@ -171,6 +171,69 @@ const labelClass =
 const buttonClass =
   "border border-[#B99A68]/40 px-4 py-2 text-xs uppercase tracking-wider text-[#D9BD8D] transition hover:border-[#D9BD8D] disabled:cursor-not-allowed disabled:opacity-50";
 
+const DRAFT_STORAGE_KEY = "jeeva-product-draft-v1";
+
+type DraftInfo = { savedAt: string; form: FormState };
+
+function parseDraft(raw: string | null): DraftInfo | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as Partial<DraftInfo>;
+    if (!parsed.form || typeof parsed.form.title !== "string" || !Array.isArray(parsed.form.variants)) return null;
+    return { savedAt: typeof parsed.savedAt === "string" ? parsed.savedAt : "", form: parsed.form };
+  } catch {
+    return null;
+  }
+}
+
+function formatSavedAt(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "an earlier session" : date.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+}
+
+function lineCount(value: string) {
+  return value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).length;
+}
+
+function getReadiness(form: FormState) {
+  const specCount = form.specsText.split(/\r?\n/).filter((line) => line.includes(":")).length;
+  const tagCount = form.tags.split(",").map((tag) => tag.trim()).filter(Boolean).length;
+  const metaTitleLength = form.metaTitle.trim().length;
+  const metaDescriptionLength = form.metaDescription.trim().length;
+  const stockedVariants = form.variants.filter((variant) => variant.isActive && Number(variant.stock) > 0);
+  const items = [
+    { label: "Title of 20 or more characters", done: form.title.trim().length >= 20, weight: 10 },
+    { label: "Description of 150 or more characters", done: form.description.trim().length >= 150, weight: 15 },
+    { label: "At least 3 product photos", done: lineCount(form.imageUrls) >= 3, weight: 15 },
+    { label: "At least one product video", done: lineCount(form.videoUrls) >= 1, weight: 5 },
+    { label: "At least 3 specifications", done: specCount >= 3, weight: 10 },
+    { label: "Brand selected", done: form.brandId !== "", weight: 5 },
+    { label: "At least 2 tags", done: tagCount >= 2, weight: 5 },
+    { label: "HSN code added", done: form.hsnCode.trim() !== "", weight: 5 },
+    { label: "Meta title (1 to 60 characters)", done: metaTitleLength >= 1 && metaTitleLength <= 60, weight: 10 },
+    { label: "Meta description (120 to 160 characters)", done: metaDescriptionLength >= 120 && metaDescriptionLength <= 160, weight: 10 },
+    { label: "Active variant with stock", done: stockedVariants.length > 0, weight: 15 },
+  ];
+  const totalWeight = items.reduce((sum, item) => sum + item.weight, 0);
+  const earnedWeight = items.filter((item) => item.done).reduce((sum, item) => sum + item.weight, 0);
+  return {
+    score: Math.round((earnedWeight / totalWeight) * 100),
+    missing: items.filter((item) => !item.done).map((item) => item.label),
+  };
+}
+
+function getProfitPreview(form: FormState) {
+  const price = Number(form.price);
+  const cost = Number(form.sellerCostPrice);
+  const commissionInput = form.commissionValue.trim();
+  if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(cost) || cost <= 0 || commissionInput === "") return null;
+  const commissionRate = Number(commissionInput);
+  if (!Number.isFinite(commissionRate) || commissionRate < 0) return null;
+  const commission = form.commissionType === "PERCENTAGE" ? (price * commissionRate) / 100 : commissionRate;
+  const net = price - cost - commission;
+  return { commission, net, marginPercent: (net / price) * 100 };
+}
+
 function slugify(value: string) {
   return value
     .toLowerCase()
@@ -192,6 +255,8 @@ function getErrorMessage(value: unknown, fallback: string) {
 }
 
 function validWebUrl(value: string) {
+  // Dev-only local photo path from the seller upload fallback; the server still checks it.
+  if (value.startsWith("/uploads/seller-products/")) return true;
   try {
     const url = new URL(value);
     return url.protocol === "https:" || url.protocol === "http:";
@@ -200,7 +265,51 @@ function validWebUrl(value: string) {
   }
 }
 
-export default function ProductManager() {
+function SectionHeading({ eyebrow, title, className = "mb-4" }: { eyebrow: string; title: string; className?: string }) {
+  return (
+    <div className={className}>
+      <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">{eyebrow}</p>
+      <h3 className="mt-1.5 font-display text-2xl text-[#F5F0E7]">{title}</h3>
+    </div>
+  );
+}
+
+type ProductRow = Product;
+
+const STATUS_STYLE: Record<string, string> = {
+  ACTIVE: "border-emerald-600/40 text-emerald-300",
+  DRAFT: "border-amber-500/40 text-amber-200",
+  ARCHIVED: "border-stone-500/40 text-stone-300",
+};
+const STOCK_STYLE: Record<"IN" | "LOW" | "OUT", string> = { IN: "text-emerald-300", LOW: "text-amber-200", OUT: "text-red-300" };
+const STOCK_LABEL: Record<"IN" | "LOW" | "OUT", string> = { IN: "In stock", LOW: "Low stock", OUT: "Out of stock" };
+
+function productSummary(product: ProductRow) {
+  const activeVariants = product.variants.filter((variant) => variant.isActive);
+  const stock = activeVariants.reduce((total, variant) => total + variant.stock, 0);
+  const lowStockCount = activeVariants.filter((variant) => variant.stock <= variant.lowStockThreshold).length;
+  const image = product.media.find((item) => item.type === "IMAGE");
+  const health = [
+    Boolean(product.title.trim()),
+    Boolean(product.description.trim()),
+    Boolean(image),
+    activeVariants.length > 0,
+    Boolean(product.sellerId && product.pickupAddressId),
+    Boolean(product.metaTitle && product.metaDescription),
+  ].filter(Boolean).length;
+  const stockState: "IN" | "LOW" | "OUT" = stock <= 0 ? "OUT" : lowStockCount > 0 ? "LOW" : "IN";
+  const flags = [
+    product.isNewArrival ? "New arrival" : null,
+    product.isBestSeller ? "Best seller" : null,
+    product.isFeatured ? "Featured" : null,
+    product.isTrending ? "Trending" : null,
+    product.badge || null,
+  ].filter((flag): flag is string => Boolean(flag));
+  return { activeVariants, stock, lowStockCount, image, health, stockState, flags };
+}
+
+// sellerMode is wired in step by step. The default (false) keeps the owner admin exactly as it is.
+export default function ProductManager({ sellerMode = false }: { sellerMode?: boolean }) {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
@@ -224,14 +333,19 @@ export default function ProductManager() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [draftInfo, setDraftInfo] = useState<DraftInfo | null>(null);
+  const [baselineSnapshot, setBaselineSnapshot] = useState("");
+  const [bulkVariantPrice, setBulkVariantPrice] = useState("");
+  const [bulkVariantThreshold, setBulkVariantThreshold] = useState("");
+  const isDirty = isFormOpen && JSON.stringify(form) !== baselineSnapshot;
 
   async function loadProducts(showLoader = true) {
     if (showLoader) setLoading(true);
 
     try {
       const [productsResponse, sellersResponse] = await Promise.all([
-        fetch("/api/admin/products", { cache: "no-store" }),
-        fetch("/api/admin/sellers", { cache: "no-store" }),
+        fetch(sellerMode ? "/api/seller/products" : "/api/admin/products", { cache: "no-store" }),
+        sellerMode ? Promise.resolve(new Response(JSON.stringify({ sellers: [] }), { status: 200 })) : fetch("/api/admin/sellers", { cache: "no-store" }),
       ]);
 
       const [result, sellerResult] = await Promise.all([
@@ -267,7 +381,9 @@ export default function ProductManager() {
     function handleOpenProductForm() {
       setEditingId(null);
       setSlugManuallyEdited(false);
-      setForm(createEmptyForm());
+      const emptyForm = createEmptyForm();
+      setForm(emptyForm);
+      setBaselineSnapshot(JSON.stringify(emptyForm));
       setIsFormOpen(true);
       setError("");
       setNotice("");
@@ -279,6 +395,52 @@ export default function ProductManager() {
     window.addEventListener("jeeva:open-product-form", handleOpenProductForm);
     return () => window.removeEventListener("jeeva:open-product-form", handleOpenProductForm);
   }, []);
+
+  useEffect(() => {
+    try {
+      setDraftInfo(parseDraft(window.localStorage.getItem(DRAFT_STORAGE_KEY)));
+    } catch {
+      setDraftInfo(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isFormOpen || editingId || !isDirty) return;
+    const timer = window.setTimeout(() => {
+      if (!form.title.trim() && !form.description.trim() && !form.imageUrls.trim()) return;
+      try {
+        const savedAt = new Date().toISOString();
+        window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({ savedAt, form }));
+        setDraftInfo({ savedAt, form });
+      } catch {
+        // Storage may be full or blocked. Autosave is a convenience, so saving continues without it.
+      }
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [form, isFormOpen, editingId, isDirty]);
+
+  useEffect(() => {
+    if (!isFormOpen) return;
+    function handleSaveShortcut(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        const formElement = document.getElementById("product-form");
+        if (formElement instanceof HTMLFormElement && !saving) formElement.requestSubmit();
+      }
+    }
+    window.addEventListener("keydown", handleSaveShortcut);
+    return () => window.removeEventListener("keydown", handleSaveShortcut);
+  }, [isFormOpen, saving]);
+
+  useEffect(() => {
+    if (!isDirty) return;
+    function warnBeforeLeaving(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+    window.addEventListener("beforeunload", warnBeforeLeaving);
+    return () => window.removeEventListener("beforeunload", warnBeforeLeaving);
+  }, [isDirty]);
 
   const filteredProducts = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -388,7 +550,7 @@ export default function ProductManager() {
     setSlugManuallyEdited(false);
     setIsFormOpen(true);
 
-    setForm({
+    const loadedForm: FormState = {
       title: product.title,
       slug: product.slug,
       description: product.description,
@@ -433,7 +595,9 @@ export default function ProductManager() {
         lowStockThreshold: String(variant.lowStockThreshold),
         isActive: variant.isActive,
       })),
-    });
+    };
+    setForm(loadedForm);
+    setBaselineSnapshot(JSON.stringify(loadedForm));
 
     setError("");
     setNotice("");
@@ -442,11 +606,84 @@ export default function ProductManager() {
     });
   }
 
+  function adjustProductStock(product: Product) {
+    editProduct(product);
+    window.setTimeout(() => {
+      document.getElementById("variants-inventory")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 200);
+  }
+
+  function duplicateProduct(product: Product) {
+    editProduct(product);
+    setEditingId(null);
+    setSlugManuallyEdited(true);
+    setForm((previous) => ({
+      ...previous,
+      title: "Copy of " + product.title,
+      slug: product.slug + "-copy",
+      status: "DRAFT",
+      isFeatured: false,
+      isTrending: false,
+      isBestSeller: false,
+      variants: previous.variants.map((variant) => ({
+        ...variant,
+        id: undefined,
+        sku: variant.sku.trim() ? variant.sku.trim() + "-COPY" : "",
+        stock: "0",
+      })),
+    }));
+    setBaselineSnapshot("");
+    setNotice("Copy created as a draft. Stock is set to 0 and SKUs get a -COPY suffix. Review everything before saving.");
+  }
+
+  function restoreDraft() {
+    if (!draftInfo) return;
+    setEditingId(null);
+    setSlugManuallyEdited(draftInfo.form.slug !== "" && draftInfo.form.slug !== slugify(draftInfo.form.title));
+    setForm(draftInfo.form);
+    setBaselineSnapshot("");
+    setIsFormOpen(true);
+    setError("");
+    setNotice("Draft restored. Review it before saving.");
+    window.requestAnimationFrame(() => {
+      document.getElementById("product-form-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  function discardDraft() {
+    if (!window.confirm("Discard the saved draft? This cannot be undone.")) return;
+    try {
+      window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+    } catch {
+      // Storage is unavailable, so there is nothing to remove.
+    }
+    setDraftInfo(null);
+  }
+
+  function applyToAllVariants() {
+    const price = bulkVariantPrice.trim();
+    const threshold = bulkVariantThreshold.trim();
+    if (!price && !threshold) { setError("Enter a price or low-stock threshold to apply."); return; }
+    if (price && (!Number.isFinite(Number(price)) || Number(price) <= 0)) { setError("Enter a valid price greater than zero."); return; }
+    if (threshold && (!Number.isInteger(Number(threshold)) || Number(threshold) < 0)) { setError("Low-stock threshold must be a whole number, zero or more."); return; }
+    setForm((previous) => ({
+      ...previous,
+      variants: previous.variants.map((variant) => ({
+        ...variant,
+        price: price || variant.price,
+        lowStockThreshold: threshold || variant.lowStockThreshold,
+      })),
+    }));
+    setError("");
+    setNotice("Applied to all variants. Review prices and thresholds before saving.");
+  }
+
   function resetForm(clearMessages = true) {
     setEditingId(null);
     setSlugManuallyEdited(false);
     setIsFormOpen(false);
     setForm(createEmptyForm());
+    setBaselineSnapshot("");
 
     if (clearMessages) {
       setError("");
@@ -459,12 +696,12 @@ export default function ProductManager() {
     if (!form.description.trim()) return "Product description is required.";
     if (form.compareAtPrice && Number(form.compareAtPrice) < Number(form.price)) return "Compare-at price must be greater than or equal to selling price.";
     if (!form.categoryId) return "Please select a category.";
-    if (!form.sellerId) return "Please select the supplier for this product.";
-    if (!form.pickupAddressId) return "Please select a pickup address belonging to this supplier.";
+    if (!sellerMode && !form.sellerId) return "Please select the supplier for this product.";
+    if (!sellerMode && !form.pickupAddressId) return "Please select a pickup address belonging to this supplier.";
     if (!form.sellerCostPrice || !Number.isFinite(Number(form.sellerCostPrice)) || Number(form.sellerCostPrice) <= 0) {
       return "Enter a valid supplier cost price greater than zero.";
     }
-    if (form.commissionValue.trim() !== "") {
+    if (!sellerMode && form.commissionValue.trim() !== "") {
       const commission = Number(form.commissionValue);
       if (!Number.isFinite(commission) || commission < 0 ||
           (form.commissionType === "PERCENTAGE" && commission > 100)) {
@@ -552,6 +789,7 @@ export default function ProductManager() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+
     const validationError = validateForm();
 
     if (validationError) {
@@ -618,7 +856,11 @@ export default function ProductManager() {
       };
 
       const response = await fetch(
-        editingId
+        sellerMode
+          ? editingId
+            ? `/api/seller/products/${editingId}`
+            : "/api/seller/products"
+          : editingId
           ? `/api/admin/products/${editingId}`
           : "/api/admin/products",
         {
@@ -638,6 +880,14 @@ export default function ProductManager() {
         ? "Product updated successfully."
         : "Product created successfully.";
 
+      if (!editingId) {
+        try {
+          window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+        } catch {
+          // Storage is unavailable, so there is no draft to clear.
+        }
+        setDraftInfo(null);
+      }
       resetForm(false);
       setNotice(successMessage);
       await loadProducts(false);
@@ -735,6 +985,13 @@ export default function ProductManager() {
     }
   }
 
+  const readiness = getReadiness(form);
+  if (sellerMode && readiness.missing) {
+    readiness.missing = readiness.missing.filter((label) => !label.startsWith("At least one product video"));
+  }
+  const profitPreview = getProfitPreview(form);
+  const showDraftBanner = Boolean(draftInfo) && !editingId && !isDirty;
+
   const selectedSeller = sellers.find((seller) => seller.id === form.sellerId);
   const availablePickupAddresses = (selectedSeller?.pickupAddresses ?? [])
     .filter((address) => address.isActive);
@@ -750,13 +1007,18 @@ export default function ProductManager() {
 
   return (
     <div className="space-y-8">
+      {sellerMode && (
+        <div className="flex justify-end">
+          <button type="button" onClick={() => window.dispatchEvent(new Event("jeeva:open-product-form"))} className="bg-gradient-to-r from-[#B99A68] to-[#E7C990] px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#090909] shadow-[0_10px_30px_-12px_rgba(231,201,144,0.6)] transition hover:brightness-110">+ Add product</button>
+        </div>
+      )}
       <section id="product-overview" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {statCards.map((card) => (
           <button
             key={card.label}
             type="button"
             onClick={card.onClick}
-            className="group border border-[#B99A68]/25 bg-[#111111] p-5 text-left transition hover:border-[#D9BD8D]/70 hover:bg-[#171512] focus:outline-none focus:ring-2 focus:ring-[#B99A68]"
+            className={`group border border-[#B99A68]/25 bg-[#111111] p-5 text-left transition focus:outline-none focus:ring-2 focus:ring-[#B99A68] ${sellerMode ? "duration-300 hover:-translate-y-1 hover:border-[#D9BD8D]/70 hover:bg-[#171512] hover:shadow-[0_18px_40px_-20px_rgba(231,201,144,0.55)]" : "hover:border-[#D9BD8D]/70 hover:bg-[#171512]"}`}
             title={`Filter catalogue by ${card.label.toLowerCase()}`}
           >
             <p className="text-[10px] uppercase tracking-[0.2em] text-[#A7A198]">{card.label}</p>
@@ -766,6 +1028,18 @@ export default function ProductManager() {
         ))}
       </section>
 
+      {showDraftBanner && (
+        <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-[#B99A68]/40 bg-[#111111] p-4">
+          <p className="text-sm text-[#E8D8BD]">
+            Unsaved product draft from {draftInfo ? formatSavedAt(draftInfo.savedAt) : ""}
+            {draftInfo?.form.title.trim() ? ` — "${draftInfo.form.title.trim()}"` : ""}.
+          </p>
+          <div className="flex gap-2">
+            <button type="button" className={buttonClass} onClick={restoreDraft}>Restore draft</button>
+            <button type="button" className={buttonClass} onClick={discardDraft}>Discard</button>
+          </div>
+        </div>
+      )}
       <div className={`grid gap-8 ${isFormOpen ? "xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]" : "grid-cols-1"}`}>
         {isFormOpen && (
         <section id="product-form-panel" className="order-2 scroll-mt-6 border border-[#B99A68]/25 bg-[#111111] p-5 sm:p-7 xl:order-1">
@@ -781,7 +1055,10 @@ export default function ProductManager() {
 
             <button
               type="button"
-              onClick={() => resetForm()}
+              onClick={() => {
+                if (isDirty && !window.confirm(editingId ? "Close without saving your changes to this product?" : "Close the form? A new-product draft stays saved on this device.")) return;
+                resetForm();
+              }}
               className={buttonClass}
             >
               Close form
@@ -818,6 +1095,42 @@ export default function ProductManager() {
               <p><strong className="text-[#E8D8BD]">Weight & HSN/tax:</strong> support shipping and tax records.</p>
             </div>
           </div>
+          <section className="mb-5 grid gap-4 lg:grid-cols-2">
+            <div className="border border-[#B99A68]/20 bg-[#090909] p-4">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-xs font-semibold uppercase tracking-[.18em] text-[#D9BD8D]">Listing readiness</h3>
+                <span className="font-display text-2xl text-[#D9BD8D]">{readiness.score}%</span>
+              </div>
+              <div className="mt-3 h-1.5 w-full bg-[#1d1a16]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={readiness.score}>
+                <div className="h-1.5 bg-[#B99A68] transition-all" style={{ width: `${readiness.score}%` }} />
+              </div>
+              {readiness.missing.length > 0 ? (
+                <ul className="mt-3 space-y-1 text-xs text-[#A7A198]">
+                  {readiness.missing.map((label) => <li key={label}>• {label}</li>)}
+                </ul>
+              ) : (
+                <p className="mt-3 text-xs text-emerald-300">All readiness checks are complete.</p>
+              )}
+            </div>
+{!sellerMode && (<>
+            <div className="border border-[#B99A68]/20 bg-[#090909] p-4">
+              <h3 className="text-xs font-semibold uppercase tracking-[.18em] text-[#D9BD8D]">Profit preview (admin only)</h3>
+              {profitPreview ? (
+                <dl className="mt-3 grid grid-cols-2 gap-2 text-xs text-[#A7A198]">
+                  <dt>Commission (on selling price)</dt>
+                  <dd className="text-right">{money(profitPreview.commission)}</dd>
+                  <dt>Profit after supplier cost and commission</dt>
+                  <dd className={`text-right ${profitPreview.net < 0 ? "text-red-300" : "text-emerald-300"}`}>{money(profitPreview.net)}</dd>
+                  <dt>Margin</dt>
+                  <dd className="text-right">{profitPreview.marginPercent.toFixed(1)}%</dd>
+                </dl>
+              ) : (
+                <p className="mt-3 text-xs leading-5 text-[#8F887E]">Enter selling price, supplier cost and commission to see the estimated profit.</p>
+              )}
+              <p className="mt-3 text-[10px] leading-5 text-[#8F887E]">Estimate only. Tax is not deducted. Customers never see this panel.</p>
+            </div>
+</>)}
+          </section>
           <form id="product-form" onSubmit={submit} className="space-y-5">
             <section className="grid gap-4 border border-[#B99A68]/25 bg-[#090909] p-4 lg:grid-cols-[minmax(0,1fr)_240px]">
               <div>
@@ -929,8 +1242,10 @@ export default function ProductManager() {
               </label>
             </div>
 
-            <div className="border-t border-[#B99A68]/20 pt-5">
-              <h3 className="mb-4 font-display text-xl">Supplier & fulfilment</h3>
+            <>
+<div className="border-t border-[#B99A68]/20 pt-5">
+            {!sellerMode && (<>
+              <SectionHeading eyebrow="Fulfilment" title="Supplier & fulfilment" />
               <p className="mb-4 text-xs leading-5 text-[#8F887E]">
                 These details are for JEEVA administration and fulfilment only.
                 Customers will not see supplier identity or pickup address.
@@ -1005,6 +1320,7 @@ export default function ProductManager() {
                   <a href="/admin/sellers" className="ml-2 underline">Manage pickup addresses</a>
                 </p>
               )}
+            </>)}
 
               <div className="mt-4 grid gap-4 sm:grid-cols-3">
                 <label className={labelClass}>
@@ -1021,6 +1337,7 @@ export default function ProductManager() {
                   />
                 </label>
 
+                {!sellerMode && (<>
                 <label className={labelClass}>
                   Commission type
                   <select
@@ -1046,10 +1363,13 @@ export default function ProductManager() {
                     placeholder="Blank = supplier default"
                   />
                 </label>
+                </>)}
               </div>
+              {!sellerMode && (
               <p className="mt-2 text-xs text-[#8F887E]">
                 Customer selling price is entered separately below. A blank commission value uses the supplier&apos;s configured default.
               </p>
+              )}
             </div>
 
             <div className="grid gap-4 sm:grid-cols-3">
@@ -1108,6 +1428,7 @@ export default function ProductManager() {
                 </select>
               </label>
 
+              {!sellerMode && (
               <label className={labelClass}>
                 HSN code
                 <input
@@ -1116,6 +1437,7 @@ export default function ProductManager() {
                   onChange={(event) => update("hsnCode", event.target.value)}
                 />
               </label>
+              )}
 
               <label className={labelClass}>
                 Weight (grams)
@@ -1143,8 +1465,10 @@ export default function ProductManager() {
               />
             </label>
 
+            </>
+
             <div className="border-t border-[#B99A68]/20 pt-5">
-              <h3 className="mb-3 font-display text-xl">Product images</h3>
+              <SectionHeading eyebrow="Media" title="Product images" className="mb-3" />
 
               <label className={labelClass}>
                 Image URLs — one HTTP or HTTPS URL per line
@@ -1170,7 +1494,7 @@ export default function ProductManager() {
                     for (const file of files) {
                       if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) throw new Error(file.name + ": JPG/PNG/WebP up to 10 MB only.");
                       const data = new FormData(); data.append("file", file); data.append("mediaType", "IMAGE");
-                      const response = await fetch("/api/admin/media/upload", { method: "POST", body: data });
+                      const response = await fetch(sellerMode ? "/api/seller/media/upload" : "/api/admin/media/upload", { method: "POST", body: data });
                       const result = await response.json();
                       if (!response.ok || !result.url) throw new Error(result.error || "Image upload failed.");
                       urls.push(result.url);
@@ -1182,6 +1506,7 @@ export default function ProductManager() {
               </label>
               {uploadingImages && <p className="mt-2 text-xs text-[#D9BD8D]">Uploading images securely…</p>}
               <p className="mt-2 text-xs leading-5 text-[#8F887E]">Upload product photos directly. Use a clean front image first, then back, side, fabric and detail shots.</p>
+              {!sellerMode && (<>
               <label className={`${labelClass} mt-5 block`}>
                 Product video URLs — one HTTP or HTTPS URL per line
                 <textarea rows={2} className={inputClass} value={form.videoUrls} onChange={(event) => update("videoUrls", event.target.value)} placeholder="https://.../product-demo.mp4" />
@@ -1199,7 +1524,7 @@ export default function ProductManager() {
                     for (const file of files) {
                       if (!["video/mp4", "video/webm", "video/quicktime"].includes(file.type) || file.size > 100 * 1024 * 1024) throw new Error(file.name + ": MP4/WebM/MOV up to 100 MB only.");
                       const data = new FormData(); data.append("file", file); data.append("mediaType", "VIDEO");
-                      const response = await fetch("/api/admin/media/upload", { method: "POST", body: data });
+                      const response = await fetch(sellerMode ? "/api/seller/media/upload" : "/api/admin/media/upload", { method: "POST", body: data });
                       const result = await response.json();
                       if (!response.ok || !result.url) throw new Error(result.error || "Video upload failed.");
                       urls.push(result.url);
@@ -1213,6 +1538,7 @@ export default function ProductManager() {
               <p className="mt-2 text-xs leading-5 text-[#8F887E]">Videos help customers understand fit, fabric movement, texture, product scale and real-life appearance. Keep clips short, vertical-friendly and focused on the product.</p>
 
               {form.videoUrls.trim() && <div className="mt-3 grid gap-3 sm:grid-cols-2">{form.videoUrls.split(/\r?\n/).map((url) => url.trim()).filter((url) => validWebUrl(url)).map((url, index, list) => <div key={url} className="border border-[#B99A68]/20 bg-[#090909] p-2"><video src={url} controls preload="metadata" className="aspect-video w-full bg-black" /><div className="flex justify-between p-2 text-xs"><span>Video {index + 1}</span><button type="button" className="text-red-300" onClick={() => update("videoUrls", list.filter((item) => item !== url).join("\n"))}>Remove</button></div></div>)}</div>}
+              </>)}
               {form.imageUrls.trim() && (
                 <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {form.imageUrls.split(/\r?\n/).map((url) => url.trim()).filter((url) => validWebUrl(url)).map((url, index, list) => (
@@ -1231,9 +1557,9 @@ export default function ProductManager() {
               )}
             </div>
 
-            <div className="border-t border-[#B99A68]/20 pt-5">
+            <div id="variants-inventory" className="scroll-mt-24 border-t border-[#B99A68]/20 pt-5">
               <div className="mb-4 flex items-center justify-between gap-3">
-                <h3 className="font-display text-xl">Variants & inventory</h3>
+                <SectionHeading eyebrow="Inventory" title="Variants & inventory" className="" />
 
                 <button
                   type="button"
@@ -1260,6 +1586,15 @@ export default function ProductManager() {
                 <button type="button" className={buttonClass} onClick={generateVariantMatrix} disabled={form.variants.length >= 100}>Generate matrix</button>
               </div>
 
+              <div className="mb-4 grid gap-3 border border-[#B99A68]/20 bg-[#090909] p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                <label className={labelClass}>Set price override on all variants (INR)
+                  <input type="number" min="0.01" step="0.01" className={inputClass} value={bulkVariantPrice} onChange={(event) => setBulkVariantPrice(event.target.value)} placeholder="Blank = keep each variant's price" />
+                </label>
+                <label className={labelClass}>Set low-stock threshold on all variants
+                  <input type="number" min="0" step="1" className={inputClass} value={bulkVariantThreshold} onChange={(event) => setBulkVariantThreshold(event.target.value)} placeholder="Blank = keep each threshold" />
+                </label>
+                <button type="button" className={buttonClass} onClick={applyToAllVariants}>Apply to all variants</button>
+              </div>
               <div className="space-y-4">
                 {form.variants.map((variant, index) => (
                   <div
@@ -1339,10 +1674,9 @@ export default function ProductManager() {
               </div>
             </div>
 
-            <div className="border-t border-[#B99A68]/20 pt-5">
-              <h3 className="mb-4 font-display text-xl">
-                Store visibility & merchandising
-              </h3>
+            {!sellerMode && (<>
+<div className="border-t border-[#B99A68]/20 pt-5">
+              <SectionHeading eyebrow="Merchandising" title="Store visibility & merchandising" />
 
               <div className="grid gap-3 sm:grid-cols-2">
                 {([
@@ -1403,8 +1737,10 @@ export default function ProductManager() {
               </p>
             </div>
 
+            </>)}
+
             <div className="border-t border-[#B99A68]/20 pt-5">
-              <h3 className="mb-4 font-display text-xl">SEO details</h3>
+              <SectionHeading eyebrow="Search" title="SEO details" />
               <p className="mb-4 text-xs leading-5 text-[#8F887E]">A unique page title and useful search description help search engines understand this product and can improve how the listing appears in search results. If left blank, the storefront can fall back to the product title and description.</p>
 
               <label className={labelClass}>
@@ -1431,6 +1767,13 @@ export default function ProductManager() {
               </label>
             </div>
 
+            <div className="border border-[#B99A68]/20 bg-[#090909] p-4">
+              <p className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">Search result preview</p>
+              <p className="mt-2 truncate text-sm text-[#8AB4F8]">{form.metaTitle.trim() || form.title.trim() || "Product title"}</p>
+              <p className="truncate text-xs text-[#8F887E]">the-jeeva.in › products › {form.slug.trim() || slugify(form.title) || "product-slug"}</p>
+              <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#A7A198]">{form.metaDescription.trim() || form.description.trim() || "Meta description appears here."}</p>
+              <p className="mt-3 text-[10px] text-[#8F887E]">Meta title {form.metaTitle.length}/60 · Meta description {form.metaDescription.length}/160 characters. Aim for 120 to 160.</p>
+            </div>
             <button
               disabled={saving || loading || uploadingImages || uploadingVideos}
               type="submit"
@@ -1472,10 +1815,9 @@ export default function ProductManager() {
             placeholder="Search title, slug or SKU..."
           />
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
             <select className={inputClass} value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}><option value="ALL">All categories</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select>
-            <select className={inputClass} value={supplierFilter} onChange={(event) => setSupplierFilter(event.target.value)}><option value="ALL">All suppliers</option>{sellers.map((seller) => <option key={seller.id} value={seller.id}>{seller.businessName || seller.name}</option>)}</select>
-          </div>
+            {!sellerMode && (<select className={inputClass} value={supplierFilter} onChange={(event) => setSupplierFilter(event.target.value)}><option value="ALL">All suppliers</option>{sellers.map((seller) => <option key={seller.id} value={seller.id}>{seller.businessName || seller.name}</option>)}</select>)}
           <select className={inputClass} value={stockFilter} onChange={(event) => setStockFilter(event.target.value)}><option value="ALL">All stock levels</option><option value="IN">In stock</option><option value="LOW">Low stock</option><option value="OUT">Out of stock</option></select>
           <select
             className={inputClass}
@@ -1487,127 +1829,148 @@ export default function ProductManager() {
             <option value="DRAFT">Draft</option>
             <option value="ARCHIVED">Archived</option>
           </select>
+          </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border border-[#B99A68]/20 bg-[#090909] p-3">
             <label className="flex items-center gap-2 text-xs text-[#D9BD8D]"><input type="checkbox" checked={filteredProducts.length > 0 && filteredProducts.every((product) => selectedProductIds.includes(product.id))} onChange={(event) => setSelectedProductIds(event.target.checked ? Array.from(new Set([...selectedProductIds, ...filteredProducts.map((product) => product.id)])).slice(0, 100) : selectedProductIds.filter((id) => !filteredProducts.some((product) => product.id === id)))} /> Select filtered ({filteredProducts.length})</label>
             <span className="text-[10px] text-[#8F887E]">{selectedProductIds.length} selected · max 100 per action</span>
             <div className="flex flex-wrap gap-2">
-              <button type="button" disabled={!selectedProductIds.length || bulkBusy} onClick={() => void runBulkAction("PUBLISH")} className={buttonClass}>Publish</button>
-              <button type="button" disabled={!selectedProductIds.length || bulkBusy} onClick={() => void runBulkAction("DRAFT")} className={buttonClass}>Move to draft</button>
-              <button type="button" disabled={!selectedProductIds.length || bulkBusy} onClick={() => void runBulkAction("ARCHIVE")} className={buttonClass}>Archive</button>
+              {!sellerMode && (<button type="button" disabled={!selectedProductIds.length || bulkBusy} onClick={() => void runBulkAction("PUBLISH")} className={buttonClass}>Publish</button>)}
+              {!sellerMode && (<button type="button" disabled={!selectedProductIds.length || bulkBusy} onClick={() => void runBulkAction("DRAFT")} className={buttonClass}>Move to draft</button>)}
+              {!sellerMode && (<button type="button" disabled={!selectedProductIds.length || bulkBusy} onClick={() => void runBulkAction("ARCHIVE")} className={buttonClass}>Archive</button>)}
             </div>
           </div>
-          <div className="mt-5 space-y-3">
-            {loading && (
-              <p className="py-8 text-center text-sm text-[#A7A198]">
-                Loading products...
-              </p>
-            )}
-
-            {!loading &&
-              filteredProducts.map((product) => {
-                const activeVariants = product.variants.filter(
-                  (variant) => variant.isActive,
-                );
-
-                const stock = activeVariants.reduce(
-                  (total, variant) => total + variant.stock,
-                  0,
-                );
-
-                const lowStockCount = activeVariants.filter(
-                  (variant) => variant.stock <= variant.lowStockThreshold,
-                ).length;
-
-                return (
-                  <article
-                    key={product.id}
-                    className="border border-[#B99A68]/20 bg-[#090909] p-4"
-                  >
-                    <div className="flex gap-3">
-                      <input aria-label={`Select ${product.title}`} type="checkbox" checked={selectedProductIds.includes(product.id)} onChange={(event) => setSelectedProductIds((current) => event.target.checked ? (current.length < 100 ? [...current, product.id] : current) : current.filter((id) => id !== product.id))} className="mt-1 h-4 w-4 shrink-0 accent-[#B99A68]" />
-                      {product.media.find((item) => item.type === "IMAGE")?.url && (
-                        <img
-                          src={product.media.find((item) => item.type === "IMAGE")!.url}
-                          alt={product.media.find((item) => item.type === "IMAGE")?.alt || product.title}
-                          className="h-24 w-20 shrink-0 border border-[#B99A68]/20 object-cover"
-                        />
-                      )}
-
-                      <div className="min-w-0 flex-1">
-                        <h3 className="font-medium text-[#F5F0E7]">
-                          {product.title}
-                        </h3>
-
-                        <p className="mt-1 text-xs text-[#A7A198]">
-                          {product.category?.name || "Uncategorised"} ·{" "}
-                          {product.brand?.name || "No brand"}
-                        </p>
-
-                        <p className="mt-1 text-sm text-[#D9BD8D]">
-                          {money(product.price)}
-                        </p>
-
-                        <p className="mt-1 text-[10px] uppercase tracking-wider text-[#8F887E]">
-                          {product.status} · {activeVariants.length} active variants · {product.media.filter((item) => item.type === "IMAGE").length} photos · {product.media.filter((item) => item.type === "VIDEO").length} videos
-                        </p>
-
-                        <p className="mt-1 text-xs text-[#A7A198]">
-                          Stock: {stock}
-                          {lowStockCount > 0 ? ` · ${lowStockCount} low-stock` : ""}
-                        </p>
-
-                        <p className="mt-1 text-[10px] text-[#8F887E]">Listing health: {[
-                          Boolean(product.title.trim()), Boolean(product.description.trim()), Boolean(product.media.some((item) => item.type === "IMAGE")), product.variants.some((variant) => variant.isActive), Boolean(product.sellerId && product.pickupAddressId), Boolean(product.metaTitle && product.metaDescription),
-                        ].filter(Boolean).length}/6 essentials complete</p>
-                        <div className="mt-2 flex flex-wrap gap-1">
-                          {product.isNewArrival && (
-                            <span className="bg-[#B99A68]/20 px-2 py-1 text-[9px] text-[#D9BD8D]">
-                              NEW ARRIVAL
-                            </span>
-                          )}
-
-                          {product.isBestSeller && (
-                            <span className="bg-[#B99A68]/20 px-2 py-1 text-[9px] text-[#D9BD8D]">
-                              BEST SELLER
-                            </span>
-                          )}
-
-                          {product.isFeatured && (
-                            <span className="bg-[#B99A68]/20 px-2 py-1 text-[9px] text-[#D9BD8D]">
-                              FEATURED
-                            </span>
-                          )}
-
-                          {product.isTrending && (
-                            <span className="bg-[#B99A68]/20 px-2 py-1 text-[9px] text-[#D9BD8D]">
-                              TRENDING
-                            </span>
-                          )}
-
-                          {product.badge && (
-                            <span className="bg-white/10 px-2 py-1 text-[9px] text-[#E7DDCE]">
-                              {product.badge}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mt-4 grid grid-cols-2 gap-2">
-                      <button type="button" onClick={() => editProduct(product)} className={`${buttonClass} w-full`}>Edit product</button>
-                      <button type="button" disabled={bulkBusy} onClick={() => void setProductVisibility(product)} className={`w-full border px-3 py-2 text-xs font-semibold uppercase tracking-wider transition disabled:cursor-not-allowed disabled:opacity-50 ${product.status === "ACTIVE" ? "border-amber-500/40 text-amber-200 hover:border-amber-300" : "border-emerald-600/40 text-emerald-300 hover:border-emerald-400"}`}>
-                        {product.status === "ACTIVE" ? "Deactivate" : "Activate"}
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
+          <div className="mt-5">
+            {loading && <p className="py-8 text-center text-sm text-[#A7A198]">Loading products...</p>}
 
             {!loading && filteredProducts.length === 0 && (
-              <p className="py-8 text-center text-sm text-[#A7A198]">
-                No matching products found.
-              </p>
+              <p className="py-10 text-center text-sm text-[#A7A198]">No matching products found.</p>
+            )}
+
+            {!loading && filteredProducts.length > 0 && (
+              <>
+                <div className="hidden overflow-x-auto border border-[#B99A68]/20 md:block">
+                  <table className="w-full min-w-[920px] text-left text-xs">
+                    <caption className="sr-only">Product catalogue</caption>
+                    <thead className="bg-[#090909] text-[9px] uppercase tracking-[0.16em] text-[#B99A68]">
+                      <tr className="border-b border-[#B99A68]/20">
+                        <th scope="col" className="w-10 px-3 py-3"><span className="sr-only">Select</span></th>
+                        <th scope="col" className="px-3 py-3 font-semibold">Product</th>
+                        <th scope="col" className="px-3 py-3 font-semibold">Status</th>
+                        <th scope="col" className="px-3 py-3 text-right font-semibold">Price</th>
+                        <th scope="col" className="px-3 py-3 text-right font-semibold">Stock</th>
+                        <th scope="col" className="px-3 py-3 font-semibold">Listing health</th>
+                        <th scope="col" className="px-3 py-3 text-right font-semibold">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#B99A68]/15">
+                      {filteredProducts.map((product) => {
+                        const row = productSummary(product);
+                        const isActive = product.status === "ACTIVE";
+                        return (
+                          <tr key={product.id} className="align-middle transition hover:bg-[#15130F]">
+                            <td className="px-3 py-3">
+                              <input
+                                aria-label={`Select ${product.title}`}
+                                type="checkbox"
+                                checked={selectedProductIds.includes(product.id)}
+                                onChange={(event) => setSelectedProductIds((current) => event.target.checked ? (current.length < 100 ? [...current, product.id] : current) : current.filter((id) => id !== product.id))}
+                                className="h-4 w-4 accent-[#B99A68]"
+                              />
+                            </td>
+                            <td className="px-3 py-3">
+                              <div className="flex items-center gap-3">
+                                {row.image?.url ? (
+                                  <img src={row.image.url} alt={row.image.alt || product.title} className="h-14 w-11 shrink-0 border border-[#B99A68]/20 object-cover" />
+                                ) : (
+                                  <div className="flex h-14 w-11 shrink-0 items-center justify-center border border-dashed border-[#B99A68]/25 text-[8px] uppercase text-[#8F887E]">No image</div>
+                                )}
+                                <div className="min-w-0">
+                                  <p className="truncate font-medium text-[#F5F0E7]">{product.title}</p>
+                                  <p className="mt-0.5 truncate text-[11px] text-[#A7A198]">{product.category?.name || "Uncategorised"} · {product.brand?.name || "No brand"}</p>
+                                  {row.flags.length > 0 && (
+                                    <p className="mt-1 flex flex-wrap gap-1">
+                                      {row.flags.map((flag) => <span key={flag} className="bg-[#B99A68]/15 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-[#D9BD8D]">{flag}</span>)}
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                            </td>
+                            <td className="px-3 py-3">
+                              <span className={`border px-2 py-1 text-[9px] uppercase tracking-[0.14em] ${STATUS_STYLE[product.status] ?? "border-stone-500/40 text-stone-300"}`}>{product.status}</span>
+                            </td>
+                            <td className="px-3 py-3 text-right tabular-nums text-[#D9BD8D]">{money(product.price)}</td>
+                            <td className="px-3 py-3 text-right">
+                              <p className="tabular-nums text-[#F5F0E7]">{row.stock}</p>
+                              <p className={`mt-1 text-[10px] ${STOCK_STYLE[row.stockState]}`}>
+                                {STOCK_LABEL[row.stockState]}{row.lowStockCount > 0 ? ` · ${row.lowStockCount} low` : ""}
+                              </p>
+                            </td>
+                            <td className="px-3 py-3">
+                              <div className="flex items-center gap-2">
+                                <div className="h-1.5 w-20 bg-white/10"><div className="h-1.5 bg-[#B99A68]" style={{ width: `${(row.health / 6) * 100}%` }} /></div>
+                                <span className="tabular-nums text-[#A7A198]">{row.health}/6</span>
+                              </div>
+                              <p className="mt-1 text-[10px] text-[#8F887E]">{product.media.filter((item) => item.type === "VIDEO").length} videos · {product.media.filter((item) => item.type === "IMAGE").length} photos</p>
+                            </td>
+                            <td className="px-3 py-3">
+                              <div className="flex justify-end gap-2">
+                                <button type="button" onClick={() => adjustProductStock(product)} className={buttonClass}>Adjust stock</button>
+                                <button type="button" onClick={() => editProduct(product)} className={buttonClass}>Edit</button>
+                                <button type="button" onClick={() => duplicateProduct(product)} className={buttonClass}>Duplicate</button>
+                                <button
+                                  type="button"
+                                  disabled={bulkBusy}
+                                  onClick={() => void setProductVisibility(product)}
+                                  className={`border px-3 py-2 text-[10px] font-semibold uppercase tracking-wider transition disabled:cursor-not-allowed disabled:opacity-50 ${isActive ? "border-amber-500/40 text-amber-200 hover:border-amber-300" : "border-emerald-600/40 text-emerald-300 hover:border-emerald-400"}`}
+                                >
+                                  {isActive ? "Deactivate" : "Activate"}
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="space-y-3 md:hidden">
+                  {filteredProducts.map((product) => {
+                    const row = productSummary(product);
+                    const isActive = product.status === "ACTIVE";
+                    return (
+                      <article key={product.id} className="border border-[#B99A68]/20 bg-[#090909] p-4">
+                        <div className="flex gap-3">
+                          <input aria-label={`Select ${product.title}`} type="checkbox" checked={selectedProductIds.includes(product.id)} onChange={(event) => setSelectedProductIds((current) => event.target.checked ? (current.length < 100 ? [...current, product.id] : current) : current.filter((id) => id !== product.id))} className="mt-1 h-4 w-4 shrink-0 accent-[#B99A68]" />
+                          {row.image?.url && <img src={row.image.url} alt={row.image.alt || product.title} className="h-24 w-20 shrink-0 border border-[#B99A68]/20 object-cover" />}
+                          <div className="min-w-0 flex-1">
+                            <h3 className="font-medium text-[#F5F0E7]">{product.title}</h3>
+                            <p className="mt-1 text-xs text-[#A7A198]">{product.category?.name || "Uncategorised"} · {product.brand?.name || "No brand"}</p>
+                            <p className="mt-1 text-sm text-[#D9BD8D]">{money(product.price)}</p>
+                            <p className="mt-1 text-[10px] uppercase tracking-wider text-[#8F887E]">{product.status} · {row.activeVariants.length} active variants</p>
+                            <p className={`mt-1 text-xs ${STOCK_STYLE[row.stockState]}`}>Stock {row.stock} · {STOCK_LABEL[row.stockState]}</p>
+                            <p className="mt-1 text-[10px] text-[#8F887E]">Listing health {row.health}/6</p>
+                            {row.flags.length > 0 && (
+                              <div className="mt-2 flex flex-wrap gap-1">
+                                {row.flags.map((flag) => <span key={flag} className="bg-[#B99A68]/20 px-2 py-1 text-[9px] uppercase text-[#D9BD8D]">{flag}</span>)}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        <div className="mt-4 grid grid-cols-2 gap-2">
+                          <button type="button" onClick={() => duplicateProduct(product)} className={`${buttonClass} col-span-2`}>Duplicate as draft</button>
+                          <button type="button" onClick={() => adjustProductStock(product)} className={`${buttonClass} w-full`}>Adjust stock</button>
+                          <button type="button" onClick={() => editProduct(product)} className={`${buttonClass} w-full`}>Edit</button>
+                          <button type="button" disabled={bulkBusy} onClick={() => void setProductVisibility(product)} className={`w-full border px-3 py-2 text-xs font-semibold uppercase tracking-wider transition disabled:cursor-not-allowed disabled:opacity-50 ${isActive ? "border-amber-500/40 text-amber-200 hover:border-amber-300" : "border-emerald-600/40 text-emerald-300 hover:border-emerald-400"}`}>
+                            {isActive ? "Deactivate" : "Activate"}
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </>
             )}
           </div>
         </section>

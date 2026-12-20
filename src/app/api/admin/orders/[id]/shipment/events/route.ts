@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { queueCustomerWhatsAppNotification } from "@/lib/order-notifications";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -15,6 +15,8 @@ const schema = z.object({
     "OUT_FOR_DELIVERY",
     "DELIVERED",
     "FAILED",
+    "LOST",
+    "DAMAGED",
     "RETURNED_TO_SENDER",
   ]),
   location: z.string().trim().max(120).optional(),
@@ -31,6 +33,8 @@ const schema = z.object({
 
   if (
     (value.status === "FAILED" ||
+      value.status === "LOST" ||
+      value.status === "DAMAGED" ||
       value.status === "RETURNED_TO_SENDER") &&
     !value.note
   ) {
@@ -43,14 +47,16 @@ const schema = z.object({
 });
 
 const transitions: Record<string, string[]> = {
-  PICKED_UP: ["IN_TRANSIT", "FAILED"],
-  IN_TRANSIT: ["OUT_FOR_DELIVERY", "FAILED", "RETURNED_TO_SENDER"],
-  OUT_FOR_DELIVERY: ["DELIVERED", "FAILED", "RETURNED_TO_SENDER"],
+  PICKED_UP: ["IN_TRANSIT", "FAILED", "LOST", "DAMAGED"],
+  IN_TRANSIT: ["OUT_FOR_DELIVERY", "FAILED", "LOST", "DAMAGED", "RETURNED_TO_SENDER"],
+  OUT_FOR_DELIVERY: ["DELIVERED", "FAILED", "LOST", "DAMAGED", "RETURNED_TO_SENDER"],
   // Manual fallback for courier exception states (courier must have confirmed).
   NDR: ["OUT_FOR_DELIVERY", "DELIVERED", "RETURNED_TO_SENDER"],
   RTO_INITIATED: ["RETURNED_TO_SENDER"],
   RTO_IN_TRANSIT: ["RETURNED_TO_SENDER"],
   FAILED: [],
+  LOST: [],
+  DAMAGED: [],
 };
 
 function fail(message: string, status: number) {

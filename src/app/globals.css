@@ -177,3 +177,83 @@ body { @apply bg-ivory text-onyx antialiased; }
 @keyframes jeeva-festival-glint { 0%,100% { opacity:.35; transform:translateY(0) scale(.85); } 50% { opacity:1; transform:translateY(-2px) scale(1.15); } }
 @media (max-width: 767px) { .jeeva-festival-ornament { top: 5px; right: 10px; gap: 6px; font-size: 8px; } }
 @media (prefers-reduced-motion: reduce) { .jeeva-festival-ornament span { animation: none !important; } }
+
+/* Luxury hover for every product card (.jeeva-luxury-card): no hanging sway. Luxury hover: only the photo frame lifts,
+   text stays crisp and static, a champagne hairline frames the image and the title warms to gold. */
+.category-experience .hanger-card,
+.category-experience .hanger-card.is-new-arrival,
+.category-experience .hanger-card:nth-child(n) {
+  animation: none !important;
+}
+.jeeva-luxury-card > a > div:first-child {
+  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.jeeva-luxury-card > a > div:first-child::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(212, 175, 114, 0);
+  border-radius: 10px;
+  pointer-events: none;
+  transition: border-color 1s ease;
+}
+.jeeva-luxury-card > a > div:first-child img {
+  transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.jeeva-luxury-card > a h3,
+.jeeva-luxury-card > a p {
+  transition: color 0.8s ease, letter-spacing 0.8s ease;
+}
+.jeeva-luxury-card:hover > a > div:first-child {
+  transform: translateY(-8px);
+  box-shadow: 0 34px 46px -22px rgba(120, 88, 38, 0.5);
+}
+.jeeva-luxury-card:hover > a > div:first-child::after {
+  border-color: rgba(212, 175, 114, 0.75);
+}
+.jeeva-luxury-card:hover > a > div:first-child img {
+  transform: scale(1.05);
+}
+.jeeva-luxury-card:hover > a h3 {
+  color: #7a5c2a;
+}
+.jeeva-luxury-card:hover > a p:first-of-type {
+  color: #9a7a40;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jeeva-luxury-card:hover > a > div:first-child,
+  .jeeva-luxury-card:hover > a > div:first-child img { transform: none; }
+}
+
+/* Chat assistant hint bubble: a soft, unhurried entrance. */
+@keyframes jeeva-hint-in {
+  0% { opacity: 0; transform: translate3d(12px, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-\[jeeva-hint-in_\.5s_cubic-bezier\(0\.22\,1\,0\.36\,1\)_both\] { animation: none !important; }
+}
+
+/* Chat assistant: a slow gold sheen across the popup and a soft ring around the launcher. */
+@keyframes jeeva-hint-shine {
+  0% { transform: translateX(-100%); }
+  60%, 100% { transform: translateX(100%); }
+}
+@keyframes jeeva-launch-ring {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-\[jeeva-hint-shine_3\.2s_ease-in-out_infinite\],
+  .animate-\[jeeva-launch-ring_2\.8s_ease-out_infinite\] { animation: none !important; }
+}
+
+/* Cookie consent: a quiet rise-in when the banner appears. */
+@keyframes jeeva-consent-in {
+  0% { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.98); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-\[jeeva-consent-in_\.8s_cubic-bezier\(0\.22\,1\,0\.36\,1\)_both\],
+  .animate-\[jeeva-hint-shine_6s_ease-in-out_infinite\] { animation: none !important; }
+}

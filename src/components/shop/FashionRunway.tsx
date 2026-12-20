@@ -4,6 +4,7 @@ import { useId, useRef, useState } from "react";
 import Link from "next/link";
 import {
   motion,
+  useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
@@ -100,6 +101,20 @@ function RunwayStep({
   const rawY = useTransform(progress, [start, end], [42, -42]);
   const y = useSpring(rawY, { stiffness: 85, damping: 24, mass: 0.7 });
   const sold = !product.inStock;
+  const tiltX = useMotionValue(0);
+  const tiltY = useMotionValue(0);
+  const rotX = useSpring(tiltX, { stiffness: 160, damping: 18 });
+  const rotY = useSpring(tiltY, { stiffness: 160, damping: 18 });
+  const handleTilt = (event: { currentTarget: HTMLDivElement; clientX: number; clientY: number }) => {
+    if (reduce) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    tiltX.set(((event.clientY - rect.top) / rect.height - 0.5) * -10);
+    tiltY.set(((event.clientX - rect.left) / rect.width - 0.5) * 12);
+  };
+  const resetTilt = () => {
+    tiltX.set(0);
+    tiltY.set(0);
+  };
 
   return (
     <motion.div
@@ -119,10 +134,10 @@ function RunwayStep({
             className="group block"
           >
             <motion.div
-              whileHover={reduce ? undefined : { scale: 1.018, rotateY: -2 }}
-              transition={{ type: "spring", stiffness: 180, damping: 22 }}
+              onPointerMove={handleTilt}
+              onPointerLeave={resetTilt}
               className="relative aspect-[3/4] max-h-[48svh] overflow-hidden border border-[#c8a875]/30 bg-[#171512] shadow-[0_35px_90px_rgba(0,0,0,.65)] sm:max-h-[61svh]"
-              style={{ transformStyle: "preserve-3d" }}
+              style={reduce ? { transformStyle: "preserve-3d" } : { rotateX: rotX, rotateY: rotY, transformStyle: "preserve-3d", perspective: 900 }}
             >
               {product.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -151,16 +166,19 @@ function RunwayStep({
 
         <motion.div
           key={product.id}
-          initial={reduce ? false : { opacity: 0, x: 28 }}
-          animate={reduce ? undefined : { opacity: 1, x: 0 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          initial={reduce ? false : "hidden"}
+          animate={reduce ? undefined : active ? "show" : "hidden"}
+          variants={{
+            hidden: { opacity: 0, x: 28 },
+            show: { opacity: 1, x: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1], staggerChildren: 0.09, delayChildren: 0.12 } },
+          }}
           className="mx-auto w-full max-w-lg text-center text-[#f4ecdc] sm:text-left"
         >
-          <p className="text-[9px] uppercase tracking-[.38em] text-[#c8a875]">{eyebrow || "JEEVA · The runway edit"}</p>
+          <motion.p variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } }} className="text-[9px] uppercase tracking-[.38em] text-[#c8a875]">{eyebrow || "JEEVA · The runway edit"}</motion.p>
           {product.brandName && (
             <p className="mt-4 text-[10px] uppercase tracking-[.24em] text-white/55">{product.brandName}</p>
           )}
-          <h3 className="mt-2 font-serif text-3xl font-light leading-tight sm:text-5xl">{product.title}</h3>
+          <motion.h3 variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0 } }} className="mt-2 font-serif text-3xl font-light leading-tight sm:text-5xl">{product.title}</motion.h3>
           <div className="mt-4 flex items-baseline justify-center gap-3 sm:justify-start">
             <span className="text-xl text-[#e8d4a8]">{money(product.price)}</span>
             {product.compareAtPrice && Number(product.compareAtPrice) > Number(product.price) && (

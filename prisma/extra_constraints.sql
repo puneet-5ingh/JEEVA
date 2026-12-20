@@ -20,3 +20,7 @@ ALTER TABLE "Order" ADD  CONSTRAINT "order_total_non_negative" CHECK ("grandTota
 -- Typo-tolerant search support (used in the search phase)
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 CREATE INDEX IF NOT EXISTS "product_title_trgm" ON "Product" USING gin ("title" gin_trgm_ops);
+
+-- Only one default warehouse may exist (partial unique index; Prisma cannot express this).
+DROP INDEX IF EXISTS "Warehouse_one_default_idx";
+CREATE UNIQUE INDEX "Warehouse_one_default_idx" ON "Warehouse" ("isDefault") WHERE "isDefault" = true;

@@ -6,7 +6,7 @@ import OwnerLoginClient from "@/components/admin/OwnerLoginClient";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Super Admin Sign In | JEEVA",
+  title: "Super Admin Sign In",
   robots: { index: false, follow: false },
 };
 

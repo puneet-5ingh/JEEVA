@@ -47,6 +47,8 @@ services:
       APP_URL: ${APP_URL:?Set APP_URL in .env.production}
       AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env.production}
       CRON_SECRET: ${CRON_SECRET:-}
+      SELLER_KYC_ENCRYPTION_KEY: ${SELLER_KYC_ENCRYPTION_KEY:?Set SELLER_KYC_ENCRYPTION_KEY in .env.production}
+      SELLER_KYC_STORAGE_DIR: /var/lib/jeeva/seller-kyc
       RAZORPAY_ENABLED: ${RAZORPAY_ENABLED:-false}
       RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
       RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
@@ -85,9 +87,12 @@ services:
       retries: 5
       start_period: 40s
     networks: [jeeva-private]
+    volumes:
+      - jeeva-seller-kyc:/var/lib/jeeva/seller-kyc
 
 volumes:
   jeeva-production-db:
+  jeeva-seller-kyc:
 
 networks:
   jeeva-private:

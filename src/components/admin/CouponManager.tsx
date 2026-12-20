@@ -1,19 +1,64 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 type Coupon = { id: string; code: string; type: string; value: string; minOrder: string; maxDiscount: string | null; startsAt: string; endsAt: string; usageLimit: number | null; usedCount: number; perUserLimit: number; isActive: boolean };
+type Status = "ACTIVE" | "SCHEDULED" | "PAUSED" | "EXPIRED";
 
-const input = "w-full border border-white/15 bg-[#090909] px-3 py-2 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68]";
-const btn = "border border-[#B99A68]/50 px-3 py-2 text-[11px] uppercase tracking-[0.12em] text-[#E8D8BD] hover:bg-[#B99A68]/15 disabled:opacity-40";
+const field = "mt-1.5 w-full border border-[#B99A68]/25 bg-[#090909] px-3 py-2.5 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68] [color-scheme:dark]";
+const labelCls = "grid gap-1 text-[10px] uppercase tracking-[0.16em] text-[#B99A68]";
+const btn = "border border-[#B99A68]/50 px-3 py-2 text-[11px] uppercase tracking-[0.12em] text-[#E8D8BD] transition hover:bg-[#B99A68]/15 disabled:cursor-not-allowed disabled:opacity-40";
 const today = () => new Date().toISOString().slice(0, 10);
+const money = (v: string | number) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(Number(v));
+
+function offerText(c: { type: string; value: string; maxDiscount: string | null; minOrder: string }) {
+  const base = c.type === "PERCENTAGE" ? `${c.value}% off${c.maxDiscount ? ` (up to ₹${money(c.maxDiscount)})` : ""}` : c.type === "FIXED" ? `₹${money(c.value)} off` : "Free shipping";
+  return Number(c.minOrder) > 0 ? `${base} on orders above ₹${money(c.minOrder)}` : base;
+}
+
+function statusOf(c: Coupon, now: number): Status {
+  if (new Date(c.endsAt).getTime() < now) return "EXPIRED";
+  if (new Date(c.startsAt).getTime() > now) return "SCHEDULED";
+  return c.isActive ? "ACTIVE" : "PAUSED";
+}
+const STATUS_TONE: Record<Status, string> = {
+  ACTIVE: "border-emerald-600/40 text-emerald-300",
+  SCHEDULED: "border-sky-500/40 text-sky-200",
+  PAUSED: "border-amber-500/40 text-amber-200",
+  EXPIRED: "border-stone-500/40 text-stone-400",
+};
+const STATUS_LABEL: Record<Status, string> = { ACTIVE: "Active", SCHEDULED: "Scheduled", PAUSED: "Paused", EXPIRED: "Expired" };
 
 export default function CouponManager({ coupons }: { coupons: Coupon[] }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"ALL" | Status>("ALL");
   const [form, setForm] = useState({ code: "", type: "PERCENTAGE", value: "", minOrder: "", maxDiscount: "", startsOn: today(), endsOn: "", usageLimit: "", perUserLimit: "1" });
+
+  const now = Date.now();
+  const rows = useMemo(() => coupons.map((c) => ({ c, status: statusOf(c, now) })), [coupons, now]);
+  const counts = useMemo(() => {
+    const m: Record<Status, number> = { ACTIVE: 0, SCHEDULED: 0, PAUSED: 0, EXPIRED: 0 };
+    for (const r of rows) m[r.status] += 1;
+    return m;
+  }, [rows]);
+  const redemptions = coupons.reduce((n, c) => n + c.usedCount, 0);
+  const visible = rows.filter(({ c, status }) => (statusFilter === "ALL" || status === statusFilter) && (!query.trim() || c.code.toLowerCase().includes(query.trim().toLowerCase())));
+
+  // Client-side hints (the server still validates everything).
+  const problems: string[] = [];
+  if (form.code && form.code.length < 3) problems.push("Code needs at least 3 characters.");
+  if (form.type !== "FREE_SHIPPING" && form.value) {
+    const v = Number(form.value);
+    if (!(v > 0)) problems.push("Value must be greater than zero.");
+    if (form.type === "PERCENTAGE" && v > 100) problems.push("A percentage cannot exceed 100.");
+  }
+  if (form.startsOn && form.endsOn && form.endsOn < form.startsOn) problems.push("End date must be on or after the start date.");
+  const preview = offerText({ type: form.type, value: form.value || "0", maxDiscount: form.maxDiscount || null, minOrder: form.minOrder || "0" });
 
   async function act(body: Record<string, unknown>) {
     setBusy(true);
@@ -49,65 +94,124 @@ export default function CouponManager({ coupons }: { coupons: Coupon[] }) {
     if (ok) setForm({ code: "", type: "PERCENTAGE", value: "", minOrder: "", maxDiscount: "", startsOn: today(), endsOn: "", usageLimit: "", perUserLimit: "1" });
   }
 
-  const now = Date.now();
-  return (
-    <main className="mx-auto max-w-6xl space-y-6 p-5 text-[#F5F0E7] sm:p-8">
-      <header>
-        <p className="text-xs uppercase tracking-[.2em] text-[#B99A68]">Marketing</p>
-        <h1 className="mt-2 font-display text-4xl">Coupons</h1>
-        <p className="mt-2 text-sm text-[#A7A198]">Discounts are always recalculated on the server at checkout. Coupons are deactivated, never deleted, so past orders keep their history.</p>
-      </header>
-      {msg && <p role="status" className={`text-sm ${msg.ok ? "text-emerald-300" : "text-red-300"}`}>{msg.text}</p>}
+  function togglePause(c: Coupon) {
+    if (c.isActive && !window.confirm(`Pause coupon ${c.code}? Customers will not be able to use it until it is activated again.`)) return;
+    void act({ action: "toggle", couponId: c.id, active: !c.isActive });
+  }
 
-      <section className="border border-white/10 bg-[#111] p-5">
-        <h2 className="font-display text-xl">New coupon</h2>
-        <div className="mt-3 grid gap-2 sm:grid-cols-3">
-          <label className="text-[10px] uppercase tracking-wider text-[#888]">Code<input className={input} value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} placeholder="WELCOME10" /></label>
-          <label className="text-[10px] uppercase tracking-wider text-[#888]">Type
-            <select className={input} value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
+  const canCreate = !busy && form.code.length >= 3 && Boolean(form.endsOn) && (form.type === "FREE_SHIPPING" || Boolean(form.value)) && problems.length === 0;
+
+  return (
+    <main className="mx-auto max-w-7xl px-5 py-10 text-[#F5F0E7] sm:px-8">
+      <AdminPageHeader
+        eyebrow="Marketing"
+        title="Coupons"
+        description="Discounts are always recalculated on the server at checkout. Coupons are paused, never deleted, so past orders keep their history."
+      />
+
+      <section aria-label="Coupon summary" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {[
+          { label: "Active now", value: counts.ACTIVE, tone: "text-emerald-300" },
+          { label: "Scheduled", value: counts.SCHEDULED, tone: "text-sky-200" },
+          { label: "Paused", value: counts.PAUSED, tone: "text-amber-200" },
+          { label: "Total redemptions", value: redemptions, tone: "text-[#E7C990]" },
+        ].map((card) => (
+          <article key={card.label} className="border border-[#B99A68]/20 bg-[#111111] p-5">
+            <p className="text-[10px] uppercase tracking-[0.16em] text-[#A7A198]">{card.label}</p>
+            <p className={`mt-3 font-display text-3xl tabular-nums ${card.tone}`}>{card.value}</p>
+          </article>
+        ))}
+      </section>
+
+      {msg && <p role="status" aria-live="polite" className={`mt-4 border px-4 py-3 text-sm ${msg.ok ? "border-emerald-700/40 bg-emerald-950/20 text-emerald-200" : "border-red-500/30 bg-red-950/20 text-red-200"}`}>{msg.text}</p>}
+
+      <section aria-labelledby="new-coupon" className="mt-8 border border-[#B99A68]/20 bg-[#111111] p-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Create</p>
+            <h2 id="new-coupon" className="mt-1.5 font-display text-2xl">New coupon</h2>
+          </div>
+          <p className="border border-[#B99A68]/20 bg-[#090909] px-4 py-2 text-xs text-[#D9BD8D]">Preview: <span className="text-[#F5F0E7]">{preview}</span></p>
+        </div>
+
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <label className={labelCls}>Code<input className={`${field} font-mono uppercase`} value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} placeholder="WELCOME10" maxLength={40} /></label>
+          <label className={labelCls}>Type
+            <select className={field} value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
               <option value="PERCENTAGE">Percentage off</option>
               <option value="FIXED">Fixed ₹ off</option>
               <option value="FREE_SHIPPING">Free shipping</option>
             </select>
           </label>
           {form.type !== "FREE_SHIPPING" && (
-            <label className="text-[10px] uppercase tracking-wider text-[#888]">{form.type === "PERCENTAGE" ? "Percent (%)" : "Amount (₹)"}<input className={input} inputMode="decimal" value={form.value} onChange={(e) => setForm({ ...form, value: e.target.value })} /></label>
+            <label className={labelCls}>{form.type === "PERCENTAGE" ? "Percent (%)" : "Amount (₹)"}<input className={field} inputMode="decimal" value={form.value} onChange={(e) => setForm({ ...form, value: e.target.value })} /></label>
           )}
-          <label className="text-[10px] uppercase tracking-wider text-[#888]">Minimum order (₹)<input className={input} inputMode="decimal" value={form.minOrder} onChange={(e) => setForm({ ...form, minOrder: e.target.value })} placeholder="0" /></label>
+          <label className={labelCls}>Minimum order (₹)<input className={field} inputMode="decimal" value={form.minOrder} onChange={(e) => setForm({ ...form, minOrder: e.target.value })} placeholder="0" /></label>
           {form.type === "PERCENTAGE" && (
-            <label className="text-[10px] uppercase tracking-wider text-[#888]">Max discount (₹)<input className={input} inputMode="decimal" value={form.maxDiscount} onChange={(e) => setForm({ ...form, maxDiscount: e.target.value })} placeholder="No cap" /></label>
+            <label className={labelCls}>Max discount (₹)<input className={field} inputMode="decimal" value={form.maxDiscount} onChange={(e) => setForm({ ...form, maxDiscount: e.target.value })} placeholder="No cap" /></label>
           )}
-          <label className="text-[10px] uppercase tracking-wider text-[#888]">Starts<input type="date" className={input} value={form.startsOn} onChange={(e) => setForm({ ...form, startsOn: e.target.value })} /></label>
-          <label className="text-[10px] uppercase tracking-wider text-[#888]">Ends<input type="date" className={input} value={form.endsOn} onChange={(e) => setForm({ ...form, endsOn: e.target.value })} /></label>
-          <label className="text-[10px] uppercase tracking-wider text-[#888]">Total uses<input className={input} inputMode="numeric" value={form.usageLimit} onChange={(e) => setForm({ ...form, usageLimit: e.target.value.replace(/\D/g, "") })} placeholder="Unlimited" /></label>
-          <label className="text-[10px] uppercase tracking-wider text-[#888]">Uses per customer<input className={input} inputMode="numeric" value={form.perUserLimit} onChange={(e) => setForm({ ...form, perUserLimit: e.target.value.replace(/\D/g, "") })} /></label>
+          <label className={labelCls}>Starts<input type="date" className={field} value={form.startsOn} onChange={(e) => setForm({ ...form, startsOn: e.target.value })} /></label>
+          <label className={labelCls}>Ends<input type="date" className={field} value={form.endsOn} onChange={(e) => setForm({ ...form, endsOn: e.target.value })} /></label>
+          <label className={labelCls}>Total uses<input className={field} inputMode="numeric" value={form.usageLimit} onChange={(e) => setForm({ ...form, usageLimit: e.target.value.replace(/\D/g, "") })} placeholder="Unlimited" /></label>
+          <label className={labelCls}>Uses per customer<input className={field} inputMode="numeric" value={form.perUserLimit} onChange={(e) => setForm({ ...form, perUserLimit: e.target.value.replace(/\D/g, "") })} /></label>
         </div>
-        <button type="button" className={`${btn} mt-4`} disabled={busy || form.code.length < 3 || !form.endsOn || (form.type !== "FREE_SHIPPING" && !form.value)} onClick={() => void create()}>Create coupon</button>
+
+        {problems.length > 0 && (
+          <ul className="mt-4 space-y-1 text-xs text-amber-200" aria-live="polite">{problems.map((p) => <li key={p}>• {p}</li>)}</ul>
+        )}
+        <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#B99A68]/15 pt-5">
+          <button type="button" className="bg-[#C7A46B] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-black transition hover:bg-[#D9BD8D] disabled:cursor-not-allowed disabled:opacity-40" disabled={!canCreate} onClick={() => void create()}>
+            {busy ? "Saving…" : "Create coupon"}
+          </button>
+          <span className="text-[11px] text-[#777168]">Codes are unique. Expired coupons stay in the list for history.</span>
+        </div>
       </section>
 
-      <section className="border border-white/10 bg-[#111] p-5">
-        <h2 className="font-display text-xl">All coupons</h2>
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="text-[10px] uppercase tracking-wider text-[#888]"><tr><th className="p-2">Code</th><th className="p-2">Offer</th><th className="p-2">Valid</th><th className="p-2">Used</th><th className="p-2">Status</th><th className="p-2"></th></tr></thead>
-            <tbody>
-              {coupons.map((c) => {
-                const expired = new Date(c.endsAt).getTime() < now;
-                return (
-                  <tr key={c.id} className="border-t border-white/5">
-                    <td className="p-2 font-mono">{c.code}</td>
-                    <td className="p-2 text-xs text-[#A7A198]">
-                      {c.type === "PERCENTAGE" ? `${c.value}% off${c.maxDiscount ? ` (max ₹${c.maxDiscount})` : ""}` : c.type === "FIXED" ? `₹${c.value} off` : "Free shipping"}
-                      {Number(c.minOrder) > 0 ? ` · min ₹${c.minOrder}` : ""}
-                    </td>
-                    <td className="p-2 text-xs text-[#A7A198]">{new Date(c.startsAt).toLocaleDateString("en-IN")} – {new Date(c.endsAt).toLocaleDateString("en-IN")}</td>
-                    <td className="p-2 text-xs tabular-nums">{c.usedCount}{c.usageLimit ? ` / ${c.usageLimit}` : ""} · {c.perUserLimit}/customer</td>
-                    <td className="p-2 text-xs">{expired ? <span className="text-[#777]">Expired</span> : c.isActive ? <span className="text-emerald-300">Active</span> : <span className="text-amber-300">Paused</span>}</td>
-                    <td className="p-2 text-right">{!expired && <button type="button" className={btn} disabled={busy} onClick={() => void act({ action: "toggle", couponId: c.id, active: !c.isActive })}>{c.isActive ? "Pause" : "Activate"}</button>}</td>
-                  </tr>
-                );
-              })}
-              {coupons.length === 0 && <tr><td colSpan={6} className="p-6 text-center text-[#888]">No coupons yet.</td></tr>}
+      <section aria-labelledby="all-coupons" className="mt-8 space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Manage</p>
+            <h2 id="all-coupons" className="mt-1.5 font-display text-2xl">All coupons</h2>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search code" aria-label="Search coupon code" className={`${field} mt-0 w-52 font-mono uppercase`} />
+            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as "ALL" | Status)} aria-label="Filter by status" className={`${field} mt-0 w-44`}>
+              <option value="ALL">All statuses</option>
+              <option value="ACTIVE">Active</option>
+              <option value="SCHEDULED">Scheduled</option>
+              <option value="PAUSED">Paused</option>
+              <option value="EXPIRED">Expired</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto border border-[#B99A68]/20">
+          <table className="w-full min-w-[820px] text-left text-sm">
+            <caption className="sr-only">Coupons</caption>
+            <thead className="bg-[#090909] text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">
+              <tr className="border-b border-[#B99A68]/20">
+                {["Code", "Offer", "Valid", "Used", "Status", "Action"].map((h) => <th key={h} scope="col" className="px-4 py-3 text-left font-semibold">{h}</th>)}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#B99A68]/15">
+              {visible.map(({ c, status }) => (
+                <tr key={c.id} className="transition hover:bg-[#15130F]">
+                  <td className="px-4 py-3 font-mono font-medium">{c.code}</td>
+                  <td className="px-4 py-3 text-xs text-[#A7A198]">{offerText(c)}</td>
+                  <td className="px-4 py-3 text-xs text-[#A7A198] whitespace-nowrap">{new Date(c.startsAt).toLocaleDateString("en-IN")} – {new Date(c.endsAt).toLocaleDateString("en-IN")}</td>
+                  <td className="px-4 py-3 text-xs tabular-nums">
+                    {c.usedCount}{c.usageLimit ? ` / ${c.usageLimit}` : ""}
+                    <span className="ml-1 text-[#777168]">· {c.perUserLimit}/customer</span>
+                  </td>
+                  <td className="px-4 py-3"><span className={`border px-2 py-0.5 text-[10px] uppercase tracking-wider ${STATUS_TONE[status]}`}>{STATUS_LABEL[status]}</span></td>
+                  <td className="px-4 py-3 text-right">
+                    {status !== "EXPIRED" && (
+                      <button type="button" className={btn} disabled={busy} onClick={() => togglePause(c)}>{c.isActive ? "Pause" : "Activate"}</button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+              {!visible.length && <tr><td colSpan={6} className="px-4 py-12 text-center text-sm text-[#8F887E]">{coupons.length ? "No coupons match this view." : "No coupons yet. Create your first one above."}</td></tr>}
             </tbody>
           </table>
         </div>

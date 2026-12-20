@@ -1,6 +1,8 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
+import { randomUUID } from "node:crypto";
+import { defaultWarehouseId, restockVariant, adjustOnHand, ensureStockRow } from "@/lib/inventory/stock-engine";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -497,22 +499,23 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
               colorHex: variant.colorHex,
               price: variant.price,
               compareAtPrice: variant.compareAtPrice,
-              stock: variant.stock,
               lowStockThreshold: variant.lowStockThreshold,
               isActive: variant.isActive,
             },
           });
 
           const stockDelta = variant.stock - oldVariant.stock;
-
+          const editorWarehouseId = await defaultWarehouseId(tx);
+          await ensureStockRow(tx, variant.id, editorWarehouseId);
           if (stockDelta !== 0) {
-            await tx.inventoryMovement.create({
-              data: {
-                variantId: variant.id,
-                delta: stockDelta,
-                reason: "ADMIN_ADJUSTMENT",
-                actorId: owner.id,
-              },
+            await adjustOnHand(tx, {
+              variantId: variant.id,
+              warehouseId: editorWarehouseId,
+              delta: stockDelta,
+              type: stockDelta > 0 ? "MANUAL_INCREASE" : "MANUAL_DECREASE",
+              reason: "Stock set in product editor",
+              idempotencyKey: `product-editor:${variant.id}:${randomUUID()}`,
+              actorId: owner.id,
             });
           }
         } else {
@@ -525,20 +528,23 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
               colorHex: variant.colorHex,
               price: variant.price,
               compareAtPrice: variant.compareAtPrice,
-              stock: variant.stock,
+              stock: 0,
               lowStockThreshold: variant.lowStockThreshold,
               isActive: variant.isActive,
             },
           });
 
+          const createWarehouseId = await defaultWarehouseId(tx);
+          await ensureStockRow(tx, createdVariant.id, createWarehouseId);
           if (variant.stock > 0) {
-            await tx.inventoryMovement.create({
-              data: {
-                variantId: createdVariant.id,
-                delta: variant.stock,
-                reason: "INITIAL",
-                actorId: owner.id,
-              },
+            await restockVariant(tx, {
+              variantId: createdVariant.id,
+              warehouseId: createWarehouseId,
+              quantity: variant.stock,
+              type: "MANUAL_INCREASE",
+              reason: "Initial stock when variant was created",
+              idempotencyKey: `variant-create:${createdVariant.id}`,
+              actorId: owner.id,
             });
           }
         }

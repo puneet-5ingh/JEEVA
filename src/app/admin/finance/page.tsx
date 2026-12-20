@@ -2,9 +2,36 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 export const dynamic="force-dynamic";
 const money=(v:unknown)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2}).format(Number(v??0));
 const date=(v:Date)=>new Intl.DateTimeFormat("en-IN",{dateStyle:"medium",timeStyle:"short"}).format(v);
+const STATUS_TONE: Record<string, string> = {
+  CAPTURED: "border-emerald-600/40 text-emerald-300",
+  COD_COLLECTED: "border-emerald-600/40 text-emerald-300",
+  PROCESSED: "border-emerald-600/40 text-emerald-300",
+  PAID: "border-emerald-600/40 text-emerald-300",
+  PENDING: "border-amber-500/40 text-amber-200",
+  COD_PENDING: "border-amber-500/40 text-amber-200",
+  PROCESSING: "border-amber-500/40 text-amber-200",
+  APPROVED: "border-sky-500/40 text-sky-200",
+  FAILED: "border-red-500/40 text-red-300",
+  REFUNDED: "border-stone-500/40 text-stone-300",
+  PARTIALLY_REFUNDED: "border-stone-500/40 text-stone-300",
+  DRAFT: "border-stone-500/40 text-stone-300",
+};
+const DEFAULT_TONE = "border-stone-500/40 text-stone-300";
+const labelCls = "grid gap-1.5 text-[10px] uppercase tracking-[0.16em] text-[#B99A68]";
+const fieldCls = "border border-[#B99A68]/25 bg-[#090909] px-3 py-2.5 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68] [color-scheme:dark]";
+const cardCls = "border border-[#B99A68]/20 bg-[#111111] p-5";
+const thCls = "px-4 py-3 text-left font-semibold";
+function StatusBadge({ value }: { value: string }) {
+  return <span className={`border px-2 py-0.5 text-[10px] uppercase tracking-wider ${STATUS_TONE[value] ?? DEFAULT_TONE}`}>{value.replaceAll("_", " ").toLowerCase()}</span>;
+}
+function TableFrame({ minWidth, children }: { minWidth: number; children: React.ReactNode }) {
+  return <div className="overflow-x-auto border border-[#B99A68]/20"><table className="w-full text-left text-sm" style={{ minWidth }}>{children}</table></div>;
+}
+
 export default async function AdminFinancePage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; range?: string }> }) {
  if(!await getOwnerSession()) redirect("/admin/login?next=%2Fadmin%2Ffinance");
  const params = await searchParams;
@@ -35,28 +62,190 @@ const validDate = (value?: string) => { if (!value || !/^\d{4}-\d{2}-\d{2}$/.tes
  const ledgerMap=new Map(ledgerTotals.map(x=>[x.sellerId,{amount:Number(x._sum.amount??0),count:x._count._all}]));
  const pendingPayouts=payouts.filter(p=>p.status!=="PAID");
  const netCollected=Number(online._sum.amount??0)+Number(cod._sum.amount??0)-Number(processedRefunds._sum.amount??0);
- return <main className="mx-auto max-w-7xl space-y-7 p-5 text-[#F5F0E7] sm:p-8">
-  <header><p className="text-xs uppercase tracking-[.2em] text-[#B99A68]">Reconciliation / Operations</p><h1 className="mt-2 font-display text-4xl">Finance control centre</h1><p className="mt-2 max-w-3xl text-sm text-[#A7A198]">Payment collection, refund reconciliation and supplier settlement visibility. These are recorded database totals, not a bank statement or accounting-certified profit report.</p>
-  <form method="GET" className="mt-5 flex flex-wrap items-end gap-3 border border-white/10 bg-[#111] p-4">
-   <label className="grid gap-1 text-[10px] uppercase tracking-wider text-[#A7A198]">From<input name="from" type="date" defaultValue={from.toISOString().slice(0,10)} className="border border-white/15 bg-[#090909] px-3 py-2 text-xs text-white"/></label>
-   <label className="grid gap-1 text-[10px] uppercase tracking-wider text-[#A7A198]">To<input name="to" type="date" defaultValue={to.toISOString().slice(0,10)} className="border border-white/15 bg-[#090909] px-3 py-2 text-xs text-white"/></label>
-   <button name="range" value="custom" className="border border-[#B99A68]/50 px-4 py-2 text-xs text-[#E7C990]">Apply report period</button>
-   <div className="flex flex-wrap gap-2 text-xs"><Link href="/admin/finance?range=7d" className="border border-white/10 px-3 py-2 text-[#C9C1B5]">7 days</Link><Link href="/admin/finance?range=30d" className="border border-white/10 px-3 py-2 text-[#C9C1B5]">30 days</Link><Link href="/admin/finance?range=month" className="border border-white/10 px-3 py-2 text-[#C9C1B5]">This month</Link><Link href="/admin/finance?range=all" className="border border-white/10 px-3 py-2 text-[#C9C1B5]">All time</Link></div>
-   <span className="ml-auto text-[10px] text-[#888]">{periodLabel}: {date(from)} – {date(to)}</span>
-  </form></header>
-  <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[
-   ["Razorpay gross collected",money(online._sum.amount),online._count._all+" captured / refunded payment records"],
-   ["COD collected",money(cod._sum.amount),cod._count._all+" reconciled collections"],
-   ["Processed refunds",money(processedRefunds._sum.amount),processedRefunds._count._all+" confirmed processed"],
-   ["Net recorded collection",money(netCollected),"Captured + COD collected − processed refunds"],
-  ].map(([k,v,d])=><article key={k} className="border border-white/10 bg-[#111] p-5"><p className="text-xs uppercase tracking-wider text-[#888]">{k}</p><p className="mt-3 text-2xl text-[#E7C990] tabular-nums">{v}</p><p className="mt-2 text-[10px] text-[#777]">{d}</p></article>)}</section>
-  <section className="grid gap-3 sm:grid-cols-3"><article className="border border-amber-500/20 bg-[#111] p-4"><p className="text-xs text-[#888]">Refunds awaiting reconciliation</p><p className="mt-2 text-2xl text-amber-200">{money(pendingRefunds.reduce((n,r)=>n+Number(r.amount),0))}</p><p className="text-[10px] text-[#777]">{pendingRefunds.length} pending records</p></article><article className="border border-white/10 bg-[#111] p-4"><p className="text-xs text-[#888]">Unpaid supplier payouts</p><p className="mt-2 text-2xl">{pendingPayouts.length}</p><p className="text-[10px] text-[#777]">No payout is automatically marked paid</p></article><article className="border border-white/10 bg-[#111] p-4"><p className="text-xs text-[#888]">Payment records loaded</p><p className="mt-2 text-2xl">{payments.length}</p><p className="text-[10px] text-[#777]">Latest 100 non-demo records</p></article></section>
-  <section className="space-y-3"><div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="font-display text-2xl">Supplier settlement accounts</h2><p className="mt-1 text-xs text-[#777]">Ledger sums are cumulative recorded entries; not a calculated payable until settlement policy and all costs are reconciled.</p></div><Link href="/admin/sellers" className="border border-[#B99A68]/40 px-4 py-2 text-xs text-[#E7C990]">Manage suppliers</Link></div>
-   <div className="grid gap-3 lg:grid-cols-2">{sellers.map(s=>{const total=ledgerMap.get(s.id);return <article key={s.id} className="border border-[#B99A68]/20 bg-[#111] p-5"><div className="flex flex-wrap justify-between gap-3"><div><h3 className="text-lg">{s.businessName||s.name}</h3><p className="mt-1 text-xs text-[#888]">Settlement policy: {s.settlementMode??"NOT CONFIGURED"}</p></div><div className="text-right"><p className="text-[10px] text-[#777]">Net recorded ledger sum</p><p className="text-xl text-[#E7C990]">{money(total?.amount??0)}</p><p className="text-[10px] text-[#777]">{total?.count??0} ledger entries</p></div></div></article>})}{!sellers.length&&<p className="text-sm text-[#888]">No supplier accounts.</p>}</div>
-  </section>
-  <section className="space-y-3"><h2 className="font-display text-2xl">Refunds requiring attention</h2><div className="overflow-x-auto border border-white/10"><table className="w-full min-w-[750px] text-left text-sm"><thead className="bg-[#171512] text-[10px] uppercase text-[#B99A68]"><tr>{["Order","Customer","Reason","Amount","Created","Action"].map(x=><th key={x} className="px-4 py-3">{x}</th>)}</tr></thead><tbody>{pendingRefunds.map(r=><tr key={r.id} className="border-t border-white/10"><td className="px-4 py-3">{r.order.orderNumber}</td><td className="px-4 py-3 text-xs">{r.order.email}</td><td className="px-4 py-3 text-xs">{r.reason||r.returnRequest?.reason||"—"}</td><td className="px-4 py-3 tabular-nums">{money(r.amount)}</td><td className="px-4 py-3 text-xs">{date(r.createdAt)}</td><td className="px-4 py-3"><Link href={"/admin/orders/"+r.order.id} className="text-xs text-[#E7C990] underline">Review refund</Link></td></tr>)}{!pendingRefunds.length&&<tr><td colSpan={6} className="p-8 text-center text-[#888]">No pending refunds.</td></tr>}</tbody></table></div></section>
-  <section className="space-y-3"><h2 className="font-display text-2xl">Recent payment records</h2><div className="overflow-x-auto border border-white/10"><table className="w-full min-w-[800px] text-left text-sm"><thead className="bg-[#171512] text-[10px] uppercase text-[#B99A68]"><tr>{["Order","Customer","Provider","Status","Amount","Last updated","Review"].map(x=><th key={x} className="px-4 py-3">{x}</th>)}</tr></thead><tbody>{payments.map(p=><tr key={p.id} className="border-t border-white/10"><td className="px-4 py-3">{p.order.orderNumber}</td><td className="px-4 py-3 text-xs">{p.order.email}</td><td className="px-4 py-3 text-xs">{p.provider}</td><td className="px-4 py-3 text-xs">{p.status}</td><td className="px-4 py-3 tabular-nums">{money(p.amount)}</td><td className="px-4 py-3 text-xs">{date(p.updatedAt)}</td><td className="px-4 py-3"><Link href={"/admin/orders/"+p.order.id} className="text-xs text-[#E7C990] underline">Open order</Link></td></tr>)}{!payments.length&&<tr><td colSpan={7} className="p-8 text-center text-[#888]">No payment records.</td></tr>}</tbody></table></div></section>
-  <section className="space-y-3"><h2 className="font-display text-2xl">Supplier payout records</h2><div className="overflow-x-auto border border-white/10"><table className="w-full min-w-[750px] text-left text-sm"><thead className="bg-[#171512] text-[10px] uppercase text-[#B99A68]"><tr>{["Supplier","Status","Amount","Period","Reference","Updated"].map(x=><th key={x} className="px-4 py-3">{x}</th>)}</tr></thead><tbody>{payouts.map(p=><tr key={p.id} className="border-t border-white/10"><td className="px-4 py-3">{p.seller.businessName||p.seller.name}</td><td className="px-4 py-3">{p.status}</td><td className="px-4 py-3 tabular-nums">{money(p.amount)}</td><td className="px-4 py-3 text-xs">{p.periodStart?date(p.periodStart):"—"} – {p.periodEnd?date(p.periodEnd):"—"}</td><td className="px-4 py-3 text-xs">{p.reference||"—"}</td><td className="px-4 py-3 text-xs">{date(p.updatedAt)}</td></tr>)}{!payouts.length&&<tr><td colSpan={6} className="p-8 text-center text-[#888]">No payout records.</td></tr>}</tbody></table></div></section>
-  <p className="text-[10px] text-[#777]">COD collection date is based on the payment record update. Only CAPTURED Razorpay and COD_COLLECTED COD payments are included in collected totals. Failed, pending and unverified payments are excluded. Do not mark a payout as paid without bank transfer confirmation.</p>
- </main>;
+ const totals: [string, string, string][] = [
+   ["Online gateway collected (Razorpay)", money(online._sum.amount), `${online._count._all} captured or refunded payments`],
+   ["COD collected", money(cod._sum.amount), `${cod._count._all} reconciled collections`],
+   ["Processed refunds", money(processedRefunds._sum.amount), `${processedRefunds._count._all} confirmed as processed`],
+   ["Net recorded collection", money(netCollected), "Captured + COD collected − processed refunds"],
+ ];
+ const pendingRefundTotal = pendingRefunds.reduce((n, r) => n + Number(r.amount), 0);
+ const quickPeriods: [string, string][] = [["7d", "7 days"], ["30d", "30 days"], ["month", "This month"], ["all", "All time"]];
+ const customPeriod = Boolean(params.from || params.to);
+
+ return (
+  <main className="mx-auto max-w-7xl px-5 py-10 text-[#F5F0E7] sm:px-8">
+   <AdminPageHeader
+     eyebrow="Reconciliation · Operations"
+     title="Finance control centre"
+     description="Payment collection, refund reconciliation and supplier settlement visibility. These are recorded database totals, not a bank statement or accounting-certified profit report."
+     actions={<span className="text-[10px] uppercase tracking-[0.16em] text-[#8F887E]">{periodLabel}</span>}
+   />
+
+   <section aria-label="Report period" className="mb-8 border border-[#B99A68]/20 bg-[#111111] p-4 sm:p-5">
+    <div className="flex flex-wrap items-end justify-between gap-4">
+     <form method="GET" className="flex flex-wrap items-end gap-3">
+      <label className={labelCls}>From<input name="from" type="date" defaultValue={from.toISOString().slice(0, 10)} className={fieldCls} /></label>
+      <label className={labelCls}>To<input name="to" type="date" defaultValue={to.toISOString().slice(0, 10)} className={fieldCls} /></label>
+      <button name="range" value="custom" className="bg-[#C7A46B] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-black transition hover:bg-[#D9BD8D]">Apply period</button>
+     </form>
+     <div role="group" aria-label="Quick periods" className="flex flex-wrap gap-1.5">
+      {quickPeriods.map(([key, label]) => {
+        const active = !customPeriod && preset === key;
+        return (
+          <Link key={key} href={`/admin/finance?range=${key}`} aria-current={active ? "true" : undefined}
+            className={`border px-3 py-2 text-[11px] uppercase tracking-wider transition ${active ? "border-[#E7C990] bg-[#B99A68]/15 text-[#E7C990]" : "border-white/10 text-[#C9C1B5] hover:border-[#B99A68]/50"}`}>
+            {label}
+          </Link>
+        );
+      })}
+     </div>
+    </div>
+    <p className="mt-3 text-[11px] text-[#8F887E]">Showing {date(from)} – {date(to)}</p>
+   </section>
+
+   <section aria-label="Key totals" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    {totals.map(([label, value, hint], index) => (
+      <article key={label} className={`${cardCls} ${index === 3 ? "border-[#B99A68]/50" : ""}`}>
+        <p className="text-[10px] uppercase tracking-[0.16em] text-[#A7A198]">{label}</p>
+        <p className="mt-3 font-display text-3xl tabular-nums text-[#E7C990]">{value}</p>
+        <p className="mt-2 text-[11px] text-[#777168]">{hint}</p>
+      </article>
+    ))}
+   </section>
+
+   <section aria-label="Items needing attention" className="mt-3 grid gap-3 sm:grid-cols-3">
+    <article className="border border-amber-500/30 bg-[#111111] p-5">
+      <p className="text-[10px] uppercase tracking-[0.16em] text-[#A7A198]">Refunds awaiting reconciliation</p>
+      <p className="mt-3 font-display text-2xl tabular-nums text-amber-200">{money(pendingRefundTotal)}</p>
+      <p className="mt-2 text-[11px] text-[#777168]">{pendingRefunds.length} pending records</p>
+    </article>
+    <article className={cardCls}>
+      <p className="text-[10px] uppercase tracking-[0.16em] text-[#A7A198]">Unpaid supplier payouts</p>
+      <p className="mt-3 font-display text-2xl tabular-nums">{pendingPayouts.length}</p>
+      <p className="mt-2 text-[11px] text-[#777168]">No payout is automatically marked paid</p>
+    </article>
+    <article className={cardCls}>
+      <p className="text-[10px] uppercase tracking-[0.16em] text-[#A7A198]">Payment records loaded</p>
+      <p className="mt-3 font-display text-2xl tabular-nums">{payments.length}</p>
+      <p className="mt-2 text-[11px] text-[#777168]">Latest 100 non-demo records</p>
+    </article>
+   </section>
+
+   <section aria-labelledby="settlement-heading" className="mt-10 space-y-4">
+    <div className="flex flex-wrap items-end justify-between gap-3">
+     <div>
+      <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Suppliers</p>
+      <h2 id="settlement-heading" className="mt-1.5 font-display text-2xl">Supplier settlement accounts</h2>
+      <p className="mt-1 max-w-3xl text-xs text-[#8F887E]">Ledger sums are cumulative recorded entries, not a calculated payable until the settlement policy and all costs are reconciled.</p>
+     </div>
+     <Link href="/admin/sellers" className="border border-[#B99A68]/40 px-4 py-2.5 text-[11px] uppercase tracking-wider text-[#E7C990] transition hover:border-[#E7C990]">Manage suppliers</Link>
+    </div>
+    <div className="grid gap-3 lg:grid-cols-2">
+     {sellers.map((seller) => {
+       const total = ledgerMap.get(seller.id);
+       return (
+        <article key={seller.id} className={cardCls}>
+         <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0">
+           <h3 className="truncate text-lg">{seller.businessName || seller.name}</h3>
+           <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#8F887E]">
+            Settlement policy:
+            {seller.settlementMode ? <StatusBadge value={seller.settlementMode} /> : <span className="border border-amber-500/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-200">Not configured</span>}
+           </p>
+          </div>
+          <div className="text-right">
+           <p className="text-[10px] uppercase tracking-[0.16em] text-[#777168]">Net recorded ledger</p>
+           <p className="mt-1 font-display text-2xl tabular-nums text-[#E7C990]">{money(total?.amount ?? 0)}</p>
+           <p className="mt-1 text-[11px] text-[#777168]">{total?.count ?? 0} ledger entries</p>
+          </div>
+         </div>
+        </article>
+       );
+     })}
+     {!sellers.length && <div className="border border-dashed border-[#B99A68]/25 p-8 text-center text-sm text-[#8F887E] lg:col-span-2">No supplier accounts yet.</div>}
+    </div>
+   </section>
+
+   <section aria-labelledby="refunds-heading" className="mt-10 space-y-4">
+    <div>
+     <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Refunds</p>
+     <h2 id="refunds-heading" className="mt-1.5 font-display text-2xl">Refunds requiring attention</h2>
+    </div>
+    <TableFrame minWidth={750}>
+     <thead className="bg-[#090909] text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">
+      <tr className="border-b border-[#B99A68]/20">{["Order", "Customer", "Reason", "Amount", "Created", "Action"].map((heading) => <th key={heading} scope="col" className={thCls}>{heading}</th>)}</tr>
+     </thead>
+     <tbody className="divide-y divide-[#B99A68]/15">
+      {pendingRefunds.map((refund) => (
+        <tr key={refund.id} className="transition hover:bg-[#15130F]">
+         <td className="px-4 py-3 font-medium">{refund.order.orderNumber}</td>
+         <td className="px-4 py-3 text-xs text-[#A7A198]">{refund.order.email}</td>
+         <td className="px-4 py-3 text-xs">{refund.reason || refund.returnRequest?.reason || "—"}</td>
+         <td className="px-4 py-3 tabular-nums">{money(refund.amount)}</td>
+         <td className="px-4 py-3 text-xs text-[#A7A198]">{date(refund.createdAt)}</td>
+         <td className="px-4 py-3"><Link href={"/admin/orders/" + refund.order.id} className="text-xs text-[#E7C990] underline underline-offset-4">Open order</Link></td>
+        </tr>
+      ))}
+      {!pendingRefunds.length && <tr><td colSpan={6} className="px-4 py-10 text-center text-sm text-[#8F887E]">No refunds awaiting reconciliation.</td></tr>}
+     </tbody>
+    </TableFrame>
+   </section>
+
+   <section aria-labelledby="payments-heading" className="mt-10 space-y-4">
+    <div>
+     <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Payments</p>
+     <h2 id="payments-heading" className="mt-1.5 font-display text-2xl">Recent payment records</h2>
+    </div>
+    <TableFrame minWidth={800}>
+     <thead className="bg-[#090909] text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">
+      <tr className="border-b border-[#B99A68]/20">{["Order", "Customer", "Provider", "Status", "Amount", "Last updated", "Review"].map((heading) => <th key={heading} scope="col" className={thCls}>{heading}</th>)}</tr>
+     </thead>
+     <tbody className="divide-y divide-[#B99A68]/15">
+      {payments.map((payment) => (
+        <tr key={payment.id} className="transition hover:bg-[#15130F]">
+         <td className="px-4 py-3 font-medium">{payment.order.orderNumber}</td>
+         <td className="px-4 py-3 text-xs text-[#A7A198]">{payment.order.email}</td>
+         <td className="px-4 py-3 text-xs">{payment.provider}</td>
+         <td className="px-4 py-3"><StatusBadge value={payment.status} /></td>
+         <td className="px-4 py-3 tabular-nums">{money(payment.amount)}</td>
+         <td className="px-4 py-3 text-xs text-[#A7A198]">{date(payment.updatedAt)}</td>
+         <td className="px-4 py-3"><Link href={"/admin/orders/" + payment.order.id} className="text-xs text-[#E7C990] underline underline-offset-4">Open order</Link></td>
+        </tr>
+      ))}
+      {!payments.length && <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-[#8F887E]">No payment records in this period.</td></tr>}
+     </tbody>
+    </TableFrame>
+   </section>
+
+   <section aria-labelledby="payouts-heading" className="mt-10 space-y-4">
+    <div>
+     <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Payouts</p>
+     <h2 id="payouts-heading" className="mt-1.5 font-display text-2xl">Supplier payout records</h2>
+    </div>
+    <TableFrame minWidth={750}>
+     <thead className="bg-[#090909] text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">
+      <tr className="border-b border-[#B99A68]/20">{["Supplier", "Status", "Amount", "Period", "Reference", "Updated"].map((heading) => <th key={heading} scope="col" className={thCls}>{heading}</th>)}</tr>
+     </thead>
+     <tbody className="divide-y divide-[#B99A68]/15">
+      {payouts.map((payout) => (
+        <tr key={payout.id} className="transition hover:bg-[#15130F]">
+         <td className="px-4 py-3 font-medium">{payout.seller.businessName || payout.seller.name}</td>
+         <td className="px-4 py-3"><StatusBadge value={payout.status} /></td>
+         <td className="px-4 py-3 tabular-nums">{money(payout.amount)}</td>
+         <td className="px-4 py-3 text-xs text-[#A7A198]">{payout.periodStart ? date(payout.periodStart) : "—"} – {payout.periodEnd ? date(payout.periodEnd) : "—"}</td>
+         <td className="px-4 py-3 text-xs">{payout.reference || "—"}</td>
+         <td className="px-4 py-3 text-xs text-[#A7A198]">{date(payout.updatedAt)}</td>
+        </tr>
+      ))}
+      {!payouts.length && <tr><td colSpan={6} className="px-4 py-10 text-center text-sm text-[#8F887E]">No supplier payouts recorded.</td></tr>}
+     </tbody>
+    </TableFrame>
+   </section>
+
+   <aside aria-label="Reconciliation notes" className="mt-10 border-l-2 border-[#B99A68]/60 bg-[#111111] p-5 text-xs leading-6 text-[#8F887E]">
+    <p className="mb-1 text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">Reconciliation notes</p>
+    COD collection date is based on the payment record update. Only CAPTURED online (Razorpay) and COD_COLLECTED COD payments are included in collected totals. Failed, pending and unverified payments are excluded. Do not mark a payout as paid without bank transfer confirmation.
+   </aside>
+  </main>
+ );
 }

@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export const metadata: Metadata = {
-  title: "Track your order | JEEVA",
+  title: "Track your order",
   description: "Securely follow your JEEVA order journey.",
   robots: {
     index: false,

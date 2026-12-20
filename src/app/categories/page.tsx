@@ -1,8 +1,17 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { Container } from "@/components/ui/Container";
+import type { Metadata } from "next";
+import { absoluteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Categories",
+  description: "Browse every JEEVA category.",
+  alternates: { canonical: absoluteUrl("/categories") },
+  openGraph: { type: "website", url: absoluteUrl("/categories"), title: "Categories", description: "Browse every JEEVA category." },
+  twitter: { card: "summary_large_image", title: "Categories", description: "Browse every JEEVA category." },
+};
 
 export default async function CategoriesPage() {
   const categories = await db.category.findMany({

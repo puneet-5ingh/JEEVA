@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { FashionRunway } from "@/components/shop/FashionRunway";
 import { FashionBoutiqueRail } from "@/components/shop/FashionBoutiqueRail";
+import type { Metadata } from "next";
+import { absoluteUrl } from "@/lib/seo";
 
 type PageProps = { params: Promise<{ slug: string }> };
 const INR = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
@@ -11,6 +13,21 @@ const DEFAULT_CATEGORY_STUDIO:CategoryStudio = { categoryHero:{enabled:false,eye
 async function loadCategoryStudio():Promise<CategoryStudio>{try{const row=await db.siteSetting.findUnique({where:{key:"storefront.studio"}});const value=row?.value&&typeof row.value==="object"&&!Array.isArray(row.value)?row.value as {category?:Partial<CategoryStudio>}:{};return {...DEFAULT_CATEGORY_STUDIO,...value.category,categoryHero:{...DEFAULT_CATEGORY_STUDIO.categoryHero,...value.category?.categoryHero},fashionRail:{...DEFAULT_CATEGORY_STUDIO.fashionRail,...value.category?.fashionRail}};}catch{return DEFAULT_CATEGORY_STUDIO;}}
 const DISPLAY_CLASSES: Record<string, string> = { GRID: "experience-grid", HANGER: "experience-hanger", FLOATING: "experience-floating", ROOM: "experience-room", SHELF: "experience-shelf", EDITORIAL: "experience-editorial" };
 function formatPrice(value: unknown) { const amount = Number(value); return Number.isFinite(amount) ? INR.format(amount) : "Price unavailable"; }
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const category = await db.category.findFirst({ where: { slug, isActive: true }, select: { name: true, bannerUrl: true } });
+  if (!category) return { title: "Category not found", robots: { index: false, follow: true } };
+  const description = `Shop ${category.name} at JEEVA.`;
+  const images = category.bannerUrl ? [{ url: category.bannerUrl, alt: category.name }] : undefined;
+  return {
+    title: `${category.name}`,
+    description,
+    alternates: { canonical: absoluteUrl(`/category/${slug}`) },
+    openGraph: { type: "website", url: absoluteUrl(`/category/${slug}`), title: category.name, description, ...(images ? { images } : {}) },
+    twitter: { card: "summary_large_image", title: category.name, description, ...(images ? { images: images.map((image) => image.url) } : {}) },
+  };
+}
 
 export default async function CategoryPage({ params }: PageProps) {
   const { slug } = await params;
@@ -55,7 +72,7 @@ export default async function CategoryPage({ params }: PageProps) {
   const renderCards = (items: typeof displayProducts) => items.map((product) => {
     const image = product.media.find((item) => item.type === "IMAGE")?.url;
     const inStock = product.variants.some((variant) => variant.stock > 0);
-    const cardClass = ["category-product-card", effectiveDisplayType === "HANGER" ? "hanger-card" : "", effectiveDisplayType === "FLOATING" ? "floating-item" : "", effectiveDisplayType === "ROOM" ? "room-item" : "", effectiveDisplayType === "SHELF" ? "shelf-product" : "", product.isNewArrival ? "is-new-arrival" : ""].filter(Boolean).join(" ");
+    const cardClass = ["category-product-card", "jeeva-luxury-card", effectiveDisplayType === "HANGER" ? "hanger-card" : "", effectiveDisplayType === "FLOATING" ? "floating-item" : "", effectiveDisplayType === "ROOM" ? "room-item" : "", effectiveDisplayType === "SHELF" ? "shelf-product" : "", product.isNewArrival ? "is-new-arrival" : ""].filter(Boolean).join(" ");
     return <article key={product.id} className={cardClass}>
       {effectiveDisplayType === "HANGER" && <span className="jeeva-hanger-hook" aria-hidden="true" />}
       <Link href={`/products/${product.slug}`} className="group block">
@@ -80,7 +97,7 @@ export default async function CategoryPage({ params }: PageProps) {
   });
 
   return <main className="min-h-screen bg-[#faf9f6] text-neutral-950">
-    {studio.showBreadcrumb && <div className="border-b border-neutral-200 bg-white px-5 py-3 text-xs text-neutral-500"><div className="mx-auto max-w-7xl"><Link href="/" className="hover:text-neutral-950">Home</Link><span className="mx-2">/</span><span>{category.name}</span></div></div>}
+    
     {studio.categoryHero.enabled && <section className="relative overflow-hidden border-b border-neutral-200 bg-[#f0eee8]">
       {category.bannerUrl && <div className="absolute inset-0 bg-cover bg-center opacity-20" style={{ backgroundImage: `url("${category.bannerUrl}")` }} />}
       <div className="relative mx-auto max-w-7xl px-5 py-16 sm:py-24"><p className="text-xs font-semibold uppercase tracking-[0.3em] text-neutral-500">{studio.categoryHero.eyebrow}</p><h1 className="mt-4 max-w-4xl text-4xl font-light tracking-tight sm:text-6xl">{studio.categoryHero.title || category.heroTitle || category.name}</h1><p className="mt-5 max-w-2xl text-sm leading-7 text-neutral-600 sm:text-base">{studio.categoryHero.description || category.heroDescription || category.description || `Explore the ${category.name} collection at JEEVA.`}</p><div className="mt-7 flex flex-wrap gap-3 text-xs uppercase tracking-wider text-neutral-500">{studio.categoryHero.showProductCount && <span>{displayProducts.length} products</span>}{studio.categoryHero.showProductCount && studio.categoryHero.showDisplayType && <span>·</span>}{studio.categoryHero.showDisplayType && <span>{effectiveDisplayType} experience</span>}</div></div>

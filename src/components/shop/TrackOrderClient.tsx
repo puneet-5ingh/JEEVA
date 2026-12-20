@@ -26,6 +26,8 @@ const statusLabels: Record<string, string> = {
   ORDER_PLACED: "Order placed", PENDING_CONFIRMATION: "Awaiting confirmation",
   CONFIRMED: "Confirmed", PROCESSING: "Processing", PACKING: "Packed",
   SHIPPED: "Shipped", OUT_FOR_DELIVERY: "Out for delivery", DELIVERED: "Delivered",
+  PAYMENT_PENDING: "Payment pending", ON_HOLD: "Under review", EXCEPTION: "Under review",
+  PARTIALLY_FULFILLED: "Partly packed", FULFILLED: "Packed",
   CANCELLED: "Cancelled", RETURN_REQUESTED: "Return requested", RETURNED: "Returned", REFUNDED: "Refunded",
   PICKED_UP: "Picked up", IN_TRANSIT: "In transit", NDR: "Delivery attempt unsuccessful",
   RTO_INITIATED: "Being returned", RTO_IN_TRANSIT: "Being returned", RTO_DELIVERED: "Returned",

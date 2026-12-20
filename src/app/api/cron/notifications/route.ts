@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { secretsMatch } from "@/lib/request-origin";
 import type { Prisma } from "@prisma/client";
+import { CLAIM_LEASE_MINUTES, MAX_NOTIFICATION_ATTEMPTS, failureUpdate, readyChannels } from "@/lib/notifications/delivery-policy";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,15 +26,20 @@ async function sendEmail(to: string, subject: string, body: string) {
   });
   if (!response.ok) throw new Error("EMAIL_SEND_FAILED_" + response.status);
 }
-async function sendWhatsApp(to: string, body: string) {
+// Business-initiated WhatsApp messages must use an approved template (outside the 24h customer window).
+const WHATSAPP_TEMPLATES: Record<string, string> = { ORDER_CANCELLED: "order_cancelled", ORDER_CONFIRMED: "order_confirmed", ORDER_SHIPPED: "order_shipped" };
+async function sendWhatsApp(to: string, body: string, template?: { name: string; params: string[] }) {
   const token = process.env.WHATSAPP_TOKEN?.trim();
   const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
   const version = process.env.WHATSAPP_API_VERSION?.trim() || "v21.0";
   if (!token || !phoneId) throw new Error("WHATSAPP_PROVIDER_NOT_CONFIGURED");
+  const message = template
+    ? { type: "template", template: { name: template.name, language: { code: "en_US" }, components: [{ type: "body", parameters: template.params.map((text) => ({ type: "text", text: text.slice(0, 200) })) }] } }
+    : { type: "text", text: { preview_url: false, body: body.slice(0, 4000) } };
   const response = await fetch("https://graph.facebook.com/" + version + "/" + encodeURIComponent(phoneId) + "/messages", {
     method: "POST",
     headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to: normalizePhone(to), type: "text", text: { preview_url: false, body: body.slice(0, 4000) } }),
+    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to: normalizePhone(to), ...message }),
     cache: "no-store", signal: AbortSignal.timeout(15000),
   });
   if (!response.ok) throw new Error("WHATSAPP_SEND_FAILED_" + response.status);
@@ -70,35 +76,43 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  const pending = await db.notification.findMany({
-    where: { channel: { in: ["EMAIL", "WHATSAPP"] }, status: { in: ["PENDING", "FAILED"] }, attempts: { lt: 5 }, OR: [{ nextAttemptAt: null }, { nextAttemptAt: { lte: new Date() } }] },
+  const channels = readyChannels(process.env);
+  // Rows whose attempts ran out while still PENDING (e.g. a crash after claiming) become visible dead letters.
+  await db.notification.updateMany({
+    where: { channel: { in: ["EMAIL", "WHATSAPP"] }, status: "PENDING", attempts: { gte: MAX_NOTIFICATION_ATTEMPTS } },
+    data: { status: "FAILED", lastError: "Delivery attempts exhausted.", nextAttemptAt: null },
+  });
+  // Rows for a channel without credentials are not touched: they stay PENDING until the provider is set up.
+  const pending = channels.length === 0 ? [] : await db.notification.findMany({
+    where: { channel: { in: channels }, status: { in: ["PENDING", "FAILED"] }, attempts: { lt: MAX_NOTIFICATION_ATTEMPTS }, OR: [{ nextAttemptAt: null }, { nextAttemptAt: { lte: new Date() } }] },
     orderBy: { createdAt: "asc" }, take: 20,
   });
-  let sent = 0, failed = 0, skipped = 0;
+  let sent = 0, failed = 0;
   for (const item of pending) {
     const claimed = await db.notification.updateMany({
       where: { id: item.id, status: item.status, attempts: item.attempts },
-      data: { attempts: { increment: 1 }, nextAttemptAt: new Date(Date.now() + 15 * 60 * 1000) },
+      data: { attempts: { increment: 1 }, nextAttemptAt: new Date(Date.now() + CLAIM_LEASE_MINUTES * 60 * 1000) },
     });
     if (claimed.count !== 1) continue;
-    if ((item.channel === "EMAIL" && (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM)) ||
-        (item.channel === "WHATSAPP" && (!process.env.WHATSAPP_TOKEN || !process.env.WHATSAPP_PHONE_NUMBER_ID))) {
-      await db.notification.update({ where: { id: item.id }, data: { status: "SKIPPED", lastError: "Provider credentials are not configured.", nextAttemptAt: null } });
-      skipped++;
-      continue;
-    }
     try {
       if (!item.recipient) throw new Error("Notification recipient is missing.");
       if (item.channel === "EMAIL") await sendEmail(item.recipient, item.title, item.body);
-      else await sendWhatsApp(item.recipient, item.body);
+      else {
+        const templateName = WHATSAPP_TEMPLATES[item.type];
+        const data = (item.data ?? {}) as { customerName?: string; orderNumber?: string; courier?: string; trackingNumber?: string };
+        const name = data.customerName || "Customer";
+        const params = item.type === "ORDER_SHIPPED"
+          ? [name, data.orderNumber || "", data.courier || "", data.trackingNumber || ""]
+          : [name, data.orderNumber || ""];
+        await sendWhatsApp(item.recipient, item.body, templateName ? { name: templateName, params } : undefined);
+      }
       await db.notification.update({ where: { id: item.id }, data: { status: "SENT", sentAt: new Date(), lastError: null, nextAttemptAt: null } });
       sent++;
     } catch (error) {
       const message = error instanceof Error ? error.message : "Notification delivery failed.";
-      const attempts = item.attempts + 1;
-      await db.notification.update({ where: { id: item.id }, data: { status: "FAILED", lastError: message.slice(0, 500), nextAttemptAt: attempts >= 5 ? null : new Date(Date.now() + Math.min(60, 2 ** attempts) * 60 * 1000) } });
+      await db.notification.update({ where: { id: item.id }, data: failureUpdate(item.attempts + 1, message, new Date()) });
       failed++;
     }
   }
-  return NextResponse.json({ success: true, processed: sent + failed + skipped, sent, failed, skipped, stockAlertsQueued });
+  return NextResponse.json({ success: true, processed: sent + failed, sent, failed, stockAlertsQueued, channelsReady: channels });
 }

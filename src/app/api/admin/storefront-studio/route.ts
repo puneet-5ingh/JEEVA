@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 const KEY = "storefront.studio";
 const DEFAULT = {
   festival: { mode:"OFF", festival:"DIWALI", startDate:"", endDate:"", showDesktop:true, showMobile:true, effectsEnabled:true },
-  header: { showHome:true, showShopAll:true, showNewArrivals:true, showBestSellers:true, showSale:true, showSearch:true, showAccount:true, showTrack:true, showBag:true },
+  header: { showHome:true, showShopAll:true, showNewArrivals:true, showBestSellers:true, showSale:true, showSearch:true, showAccount:true, showTrack:true, showBag:true, logoAnimation:"FADE" },
   homepage: {
     trustBarEnabled:true, trustItems:[{heading:"Curated edits",sub:"Considered collections"},{heading:"Secure checkout",sub:"Protected payments"},{heading:"Delivery updates",sub:"Track your order"},{heading:"Made for India",sub:"INR pricing"}],
     categoriesEnabled:true,categoriesEyebrow:"Explore JEEVA",categoriesTitle:"Shop by category",
@@ -38,7 +38,7 @@ function normalize(value:unknown){
  const rail=c.fashionRail&&typeof c.fashionRail==="object"?c.fashionRail:{};
  const fest=d.festival&&typeof d.festival==="object"?d.festival:{};
  return {
-  header:Object.fromEntries(Object.entries(DEFAULT.header).map(([k,v])=>[k,bool(h[k],v)])) as typeof DEFAULT.header,
+  header:{...Object.fromEntries(Object.entries(DEFAULT.header).filter(([k])=>k!=="logoAnimation").map(([k,v])=>[k,bool(h[k],v as boolean)])),logoAnimation:["FADE","NONE","SHIMMER"].includes(h.logoAnimation)?h.logoAnimation:"FADE"} as typeof DEFAULT.header,
   festival:{mode:fest.mode==="AUTO"||fest.mode==="MANUAL"||fest.mode==="OFF"?fest.mode:DEFAULT.festival.mode,festival:["DIWALI","HOLI","EID","CHRISTMAS","NAVRATRI","INDEPENDENCE_DAY","REPUBLIC_DAY","ONAM","PONGAL"].includes(fest.festival)?fest.festival:DEFAULT.festival.festival,startDate:dateOnly(fest.startDate),endDate:dateOnly(fest.endDate),showDesktop:bool(fest.showDesktop,DEFAULT.festival.showDesktop),showMobile:bool(fest.showMobile,DEFAULT.festival.showMobile),effectsEnabled:bool(fest.effectsEnabled,DEFAULT.festival.effectsEnabled)},
   homepage:{...Object.fromEntries(Object.entries(DEFAULT.homepage).filter(([k])=>k!=="trustItems").map(([k,v])=>[k,typeof v==="boolean"?bool(p[k],v):str(p[k],String(v),k.toLowerCase().includes("description")?360:100)])),trustItems:trust(p.trustItems,DEFAULT.homepage.trustItems),closingButtonHref:href(p.closingButtonHref,DEFAULT.homepage.closingButtonHref)} as typeof DEFAULT.homepage,
   category:{...Object.fromEntries(Object.entries(DEFAULT.category).filter(([k])=>!["showBreadcrumb","showSubcategoryLinks","showProductCounts","fashionRail","categoryHero"].includes(k)).map(([k,v])=>[k,str(c[k],String(v),260)])),categoryHero:{enabled:bool(c.categoryHero?.enabled,DEFAULT.category.categoryHero.enabled),eyebrow:str(c.categoryHero?.eyebrow,DEFAULT.category.categoryHero.eyebrow,100),title:str(c.categoryHero?.title,DEFAULT.category.categoryHero.title,100),description:str(c.categoryHero?.description,DEFAULT.category.categoryHero.description,260),showProductCount:bool(c.categoryHero?.showProductCount,DEFAULT.category.categoryHero.showProductCount),showDisplayType:bool(c.categoryHero?.showDisplayType,DEFAULT.category.categoryHero.showDisplayType)},fashionRail:{enabled:bool(rail.enabled,DEFAULT.category.fashionRail.enabled),mode:rail.mode==="BOUTIQUE_RAIL"?"BOUTIQUE_RAIL":"RUNWAY",title:str(rail.title,DEFAULT.category.fashionRail.title,100),eyebrow:str(rail.eyebrow,DEFAULT.category.fashionRail.eyebrow,100),description:str(rail.description,DEFAULT.category.fashionRail.description,260),useAllProducts:bool(rail.useAllProducts,DEFAULT.category.fashionRail.useAllProducts),productIds:Array.isArray(rail.productIds)?Array.from(new Set(rail.productIds.filter((id:unknown)=>typeof id==="string"&&id.length>0))).slice(0,60):[]},showBreadcrumb:bool(c.showBreadcrumb,DEFAULT.category.showBreadcrumb),showSubcategoryLinks:bool(c.showSubcategoryLinks,DEFAULT.category.showSubcategoryLinks),showProductCounts:bool(c.showProductCounts,DEFAULT.category.showProductCounts)} as typeof DEFAULT.category,
@@ -52,6 +52,9 @@ export async function PUT(request:NextRequest){
  let body:unknown;try{body=await request.json();}catch{return NextResponse.json({error:"Invalid request body."},{status:400});}
  if(!body||typeof body!=="object"||Array.isArray(body))return NextResponse.json({error:"Invalid storefront settings."},{status:400});
  const settings=normalize(body);
- await db.siteSetting.upsert({where:{key:KEY},create:{key:KEY,value:settings},update:{value:settings}});
+ const current=await db.siteSetting.findUnique({where:{key:KEY}});
+ const currentValue=current?.value&&typeof current.value==="object"&&!Array.isArray(current.value)?current.value as Record<string,unknown>:{};
+ const nextSettings={...settings,...(Array.isArray(currentValue.festivalAnimations)?{festivalAnimations:currentValue.festivalAnimations}:{})};
+ await db.siteSetting.upsert({where:{key:KEY},create:{key:KEY,value:nextSettings},update:{value:nextSettings}});
  return NextResponse.json({success:true,...settings});
 }

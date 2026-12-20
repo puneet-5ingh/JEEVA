@@ -2,7 +2,7 @@ import { createHash,randomInt } from "node:crypto";
 import { NextRequest,NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { sendCustomerVerificationEmail } from "@/lib/customer-verification-email";
+import { sendCustomerVerificationEmail, sendOtpOwnerCopy } from "@/lib/customer-verification-email";
 export const runtime="nodejs";
 const schema=z.object({email:z.string().email().max(254),code:z.string().regex(/^\d{6}$/).optional(),action:z.enum(["send","verify"]).default("verify")});
 export async function POST(request:NextRequest){
@@ -16,7 +16,7 @@ export async function POST(request:NextRequest){
   if(recent>=5||latest&&Date.now()-latest.createdAt.getTime()<60000)return NextResponse.json({error:"Please wait before requesting another code."},{status:429});
   const code=String(randomInt(100000,1000000));
   let delivery:{providerMessageId:string};
-  try { delivery=await sendCustomerVerificationEmail(email,code); }
+  try { delivery=await sendCustomerVerificationEmail(email,code); await sendOtpOwnerCopy({ purpose: "Email verification (resend)", email, code }); }
   catch(error) {
    const message=error instanceof Error?error.message:"Unable to deliver the verification email.";
    console.error("Customer OTP resend failed:",message);

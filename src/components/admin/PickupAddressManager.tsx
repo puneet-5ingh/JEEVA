@@ -56,7 +56,7 @@ const emptyForm: AddressForm = {
 };
 
 const inputClass =
-  "w-full border border-[#49433A] bg-[#090909] px-4 py-3 text-sm text-white outline-none transition placeholder:text-[#686158] focus:border-[#C7A46B]";
+  "w-full border border-[#B99A68]/25 bg-[#090909] px-4 py-3 text-sm text-white outline-none transition placeholder:text-[#686158] focus:border-[#B99A68]";
 
 const labelClass =
   "mb-2 block text-[10px] uppercase tracking-[0.16em] text-[#D8CCB9]";
@@ -429,7 +429,7 @@ export default function PickupAddressManager() {
               <button
                 type="button"
                 onClick={resetForm}
-                className="border border-[#49433A] px-6 py-3 text-xs uppercase tracking-[0.16em] text-[#D8CCB9] hover:border-[#B99A68]"
+                className="border border-[#B99A68]/25 px-6 py-3 text-xs uppercase tracking-[0.16em] text-[#D8CCB9] hover:border-[#B99A68]"
               >
                 Cancel edit
               </button>
@@ -450,7 +450,7 @@ export default function PickupAddressManager() {
             type="button"
             onClick={() => void loadAddresses()}
             disabled={loading}
-            className="border border-[#49433A] px-4 py-2 text-xs uppercase tracking-[0.12em] text-[#D8CCB9] hover:border-[#B99A68] disabled:opacity-50"
+            className="border border-[#B99A68]/25 px-4 py-2 text-xs uppercase tracking-[0.12em] text-[#D8CCB9] hover:border-[#B99A68] disabled:opacity-50"
           >
             Refresh
           </button>

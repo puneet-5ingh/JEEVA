@@ -1,0 +1,5 @@
+payment_id,order_ref,amount,fee,tax,settled_amount,refund_amount
+pay_SAMPLE0001,JV-1001,1000.00,20.00,3.60,976.40,0
+pay_SAMPLE0002,JV-1002,2500.00,50.00,9.00,2441.00,0
+pay_SAMPLE0003,JV-1003,800.00,16.00,2.88,781.12,200.00
+pay_SAMPLE0004,JV-9999,400.00,8.00,1.44,390.56,0

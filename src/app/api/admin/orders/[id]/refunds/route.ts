@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -47,6 +48,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
       if (payment.status !== "CAPTURED" && payment.status !== "COD_COLLECTED" && payment.status !== "PARTIALLY_REFUNDED") throw new Error("PAYMENT_NOT_REFUNDABLE");
       if (payment.provider === "COD" && (payment.status !== "COD_COLLECTED" || input.confirmManualTransfer !== true || !input.manualReference?.trim())) throw new Error("COD_CONFIRMATION_REQUIRED");
       if (payment.provider === "RAZORPAY" && !payment.providerPaymentId) throw new Error("GATEWAY_PAYMENT_MISSING");
+      if (payment.provider !== "RAZORPAY" && payment.provider !== "COD") throw new Error("PROVIDER_REFUND_NOT_SUPPORTED");
+      const isManual = payment.provider === "COD";
 
       // When a refund is raised against a return, require the exact return to
       // belong to this order and have reached physical receipt/inspection.
@@ -69,21 +72,25 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
       const refund = await tx.refund.create({
         data: {
           orderId: order.id, paymentId: payment.id, returnRequestId: input.returnRequestId ?? null, amount: input.amount,
-          reason: payment.provider === "COD" ? input.reason + " | Manual transfer reference: " + input.manualReference!.trim() : input.reason,
-          status: payment.provider === "COD" ? "PROCESSED" : "PENDING",
-          processedAt: payment.provider === "COD" ? new Date() : null,
+          reason: isManual ? input.reason + " | Manual transfer reference: " + input.manualReference!.trim() : input.reason,
+          status: isManual ? "PROCESSED" : "PENDING",
+          processedAt: isManual ? new Date() : null,
         },
       });
       await tx.auditLog.create({ data: {
         actorId: owner.id, action: payment.provider === "COD" ? "COD_REFUND_RECORDED" : "RAZORPAY_REFUND_REQUESTED",
         entity: "Refund", entityId: refund.id,
         before: { paymentStatus: payment.status, refundedPaise: alreadyRefunded },
-        after: { refundStatus: refund.status, amount: input.amount, reason: input.reason, ...(payment.provider === "COD" ? { manualReference: input.manualReference } : {}) },
+        after: { refundStatus: refund.status, amount: input.amount, reason: input.reason, ...(isManual ? { manualReference: input.manualReference } : {}) },
         ip: request.headers.get("x-real-ip")?.slice(0, 64) ?? null,
       }});
       return { refundId: refund.id, provider: payment.provider, providerPaymentId: payment.providerPaymentId, amount: input.amount, orderNumber: order.orderNumber, email: order.email, phone: order.phone, userId: order.userId };
     }, { isolationLevel: "Serializable", maxWait: 10000, timeout: 20000 });
   } catch (error) {
+    // Two refunds for the same payment raced: Serializable isolation rejected one.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034") {
+      return fail("Another refund was recorded for this payment at the same time. Refresh and check the remaining balance.", 409);
+    }
     const errors: Record<string, { message: string; status: number }> = {
       ORDER_NOT_FOUND: { message: "Order not found.", status: 404 },
       PAYMENT_NOT_FOUND: { message: "Payment record not found.", status: 404 },
@@ -91,6 +98,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
       RETURN_NOT_INSPECTED: { message: "A return refund can only be raised after the returned parcel is received and inspected.", status: 409 },
       DEMO_ORDER: { message: "Demo orders are read-only.", status: 409 },
       PAYMENT_NOT_REFUNDABLE: { message: "Only captured payments or collected COD payments can be refunded.", status: 409 },
+      PROVIDER_REFUND_NOT_SUPPORTED: { message: "Refunds are not available for this payment method.", status: 409 },
       COD_CONFIRMATION_REQUIRED: { message: "For COD, confirm the actual bank transfer and provide its reference before recording the refund.", status: 409 },
       GATEWAY_PAYMENT_MISSING: { message: "The verified Razorpay payment reference is missing.", status: 409 },
       REFUND_EXCEEDS_BALANCE: { message: "Refund amount exceeds the remaining refundable balance.", status: 409 },

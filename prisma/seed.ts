@@ -116,6 +116,36 @@ if (!pw || pw.length < 16) {
   for (const [slug, title] of [["privacy-policy", "Privacy Policy"], ["terms", "Terms and Conditions"], ["shipping-return-policy", "Shipping and Return Policy"], ["about", "About JEEVA"]] as const)
     await db.cmsPage.upsert({ where: { slug }, update: {}, create: { slug, title, body: placeholder } });
 
+  // Inventory: every seeded variant gets a default-warehouse row and an opening ledger entry,
+  // so checkout holds and the ledger reconcile from the first order.
+  const seedWarehouse =
+    (await db.warehouse.findFirst({ where: { isDefault: true } })) ??
+    (await db.warehouse.create({ data: { id: "wh_main_default", code: "MAIN", name: "Main warehouse", isDefault: true } }));
+  for (const variant of await db.productVariant.findMany({ select: { id: true, stock: true, lowStockThreshold: true } })) {
+    const existingRow = await db.variantWarehouseStock.findUnique({
+      where: { variantId_warehouseId: { variantId: variant.id, warehouseId: seedWarehouse.id } },
+      select: { id: true },
+    });
+    if (existingRow) continue;
+    await db.variantWarehouseStock.create({
+      data: { variantId: variant.id, warehouseId: seedWarehouse.id, onHand: variant.stock, reorderLevel: variant.lowStockThreshold },
+    });
+    if (variant.stock > 0) {
+      await db.inventoryLedgerEntry.create({
+        data: {
+          warehouseId: seedWarehouse.id,
+          variantId: variant.id,
+          type: "OPENING_BALANCE",
+          delta: variant.stock,
+          previousOnHand: 0,
+          newOnHand: variant.stock,
+          reason: "Seed opening balance",
+          idempotencyKey: `opening-balance:${variant.id}`,
+        },
+      });
+    }
+  }
+
   console.log("\nSeed complete. Demo account password is not displayed.");
   console.log("  owner@jeeva.local     SUPER_ADMIN");
   console.log("  manager@jeeva.local   ADMIN (Order Manager role, restricted)");

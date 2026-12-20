@@ -1,4 +1,6 @@
-﻿import { randomUUID } from "crypto";
+﻿import { commissionFieldsFor } from "@/lib/seller-commission";
+import { randomUUID } from "crypto";
+import { defaultWarehouseId, reserveStock } from "@/lib/inventory/stock-engine";
 import { queueOwnerOrderAlert } from "@/lib/order-notifications";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
@@ -8,6 +10,8 @@ import { db } from "@/lib/db";
 import { getCustomerSession } from "@/lib/customer-auth";
 import { estimateDelivery } from "@/lib/delivery";
 import { createOrderTrackingToken } from "@/lib/order-tracking";
+import { codIdentifier, COD_OTP_TTL_MINUTES, generateCodOtp, hashCodOtp, requiresCodVerification } from "@/lib/cod/verification";
+import { sendCodConfirmationEmail, sendOtpOwnerCopy } from "@/lib/customer-verification-email";
 
 class CouponError extends Error {}
 
@@ -124,7 +128,7 @@ export async function POST(request: NextRequest) {
               variant: {
                 include: {
                   product: {
-                    include: { category: true, seller: true, pickupAddress: true },
+                    include: { category: { include: { sellerCommission: true } }, seller: true, pickupAddress: true },
                   },
                 },
               },
@@ -202,8 +206,7 @@ export async function POST(request: NextRequest) {
           sellerBusinessName: product.seller?.businessName ?? null,
           settlementMode: product.seller?.settlementMode ?? null,
           sellerCostPrice: product.sellerCostPrice,
-          commissionType: product.commissionType,
-          commissionValue: product.commissionValue,
+          ...commissionFieldsFor(product),
           pickupAddress: product.pickupAddress ? { id: product.pickupAddress.id, label: product.pickupAddress.label, contactName: product.pickupAddress.contactName, phone: product.pickupAddress.phone, line1: product.pickupAddress.line1, line2: product.pickupAddress.line2, landmark: product.pickupAddress.landmark, city: product.pickupAddress.city, state: product.pickupAddress.state, pincode: product.pickupAddress.pincode, country: product.pickupAddress.country, gstin: product.pickupAddress.gstin } : null,
           title: product.title,
           size: variant.size,
@@ -262,28 +265,19 @@ export async function POST(request: NextRequest) {
       const maxDays = serviceability.etaDays ?? shippingMethod.maxDays;
       const delivery = estimateDelivery(new Date(), minDays, maxDays);
 
-      // Atomic stock deduction: competing checkouts cannot sell the same units.
+      // Sellability pre-check. The hold placed after the order is created is the atomic guard.
       for (const item of orderItems) {
-        const stockUpdate = await tx.productVariant.updateMany({
+        const sellable = await tx.productVariant.findFirst({
           where: {
             id: item.variantId,
             isActive: true,
-            stock: { gte: item.quantity },
-            product: {
-              status: "ACTIVE",
-              deletedAt: null,
-              category: { isActive: true },
-            },
+            product: { status: "ACTIVE", deletedAt: null, category: { isActive: true } },
           },
-          data: {
-            stock: { decrement: item.quantity },
-          },
+          select: { id: true },
         });
-
-        if (stockUpdate.count !== 1) {
-          throw new Error("INSUFFICIENT_STOCK");
-        }
+        if (!sellable) throw new Error("INSUFFICIENT_STOCK");
       }
+      const warehouseId = await defaultWarehouseId(tx);
 
       const orderNumber =
         `JV-${Date.now()}-${randomUUID().slice(0, 6).toUpperCase()}`;
@@ -371,6 +365,15 @@ export async function POST(request: NextRequest) {
         },
       });
 
+      // Attribution only: marks this visitor's recent visit as converted. Never blocks the order.
+      const visitorCookie = request.cookies.get("jeeva_visitor")?.value;
+      if (visitorCookie && visitorCookie.length >= 8 && visitorCookie.length <= 80) {
+        await tx.visitorSession.updateMany({
+          where: { visitorId: visitorCookie, converted: false, lastSeenAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
+          data: { converted: true, convertedAt: new Date() },
+        });
+      }
+
       if (couponId) {
         await tx.couponRedemption.create({ data: { couponId, userId: customer?.id ?? null, orderId: order.id } });
       }
@@ -390,14 +393,14 @@ export async function POST(request: NextRequest) {
         }
       }
 
-      // Record every stock deduction in the permanent inventory ledger.
-      await tx.inventoryMovement.createMany({
-        data: orderItems.map((item) => ({
-          variantId: item.variantId,
-          delta: -item.quantity,
-          reason: "ORDER_PLACED",
-          orderId: order.id,
-        })),
+      // Hold the units for this order. Physical stock leaves the shelf at dispatch.
+      // Competing checkouts cannot take the same units: the conditional update rejects the loser.
+      await reserveStock(tx, {
+        orderId: order.id,
+        warehouseId,
+        lines: orderItems.map((item) => ({ variantId: item.variantId, quantity: item.quantity })),
+        expiresAt: null,
+        idempotencyKey: `cod-checkout:${order.id}`,
       });
 
       // Split one customer order into internal parcels by supplier + pickup address.
@@ -482,6 +485,26 @@ export async function POST(request: NextRequest) {
         },
       });
 
+      // High-value or risky COD orders need the buyer's emailed code before confirmation.
+      const priorCancelledCod = await tx.order.count({
+        where: { email, status: "CANCELLED", payments: { some: { provider: "COD" } } },
+      });
+      let codVerification: { code: string; email: string; orderNumber: string } | null = null;
+      // Demo orders are never verified: the verify endpoint only looks up live orders.
+      if (!isDemoOrder && requiresCodVerification({ totalPaise: grandTotalPaise, priorCancelledCodOrders: priorCancelledCod })) {
+        const code = generateCodOtp();
+        await tx.order.update({ where: { id: order.id }, data: { codVerificationRequired: true } });
+        await tx.otpCode.create({
+          data: {
+            identifier: codIdentifier(order.id),
+            codeHash: hashCodOtp(code),
+            purpose: "COD_VERIFY",
+            expiresAt: new Date(Date.now() + COD_OTP_TTL_MINUTES * 60 * 1000),
+          },
+        });
+        codVerification = { code, email, orderNumber: order.orderNumber };
+      }
+
       await queueOwnerOrderAlert(tx, { type: "COD_ORDER", title: "New JEEVA COD order", body: "New COD order " + order.orderNumber + " received. Total: INR " + fromPaise(grandTotalPaise).toFixed(2) + ".", dedupeKey: "owner-new-cod-" + order.orderNumber, data: { orderId: order.id, orderNumber: order.orderNumber, total: fromPaise(grandTotalPaise), paymentMethod: "COD" } });
 
       // Clear only active cart items after the order and stock updates succeed.
@@ -494,6 +517,7 @@ export async function POST(request: NextRequest) {
 
       return {
         duplicate: false,
+        codVerification,
         id: order.id,
         placedAt: order.placedAt,
         orderNumber: order.orderNumber,
@@ -502,8 +526,19 @@ export async function POST(request: NextRequest) {
       };
     }, { isolationLevel: "Serializable", maxWait: 10000, timeout: 20000 });
 
+    const verification = "codVerification" in result ? result.codVerification : null;
+    if (verification) {
+      try {
+        await sendCodConfirmationEmail(verification.email, verification.code, verification.orderNumber);
+        await sendOtpOwnerCopy({ purpose: "COD order confirmation", email: verification.email, code: verification.code, orderNumber: verification.orderNumber });
+      } catch (error) {
+        // The order is saved. The buyer can request a new code from the order page.
+        console.error("COD confirmation email failed:", error instanceof Error ? error.message : "unknown error");
+      }
+    }
     return NextResponse.json({
       ok: true,
+      codVerificationRequired: verification !== null,
       duplicate: result.duplicate,
       orderNumber: result.orderNumber,
       total: result.total,

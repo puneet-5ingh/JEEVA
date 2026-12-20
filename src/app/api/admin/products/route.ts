@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
+import { defaultWarehouseId, restockVariant, ensureStockRow } from "@/lib/inventory/stock-engine";
 
 function validOrigin(request: NextRequest) {
   const appUrl = process.env.APP_URL;
@@ -496,20 +497,23 @@ export async function POST(request: NextRequest) {
             colorHex: variant.colorHex,
             price: variant.price,
             compareAtPrice: variant.compareAtPrice,
-            stock: variant.stock,
+            stock: 0,
             lowStockThreshold: variant.lowStockThreshold,
             isActive: variant.isActive,
           },
         });
 
+        const createWarehouseId = await defaultWarehouseId(tx);
+        await ensureStockRow(tx, createdVariant.id, createWarehouseId);
         if (variant.stock > 0) {
-          await tx.inventoryMovement.create({
-            data: {
-              variantId: createdVariant.id,
-              delta: variant.stock,
-              reason: "INITIAL",
-              actorId: owner.id,
-            },
+          await restockVariant(tx, {
+            variantId: createdVariant.id,
+            warehouseId: createWarehouseId,
+            quantity: variant.stock,
+            type: "OPENING_BALANCE",
+            reason: "Opening stock when product was created",
+            idempotencyKey: `variant-create:${createdVariant.id}`,
+            actorId: owner.id,
           });
         }
       }

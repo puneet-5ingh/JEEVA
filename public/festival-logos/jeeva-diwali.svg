@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 130" role="img" aria-label="JEEVA Diwali logo">
+  <title>JEEVA Diwali logo</title>
+  <path fill="#E7C990" d="M200 0 C207 9 209 15 200 24 C191 15 193 9 200 0Z"/>
+  <path fill="#B99A68" d="M180 28 H220 C218 37 211 42 200 42 C189 42 182 37 180 28Z"/>
+  <rect x="186" y="42" width="28" height="3" fill="#B99A68"/>
+  <text x="200" y="100" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="46" letter-spacing="14" fill="#E7C990">JEEVA</text>
+</svg>

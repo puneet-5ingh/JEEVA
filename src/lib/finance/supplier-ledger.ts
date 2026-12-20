@@ -32,7 +32,7 @@ export type AccrualRunResult = {
 };
 
 /** Parcel states in which undelivered units will never be delivered. */
-const FINISHED_UNDELIVERED = new Set(["RTO_DELIVERED", "RETURNED_TO_SENDER", "CANCELLED", "FAILED"]);
+const FINISHED_UNDELIVERED = new Set(["RTO_DELIVERED", "RETURNED_TO_SENDER", "CANCELLED", "FAILED", "LOST", "DAMAGED"]);
 
 const itemSelect = {
   id: true, quantity: true, unitPrice: true, titleSnapshot: true, sellerId: true, supplierAccruedAt: true,

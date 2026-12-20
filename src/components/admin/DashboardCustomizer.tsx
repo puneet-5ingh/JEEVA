@@ -5,6 +5,8 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 type Widget = { id: string; label: string };
 const WIDGETS: Widget[] = [
   { id: "metrics", label: "Business metrics" },
+  { id: "trend", label: "14-day performance" },
+  { id: "pro", label: "Funnel, operations & sources" },
   { id: "sales", label: "Sales & payments" },
   { id: "insights", label: "Smart business insights" },
   { id: "products", label: "Products & customers" },

@@ -3,6 +3,7 @@ import { isSameOriginRequest } from "@/lib/request-origin";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCustomerSession } from "@/lib/customer-auth";
+import { sellerForOrder } from "@/lib/seller-support";
 export const runtime = "nodejs";
 const createSchema = z.object({ subject:z.string().trim().min(4).max(120), orderRef:z.string().trim().max(40).optional(), message:z.string().trim().min(10).max(3000) });
 const replySchema = z.object({ ticketId:z.string().min(1), message:z.string().trim().min(2).max(3000) });
@@ -32,8 +33,9 @@ export async function POST(request:NextRequest) {if(!isSameOriginRequest(request
  const parsed=createSchema.safeParse(body);
  if(!parsed.success) return NextResponse.json({error:"Enter a subject and message (at least 10 characters)."}, {status:400});
  try {
+  const linkedSellerId=await sellerForOrder(parsed.data.orderRef,customer.id);
   const ticket=await db.$transaction(async tx=>{
-   const created=await tx.supportTicket.create({data:{userId:customer.id,email:customer.email,subject:parsed.data.subject,orderRef:parsed.data.orderRef||null,messages:{create:{body:parsed.data.message}}},include:{messages:true}});
+   const created=await tx.supportTicket.create({data:{userId:customer.id,email:customer.email,subject:parsed.data.subject,orderRef:parsed.data.orderRef||null,sellerId:linkedSellerId,messages:{create:{body:parsed.data.message}}},include:{messages:true}});
    await tx.notification.create({data:{audience:"OWNER",channel:"IN_APP",type:"CUSTOMER_SUPPORT_TICKET",title:"New customer support ticket",body:customer.email+" opened ticket: "+parsed.data.subject,data:{ticketId:created.id,customerId:customer.id,orderRef:parsed.data.orderRef||null}}});
    return created;
   });

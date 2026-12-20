@@ -28,6 +28,12 @@ model User {
   isActive               Boolean         @default(true)
   failedLoginCount       Int             @default(0)
   lockedUntil            DateTime?
+  pickingShipments       ShipmentPick[]  @relation("PickingBy")
+  pickedShipments        ShipmentPick[]  @relation("PickedBy")
+  packedShipments        ShipmentPick[]  @relation("PackedBy")
+  reportedPickExceptions PickException[] @relation("PickReportedBy")
+  inspectedReturns       ReturnInspection[] @relation("ReturnInspectedBy")
+  resolvedPickExceptions PickException[] @relation("PickResolvedBy")
   // Authenticator (TOTP) 2FA. Secret is AES-GCM encrypted; never stored in plaintext.
   totpSecretEnc          String?
   totpEnabledAt          DateTime?
@@ -50,10 +56,14 @@ model User {
   productViews           ProductView[]
   returns                ReturnRequest[]
   reviews                Review[]
+  teamMemberships        TeamMember[]
+  customerQuestions      CustomerQuestion[]
   searchLogs             SearchLog[]
   sessions               Session[]
   stockAlerts            StockAlert[]
   adminRole              AdminRole?      @relation(fields: [adminRoleId], references: [id])
+  sellerProfile          Seller?         @relation("SellerUser")
+  sellerApplications     SellerApplication[] @relation("SellerApplicant")
   wishlistItems          WishlistItem[]
 
   @@index([role])
@@ -135,6 +145,7 @@ model Category {
   children        Category[] @relation("CategoryTree")
   products        Product[]
   sizeGuide       SizeGuide?
+  sellerCommission SellerCategoryCommission?
 
   @@index([parentId])
 }
@@ -213,6 +224,7 @@ model Product {
   commissionValue Decimal?             @db.Decimal(12, 2)
   pickupAddressId String?
   sellerCostPrice Decimal?             @db.Decimal(12, 2)
+  reviewNote      String?
   sellerId        String?
   collections     CollectionProduct[]
   flashSales      FlashSaleProduct[]
@@ -225,6 +237,8 @@ model Product {
   variants        ProductVariant[]
   views           ProductView[]
   reviews         Review[]
+  promotionProducts PromotionProduct[]
+  customerQuestions CustomerQuestion[]
   wishlisted      WishlistItem[]
 
   @@index([status, categoryId])
@@ -265,6 +279,9 @@ model ProductVariant {
   orderItems        OrderItem[]
   product           Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
   stockAlerts       StockAlert[]
+  warehouseStocks   VariantWarehouseStock[]
+  ledgerEntries     InventoryLedgerEntry[]
+  stockReservations StockReservation[]
 
   @@index([productId])
 }
@@ -280,6 +297,7 @@ model InventoryMovement {
   variant   ProductVariant  @relation(fields: [variantId], references: [id])
 
   @@index([variantId, createdAt])
+  @@index([orderId])
 }
 
 model Review {
@@ -437,6 +455,7 @@ model NewsletterSubscriber {
 }
 
 model Order {
+  sellerSubOrders SellerSubOrder[]
   id                  String               @id @default(cuid())
   orderNumber         String               @unique
   userId              String?
@@ -453,6 +472,9 @@ model Order {
   couponId            String?
   shippingMethodName  String?
   paymentMethodLabel  String?
+  // COD confirmation by emailed code (high-value or risky COD orders).
+  codVerificationRequired Boolean @default(false)
+  codVerifiedAt           DateTime?
   shippingAddress     Json
   billingAddress      Json?
   estimatedDeliveryAt DateTime?
@@ -469,6 +491,8 @@ model Order {
   payments            Payment[]
   refunds             Refund[]
   shipments           Shipment[]
+  stockReservations   StockReservation[]
+  pickExceptions      PickException[]
 
   @@index([userId, placedAt])
   @@index([status, placedAt])
@@ -538,12 +562,31 @@ model Payment {
   signatureVerifiedAt DateTime?
   failureReason       String?
   capturedAt          DateTime?
+  // Raw provider state text. Display + audit only.
+  providerStatus      String?
+  // Hosted checkout link from a legacy provider. Not a secret.
+  providerCheckoutUrl String?
+  // Internal idempotency reference for this payment attempt (unique per attempt).
+  idempotencyKey      String?         @unique
+  lastVerifiedAt      DateTime?
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @updatedAt
   order               Order           @relation(fields: [orderId], references: [id])
   refunds             Refund[]
 
   @@index([orderId])
+  @@index([provider, status, createdAt])
+}
+
+/// Singleton (id = "default"). Which online gateway takes NEW online payments.
+/// null activeGateway = online payment switched off (COD is independent).
+/// Credentials never live here: they stay in server environment variables.
+model PaymentGatewaySetting {
+  id            String           @id @default("default")
+  activeGateway PaymentProvider?
+  updatedById   String?
+  updatedAt     DateTime         @updatedAt
+  createdAt     DateTime         @default(now())
 }
 
 model WebhookEvent {
@@ -590,10 +633,27 @@ model ReturnRequest {
   updatedAt    DateTime     @updatedAt
   refunds      Refund[]
   pickup       ReturnPickup?
+  inspection   ReturnInspection?
   orderItem    OrderItem    @relation(fields: [orderItemId], references: [id])
   user         User?        @relation(fields: [userId], references: [id])
 
   @@index([status])
+}
+
+// Inspection of a received return. Restock and damage split is recorded here
+// and is the only path that moves returned units back into stock.
+model ReturnInspection {
+  id              String          @id @default(cuid())
+  returnRequestId String          @unique
+  quantity        Int
+  restockQty      Int
+  damagedQty      Int
+  condition       ReturnCondition
+  note            String?
+  inspectedById   String?
+  inspectedAt     DateTime        @default(now())
+  returnRequest   ReturnRequest   @relation(fields: [returnRequestId], references: [id])
+  inspectedBy     User?           @relation("ReturnInspectedBy", fields: [inspectedById], references: [id])
 }
 
 model Invoice {
@@ -613,6 +673,7 @@ model ShipmentItem {
   createdAt   DateTime  @default(now())
   orderItem   OrderItem @relation(fields: [orderItemId], references: [id])
   shipment    Shipment  @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  pickLine    ShipmentPickLine?
 
   @@unique([shipmentId, orderItemId])
   @@index([orderItemId])
@@ -724,6 +785,7 @@ model PickupAddress {
   seller      Seller?    @relation(fields: [sellerId], references: [id])
   products    Product[]
   shipments   Shipment[]
+  warehouse   Warehouse?
 
   @@index([isActive, isDefault])
   @@index([pincode])
@@ -819,6 +881,8 @@ model Shipment {
   events                ShipmentEvent[]
   items                 ShipmentItem[]
   codRemittanceLine     CodRemittanceLine?
+  pick                  ShipmentPick?
+  pickExceptions        PickException[]
 
   @@index([orderId])
   @@index([bookingState])
@@ -874,9 +938,12 @@ model SupportTicket {
   createdAt DateTime         @default(now())
   updatedAt DateTime         @updatedAt
   messages  SupportMessage[]
+  sellerId  String?
+  seller    Seller?          @relation(fields: [sellerId], references: [id], onDelete: SetNull)
 
   @@index([status])
   @@index([email])
+  @@index([sellerId])
 }
 
 model SupportMessage {
@@ -908,6 +975,11 @@ model NavItem {
 }
 
 model Seller {
+  subOrders SellerSubOrder[]
+  promotions      Promotion[]
+  teamMembers     TeamMember[]
+  customerQuestions CustomerQuestion[]
+  supportTickets  SupportTicket[]
   id              String                  @id @default(cuid())
   name            String
   businessName    String?
@@ -921,6 +993,15 @@ model Seller {
   createdAt       DateTime                @default(now())
   updatedAt       DateTime                @updatedAt
   settlementMode  SupplierSettlementMode?
+  userId            String?                  @unique
+  user              User?                    @relation("SellerUser", fields: [userId], references: [id], onDelete: SetNull)
+  pan               String?
+  bankAccountHolder     String?
+  bankAccountNumberEnc  String?
+  bankAccountLast4      String?
+  bankIfsc              String?
+  approvedAt            DateTime?
+  application       SellerApplication?
   orderItems      OrderItem[]
   pickupAddresses PickupAddress[]
   products        Product[]
@@ -982,6 +1063,7 @@ enum Role {
 
 enum ProductStatus {
   DRAFT
+  PENDING_APPROVAL
   ACTIVE
   ARCHIVED
 }
@@ -1009,12 +1091,27 @@ enum PaymentStatus {
   PARTIALLY_REFUNDED
   COD_PENDING
   COD_COLLECTED
+  // Added for the payment state model. Not written by code yet.
+  INITIATED
+  PENDING
+  AUTHORIZED
+  CANCELLED
+  EXPIRED
 }
 
 enum RefundStatus {
   PENDING
   PROCESSED
   FAILED
+}
+
+enum ReturnCondition {
+  GOOD
+  MIXED
+  USED
+  DAMAGED
+  WRONG_ITEM
+  MISSING_PARTS
 }
 
 enum ReturnStatus {
@@ -1039,6 +1136,9 @@ enum ShipmentStatus {
   RTO_IN_TRANSIT
   RTO_DELIVERED
   CANCELLED
+  // Lost and damaged are separate from FAILED (legacy rows keep FAILED).
+  LOST
+  DAMAGED
 }
 
 enum ReviewStatus {
@@ -1051,6 +1151,7 @@ enum OtpPurpose {
   EMAIL_VERIFY
   LOGIN
   PASSWORD_RESET
+  COD_VERIFY
 }
 
 enum JobStatus {
@@ -1079,11 +1180,18 @@ enum OrderStatus {
   RETURN_REQUESTED
   RETURNED
   REFUNDED
+  // Added for the order state model.
+  PAYMENT_PENDING
+  ON_HOLD
+  EXCEPTION
+  PARTIALLY_FULFILLED
+  FULFILLED
 }
 
 enum PaymentProvider {
   RAZORPAY
   COD
+  YOUPI
 }
 
 enum CouponType {
@@ -1194,4 +1302,426 @@ model CodRemittanceLine {
   shipment        Shipment      @relation(fields: [shipmentId], references: [id])
 
   @@index([orderId])
+}
+
+enum SellerApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model SellerApplication {
+  id                    String                  @id @default(cuid())
+  userId                String
+  user                  User                    @relation("SellerApplicant", fields: [userId], references: [id], onDelete: Cascade)
+  status                SellerApplicationStatus @default(PENDING)
+  businessName          String
+  contactName           String
+  phone                 String
+  email                 String
+  gstin                 String?
+  pan                   String
+  addressLine1          String
+  city                  String
+  state                 String
+  pincode               String                  @db.VarChar(6)
+  bankAccountHolder     String
+  bankAccountNumberEnc  String
+  bankAccountLast4      String                  @db.VarChar(4)
+  bankIfsc              String
+  documents             Json                    @default("{}")
+  adminNote             String?
+  reviewedAt            DateTime?
+  reviewedBy            String?
+  sellerId              String?                 @unique
+  seller                Seller?                 @relation(fields: [sellerId], references: [id])
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime                @updatedAt
+
+  @@index([status, createdAt])
+  @@index([userId])
+}
+
+model SellerCategoryCommission {
+  id              String               @id @default(cuid())
+  categoryId      String               @unique
+  category        Category             @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  commissionType  SellerCommissionType @default(PERCENTAGE)
+  commissionValue Decimal              @db.Decimal(12, 2)
+  isActive        Boolean              @default(true)
+  updatedBy       String?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+}
+
+/// Owner-controlled order automations (on/off, thresholds). Defaults are OFF.
+model OrderAutomationRule {
+  key            String    @id
+  enabled        Boolean   @default(false)
+  thresholdHours Int?
+  lastRunAt      DateTime?
+  lastRunSummary String?
+  updatedBy      String?
+  updatedAt      DateTime  @updatedAt
+}
+
+// ── Inventory foundation (Phase 2) ───────────────────────────────────────────
+// Warehouses hold stock per variant. ProductVariant.stock stays as the storefront
+// total during the transition and is kept equal to the sum of onHand.
+// Available = onHand - reserved - damaged. Incoming is never sellable.
+
+model Warehouse {
+  id              String                  @id @default(cuid())
+  code            String                  @unique
+  name            String
+  isDefault       Boolean                 @default(false)
+  isActive        Boolean                 @default(true)
+  managerName     String?
+  contactEmail    String?
+  contactPhone    String?
+  addressLine     String?
+  city            String?
+  state           String?
+  pincode         String?                 @db.VarChar(6)
+  pickupAddressId String?                 @unique
+  pickupAddress   PickupAddress?          @relation(fields: [pickupAddressId], references: [id], onDelete: SetNull)
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+  stocks          VariantWarehouseStock[]
+  ledgerEntries   InventoryLedgerEntry[]
+  reservations    StockReservation[]
+
+  @@index([isActive])
+}
+
+model VariantWarehouseStock {
+  id           String         @id @default(cuid())
+  variantId    String
+  warehouseId  String
+  onHand       Int            @default(0)
+  reserved     Int            @default(0)
+  damaged      Int            @default(0)
+  incoming     Int            @default(0)
+  reorderLevel Int            @default(0)
+  safetyStock  Int            @default(0)
+  // Optimistic concurrency token; incremented on every change.
+  version      Int            @default(0)
+  updatedAt    DateTime       @updatedAt
+  variant      ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  warehouse    Warehouse      @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+
+  @@unique([variantId, warehouseId])
+  @@index([warehouseId])
+}
+
+enum LedgerEntryType {
+  OPENING_BALANCE
+  ORDER_RESERVED
+  ORDER_RESERVATION_RELEASED
+  ORDER_DISPATCHED
+  PURCHASE_RECEIVED
+  CUSTOMER_RETURN_RECEIVED
+  RETURN_RESTOCKED
+  RETURN_DAMAGED
+  MANUAL_INCREASE
+  MANUAL_DECREASE
+  WAREHOUSE_TRANSFER_OUT
+  WAREHOUSE_TRANSFER_IN
+  STOCK_CORRECTION
+  STOCK_LOST
+  STOCK_DAMAGED
+}
+
+// Append-only. Updates and deletes are blocked by a database trigger (see migration).
+model InventoryLedgerEntry {
+  id             String          @id @default(cuid())
+  warehouseId    String
+  variantId      String
+  type           LedgerEntryType
+  delta          Int
+  previousOnHand Int
+  newOnHand      Int
+  referenceType  String?
+  reference      String?
+  reason         String?
+  idempotencyKey String?         @unique
+  actorId        String?
+  createdAt      DateTime        @default(now())
+  warehouse      Warehouse       @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  variant        ProductVariant  @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@index([variantId, createdAt])
+  @@index([warehouseId, createdAt])
+  @@index([referenceType, reference])
+}
+
+enum ReservationStatus {
+  ACTIVE
+  CONSUMED
+  RELEASED
+  EXPIRED
+}
+
+model StockReservation {
+  id             String            @id @default(cuid())
+  orderId        String?
+  variantId      String
+  warehouseId    String
+  quantity       Int
+  status         ReservationStatus @default(ACTIVE)
+  expiresAt      DateTime?
+  idempotencyKey String?           @unique
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  order          Order?            @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  variant        ProductVariant    @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  warehouse      Warehouse         @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+
+  @@index([status, expiresAt])
+  @@index([variantId, status])
+  @@index([orderId])
+}
+
+enum PickStatus {
+  PENDING
+  PICKING
+  PICKED
+  PACKED
+}
+
+/// Warehouse work for one parcel: pick, verify, pack. Never changes stock:
+/// stock moves when the courier collects the parcel (consumeForShipment).
+model ShipmentPick {
+  id               String             @id @default(cuid())
+  shipmentId       String             @unique
+  status           PickStatus         @default(PENDING)
+  pickingStartedAt DateTime?
+  pickingById      String?
+  pickedAt         DateTime?
+  pickedById       String?
+  packedAt         DateTime?
+  packedById       String?
+  packNote         String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  shipment         Shipment           @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  lines            ShipmentPickLine[]
+  pickingBy        User?              @relation("PickingBy", fields: [pickingById], references: [id])
+  pickedBy         User?              @relation("PickedBy", fields: [pickedById], references: [id])
+  packedBy         User?              @relation("PackedBy", fields: [packedById], references: [id])
+
+  @@index([status])
+}
+
+model ShipmentPickLine {
+  id             String       @id @default(cuid())
+  pickId         String
+  shipmentItemId String       @unique
+  expectedQty    Int
+  pickedQty      Int          @default(0)
+  // Units reported missing (short pick) and not yet found or resolved.
+  shortQty       Int          @default(0)
+  lastScannedAt  DateTime?
+  pick           ShipmentPick @relation(fields: [pickId], references: [id], onDelete: Cascade)
+  shipmentItem   ShipmentItem @relation(fields: [shipmentItemId], references: [id])
+  exceptions     PickException[]
+
+  @@index([pickId])
+}
+
+enum ShortReason {
+  OUT_OF_STOCK
+  DAMAGED
+  NOT_FOUND
+  OTHER
+}
+
+enum PickExceptionStatus {
+  OPEN
+  WAITING_STOCK
+  RESOLVED
+}
+
+enum PickResolution {
+  FOUND
+  SHIP_WITHOUT_ITEM
+  CANCEL_ORDER
+}
+
+/// A short pick: units of one line could not be found in the warehouse. Auditable record of every decision.
+model PickException {
+  id             String              @id @default(cuid())
+  shipmentId     String
+  pickLineId     String
+  orderId        String
+  shortQty       Int
+  reason         ShortReason
+  note           String?
+  status         PickExceptionStatus @default(OPEN)
+  resolution     PickResolution?
+  resolutionNote String?
+  reportedById   String?
+  resolvedById   String?
+  reportedAt     DateTime            @default(now())
+  resolvedAt     DateTime?
+  shipment       Shipment            @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  pickLine       ShipmentPickLine    @relation(fields: [pickLineId], references: [id], onDelete: Cascade)
+  order          Order               @relation(fields: [orderId], references: [id])
+  reportedBy     User?               @relation("PickReportedBy", fields: [reportedById], references: [id])
+  resolvedBy     User?               @relation("PickResolvedBy", fields: [resolvedById], references: [id])
+
+  @@index([shipmentId, status])
+  @@index([orderId, status])
+}
+
+// Anonymous visit tracking. A visitor is a random id kept in the browser; no name, email or IP is stored.
+model VisitorSession {
+  id          String    @id @default(cuid())
+  visitorId   String
+  startedAt   DateTime  @default(now())
+  lastSeenAt  DateTime  @default(now())
+  pageViews   Int       @default(1)
+  landingPath String?
+  exitPath    String?
+  converted   Boolean   @default(false)
+  convertedAt DateTime?
+  source      String?
+
+  @@index([startedAt])
+  @@index([visitorId, startedAt])
+}
+
+enum SellerFulfilmentStatus {
+  NEW
+  ACCEPTED
+  PACKED
+  READY_TO_SHIP
+  CANCELLED
+}
+
+// One seller's share of a customer order. Fulfilment steps belong here, not on the parent order.
+model SellerSubOrder {
+  id                      String                 @id @default(cuid())
+  orderId                 String
+  sellerId                String
+  status                  SellerFulfilmentStatus @default(NEW)
+  acceptedAt              DateTime?
+  packedAt                DateTime?
+  readyAt                 DateTime?
+  cancelledAt             DateTime?
+  cancellationRequestedAt DateTime?
+  cancellationReason      String?
+  sellerNote              String?
+  createdAt               DateTime               @default(now())
+  updatedAt               DateTime               @updatedAt
+  order                   Order                  @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  seller                  Seller                 @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, sellerId])
+  @@index([sellerId, status])
+  @@index([orderId])
+}
+
+enum PromotionType {
+  PERCENT_OFF
+  FLAT_OFF
+  FREE_SHIPPING
+}
+
+enum PromotionStatus {
+  PENDING_APPROVAL
+  ACTIVE
+  PAUSED
+  REJECTED
+  ENDED
+}
+
+model Promotion {
+  id               String             @id @default(cuid())
+  sellerId         String
+  seller           Seller             @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  title            String
+  code             String?            @unique
+  type             PromotionType
+  value            Decimal            @default(0) @db.Decimal(12, 2)
+  minOrderAmount   Decimal?           @db.Decimal(12, 2)
+  status           PromotionStatus    @default(PENDING_APPROVAL)
+  startsAt         DateTime?
+  endsAt           DateTime?
+  reviewedAt       DateTime?
+  reviewedById     String?
+  rejectionReason  String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  products         PromotionProduct[]
+
+  @@index([sellerId, status])
+}
+
+model PromotionProduct {
+  promotionId String
+  productId   String
+  promotion   Promotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([promotionId, productId])
+  @@index([productId])
+}
+
+enum SellerTeamRole {
+  MANAGER
+  STAFF
+  VIEWER
+}
+
+enum TeamMemberStatus {
+  INVITED
+  ACTIVE
+  REMOVED
+}
+
+model TeamMember {
+  id          String           @id @default(cuid())
+  sellerId    String
+  seller      Seller           @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  userId      String
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role        SellerTeamRole   @default(STAFF)
+  status      TeamMemberStatus @default(INVITED)
+  invitedById String?
+  invitedAt   DateTime         @default(now())
+  acceptedAt  DateTime?
+  removedAt   DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@unique([sellerId, userId])
+  @@index([userId, status])
+}
+
+enum CustomerQuestionStatus {
+  OPEN
+  ANSWERED
+  HIDDEN
+}
+
+model CustomerQuestion {
+  id           String                 @id @default(cuid())
+  productId    String
+  product      Product                @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sellerId     String?
+  seller       Seller?                @relation(fields: [sellerId], references: [id], onDelete: SetNull)
+  userId       String?
+  user         User?                  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  askerName    String?
+  question     String
+  answer       String?
+  status       CustomerQuestionStatus @default(OPEN)
+  answeredAt   DateTime?
+  answeredById String?
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+
+  @@index([productId, status])
+  @@index([sellerId, status])
 }

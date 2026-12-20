@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { releaseCouponUse } from "@/lib/coupon-service";
-import { queueCustomerWhatsAppNotification } from "@/lib/order-notifications";
+import { applyOrderStatusChange } from "@/lib/order-status-service";
 import { z } from "zod";
 import type { OrderStatus } from "@prisma/client";
-import { db } from "@/lib/db";
 import { requireAdminPermission } from "@/lib/admin-guard";
 
 export const runtime = "nodejs";
@@ -26,23 +24,6 @@ const statusSchema = z.object({
   note: z.string().trim().max(500).optional(),
 });
 
-const transitions: Record<string, string[]> = {
-  ORDER_PLACED: ["PENDING_CONFIRMATION", "CONFIRMED", "CANCELLED"],
-  PENDING_CONFIRMATION: ["CONFIRMED", "CANCELLED"],
-  CONFIRMED: ["PROCESSING", "CANCELLED"],
-  PROCESSING: ["PACKING", "CANCELLED"],
-  PACKING: ["CANCELLED"],
-  // Parcel dispatch/delivery is controlled by shipment workflows, not this
-  // order-level shortcut endpoint.
-  SHIPPED: [],
-  OUT_FOR_DELIVERY: [],
-  DELIVERED: [],
-  // Returns/refunds have dedicated inspection and payment reconciliation flows.
-  RETURN_REQUESTED: [],
-  RETURNED: [],
-  CANCELLED: [],
-  REFUNDED: [],
-};
 
 function fail(message: string, status: number) {
   return NextResponse.json({ error: message }, { status });
@@ -88,156 +69,13 @@ export async function PATCH(
   const note = parsed.data.note || null;
 
   try {
-    const result = await db.$transaction(async (tx) => {
-      const order = await tx.order.findUnique({
-        where: { id },
-        include: {
-          items: true,
-          payments: true,
-        },
-      });
-
-      if (!order) {
-        throw new Error("ORDER_NOT_FOUND");
-      }
-
-      if (order.isDemo) {
-        throw new Error("DEMO_ORDER");
-      }
-
-      if (!transitions[order.status]?.includes(nextStatus)) {
-        throw new Error("INVALID_TRANSITION");
-      }
-
-      // Cancelling restores stock and affects money: owner only.
-      if (nextStatus === "CANCELLED" && !owner.isOwner) {
-        throw new Error("OWNER_ONLY_CANCEL");
-      }
-
-      if (nextStatus === "CANCELLED") {
-        // A captured prepaid payment requires a real refund workflow.
-        const hasProtectedPayment = order.payments.some(
-          (payment) =>
-            payment.status === "CAPTURED" ||
-            payment.status === "PARTIALLY_REFUNDED" ||
-            payment.status === "COD_COLLECTED",
-        );
-
-        if (hasProtectedPayment) {
-          throw new Error("REFUND_REQUIRED");
-        }
-
-        // Only one concurrent cancellation can win this conditional update.
-        const changed = await tx.order.updateMany({
-          where: {
-            id: order.id,
-            status: order.status,
-          },
-          data: {
-            status: nextStatus,
-            cancelReason: note,
-          },
-        });
-
-        if (changed.count !== 1) {
-          throw new Error("ORDER_CHANGED");
-        }
-
-        // A cancelled order gives its coupon use back.
-        await releaseCouponUse(tx, order.id);
-
-        // Restore only stock that this payment path actually reserved.
-        // Razorpay orders still in CREATED/PROCESSING have not deducted stock.
-        const stockWasReserved = order.payments.some(
-          (payment) =>
-            payment.provider === "COD" ||
-            ["CAPTURED", "COD_COLLECTED", "PARTIALLY_REFUNDED", "REFUNDED"].includes(payment.status),
-        );
-        if (stockWasReserved) {
-          for (const item of order.items) {
-            await tx.productVariant.update({
-              where: { id: item.variantId },
-              data: { stock: { increment: item.quantity } },
-            });
-
-            await tx.inventoryMovement.create({
-              data: {
-                variantId: item.variantId,
-                delta: item.quantity,
-                reason: "ORDER_CANCELLED",
-                orderId: order.id,
-                actorId: owner.id,
-              },
-            });
-          }
-        }
-      } else {
-        const changed = await tx.order.updateMany({
-          where: {
-            id: order.id,
-            status: order.status,
-          },
-          data: { status: nextStatus },
-        });
-
-        if (changed.count !== 1) {
-          throw new Error("ORDER_CHANGED");
-        }
-      }
-
-      await tx.orderStatusHistory.create({
-        data: {
-          orderId: order.id,
-          status: nextStatus,
-          note: note ?? `Order status updated to ${nextStatus}.`,
-          actorId: owner.id,
-          source: "admin",
-        },
-      });
-
-      await tx.auditLog.create({
-        data: {
-          actorId: owner.id,
-          action: "ORDER_STATUS_UPDATED",
-          entity: "Order",
-          entityId: order.id,
-          before: { status: order.status },
-          after: { status: nextStatus, note },
-          ip: request.headers.get("x-real-ip")?.slice(0, 64) ?? null,
-        },
-      });
-
-      // This creates a queued notification record, not a claim of delivery.
-      await tx.notification.create({
-        data: {
-          audience: "USER",
-          userId: order.userId,
-          channel: "EMAIL",
-          type: nextStatus === "CANCELLED"
-            ? "ORDER_CANCELLED"
-            : "ORDER_STATUS_UPDATED",
-          title: nextStatus === "CANCELLED"
-            ? "Your JEEVA order has been cancelled"
-            : "Your JEEVA order has been updated",
-          body: `Order ${order.orderNumber} status: ${nextStatus.replaceAll("_", " ")}.`,
-          recipient: order.email,
-          status: "PENDING",
-          dedupeKey: `order-status-${order.id}-${nextStatus}`,
-          data: {
-            orderId: order.id,
-            orderNumber: order.orderNumber,
-            status: nextStatus,
-          },
-        },
-      });
-
-      await queueCustomerWhatsAppNotification(tx, { userId: order.userId, phone: order.phone, type: nextStatus === "CANCELLED" ? "ORDER_CANCELLED" : "ORDER_STATUS_UPDATED", title: "Your JEEVA order has been updated", body: "Order " + order.orderNumber + " status: " + nextStatus.replaceAll("_", " ") + ".", dedupeKey: "order-status-" + order.id + "-" + nextStatus, data: { orderId: order.id, orderNumber: order.orderNumber, status: nextStatus } });
-      return {
-        orderNumber: order.orderNumber,
-        previousStatus: order.status,
-        status: nextStatus,
-        restoredItems: nextStatus === "CANCELLED" && order.payments.some((payment) => payment.provider === "COD" || ["CAPTURED", "COD_COLLECTED", "PARTIALLY_REFUNDED", "REFUNDED"].includes(payment.status)) ? order.items.length : 0,
-      };
+    const result = await applyOrderStatusChange({
+      orderId: id,
+      nextStatus,
+      note,
+      actor: owner,
+      ip: request.headers.get("x-real-ip")?.slice(0, 64) ?? null,
+      source: "admin",
     });
 
     return NextResponse.json({
@@ -258,6 +96,10 @@ export async function PATCH(
       },
       INVALID_TRANSITION: {
         message: "This order status transition is not allowed.",
+        status: 409,
+      },
+      ONLINE_PAYMENT_NOT_CAPTURED: {
+        message: "This prepaid order has no verified payment yet. It confirms automatically once the gateway confirms the money.",
         status: 409,
       },
       OWNER_ONLY_CANCEL: {

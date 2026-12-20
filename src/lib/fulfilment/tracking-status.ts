@@ -11,6 +11,8 @@ export type ParcelStatus =
   | "NDR"
   | "DELIVERED"
   | "FAILED"
+  | "LOST"
+  | "DAMAGED"
   | "RETURNED_TO_SENDER"
   | "RTO_INITIATED"
   | "RTO_IN_TRANSIT"
@@ -30,6 +32,8 @@ const TERMINAL: ReadonlySet<ParcelStatus> = new Set([
   "RETURNED_TO_SENDER",
   "CANCELLED",
   "FAILED",
+  "LOST",
+  "DAMAGED",
 ]);
 
 const RTO_BRANCH: ReadonlySet<ParcelStatus> = new Set([
@@ -94,7 +98,8 @@ export function mapCourierStatus(label: string | null | undefined): MappedCourie
   // A cancellation *request* is not a cancellation: the courier may still pick up.
   if (/cancell?ation request|cancel request/.test(s)) return { kind: "informational" };
   if (/^(shipment |order )?cancell?ed\b/.test(s)) return { kind: "status", status: "CANCELLED" };
-  if (/\blost\b|damaged|destroyed|disposed/.test(s)) return { kind: "status", status: "FAILED" };
+  if (/\blost\b/.test(s)) return { kind: "status", status: "LOST" };
+  if (/damaged|destroyed|disposed/.test(s)) return { kind: "status", status: "DAMAGED" };
 
   // Pre-pickup provider steps. Check before "picked up" because "out for pickup" is pre-pickup.
   if (/out for pickup|pickup scheduled|pickup generated|pickup queued|pickup rescheduled|pickup exception|pickup error|awb assigned|label generated|manifest generated|^new$|^ready to ship|invoiced/.test(s)) {
@@ -118,7 +123,7 @@ export function nextParcelStatus(current: string, incoming: ParcelStatus): Parce
 
   if (incoming === "CANCELLED") return cur === "CREATED" ? "CANCELLED" : null;
   // Loss/damage only applies once the courier actually has the parcel.
-  if (incoming === "FAILED") return isPostPickup(cur) ? "FAILED" : null;
+  if (incoming === "LOST" || incoming === "DAMAGED") return isPostPickup(cur) ? incoming : null;
 
   // Once a parcel is returning to origin it can never re-enter the forward path.
   if (RTO_BRANCH.has(cur)) {
@@ -160,6 +165,8 @@ export const PARCEL_STATUS_LABELS: Record<string, string> = {
   NDR: "Delivery attempt unsuccessful",
   DELIVERED: "Delivered",
   FAILED: "Delivery issue",
+  LOST: "Lost in transit",
+  DAMAGED: "Damaged in transit",
   RETURNED_TO_SENDER: "Returned",
   RTO_INITIATED: "Being returned",
   RTO_IN_TRANSIT: "Being returned",

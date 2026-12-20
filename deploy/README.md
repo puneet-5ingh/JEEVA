@@ -73,3 +73,66 @@ Store backups outside the VPS, encrypt them, restrict access, define retention, 
 - [ ] Legal pages, privacy policy, terms, shipping, cancellation, return/refund and GST/invoice details reviewed.
 
 A successful container build or health endpoint alone does not mean payment, carrier, messaging, legal, or finance integrations are live. Do not enable customer traffic until the checklist is completed.
+
+---
+
+## Advanced hardening runbook (VPS, run once, then review quarterly)
+
+### A. Secrets
+1. On the VPS (never on a shared PC or in chat):
+   ```sh
+   cp .env.production.example .env.production
+   bash deploy/generate-secrets.sh .env.production
+   ```
+   This fills AUTH_SECRET, CRON_SECRET, SHIPROCKET_WEBHOOK_TOKEN and POSTGRES_PASSWORD only where they are blank. Values are never printed. File mode is set to 600.
+2. Set `DATABASE_URL=postgresql://<POSTGRES_USER>:<POSTGRES_PASSWORD>@db:5432/<POSTGRES_DB>` using the same password.
+3. Set `TRUST_PROXY_HEADERS="true"` (already the default in the example). Without it, every user shares one rate-limit bucket behind the proxy.
+4. Rotation: rotating `AUTH_SECRET` signs out all sessions. Rotating `CRON_SECRET` requires updating the scheduler. Rotate any secret that was ever pasted into chat, email or a ticket.
+
+### B. HTTPS (Caddy)
+1. Point the domain's A record to the VPS. Open ports 80 and 443 only.
+2. Install Caddy 2 and copy `deploy/Caddyfile` to `/etc/caddy/Caddyfile`. Set `APP_DOMAIN` in `/etc/default/caddy` (or the systemd unit), then `sudo systemctl restart caddy`.
+3. Verify: `curl -sI https://<domain>` shows HTTP/2, a valid certificate and the HSTS header. Confirm `APP_URL` in `.env.production` is the same `https://` origin.
+
+### C. Firewall and SSH
+```sh
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow OpenSSH
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw enable
+```
+- SSH: key-only login (`PasswordAuthentication no` in `/etc/ssh/sshd_config`), `PermitRootLogin no`, then install `fail2ban`.
+- Verify from outside: port 3000 and 5432 must be closed. Compose binds the web app to 127.0.0.1 and does not publish PostgreSQL.
+
+### D. Owner 2FA and access
+- The Super Admin session is only valid after TOTP verification (`/admin/two-factor`). Enrol on the first production login and store the 10 recovery codes offline.
+- Staff accounts (ADMIN role) cannot switch the payment gateway or cancel paid orders. Keep the Super Admin owner account to one person.
+- If the owner loses their device, use the recovery codes. Use `scripts/admin-reset-2fa.mjs` only as a last resort, from the server, and record it in the audit log.
+
+### E. Backups (encrypted, off-server)
+1. Install `age` on the VPS. Create a key pair once, on a secure machine:
+   ```sh
+   age-keygen -o /etc/jeeva/age-identity.txt        # private key: keep OFF the server if possible
+   age-keygen -y /etc/jeeva/age-identity.txt > /etc/jeeva/age-recipients.txt   # public key only
+   ```
+   Store the private identity in a password manager as well. Losing it means backups cannot be read.
+2. Daily cron (as the deploy user, in the project folder):
+   ```
+   30 2 * * * bash deploy/backup.sh >> /var/log/jeeva-backup.log 2>&1
+   ```
+   Optional off-site copy: install `rclone`, configure a remote, and set `OFFSITE_DEST` in the cron line.
+3. Monthly restore drill (mandatory before go-live, then monthly):
+   ```sh
+   bash deploy/restore-test.sh /var/backups/jeeva/<latest>.sql.gz.age /etc/jeeva/age-identity.txt
+   ```
+   It restores into a scratch database, checks the Order and User tables, drops the scratch database, and never touches live data. Record the date and result.
+
+### F. Monitoring and logs
+- Uptime monitor on `https://<domain>/api/health` (alert on 2 consecutive failures).
+- Caddy access log rotates at 50 MB and keeps 14 files. Keep application logs free of customer PII beyond what is needed.
+- Owner notifications for failed webhooks and background jobs are already in the Admin dashboard. Check them daily.
+
+### G. Before the first customer order
+- Complete the go-live checklist above. Any open item keeps `RAZORPAY_ENABLED=false` and the storefront in "Coming soon" for online payments. COD can be used only after its own reconciliation test.

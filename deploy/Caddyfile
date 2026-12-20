@@ -1,0 +1,45 @@
+# HTTPS reverse proxy for JEEVA (automatic Let's Encrypt certificates + renewal).
+# Install: Caddy 2.x on the VPS. Set APP_DOMAIN in /etc/caddy/Caddyfile environment
+# (e.g. in /etc/default/caddy: APP_DOMAIN=shop.example.com) or replace the placeholder.
+{$APP_DOMAIN} {
+	encode zstd gzip
+
+	# Only the loopback-bound Next.js container is reachable behind this proxy.
+	reverse_proxy 127.0.0.1:3000 {
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-For {remote_host}
+		header_up Host {host}
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	log {
+		output file /var/log/caddy/jeeva-access.log {
+			roll_size 50mb
+			roll_keep 14
+		}
+		format json
+	}
+}
+
+# Plain-HTTP requests are redirected to HTTPS automatically by Caddy.
+
+# OPTIONAL but strongly recommended: allow the admin area only from the owner's own IP.
+# Turn this on AFTER you know your owner IP (check the admin login audit log or an IP lookup
+# from your own network). Before enabling it, make sure the owner IP is correct, or you will be locked out.
+# Then move the block above the reverse_proxy and set ADMIN_ALLOWED_IPS (space-separated) in /etc/default/caddy.
+#
+# @admin_paths path /admin /admin/* /api/admin/*
+# @admin_blocked {
+#	path /admin /admin/* /api/admin/*
+#	not remote_ip {$ADMIN_ALLOWED_IPS}
+# }
+# respond @admin_blocked 404
+#
+# A stronger alternative is Cloudflare Access (email one-time PIN) in front of /admin and /api/admin.

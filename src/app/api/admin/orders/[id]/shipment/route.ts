@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { queueCustomerWhatsAppNotification } from "@/lib/order-notifications";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { consumeForShipment } from "@/lib/inventory/stock-engine";
 import { requireAdminPermission } from "@/lib/admin-guard";
 
 export const runtime = "nodejs";
@@ -126,6 +127,17 @@ export async function POST(
         },
       });
 
+      const parcelLines = await tx.shipmentItem.findMany({
+        where: { shipmentId: targetShipment.id },
+        select: { quantity: true, orderItem: { select: { variantId: true } } },
+      });
+      await consumeForShipment(tx, {
+        orderId: order.id,
+        shipmentId: targetShipment.id,
+        items: parcelLines.map((line) => ({ variantId: line.orderItem.variantId, quantity: line.quantity })),
+        actorId: owner.id,
+      });
+
       if (order.status === "PACKING") {
         const changed = await tx.order.updateMany({
           where: { id: order.id, status: "PACKING" },
@@ -186,7 +198,7 @@ export async function POST(
         },
       });
 
-      await queueCustomerWhatsAppNotification(tx, { userId: order.userId, phone: order.phone, type: "ORDER_SHIPPED", title: "Your JEEVA order has been dispatched", body: "Order " + order.orderNumber + " has been handed over to " + input.courier + ". Tracking number: " + input.trackingNumber + ".", dedupeKey: "shipment-dispatched-" + shipment.id, data: { orderId: order.id, orderNumber: order.orderNumber, shipmentId: shipment.id, courier: input.courier, trackingNumber: input.trackingNumber } });
+      await queueCustomerWhatsAppNotification(tx, { userId: order.userId, phone: order.phone, type: "ORDER_SHIPPED", title: "Your JEEVA order has been dispatched", body: "Order " + order.orderNumber + " has been handed over to " + input.courier + ". Tracking number: " + input.trackingNumber + ".", dedupeKey: "shipment-dispatched-" + shipment.id, data: { orderId: order.id, orderNumber: order.orderNumber, shipmentId: shipment.id, courier: input.courier, trackingNumber: input.trackingNumber, customerName: (((order.shippingAddress as { name?: unknown } | null)?.name as string | undefined) || "").trim().split(" ")[0] || "Customer" } });
       return {
         orderNumber: order.orderNumber,
         shipmentId: shipment.id,

@@ -5,7 +5,7 @@ import { resolveCoupon } from "@/lib/coupon-service";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { estimateDelivery } from "@/lib/delivery";
-import { isRazorpayEnabled } from "@/lib/payment-flags";
+import { resolveActiveGateway } from "@/lib/payments/gateway-service";
 import { checkCheckoutServiceability, isLiveServiceabilityEnabled } from "@/lib/checkout-serviceability";
 
 const quoteSchema = z.object({
@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
           : defaultPickup?.pincode;
         if (!pickupPincode) {
           return NextResponse.json(
-            { error: "Delivery cannot be confirmed for an item in your bag. Please contact JEEVA support.", serviceable: false },
+            { error: "One item in your bag cannot be shipped right now. Remove it from your bag, or contact JEEVA support for help.", serviceable: false },
             { status: 422 },
           );
         }
@@ -113,7 +113,7 @@ export async function POST(request: NextRequest) {
         // Fail closed: never assume a PIN is serviceable when the courier check fails.
         console.error("Live serviceability check failed:", error);
         return NextResponse.json(
-          { error: "We could not confirm delivery to this PIN code right now. Please try again in a moment.", serviceable: false },
+          { error: "We could not check delivery to this PIN code just now. Please wait a minute and try again. Your bag is safe.", serviceable: false },
           { status: 503 },
         );
       }
@@ -126,7 +126,7 @@ export async function POST(request: NextRequest) {
     if (!serviceability || !serviceability.isServiceable) {
       return NextResponse.json(
         {
-          error: "Delivery is not currently confirmed for this PIN code. Please contact JEEVA support.",
+          error: `We do not deliver to PIN ${parsed.data.pincode} yet. Check the PIN code, or try a nearby one. If you think this is a mistake, contact JEEVA support.`,
           serviceable: false,
         },
         { status: 422 },
@@ -194,13 +194,18 @@ export async function POST(request: NextRequest) {
       };
     }));
 
+    const onlineGateway = await resolveActiveGateway();
+
     return NextResponse.json({
       serviceable: true,
       pincode: serviceability.pincode,
       city: serviceability.city,
       state: serviceability.state,
       codAvailable: serviceability.codAvailable,
-      onlinePaymentEnabled: isRazorpayEnabled(),
+      // Resolved server-side from the SUPER_ADMIN selection. Display only:
+      // the create-order route resolves the gateway again and ignores the client.
+      onlinePaymentEnabled: onlineGateway.ok,
+      onlineGateway: onlineGateway.ok ? onlineGateway.id : null,
       options,
     });
   } catch (error) {

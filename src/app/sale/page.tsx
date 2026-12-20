@@ -7,7 +7,7 @@ import type { StoreProduct } from "@/components/shop/CategoryProductCard";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Sale | JEEVA",
+  title: "Sale",
   description: "Discover considered JEEVA pieces with genuine price reductions.",
 };
 

@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { checkSchemaReady, SCHEMA_FIX_HINT } from "@/lib/schema-health";
+import { notifyOwnerSecurity } from "@/lib/owner-security-alert";
 import {
   OWNER_COOKIE,
   OWNER_SESSION_DAYS,
@@ -68,6 +69,14 @@ export async function POST(request: NextRequest) {
     const passwordMatches = await compare(password, user.passwordHash);
 
     if (!passwordMatches) {
+      if (user.role === "SUPER_ADMIN") {
+        const attemptIp = request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+        void notifyOwnerSecurity(
+          email,
+          "JEEVA: wrong password on the owner account",
+          `A wrong password was entered for your owner account at ${new Date().toISOString()} from IP ${attemptIp.slice(0, 64)}. If this was not you, change your password and review active sessions.`
+        );
+      }
       const nextCount = user.failedLoginCount + 1;
       const lockedUntil =
         nextCount >= MAX_FAILED_ATTEMPTS
@@ -93,6 +102,14 @@ export async function POST(request: NextRequest) {
     }
 
     const isOwner = user.role === "SUPER_ADMIN";
+    if (isOwner) {
+      const attemptIp = request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+      void notifyOwnerSecurity(
+        email,
+        "JEEVA: owner sign-in started",
+        `Your owner password was accepted at ${new Date().toISOString()} from IP ${attemptIp.slice(0, 64)}. Sign-in is complete only after the second factor. If this was not you, change your password now.`
+      );
+    }
     const clientIp = request.headers.get("x-real-ip")?.slice(0, 64) ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim().slice(0, 64) ?? null;
     const userAgent = request.headers.get("user-agent")?.slice(0, 300) ?? null;
     const token = createSessionToken();

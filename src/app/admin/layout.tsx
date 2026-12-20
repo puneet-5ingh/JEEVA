@@ -1,10 +1,13 @@
 import type { ReactNode } from "react";
 import AdminSidebar from "@/components/admin/AdminSidebar";
+import IdleLogout from "@/components/admin/IdleLogout";
 import { getAdminSession } from "@/lib/owner-auth";
 import { hasPermission, STAFF_PAGES } from "@/lib/permissions";
 import { checkSchemaReady } from "@/lib/schema-health";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = { robots: { index: false, follow: false, nocache: true } };
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   // A database behind the code crashes every admin page with a Prisma error.
@@ -33,6 +36,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     );
   }
   const actor = await getAdminSession();
+  // Nobody signed in as admin (for example the login page) gets no admin menu or admin chrome.
+  if (!actor) return <>{children}</>;
   // Owner (or signed-out, e.g. login page): full menu. Staff: only permitted areas.
   const staffPaths = actor && !actor.isOwner
     ? STAFF_PAGES.filter((page) => hasPermission(actor.role, actor.permissions, page.permission)).map((page) => page.prefix)
@@ -40,7 +45,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   return (
     <div className="min-h-screen bg-[#090909] text-[#F5F0E7] lg:flex">
       <AdminSidebar staffPaths={staffPaths} />
-      <div className="min-w-0 flex-1">{children}</div>
+      <a href="#admin-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-[#E7C990] focus:px-4 focus:py-2 focus:text-black">Skip to content</a>
+      <div id="admin-content" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">{children}</div>
+      <IdleLogout />
     </div>
   );
 }

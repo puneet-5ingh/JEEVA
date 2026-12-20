@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-const input = "w-full border border-[#49433A] bg-[#090909] px-4 py-3 text-center text-lg tracking-[0.4em] text-white outline-none focus:border-[#C7A46B]";
+const input = "w-full border border-[#B99A68]/25 bg-[#090909] px-4 py-3 text-center text-lg tracking-[0.4em] text-white outline-none focus:border-[#B99A68]";
 const btn = "w-full bg-[#C7A46B] px-4 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-black transition hover:bg-[#E8D8BD] disabled:opacity-40";
 const link = "text-xs text-[#D9BD8D] underline underline-offset-4";
 
@@ -105,7 +105,7 @@ export default function TwoFactorClient({ enrolled, email, next }: { enrolled: b
         <div className="space-y-3 border border-[#B99A68]/25 bg-[#0d0d0d] p-4 text-sm text-[#A7A198]">
           <p>1. Open your authenticator app and add an account.</p>
           <p>2. On this phone: <a className={link} href={setup.uri}>Open in authenticator app</a>. On another device, choose <em>Enter a setup key</em> and type:</p>
-          <p className="select-all break-all border border-[#49433A] bg-black px-3 py-2 text-center font-mono text-base tracking-widest text-[#E8D8BD]">{setup.secret.match(/.{1,4}/g)?.join(" ")}</p>
+          <p className="select-all break-all border border-[#B99A68]/25 bg-black px-3 py-2 text-center font-mono text-base tracking-widest text-[#E8D8BD]">{setup.secret.match(/.{1,4}/g)?.join(" ")}</p>
           <p className="text-xs">Account: JEEVA ({email}) · Type: time-based · 6 digits</p>
           <p>3. Enter the 6-digit code the app shows.</p>
         </div>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 130" role="img" aria-label="JEEVA Christmas logo">
+  <title>JEEVA Christmas logo</title>
+  <polygon fill="#E7C990" points="200,6 202.35,12.76 209.51,12.91 203.8,17.24 205.88,24.09 200,20 194.12,24.09 196.2,17.24 190.49,12.91 197.65,12.76"/>
+  <line x1="112" y1="112" x2="176" y2="112" stroke="#2E6B4F" stroke-width="1.5"/>
+  <line x1="224" y1="112" x2="288" y2="112" stroke="#2E6B4F" stroke-width="1.5"/>
+  <circle cx="200" cy="112" r="2.5" fill="#2E6B4F"/>
+  <path fill="#9E2B2B" d="M90 64 C96 46 110 34 130 28 C128 40 126 52 122 64 Z"/>
+  <rect x="86" y="61" width="40" height="8" rx="4" fill="#F4F1EA"/>
+  <circle cx="130" cy="28" r="5" fill="#F4F1EA"/>
+  <text x="200" y="96" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="46" letter-spacing="14" fill="#B99A68">JEEVA</text>
+</svg>

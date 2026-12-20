@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
 import OwnerIntelligenceWorkbench from "@/components/admin/OwnerIntelligenceWorkbench";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +49,7 @@ export default async function OwnerIntelligencePage() {
 
   return <main className="min-h-screen bg-[#090909] px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
     <div className="mx-auto max-w-[1500px] space-y-7">
-      <header><p className="text-[10px] uppercase tracking-[0.25em] text-[#B99A68]">JEEVA · Owner intelligence</p><h1 className="mt-2 font-display text-3xl sm:text-4xl">Business intelligence centre</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-[#A7A198]">Operational signals, historical demand, scenario planning and a daily owner report in one workspace.</p></header>
+      <AdminPageHeader eyebrow={"JEEVA · Owner intelligence"} title={"Business intelligence centre"} description={"Operational signals, historical demand, scenario planning and a daily owner report in one workspace."} />
       <OwnerIntelligenceWorkbench
         forecast={forecast}
         categories={categories}

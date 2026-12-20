@@ -554,7 +554,43 @@ export async function generateLabel(shipmentId: string, actorId: string | null):
   }
   await db.shipment.update({ where: { id: shipmentId }, data: { labelUrl: url } });
   await audit(actorId, "SHIPROCKET_LABEL", shipmentId, { labelUrl: url });
+  try {
+    await queueSellerLabelEmail(shipmentId);
+  } catch (error) {
+    // The label is already saved. A failed email queue must not make the label look failed.
+    console.error("SELLER_LABEL_EMAIL_QUEUE_FAILED", shipmentId, error);
+  }
   return { ok: true, bookingState: shipment.bookingState, message: "Label ready.", url };
+}
+
+/**
+ * Tells the seller that their parcel's label is ready. The email links to the seller's Orders page,
+ * not to the courier PDF, so the seller downloads it while signed in. One email per parcel.
+ */
+async function queueSellerLabelEmail(shipmentId: string) {
+  const shipment = await db.shipment.findUnique({
+    where: { id: shipmentId },
+    select: { id: true, orderId: true, sellerId: true, order: { select: { orderNumber: true } }, seller: { select: { email: true, businessName: true, name: true } } },
+  });
+  if (!shipment?.sellerId || !shipment.seller?.email) return;
+  const orderNumber = shipment.order.orderNumber;
+  const appUrl = (process.env.APP_URL?.trim() || "http://localhost:3000").replace(/\/$/, "");
+  const link = `${appUrl}/seller/orders?order=${encodeURIComponent(orderNumber)}`;
+  const greeting = shipment.seller.businessName || shipment.seller.name || "Seller";
+  await db.notification.createMany({
+    data: [{
+      audience: "SELLER",
+      channel: "EMAIL",
+      type: "SELLER_LABEL_READY",
+      title: `Shipping label ready for order ${orderNumber}`,
+      body: `Hello ${greeting},\n\nThe shipping label for order ${orderNumber} is ready. Sign in and download it from your Orders page:\n${link}\n\nPack the parcel, then mark it Ready to ship. JEEVA arranges the courier pickup.`,
+      recipient: shipment.seller.email,
+      status: "PENDING",
+      dedupeKey: `seller-label-${shipment.id}-email`,
+      data: { shipmentId: shipment.id, sellerId: shipment.sellerId, orderNumber },
+    }],
+    skipDuplicates: true,
+  });
 }
 
 /** Generate (or fetch the existing) manifest for a parcel whose pickup is requested. */

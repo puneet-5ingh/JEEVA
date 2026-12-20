@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { brand } from "@/config/brand";
 import { siteUrl } from "@/lib/seo";
 import { StoreChrome } from "@/components/store/StoreChrome";
+import { getOwnerSession } from "@/lib/owner-auth";
+import { absoluteUrl, jsonLd } from "@/lib/seo";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -9,10 +11,37 @@ export const metadata: Metadata = {
   title: { default: `${brand.name} — ${brand.tagline}`, template: `%s | ${brand.name}` },
   description: brand.description,
   applicationName: brand.name,
-  openGraph: { type: "website", siteName: brand.name, title: `${brand.name} — ${brand.tagline}`, description: brand.description },
+  openGraph: { type: "website", siteName: brand.name, locale: "en_IN", url: absoluteUrl("/"), title: `${brand.name} — ${brand.tagline}`, description: brand.description },
+  twitter: { card: "summary_large_image", title: `${brand.name} — ${brand.tagline}`, description: brand.description },
 };
 export const viewport: Viewport = { themeColor: "#090909", width: "device-width", initialScale: 1 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" className="jeeva-fonts"><body className="font-sans"><StoreChrome>{children}</StoreChrome></body></html>;
+// The Admin Portal link is shown only to a fully signed-in owner; everyone else sees no admin link.
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const owner = await getOwnerSession();
+  // Structured data gives search engines the store's name, logo, contact details and search entry point.
+  const structuredData = jsonLd({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": absoluteUrl("/#organization"),
+        name: brand.name,
+        url: absoluteUrl("/"),
+        logo: absoluteUrl("/icon.svg"),
+        description: brand.description,
+        contactPoint: [{ "@type": "ContactPoint", telephone: "+91 1324061426", email: "the.jeeva.store@gmail.com", contactType: "customer support", areaServed: "IN", availableLanguage: ["English", "Hindi"] }],
+      },
+      {
+        "@type": "WebSite",
+        "@id": absoluteUrl("/#website"),
+        url: absoluteUrl("/"),
+        name: brand.name,
+        inLanguage: "en-IN",
+        publisher: { "@id": absoluteUrl("/#organization") },
+        potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: absoluteUrl("/search?q={search_term_string}") }, "query-input": "required name=search_term_string" },
+      },
+    ],
+  });
+  return <html lang="en" className="jeeva-fonts"><body className="font-sans"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} /><StoreChrome isOwner={Boolean(owner)}>{children}</StoreChrome></body></html>;
 }

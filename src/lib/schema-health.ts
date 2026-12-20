@@ -10,9 +10,22 @@ let cached: { ok: boolean; missing: string[]; checkedAt: number } | null = null;
 const REQUIRED_COLUMNS: [table: string, column: string, migration: string][] = [
   ["Shipment", "bookingState", "20261212200000_shiprocket_fulfilment"],
   ["ReturnPickup", "id", "20261213090000_returns_pickup_cod_remittance"],
+  ["ReturnInspection", "condition", "20261218180000_return_inspection"],
+  ["Order", "codVerifiedAt", "20261218190000_cod_verification"],
   ["OrderItem", "supplierAccruedAt", "20261213120000_supplier_ledger_accrual"],
   ["Session", "secondFactorAt", "20261213140000_admin_two_factor"],
   ["User", "secondFactorFailures", "20261213140000_admin_two_factor"],
+  ["PaymentGatewaySetting", "activeGateway", "20261216090000_payment_gateway_selector"],
+  ["Payment", "providerStatus", "20261216090000_payment_gateway_selector"],
+  ["Seller", "userId", "20261218090000_seller_onboarding"],
+  ["SellerCategoryCommission", "commissionValue", "20261218090000_seller_onboarding"],
+  ["OrderAutomationRule", "enabled", "20261218100000_order_automation_rules"],
+  ["Warehouse", "code", "20261218110000_inventory_foundation"],
+  ["VariantWarehouseStock", "onHand", "20261218110000_inventory_foundation"],
+  ["InventoryLedgerEntry", "newOnHand", "20261218110000_inventory_foundation"],
+  ["StockReservation", "status", "20261218110000_inventory_foundation"],
+  ["ShipmentPick", "status", "20261218160000_warehouse_pick_pack"],
+  ["ShipmentPickLine", "pickedQty", "20261218160000_warehouse_pick_pack"],
 ];
 
 export async function checkSchemaReady(): Promise<{ ok: boolean; missing: string[] }> {

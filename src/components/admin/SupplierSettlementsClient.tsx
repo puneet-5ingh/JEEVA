@@ -43,7 +43,7 @@ export default function SupplierSettlementsClient({ suppliers, payouts, entries,
   }
 
   return (
-    <main className="mx-auto max-w-7xl space-y-6 p-5 text-[#F5F0E7] sm:p-8">
+    <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs uppercase tracking-[.2em] text-[#B99A68]">Finance</p>

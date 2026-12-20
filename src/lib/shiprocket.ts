@@ -83,6 +83,11 @@ export async function getShiprocketToken(): Promise<string> {
   return tokenRequest;
 }
 
+/** Testing switch: SHIPROCKET_BOOKING_DISABLED=true blocks every write (booking, pickup, label, return, cancel). GET quotes still work. */
+export function shiprocketWritesDisabled(): boolean {
+  return process.env.SHIPROCKET_BOOKING_DISABLED === "true";
+}
+
 export function isShiprocketConfigured(): boolean {
   return Boolean(process.env.SHIPROCKET_EMAIL?.trim() && process.env.SHIPROCKET_PASSWORD?.trim());
 }
@@ -107,6 +112,14 @@ export async function shiprocketRaw(
 ): Promise<ShiprocketRawResult> {
   if (!path.startsWith("/") || path.startsWith("//")) {
     throw new Error("Invalid Shiprocket API path.");
+  }
+  if (shiprocketWritesDisabled() && (init.method ?? "GET").toUpperCase() !== "GET") {
+    return {
+      status: 0,
+      ok: false,
+      data: { message: "Shiprocket writes are switched off for testing (SHIPROCKET_BOOKING_DISABLED). Nothing was sent." },
+      uncertain: false,
+    };
   }
 
   async function send(token: string): Promise<Response> {
@@ -153,6 +166,9 @@ export async function shiprocketRequest<T>(
 ): Promise<T> {
   if (!path.startsWith("/") || path.startsWith("//")) {
     throw new Error("Invalid Shiprocket API path.");
+  }
+  if (shiprocketWritesDisabled() && (init.method ?? "GET").toUpperCase() !== "GET") {
+    throw new Error("Shiprocket writes are switched off for testing (SHIPROCKET_BOOKING_DISABLED). Nothing was sent.");
   }
 
   async function send(token: string): Promise<Response> {

@@ -8,7 +8,9 @@ import { getCustomerSession } from "@/lib/customer-auth";
 import { ProductPurchase } from "@/components/shop/ProductPurchase";
 import { ProductCustomerActions } from "@/components/shop/ProductCustomerActions";
 import { ProductReviews } from "@/components/shop/ProductReviews";
+import { ProductQuestions } from "@/components/shop/ProductQuestions";
 import BackInStockForm from "@/components/shop/BackInStockForm";
+import { ProductPageEntrance } from "@/components/shop/ProductPageEntrance";
 
 type ProductPageProps = { params: Promise<{ slug: string }> };
 
@@ -26,6 +28,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     description,
     alternates: { canonical: absoluteUrl(`/products/${slug}`) },
     openGraph: { type: "website", title: product.metaTitle || product.title, description, url: absoluteUrl(`/products/${slug}`), ...(image ? { images: [{ url: image }] } : {}) },
+    twitter: { card: "summary_large_image", title: product.metaTitle || product.title, description, ...(image ? { images: [image] } : {}) },
   };
 }
 
@@ -37,6 +40,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
   const product = await db.product.findFirst({ where: { slug, status: "ACTIVE", deletedAt: null, category: { isActive: true } } });
   if (!product) notFound();
+  const soldBy = product.sellerId
+    ? await db.seller.findFirst({ where: { id: product.sellerId, status: "ACTIVE" }, select: { id: true, businessName: true } })
+    : null;
   const customer = await getCustomerSession();
   if (customer) {
     const recentView = await db.productView.findFirst({ where: { userId: customer.id, productId: product.id, viewedAt: { gte: new Date(Date.now() - 30 * 60 * 1000) } }, select: { id: true } });
@@ -79,6 +85,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   return <main className="min-h-screen bg-[#faf9f6] text-[#171717]">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(productJsonLd) }} />
+    <ProductPageEntrance>
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       <nav className="mb-7 flex flex-wrap items-center gap-2 text-sm text-neutral-500">
         <Link href="/" className="transition hover:text-black">Home</Link><span>/</span>
@@ -98,7 +105,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             {product.badge&&<span className="border border-neutral-300 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]">{product.badge}</span>}
           </div>
           {brand&&<p className="mb-2 text-xs font-semibold uppercase tracking-[0.24em] text-[#9a7b46]">{brand.name}</p>}
-          <h1 className="font-serif text-3xl leading-tight tracking-tight sm:text-4xl lg:text-5xl">{product.title}</h1>
+          <h1 className="font-serif text-3xl leading-tight tracking-tight sm:text-4xl lg:text-5xl">{product.title}</h1>{soldBy && <p className="mt-2 text-sm text-neutral-600">Sold by <Link href={`/sellers/${soldBy.id}`} className="underline underline-offset-4 hover:text-[#9a7b46]">{soldBy.businessName}</Link></p>}
           <div className="mt-5 flex flex-wrap items-center gap-3"><span className="text-2xl font-medium">{formatINR(basePrice)}</span>
             {compareAtPrice!==null&&compareAtPrice>Number(basePrice)&&<><span className="text-base text-neutral-400 line-through">{formatINR(compareAtPrice)}</span><span className="text-xs font-semibold text-[#8a6b34]">{Math.round(((compareAtPrice-Number(basePrice))/compareAtPrice)*100)}% OFF</span></>}
           </div>
@@ -115,7 +122,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </section>
       </div>
       <ProductReviews productId={product.id}/>
+      <ProductQuestions productId={product.id}/>
       {related.length>0&&<section className="mt-20 border-t border-neutral-200 pt-12"><p className="text-[10px] uppercase tracking-[.25em] text-[#9a7b46]">Complete the edit</p><h2 className="mt-3 font-serif text-3xl">You may also like</h2><div className="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-4">{related.map(item=><Link key={item.id} href={`/products/${item.slug}`} className="group"><div className="overflow-hidden bg-[#f0eee9]">{item.media[0]?.url?<img src={item.media[0].url} alt={item.title} className="aspect-[4/5] w-full object-cover transition duration-500 group-hover:scale-105"/>:<div className="aspect-[4/5]"/>}</div><p className="mt-3 text-sm">{item.title}</p><p className="mt-1 text-xs text-neutral-500">{formatINR(item.price)}</p></Link>)}</div></section>}
     </div>
+    </ProductPageEntrance>
   </main>;
 }

@@ -1,6 +1,7 @@
 import type { Prisma, ShipmentStatus } from "@prisma/client";
 import { queueCustomerWhatsAppNotification, queueOwnerOrderAlert } from "@/lib/order-notifications";
 import { deriveOrderStatus } from "@/lib/shipment-workflow";
+import { consumeForShipment } from "@/lib/inventory/stock-engine";
 import {
   mapCourierStatus,
   nextParcelStatus,
@@ -32,9 +33,11 @@ const NOTIFY_CUSTOMER: ReadonlySet<ParcelStatus> = new Set([
   "NDR",
   "DELIVERED",
   "RTO_INITIATED",
+  "LOST",
+  "DAMAGED",
 ]);
 
-const ALERT_OWNER: ReadonlySet<ParcelStatus> = new Set(["NDR", "RTO_INITIATED", "RTO_DELIVERED", "FAILED"]);
+const ALERT_OWNER: ReadonlySet<ParcelStatus> = new Set(["NDR", "RTO_INITIATED", "RTO_DELIVERED", "LOST", "DAMAGED"]);
 
 function isUniqueViolation(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && (error as { code?: string }).code === "P2002";
@@ -139,6 +142,18 @@ export async function applyTrackingEvent(
     },
   });
   if (changed.count !== 1) throw new Error("SHIPMENT_CHANGED");
+
+  if (target === "PICKED_UP") {
+    const parcelLines = await tx.shipmentItem.findMany({
+      where: { shipmentId: shipment.id },
+      select: { quantity: true, orderItem: { select: { variantId: true } } },
+    });
+    await consumeForShipment(tx, {
+      orderId: shipment.order.id,
+      shipmentId: shipment.id,
+      items: parcelLines.map((line) => ({ variantId: line.orderItem.variantId, quantity: line.quantity })),
+    });
+  }
 
   // Recompute the master order from every parcel.
   const parcels = await tx.shipment.findMany({ where: { orderId: shipment.order.id }, select: { status: true } });

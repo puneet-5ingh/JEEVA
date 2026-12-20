@@ -3,21 +3,19 @@ import { queueCustomerWhatsAppNotification } from "@/lib/order-notifications";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireAdminPermission } from "@/lib/admin-guard";
-import { reverseAccrualForReturn } from "@/lib/finance/supplier-ledger";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const schema = z.object({
-  status: z.enum(["APPROVED", "REJECTED", "IN_TRANSIT", "RECEIVED", "COMPLETED"]),
+  status: z.enum(["APPROVED", "REJECTED", "IN_TRANSIT", "RECEIVED"]),
   decisionNote: z.string().trim().max(500).optional(),
-  restock: z.boolean().optional(),
 });
 const transitions: Record<string, string[]> = {
   REQUESTED: ["APPROVED", "REJECTED"],
   APPROVED: ["IN_TRANSIT"],
   IN_TRANSIT: ["RECEIVED"],
-  RECEIVED: ["COMPLETED"],
+  RECEIVED: [],
   REJECTED: [],
   COMPLETED: [],
 };
@@ -40,8 +38,6 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
   const { id, returnId } = await context.params;
   const input = parsed.data;
   if (input.status === "REJECTED" && !input.decisionNote) return fail("A reason is required to reject a return.", 400);
-  if (input.status === "COMPLETED" && typeof input.restock !== "boolean") return fail("Choose whether the inspected item is fit to return to sellable stock.", 400);
-  if (input.status === "COMPLETED" && input.restock === false && !input.decisionNote) return fail("Add an inspection note when the returned item is not being restocked.", 400);
   try {
     const result = await db.$transaction(async (tx) => {
       const itemReturn = await tx.returnRequest.findFirst({
@@ -61,35 +57,11 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
         data: { status: input.status, decisionNote: input.decisionNote || null },
       });
       if (changed.count !== 1) throw new Error("RETURN_CHANGED");
-      let inventoryRestocked = false;
-      if (input.status === "COMPLETED" && input.restock === true) {
-        const variantUpdate = await tx.productVariant.updateMany({
-          where: { id: itemReturn.orderItem.variantId },
-          data: { stock: { increment: itemReturn.quantity } },
-        });
-        if (variantUpdate.count !== 1) throw new Error("RETURN_VARIANT_NOT_FOUND");
-        await tx.inventoryMovement.create({
-          data: {
-            variantId: itemReturn.orderItem.variantId,
-            delta: itemReturn.quantity,
-            reason: "RETURN_RESTOCK",
-            orderId: id,
-            actorId: owner.id,
-          },
-        });
-        inventoryRestocked = true;
-      }
-      // If the supplier payable was already recorded (return completed after the
-      // window), add an immutable reversal so the supplier is not paid for it.
-      let supplierReversed = false;
-      if (input.status === "COMPLETED") {
-        supplierReversed = await reverseAccrualForReturn(tx, { returnId: itemReturn.id, orderItemId: itemReturn.orderItemId, returnedQty: itemReturn.quantity });
-      }
       await tx.auditLog.create({
         data: {
           actorId: owner.id, action: "RETURN_REQUEST_UPDATED", entity: "ReturnRequest", entityId: itemReturn.id,
           before: { status: itemReturn.status },
-          after: { status: input.status, decisionNote: input.decisionNote || null, inventoryRestocked, restockedQuantity: inventoryRestocked ? itemReturn.quantity : 0, supplierReversed },
+          after: { status: input.status, decisionNote: input.decisionNote || null },
           ip: request.headers.get("x-real-ip")?.slice(0, 64) ?? null,
         },
       });
@@ -104,7 +76,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
         },
       });
       await queueCustomerWhatsAppNotification(tx, { userId: itemReturn.orderItem.order.userId, phone: itemReturn.orderItem.order.phone, type: "RETURN_STATUS_UPDATED", title: "Your JEEVA return request has been updated", body: "Return for order " + itemReturn.orderItem.order.orderNumber + ": " + input.status.replaceAll("_", " ") + ".", dedupeKey: "return-" + itemReturn.id + "-" + input.status, data: { orderId: id, orderNumber: itemReturn.orderItem.order.orderNumber, returnId: itemReturn.id, status: input.status } });
-      return { returnId: itemReturn.id, previousStatus: itemReturn.status, status: input.status, inventoryRestocked, restockedQuantity: inventoryRestocked ? itemReturn.quantity : 0 };
+      return { returnId: itemReturn.id, previousStatus: itemReturn.status, status: input.status };
     });
     return NextResponse.json({ success: true, ...result });
   } catch (error) {
