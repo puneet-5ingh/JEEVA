@@ -78,7 +78,7 @@ export default function CodRemittanceClient({ parcels, history }: { parcels: Par
   }
 
   return (
-    <main className="mx-auto max-w-7xl space-y-6 p-5 text-[#F5F0E7] sm:p-8">
+    <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
       <header>
         <p className="text-xs uppercase tracking-[.2em] text-[#B99A68]">Finance</p>
         <h1 className="mt-2 font-display text-4xl">COD remittances</h1>
@@ -87,7 +87,17 @@ export default function CodRemittanceClient({ parcels, history }: { parcels: Par
         </p>
       </header>
 
-      <section className="border border-white/10 bg-[#111] p-5">
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${parcels.length ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+        <span>{parcels.length ? `${parcels.length} delivered COD parcels are waiting for the courier remittance` : "No delivered COD parcel is waiting for remittance"}</span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · COD</span>
+      </section>
+
+      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111110] to-[#111110] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">COD brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">{parcels.length} parcels awaiting remittance · {history.length} recorded remittances shown.</p>
+      </section>
+
+      <section className="border border-[#B99A68]/20 bg-[#111110] p-5">
         <h2 className="font-display text-xl">Delivered COD parcels awaiting remittance ({parcels.length})</h2>
         {parcels.length === 0 ? (
           <p className="mt-3 text-sm text-[#888]">Nothing awaiting remittance.</p>
@@ -95,13 +105,14 @@ export default function CodRemittanceClient({ parcels, history }: { parcels: Par
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="text-[10px] uppercase tracking-wider text-[#888]">
-                <tr><th className="p-2"></th><th className="p-2">Order</th><th className="p-2">AWB / courier</th><th className="p-2">Delivered</th><th className="p-2 text-right">COD due</th><th className="p-2">Collected (₹)</th><th className="p-2">Courier deduction (₹)</th></tr>
+                <tr><th className="p-2">Sr. No.</th><th className="p-2"></th><th className="p-2">Order</th><th className="p-2">AWB / courier</th><th className="p-2">Delivered</th><th className="p-2 text-right">COD due</th><th className="p-2">Collected (₹)</th><th className="p-2">Courier deduction (₹)</th></tr>
               </thead>
               <tbody>
-                {parcels.map((p) => {
+                {parcels.map((p, index) => {
                   const r = row(p);
                   return (
                     <tr key={p.shipmentId} className="border-t border-white/5">
+                      <td className="p-2 tabular-nums text-[#A7A198]">{index + 1}</td>
                       <td className="p-2"><input type="checkbox" aria-label={`Select ${p.orderNumber}`} checked={r.selected} onChange={(e) => set(p, { selected: e.target.checked })} /></td>
                       <td className="p-2"><a className="underline" href={`/admin/orders/${p.orderId}`}>{p.orderNumber}</a></td>
                       <td className="p-2 text-xs text-[#A7A198]">{p.awb ?? "—"}{p.courier ? ` · ${p.courier}` : ""}</td>
@@ -118,7 +129,7 @@ export default function CodRemittanceClient({ parcels, history }: { parcels: Par
         )}
       </section>
 
-      <section className="border border-white/10 bg-[#111] p-5">
+      <section className="border border-[#B99A68]/20 bg-[#111110] p-5">
         <h2 className="font-display text-xl">Record remittance</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           <label className="text-[10px] uppercase tracking-wider text-[#888]">Bank UTR / reference<input className={input} value={reference} onChange={(e) => setReference(e.target.value)} /></label>
@@ -143,13 +154,13 @@ export default function CodRemittanceClient({ parcels, history }: { parcels: Par
         {msg && <p role="status" className={`mt-3 text-sm ${msg.ok ? "text-emerald-300" : "text-red-300"}`}>{msg.text}</p>}
       </section>
 
-      <section className="border border-white/10 bg-[#111] p-5">
+      <section className="border border-[#B99A68]/20 bg-[#111110] p-5">
         <h2 className="font-display text-xl">Recorded remittances</h2>
         {history.length === 0 ? <p className="mt-3 text-sm text-[#888]">None yet.</p> : (
           <div className="mt-3 space-y-2">
-            {history.map((h) => (
+            {history.map((h, index) => (
               <div key={h.id} className="flex flex-wrap justify-between gap-2 border-t border-white/5 pt-2 text-sm">
-                <span><span className="font-mono">{h.reference}</span> · {new Date(h.remittedAt).toLocaleDateString("en-IN")} · {h.parcels} parcel(s)</span>
+                <span><span className="mr-2 tabular-nums text-xs text-[#777168]">#{index + 1}</span><span className="font-mono">{h.reference}</span> · {new Date(h.remittedAt).toLocaleDateString("en-IN")} · {h.parcels} parcel(s)</span>
                 <span className="tabular-nums text-[#A7A198]">collected {inr(h.collected)} − deductions {inr(h.deductions)} = <span className="text-[#E7C990]">{inr(h.net)}</span></span>
                 <span className="w-full text-xs text-[#777]">{h.evidenceNote}</span>
               </div>

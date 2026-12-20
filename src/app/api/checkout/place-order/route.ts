@@ -153,6 +153,13 @@ export async function POST(request: NextRequest) {
         throw new Error("COD_UNAVAILABLE");
       }
 
+      // Touch the PIN so it moves to the top of the Delivery & policies list.
+      // PIN is the primary key, so one PIN can never appear twice.
+      await tx.pincodeServiceability.update({
+        where: { pincode: input.pincode },
+        data: { codAvailable: serviceability.codAvailable },
+      });
+
       const shippingMethod = await tx.shippingMethod.findFirst({
         where: {
           id: input.shippingMethodId,

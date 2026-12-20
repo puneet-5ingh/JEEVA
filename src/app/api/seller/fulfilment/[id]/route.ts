@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { isSameOriginRequest } from "@/lib/request-origin";
 import { FULFILMENT_ACTIONS, OPEN_ORDER_STATUSES, STEP_FROM, STEP_TO, requireActiveSeller } from "@/lib/seller-fulfilment";
+import { autoShipSellerParcels } from "@/lib/shipping-automation";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,7 +33,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
 
   const sub = await db.sellerSubOrder.findUnique({
     where: { id },
-    select: { sellerId: true, order: { select: { status: true } } },
+    select: { sellerId: true, orderId: true, order: { select: { status: true } } },
   });
   if (!sub || sub.sellerId !== session.seller.id) {
     return NextResponse.json({ error: "Order not found." }, { status: 404 });
@@ -73,6 +74,16 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
       return NextResponse.json({ error: "This order has already moved to another step. Refresh and try again." }, { status: 409 });
     }
     return NextResponse.json({ error: "Could not update this order. Please try again." }, { status: 500 });
+  }
+
+  // Ready to ship: book and label this seller's parcels when the owner has switched that on.
+  // A courier failure is recorded on the parcel, and must not undo the seller's status change.
+  if (action === "ready") {
+    try {
+      await autoShipSellerParcels(sub.orderId, session.seller.id);
+    } catch (error) {
+      console.error("Auto-ship after ready-to-ship failed", error);
+    }
   }
 
   return NextResponse.json({

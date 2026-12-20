@@ -43,7 +43,9 @@ function RailItem({ product, index, reduce, flipped, onFlip, onUnflip }: { produ
 
   return (
     <article className="w-[68vw] max-w-[280px] shrink-0 snap-center sm:w-[250px]">
-      <RailHanger />
+      <Link href={`/products/${product.slug}`} tabIndex={-1} aria-hidden="true" className="block">
+        <RailHanger />
+      </Link>
       <div className="relative aspect-[3/4]" style={{ perspective: 1400 }}>
         <motion.div
           className="absolute inset-0"
@@ -52,10 +54,9 @@ function RailItem({ product, index, reduce, flipped, onFlip, onUnflip }: { produ
           transition={flipTransition}
         >
           {/* Front: the garment */}
-          <button
-            type="button"
-            onClick={onFlip}
-            aria-label={`Show details for ${product.title}`}
+          <Link
+            href={`/products/${product.slug}`}
+            aria-label={`View ${product.title}`}
             className="group absolute inset-0 cursor-pointer overflow-hidden rounded-t-[26px] border border-[#c8a875]/35 bg-[#211d18] shadow-[0_28px_60px_rgba(0,0,0,.55)] transition-[transform,box-shadow,border-color] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:border-[#c8a875]/70 hover:shadow-[0_40px_80px_rgba(200,168,117,.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c8a875]"
             style={{ backfaceVisibility: "hidden" }}
           >
@@ -70,8 +71,8 @@ function RailItem({ product, index, reduce, flipped, onFlip, onUnflip }: { produ
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-[1400ms] ease-out group-hover:translate-x-full" />
             <div aria-hidden="true" className="pointer-events-none absolute inset-2 border border-[#c8a875]/25 transition-colors duration-700 group-hover:border-[#c8a875]/60" />
             <span className="absolute left-3 top-3 bg-[#c8a875] px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[.18em] text-[#11100e]">New arrival</span>
-            <span className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap border border-white/30 bg-black/55 px-3 py-1.5 text-[8px] uppercase tracking-[.22em] text-white/90">Tap to reveal</span>
-          </button>
+            <span className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap border border-white/30 bg-black/55 px-3 py-1.5 text-[8px] uppercase tracking-[.22em] text-white/90">View piece</span>
+          </Link>
 
           {/* Back: details */}
           <div
@@ -111,11 +112,11 @@ function RailItem({ product, index, reduce, flipped, onFlip, onUnflip }: { produ
           </div>
         </motion.div>
       </div>
-      <div className="px-1 pt-4 text-center">
+      <Link href={`/products/${product.slug}`} tabIndex={-1} aria-hidden="true" className="block px-1 pt-4 text-center">
         <p className="text-[9px] uppercase tracking-[.24em] text-[#c8a875]">{product.brandName || "JEEVA"}</p>
         <h3 className="mt-2 line-clamp-2 text-sm text-[#f4ecdc]">{product.title}</h3>
         <p className="mt-2 text-xs text-[#e8d4a8]">{inr(product.price)}</p>
-      </div>
+      </Link>
     </article>
   );
 }
@@ -131,7 +132,7 @@ function RailTrack({ children }: { children: ReactNode }) {
     // Snapping fights manual scrolling, so switch it off while the mouse is held down.
     ref.current.style.scrollSnapType = "none";
     ref.current.style.scrollBehavior = "auto";
-    event.currentTarget.setPointerCapture(event.pointerId);
+    // No pointer capture here: capturing on mousedown made the browser send the click to this container instead of the product link.
     drag.current = { active: true, startX: event.clientX, startScroll: ref.current.scrollLeft, moved: false };
     setDragging(true);
   };

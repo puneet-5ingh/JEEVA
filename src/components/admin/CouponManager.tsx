@@ -102,23 +102,36 @@ export default function CouponManager({ coupons }: { coupons: Coupon[] }) {
   const canCreate = !busy && form.code.length >= 3 && Boolean(form.endsOn) && (form.type === "FREE_SHIPPING" || Boolean(form.value)) && problems.length === 0;
 
   return (
-    <main className="mx-auto max-w-7xl px-5 py-10 text-[#F5F0E7] sm:px-8">
+    <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
       <AdminPageHeader
         eyebrow="Marketing"
         title="Coupons"
         description="Discounts are always recalculated on the server at checkout. Coupons are paused, never deleted, so past orders keep their history."
       />
 
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${counts.PAUSED ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+        <span>{counts.PAUSED ? `${counts.PAUSED} coupons paused and not usable by customers` : "No coupon is paused"}</span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · offers</span>
+      </section>
+
+      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111111] to-[#111111] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Offers brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">
+          {counts.ACTIVE} active · {counts.SCHEDULED} scheduled · {counts.PAUSED} paused · {redemptions} total redemptions · {coupons.length} coupons in total.
+        </p>
+      </section>
+
       <section aria-label="Coupon summary" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          { label: "Active now", value: counts.ACTIVE, tone: "text-emerald-300" },
-          { label: "Scheduled", value: counts.SCHEDULED, tone: "text-sky-200" },
-          { label: "Paused", value: counts.PAUSED, tone: "text-amber-200" },
-          { label: "Total redemptions", value: redemptions, tone: "text-[#E7C990]" },
+          { label: "Active now", value: counts.ACTIVE, tone: "text-emerald-300", hint: "Usable by customers today" },
+          { label: "Scheduled", value: counts.SCHEDULED, tone: "text-sky-200", hint: "Starts on a future date" },
+          { label: "Paused", value: counts.PAUSED, tone: "text-amber-200", hint: "Switched off by the owner" },
+          { label: "Total redemptions", value: redemptions, tone: "text-[#E7C990]", hint: "Orders where a coupon was used" },
         ].map((card) => (
           <article key={card.label} className="border border-[#B99A68]/20 bg-[#111111] p-5">
             <p className="text-[10px] uppercase tracking-[0.16em] text-[#A7A198]">{card.label}</p>
             <p className={`mt-3 font-display text-3xl tabular-nums ${card.tone}`}>{card.value}</p>
+            <p className="mt-2 text-[11px] text-[#777168]">{card.hint}</p>
           </article>
         ))}
       </section>
@@ -190,12 +203,13 @@ export default function CouponManager({ coupons }: { coupons: Coupon[] }) {
             <caption className="sr-only">Coupons</caption>
             <thead className="bg-[#090909] text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">
               <tr className="border-b border-[#B99A68]/20">
-                {["Code", "Offer", "Valid", "Used", "Status", "Action"].map((h) => <th key={h} scope="col" className="px-4 py-3 text-left font-semibold">{h}</th>)}
+                {["Sr. No.", "Code", "Offer", "Valid", "Used", "Status", "Action"].map((h) => <th key={h} scope="col" className="px-4 py-3 text-left font-semibold">{h}</th>)}
               </tr>
             </thead>
             <tbody className="divide-y divide-[#B99A68]/15">
-              {visible.map(({ c, status }) => (
+              {visible.map(({ c, status }, index) => (
                 <tr key={c.id} className="transition hover:bg-[#15130F]">
+                  <td className="px-4 py-3 tabular-nums text-[#A7A198]">{index + 1}</td>
                   <td className="px-4 py-3 font-mono font-medium">{c.code}</td>
                   <td className="px-4 py-3 text-xs text-[#A7A198]">{offerText(c)}</td>
                   <td className="px-4 py-3 text-xs text-[#A7A198] whitespace-nowrap">{new Date(c.startsAt).toLocaleDateString("en-IN")} – {new Date(c.endsAt).toLocaleDateString("en-IN")}</td>
@@ -211,7 +225,7 @@ export default function CouponManager({ coupons }: { coupons: Coupon[] }) {
                   </td>
                 </tr>
               ))}
-              {!visible.length && <tr><td colSpan={6} className="px-4 py-12 text-center text-sm text-[#8F887E]">{coupons.length ? "No coupons match this view." : "No coupons yet. Create your first one above."}</td></tr>}
+              {!visible.length && <tr><td colSpan={7} className="px-4 py-12 text-center text-sm text-[#8F887E]">{coupons.length ? "No coupons match this view." : "No coupons yet. Create your first one above."}</td></tr>}
             </tbody>
           </table>
         </div>

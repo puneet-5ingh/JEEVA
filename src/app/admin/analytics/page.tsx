@@ -108,8 +108,8 @@ export default async function VisitorAnalyticsPage({ searchParams }: { searchPar
   const topExit = tally(sessions.map((s) => s.exitPath));
 
   return (
-    <main className="min-h-screen bg-[#090909] px-4 py-8 text-[#F5F0E7] sm:px-8">
-      <div className="mx-auto max-w-7xl space-y-7">
+    <main className="min-h-screen bg-[#090909] px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1600px] space-y-8">
         <header className="flex flex-wrap items-end justify-between gap-5">
           <div>
             <p className="mb-2 text-[10px] uppercase tracking-[0.28em] text-[#B99A68]">JEEVA · Owner administration</p>
@@ -124,6 +124,18 @@ export default async function VisitorAnalyticsPage({ searchParams }: { searchPar
         </header>
 
         {capped && <p className="border border-amber-500/40 bg-[#1A1710] px-4 py-3 text-xs text-[#E7C990]">This period has more than {count(SESSION_CAP)} visits. Figures are based on the latest {count(SESSION_CAP)}; choose a shorter period for an exact count.</p>}
+
+        <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${buyerRate >= 1 ? "border-emerald-700/40 bg-[#0F1A12] text-emerald-100" : "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]"}`}>
+          <span>{count(nonBuyers)} visitors browsed without buying in this period · conversion {percent(buyerRate)}</span>
+          <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · traffic</span>
+        </section>
+
+        <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111110] to-[#111110] px-5 py-4">
+          <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Traffic brief · live</p>
+          <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">
+            {count(uniqueVisitors)} unique visitors · {count(totalSessions)} visits · {count(buyers)} bought · bounce rate {percent(bounceRate)} · {count(returningVisitors)} returning.
+          </p>
+        </section>
 
         <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Stat title="Unique visitors" value={count(uniqueVisitors)} hint="Different browsers that visited in this period" />
@@ -172,12 +184,12 @@ export default async function VisitorAnalyticsPage({ searchParams }: { searchPar
           <div className="border border-[#B99A68]/20 bg-[#111110] p-5">
             <p className="text-[9px] uppercase tracking-[0.2em] text-[#B99A68]">Where visits start</p>
             <h2 className="mb-4 font-display text-2xl">Top landing pages</h2>
-            {topLanding.length ? <ul className="divide-y divide-white/10 text-sm">{topLanding.map(([path, value]) => <li key={path} className="flex justify-between gap-3 py-2.5"><span className="truncate text-[#D6CFC4]">{path}</span><span className="tabular-nums text-[#B99A68]">{count(value)}</span></li>)}</ul> : <p className="py-5 text-sm text-[#777168]">No visits in this period yet.</p>}
+            {topLanding.length ? <ul className="divide-y divide-white/10 text-sm">{topLanding.map(([path, value], i) => <li key={path} className="flex justify-between gap-3 py-2.5"><span className="flex min-w-0 items-center gap-3"><span className="tabular-nums text-xs text-[#777168]">{i + 1}</span><span className="truncate text-[#D6CFC4]">{path}</span></span><span className="tabular-nums text-[#B99A68]">{count(value)}</span></li>)}</ul> : <p className="py-5 text-sm text-[#777168]">No visits in this period yet.</p>}
           </div>
           <div className="border border-[#B99A68]/20 bg-[#111110] p-5">
             <p className="text-[9px] uppercase tracking-[0.2em] text-[#B99A68]">Where visits end</p>
             <h2 className="mb-4 font-display text-2xl">Top exit pages</h2>
-            {topExit.length ? <ul className="divide-y divide-white/10 text-sm">{topExit.map(([path, value]) => <li key={path} className="flex justify-between gap-3 py-2.5"><span className="truncate text-[#D6CFC4]">{path}</span><span className="tabular-nums text-[#B99A68]">{count(value)}</span></li>)}</ul> : <p className="py-5 text-sm text-[#777168]">No visits in this period yet.</p>}
+            {topExit.length ? <ul className="divide-y divide-white/10 text-sm">{topExit.map(([path, value], i) => <li key={path} className="flex justify-between gap-3 py-2.5"><span className="flex min-w-0 items-center gap-3"><span className="tabular-nums text-xs text-[#777168]">{i + 1}</span><span className="truncate text-[#D6CFC4]">{path}</span></span><span className="tabular-nums text-[#B99A68]">{count(value)}</span></li>)}</ul> : <p className="py-5 text-sm text-[#777168]">No visits in this period yet.</p>}
             <p className="mt-4 text-[10px] leading-5 text-[#777168]">An exit on the checkout or cart page can show where customers drop off.</p>
           </div>
         </section>

@@ -29,32 +29,59 @@ export default function PromotionReviewClient({ pending, recent }: { pending: Ro
     <div className="space-y-8">
       {message ? <p role="status" className="text-sm text-[#E7C990]">{message}</p> : null}
       <section aria-label="Pending promotions">
-        <h2 className="mb-3 text-[11px] uppercase tracking-[0.18em] text-[#B99A68]">Waiting for approval ({pending.length})</h2>
+        <div className="mb-3 flex items-end justify-between">
+          <div>
+            <p className="mb-1 text-[9px] uppercase tracking-[0.2em] text-[#B99A68]">Approval queue</p>
+            <h2 className="font-display text-2xl">Waiting for approval</h2>
+          </div>
+          <span className="text-[10px] uppercase tracking-widest text-[#777168]">{pending.length} waiting</span>
+        </div>
         {pending.length ? (
-          <ul className="space-y-3">
-            {pending.map((r) => (
-              <li key={r.id} className="border border-[#B99A68]/20 bg-[#111110] p-5">
-                <p className="text-[#F5F0E7]">{r.title}</p>
-                <p className="mt-1 text-xs text-[#A7A198]">{r.seller} · {describe(r)}</p>
-                <p className="mt-1 text-xs text-[#777168]">Products: {r.products.join(", ") || "none"}</p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <button className={button} disabled={busy} onClick={() => review(r.id, { action: "approve" })}>Approve</button>
-                  <button className={button} disabled={busy} onClick={() => {
-                    const reason = window.prompt("Reason for rejecting (shown to the seller):", "");
-                    if (reason && reason.trim().length >= 3) review(r.id, { action: "reject", reason: reason.trim() });
-                  }}>Reject</button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : <p className="text-sm text-[#777168]">Nothing waiting.</p>}
+          <div className="overflow-x-auto border border-[#B99A68]/20 bg-[#111110]">
+            <table className="w-full min-w-[980px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-[#B99A68]/20 text-[9px] uppercase tracking-[0.16em] text-[#B99A68]">
+                  <th className="px-4 py-3 font-normal">Sr. No.</th>
+                  <th className="px-4 py-3 font-normal">Promotion</th>
+                  <th className="px-4 py-3 font-normal">Seller</th>
+                  <th className="px-4 py-3 font-normal">Offer</th>
+                  <th className="px-4 py-3 font-normal">Products</th>
+                  <th className="px-4 py-3 text-right font-normal">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#B99A68]/15">
+                {pending.map((r, index) => (
+                  <tr key={r.id} className="align-top transition hover:bg-[#15130F]">
+                    <td className="px-4 py-3 tabular-nums text-[#A7A198]">{index + 1}</td>
+                    <td className="px-4 py-3">
+                      <p className="font-medium text-[#F5F0E7]">{r.title}</p>
+                      {r.code && <p className="mt-0.5 font-mono text-[11px] text-[#777168]">{r.code}</p>}
+                    </td>
+                    <td className="px-4 py-3 text-[#C5BFB5]">{r.seller}</td>
+                    <td className="px-4 py-3 text-[#C5BFB5]">{describe(r)}</td>
+                    <td className="px-4 py-3 text-xs text-[#A7A198]">{r.products.join(", ") || "none"}</td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="flex justify-end gap-2 whitespace-nowrap">
+                        <button className={button} disabled={busy} onClick={() => review(r.id, { action: "approve" })}>Approve</button>
+                        <button className={button} disabled={busy} onClick={() => {
+                          const reason = window.prompt("Reason for rejecting (shown to the seller):", "");
+                          if (reason && reason.trim().length >= 3) review(r.id, { action: "reject", reason: reason.trim() });
+                        }}>Reject</button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <p className="border border-dashed border-[#B99A68]/25 bg-[#111110] p-6 text-center text-sm text-[#777168]">Nothing waiting.</p>}
       </section>
       <section aria-label="Recently reviewed">
         <h2 className="mb-3 text-[11px] uppercase tracking-[0.18em] text-[#B99A68]">Recently reviewed</h2>
         <ul className="divide-y divide-white/10">
-          {recent.map((r) => (
+          {recent.map((r, index) => (
             <li key={r.id} className="py-3 text-sm">
-              <span className="text-[#F5F0E7]">{r.title}</span> <span className="text-xs text-[#777168]">· {r.seller} · {r.status.replaceAll("_", " ").toLowerCase()}{r.rejectionReason ? ` · ${r.rejectionReason}` : ""}</span>
+              <span className="mr-2 tabular-nums text-xs text-[#777168]">#{index + 1}</span><span className="text-[#F5F0E7]">{r.title}</span> <span className="text-xs text-[#777168]">· {r.seller} · {r.status.replaceAll("_", " ").toLowerCase()}{r.rejectionReason ? ` · ${r.rejectionReason}` : ""}</span>
             </li>
           ))}
         </ul>

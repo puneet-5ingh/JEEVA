@@ -66,8 +66,8 @@ export default function OwnerIntelligenceWorkbench({ forecast, categories, repor
         <h2 className="mt-1 font-display text-2xl">30-day sales forecast</h2>
         <p className="mt-2 text-xs leading-5 text-[#A7A198]">Simple baseline using recorded paid order-item quantities over the last 30 days. It is not an AI prediction and does not account for seasonality, promotions or stock-outs.</p>
         <div className="mt-4 space-y-3">
-          {forecast.length ? forecast.map((item) => <div key={item.product} className="border-b border-white/10 pb-3">
-            <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="truncate text-sm text-[#E7E0D5]">{item.product}</p><p className="text-[10px] text-[#887B67]">{item.category} · {item.units30d} units in last 30 days</p></div><p className="shrink-0 text-right text-sm text-[#E7C990]">~{item.next30dEstimate} units</p></div>
+          {forecast.length ? forecast.map((item, index) => <div key={item.product} className="border-b border-white/10 pb-3">
+            <div className="flex items-start justify-between gap-3"><div className="flex min-w-0 items-start gap-3"><span className="shrink-0 pt-0.5 tabular-nums text-xs text-[#777168]">{index + 1}</span><div className="min-w-0"><p className="truncate text-sm text-[#E7E0D5]">{item.product}</p><p className="text-[10px] text-[#887B67]">{item.category} · {item.units30d} units in last 30 days</p></div></div><p className="shrink-0 text-right text-sm text-[#E7C990]">~{item.next30dEstimate} units</p></div>
             <div className="mt-2 h-1 overflow-hidden bg-white/10"><div className="h-full bg-[#B99A68]" style={{ width: `${Math.min(100, item.next30dEstimate / Math.max(1, ...forecast.map((row) => row.next30dEstimate)) * 100)}%` }} /></div>
           </div>) : <p className="text-xs text-[#887B67]">Not enough recorded paid sales to calculate a baseline.</p>}
         </div>
@@ -79,7 +79,7 @@ export default function OwnerIntelligenceWorkbench({ forecast, categories, repor
         <p className="text-[9px] uppercase tracking-[0.22em] text-[#B99A68]">Category opportunity finder</p>
         <h2 className="mt-1 font-display text-2xl">Recorded category demand</h2>
         <p className="mt-2 text-xs text-[#A7A198]">Categories ranked by paid units in the last 30 days. High sales volume is a demand signal, not proof of unmet demand or margin.</p>
-        <div className="mt-4 space-y-3">{categories.length ? categories.map((item) => <div key={item.category} className="flex items-center justify-between border-b border-white/10 pb-2"><span className="text-sm text-[#D6CFC4]">{item.category}</span><span className="text-sm tabular-nums text-[#E7C990]">{item.units} units</span></div>) : <p className="text-xs text-[#887B67]">No paid category sales recorded in this period.</p>}</div>
+        <div className="mt-4 space-y-3">{categories.length ? categories.map((item, index) => <div key={item.category} className="flex items-center justify-between border-b border-white/10 pb-2"><span className="flex min-w-0 items-center gap-3"><span className="tabular-nums text-xs text-[#777168]">{index + 1}</span><span className="text-sm text-[#D6CFC4]">{item.category}</span></span><span className="text-sm tabular-nums text-[#E7C990]">{item.units} units</span></div>) : <p className="text-xs text-[#887B67]">No paid category sales recorded in this period.</p>}</div>
       </div>
       <div className="border border-[#B99A68]/25 bg-[#111110] p-5 print:border-black print:bg-white print:text-black">
         <p className="text-[9px] uppercase tracking-[0.22em] text-[#B99A68] print:text-black">Daily owner report · India time</p>

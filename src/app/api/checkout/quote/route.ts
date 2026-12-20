@@ -123,6 +123,16 @@ export async function POST(request: NextRequest) {
       where: { pincode: parsed.data.pincode },
     });
 
+    if (!serviceability) {
+      // Record the unknown PIN automatically so the owner sees the demand in
+      // Delivery & policies. It is added OFF: nothing is delivered until the owner turns it on.
+      await db.pincodeServiceability.upsert({
+        where: { pincode: parsed.data.pincode },
+        create: { pincode: parsed.data.pincode, isServiceable: false, codAvailable: false, source: "CUSTOMER_ENTRY" },
+        update: {},
+      }).catch((error) => console.error("Could not record PIN demand:", error));
+    }
+
     if (!serviceability || !serviceability.isServiceable) {
       return NextResponse.json(
         {

@@ -18,9 +18,11 @@ export type StoreProduct = {
 export function CategoryProductCard({
   product,
   displayType = "GRID",
+  fashion = false,
 }: {
   product: StoreProduct;
   displayType?: string;
+  fashion?: boolean;
 }) {
   const price = Number(product.price);
   const compareAt = product.compareAtPrice
@@ -39,15 +41,16 @@ export function CategoryProductCard({
     <article
       className={[
         "group min-w-0 jeeva-luxury-card",
-        hanger ? "hanger-card" : "",
+        hanger || fashion ? "hanger-card" : "",
         floating ? "floating-item" : "",
         room ? "room-item" : "",
         shelf ? "shelf-product" : "",
         animationClass,
       ].filter(Boolean).join(" ")}
     >
+      {fashion && <span className="jeeva-hanger-hook" aria-hidden="true" />}
       <Link href={`/products/${product.slug}`} className="block">
-        <div className={`relative overflow-hidden bg-[#171717] aspect-[4/5] ${hanger ? "rounded-sm" : ""}`}>
+        <div className={`relative overflow-hidden ${fashion ? "aspect-[3/4] rounded-xl bg-[#eeece7]" : "aspect-[4/5] bg-[#171717]"} ${hanger ? "rounded-sm" : ""}`}>
           {product.image ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -58,7 +61,7 @@ export function CategoryProductCard({
             />
           ) : (
             <div className="flex h-full items-center justify-center font-display text-5xl text-[#D4AF72]">
-              {product.title.charAt(0)}
+              {fashion ? <span className="text-xs text-neutral-400">Image coming soon</span> : product.title.charAt(0)}
             </div>
           )}
 

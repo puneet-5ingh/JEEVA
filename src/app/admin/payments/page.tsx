@@ -115,7 +115,7 @@ export default async function PaymentMonitoringPage({ searchParams }: {
   const chip = (active: boolean) => `border px-3 py-1.5 text-[10px] uppercase tracking-[0.16em] transition ${active ? "border-[#E7C990] bg-[#B99A68]/15 text-[#E7C990]" : "border-white/10 text-[#A7A198] hover:border-[#B99A68]/50"}`;
 
   return (
-    <main className="mx-auto max-w-7xl px-5 py-10 text-[#F5F0E7] sm:px-8">
+    <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
       <AdminPageHeader
         eyebrow="Payments · Monitoring"
         title="Payment monitoring"
@@ -124,6 +124,16 @@ export default async function PaymentMonitoringPage({ searchParams }: {
           <Link href="/admin/settings/payment-gateway" className="border border-[#B99A68]/40 px-4 py-2.5 text-[11px] uppercase tracking-[0.18em] text-[#E7C990] transition hover:border-[#E7C990]">Gateway settings →</Link>
         }
       />
+
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${count(STATUS_GROUPS.failed) || count(STATUS_GROUPS.pending) ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+        <span>{count(STATUS_GROUPS.failed) || count(STATUS_GROUPS.pending) ? `${count(STATUS_GROUPS.failed)} failed and ${count(STATUS_GROUPS.pending)} pending payments in this view` : "No failed or pending payment in this view"}</span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · payments</span>
+      </section>
+
+      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111111] to-[#111111] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Payments brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">{totalCount.toLocaleString("en-IN")} payments · {count(STATUS_GROUPS.success).toLocaleString("en-IN")} successful · {count(STATUS_GROUPS.pending).toLocaleString("en-IN")} pending · {count(STATUS_GROUPS.failed).toLocaleString("en-IN")} failed · refunds {refunds._count._all}.</p>
+      </section>
 
       <section aria-label="Payment totals" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         {stats.map((st) => (
@@ -143,6 +153,7 @@ export default async function PaymentMonitoringPage({ searchParams }: {
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="bg-[#090909] text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">
               <tr className="border-b border-[#B99A68]/20">
+                <th scope="col" className="px-5 py-3 font-semibold">Sr. No.</th>
                 <th scope="col" className="px-5 py-3 font-semibold">Gateway</th>
                 <th scope="col" className="px-5 py-3 text-right font-semibold">Transactions</th>
                 <th scope="col" className="px-5 py-3 text-right font-semibold">Successful</th>
@@ -151,8 +162,9 @@ export default async function PaymentMonitoringPage({ searchParams }: {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#B99A68]/15">
-              {gatewayRows.map((g) => (
+              {gatewayRows.map((g, index) => (
                 <tr key={g.provider} className="transition hover:bg-[#15130F]">
+                  <td className="px-5 py-3 tabular-nums text-[#A7A198]">{index + 1}</td>
                   <td className="px-5 py-3 font-medium">{NAME[g.provider]}</td>
                   <td className="px-5 py-3 text-right tabular-nums">{g.transactions}</td>
                   <td className="px-5 py-3 text-right tabular-nums text-emerald-300">{g.successCount}</td>
@@ -192,14 +204,15 @@ export default async function PaymentMonitoringPage({ searchParams }: {
             <caption className="sr-only">Payment records</caption>
             <thead className="bg-[#090909] text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">
               <tr className="border-b border-[#B99A68]/20">
-                {["Date & time", "Order", "Gateway", "Status", "Provider state", "Amount", "Provider reference", "Transaction"].map((h) => (
+                {["Sr. No.", "Date & time", "Order", "Gateway", "Status", "Provider state", "Amount", "Provider reference", "Transaction"].map((h) => (
                   <th key={h} scope="col" className="px-4 py-3 text-left font-semibold">{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-[#B99A68]/15">
-              {rows.map((p) => (
+              {rows.map((p, index) => (
                 <tr key={p.id} className="transition hover:bg-[#15130F]">
+                  <td className="px-4 py-3 tabular-nums text-[#A7A198]">{(page - 1) * PAGE_SIZE + index + 1}</td>
                   <td className="whitespace-nowrap px-4 py-3 text-[#A7A198]">{when(p.createdAt)}</td>
                   <td className="px-4 py-3">
                     {actor.isOwner || actor.permissions.includes("orders:read") ? (
@@ -221,7 +234,7 @@ export default async function PaymentMonitoringPage({ searchParams }: {
                 </tr>
               ))}
               {!rows.length && (
-                <tr><td colSpan={8} className="px-4 py-12 text-center text-sm text-[#8F887E]">No payments match these filters.</td></tr>
+                <tr><td colSpan={9} className="px-4 py-12 text-center text-sm text-[#8F887E]">No payments match these filters.</td></tr>
               )}
             </tbody>
           </table>

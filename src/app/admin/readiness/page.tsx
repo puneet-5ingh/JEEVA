@@ -68,14 +68,26 @@ export default async function ProductionReadinessPage() {
   const score = Math.round((ready / checks.length) * 100);
 
   return <main className="min-h-screen bg-[#090909] px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
-    <div className="mx-auto max-w-[1500px] space-y-7">
+    <div className="mx-auto max-w-[1600px] space-y-8">
       <AdminPageHeader eyebrow={"JEEVA · System control"} title={"Production readiness centre"} description={"Live configuration and database checks, plus clearly identified tasks that still require human or provider verification."} actions={<Link href="/admin/operations" className="border border-[#B99A68]/40 px-4 py-3 text-xs uppercase tracking-wider text-[#E7C990]">Operations overview ↗</Link>} />
+
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${actionRequired ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+        <span>{actionRequired ? `${actionRequired} launch checks need action before go-live` : "No launch check is failing right now"}</span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · launch</span>
+      </section>
+
+      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111110] to-[#111110] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Readiness brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">
+          {checks.length} checks · {ready} verified ready · {actionRequired} need action · {manual} need manual verification · readiness {score}%.
+        </p>
+      </section>
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <article className="border border-[#B99A68]/25 bg-[#111] p-5"><p className="text-[10px] uppercase tracking-wider text-[#A7A198]">Readiness indicator</p><p className="mt-2 font-display text-4xl text-[#E7C990]">{score}%</p><p className="mt-2 text-[10px] text-[#777]">Share of checks currently verified as ready; not a certification.</p></article>
-        <article className="border border-white/10 bg-[#111] p-5"><p className="text-[10px] uppercase tracking-wider text-[#A7A198]">Verified ready</p><p className="mt-2 text-3xl text-emerald-200">{ready}</p><p className="mt-2 text-[10px] text-[#777]">Checks that passed an automated check.</p></article>
-        <article className="border border-white/10 bg-[#111] p-5"><p className="text-[10px] uppercase tracking-wider text-[#A7A198]">Action required</p><p className="mt-2 text-3xl text-red-200">{actionRequired}</p><p className="mt-2 text-[10px] text-[#777]">Known configuration or implementation gaps.</p></article>
-        <article className="border border-white/10 bg-[#111] p-5"><p className="text-[10px] uppercase tracking-wider text-[#A7A198]">Manual / unknown</p><p className="mt-2 text-3xl text-amber-200">{manual}</p><p className="mt-2 text-[10px] text-[#777]">Must be verified outside this read-only screen.</p></article>
+        <article className="border border-[#B99A68]/20 bg-[#111110] p-5"><p className="text-[10px] uppercase tracking-wider text-[#A7A198]">Verified ready</p><p className="mt-2 text-3xl text-emerald-200">{ready}</p><p className="mt-2 text-[10px] text-[#777]">Checks that passed an automated check.</p></article>
+        <article className="border border-[#B99A68]/20 bg-[#111110] p-5"><p className="text-[10px] uppercase tracking-wider text-[#A7A198]">Action required</p><p className="mt-2 text-3xl text-red-200">{actionRequired}</p><p className="mt-2 text-[10px] text-[#777]">Known configuration or implementation gaps.</p></article>
+        <article className="border border-[#B99A68]/20 bg-[#111110] p-5"><p className="text-[10px] uppercase tracking-wider text-[#A7A198]">Manual / unknown</p><p className="mt-2 text-3xl text-amber-200">{manual}</p><p className="mt-2 text-[10px] text-[#777]">Must be verified outside this read-only screen.</p></article>
       </section>
 
       <div className="flex flex-wrap items-center justify-between gap-2 border border-amber-500/20 bg-amber-500/[.04] p-4 text-xs leading-5 text-amber-100/80">
@@ -86,7 +98,7 @@ export default async function ProductionReadinessPage() {
       <section className="space-y-3">
         <div className="flex items-end justify-between gap-3"><div><h2 className="font-display text-2xl">Readiness checklist</h2><p className="mt-1 text-xs text-[#777]">Green means the exact automated check passed—not that the full third-party workflow is certified.</p></div><span className="text-xs text-[#888]">{checks.length} checks</span></div>
         <div className="grid gap-3 xl:grid-cols-2">
-          {checks.map((item, index) => <article key={item.name} className="border border-white/10 bg-[#111] p-4 sm:p-5">
+          {checks.map((item, index) => <article key={item.name} className="border border-[#B99A68]/20 bg-[#111110] p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3"><div className="flex min-w-0 items-start gap-3"><span className="pt-0.5 text-xs text-[#776D5D]">{String(index + 1).padStart(2, "0")}</span><div><h3 className="text-sm font-medium text-[#F0E9DD]">{item.name}</h3><p className="mt-2 text-xs leading-5 text-[#A7A198]">{item.detail}</p></div></div><span className={"shrink-0 border px-2.5 py-1 text-[9px] uppercase tracking-wider " + stateClass[item.state]}>{stateLabel[item.state]}</span></div>
             {(item.href || item.action) && <div className="mt-3 border-t border-white/5 pt-3">{item.href ? <Link href={item.href} className="text-[10px] uppercase tracking-wider text-[#E7C990] underline underline-offset-4">{item.action || "Open workspace"} ↗</Link> : <p className="text-[10px] uppercase tracking-wider text-[#B99A68]">{item.action}</p>}</div>}
           </article>)}

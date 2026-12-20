@@ -37,7 +37,7 @@ export default function ShiprocketPickupSync() {
     try {
       const res = await fetch("/api/admin/pickup-addresses", { cache: "no-store" });
       const data = await res.json();
-      if (res.ok && Array.isArray(data.addresses)) setAddresses(data.addresses as Address[]);
+      if (res.ok && Array.isArray(data.addresses)) setAddresses((data.addresses as Address[]).filter((a) => Boolean(a.sellerId)));
     } finally {
       setLoading(false);
     }

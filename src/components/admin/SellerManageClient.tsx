@@ -185,7 +185,17 @@ export default function SellerManageClient() {
   const sortMark = (key: SortKey) => (sortKey === key ? (sortDir === "asc" ? " ▲" : " ▼") : "");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${totals.waiting ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+        <span>{totals.waiting ? `${totals.waiting} products from sellers are waiting for approval` : "No seller product is waiting for approval"}</span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · sellers</span>
+      </section>
+
+      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111110] to-[#111110] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Sellers brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">{totals.sellers} sellers · {totals.active} active · {totals.inactive} inactive · {totals.products} products · {totals.live} live · revenue 30d {inr(totals.revenue)}.</p>
+      </section>
+
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
           ["Sellers", totals.sellers],
@@ -215,6 +225,7 @@ export default function SellerManageClient() {
             <input className={`${input} mt-1`} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name, business, email, phone, GSTIN" />
           </label>
           <ExportButtons filename={`sellers-${new Date().toISOString().slice(0, 10)}.csv`} rows={exportSellers()} />
+          <a href="/api/admin/sellers/export" className="border border-[#B99A68]/40 px-3 py-2 text-[10px] uppercase tracking-[0.18em] text-[#E7C990] transition hover:border-[#E7C990]">Full seller sheet (CSV)</a>
         </div>
         <div className="mb-4 flex flex-wrap gap-2">
           {([["ALL", "All"], ["ACTIVE", "Active"], ["INACTIVE", "Inactive"], ["WAITING", "Has waiting products"], ["LIVE", "Has live products"], ["NO_PRODUCTS", "No products yet"]] as [QuickFilter, string][]).map(([key, label]) => (
@@ -225,6 +236,7 @@ export default function SellerManageClient() {
           <table className="w-full min-w-[1000px] text-left text-xs">
             <thead className="text-[9px] uppercase tracking-wider text-[#B99A68]">
               <tr>
+                <th className="pb-2 pr-4">Sr. No.</th>
                 <th className="cursor-pointer pb-2" onClick={() => toggleSort("name")}>Seller{sortMark("name")}</th>
                 <th className="pb-2 pr-6">Contact</th>
                 <th className="pb-2 pr-6">Status</th>
@@ -238,8 +250,9 @@ export default function SellerManageClient() {
               </tr>
             </thead>
             <tbody>
-              {visibleSellers.map((s) => (
+              {visibleSellers.map((s, index) => (
                 <tr key={s.id} className={`border-t border-white/10 ${selectedId === s.id ? "bg-[#B99A68]/10" : ""}`}>
+                  <td className="py-2 pr-4 tabular-nums text-[#A7A198]">{index + 1}</td>
                   <td className="py-2 pr-6 text-[#E7DCCB]">{sellerName(s)}<span className="block text-[10px] text-[#777168]">{s.businessName ? s.name : ""}</span></td>
                   <td className="py-2 pr-6 text-[#A7A198]">{s.email || "—"}<span className="block text-[10px]">{s.phone || ""}</span></td>
                   <td className={`py-2 ${s.status === "ACTIVE" ? "text-emerald-300" : "text-rose-300"}`}>{s.status === "ACTIVE" ? "Active" : "Inactive"}</td>
@@ -295,7 +308,7 @@ export default function SellerManageClient() {
                 ["Order lines (30 days)", String(detail.sales30.lines)],
                 ["Live / waiting / total", `${seller.counts.ACTIVE} / ${seller.counts.PENDING_APPROVAL} / ${seller.counts.total}`],
               ].map(([label, value]) => (
-                <div key={label} className="border border-white/10 p-4">
+                <div key={label} className="border border-[#B99A68]/20 bg-[#111110] p-4">
                   <p className="text-[10px] uppercase tracking-wider text-[#8F887E]">{label}</p>
                   <p className="mt-2 font-display text-xl text-[#F5F0E7]">{value}</p>
                 </div>
@@ -353,11 +366,12 @@ export default function SellerManageClient() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[980px] text-left text-xs">
                 <thead className="text-[9px] uppercase tracking-wider text-[#B99A68]">
-                  <tr><th className="pb-2 pr-6">Product</th><th className="pb-2 pr-6">Category</th><th className="pb-2 pr-6">SKUs</th><th className="pb-2 pr-6 text-right">Stock</th><th className="pb-2 pr-6 text-right">Price</th><th className="pb-2 pr-6 text-right">Cost</th><th className="pb-2 pr-6">Photos</th><th className="pb-2 pr-6">Status</th><th className="pb-2 pr-6">Added</th><th className="pb-2 pr-6">Actions</th></tr>
+                  <tr><th className="pb-2 pr-6">Sr. No.</th><th className="pb-2 pr-6">Product</th><th className="pb-2 pr-6">Category</th><th className="pb-2 pr-6">SKUs</th><th className="pb-2 pr-6 text-right">Stock</th><th className="pb-2 pr-6 text-right">Price</th><th className="pb-2 pr-6 text-right">Cost</th><th className="pb-2 pr-6">Photos</th><th className="pb-2 pr-6">Status</th><th className="pb-2 pr-6">Added</th><th className="pb-2 pr-6">Actions</th></tr>
                 </thead>
                 <tbody>
-                  {visibleProducts.map((p) => (
+                  {visibleProducts.map((p, index) => (
                     <tr key={p.id} className="border-t border-white/10 align-top">
+                      <td className="py-2 pr-6 tabular-nums text-[#A7A198]">{index + 1}</td>
                       <td className="py-2 pr-6 text-[#E7DCCB]">{p.title}{p.reviewNote && <span className="block text-[10px] text-rose-300">Note: {p.reviewNote}</span>}</td>
                       <td className="py-2 pr-6 text-[#A7A198]">{p.category || "—"}</td>
                       <td className="py-2 pr-6 text-[10px] text-[#A7A198]">{p.skus.slice(0, 3).join(", ")}{p.skuCount > 3 ? ` +${p.skuCount - 3}` : ""}</td>

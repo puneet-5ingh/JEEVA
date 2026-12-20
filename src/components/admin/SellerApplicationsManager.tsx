@@ -227,7 +227,17 @@ export default function SellerApplicationsManager() {
   const duplicateCount = (detail?.duplicates.applications.length ?? 0) + (detail?.duplicates.sellers.length ?? 0);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${counts.PENDING ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+        <span>{counts.PENDING ? `${counts.PENDING} seller applications are waiting for review` : "No seller application is waiting for review"}</span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · applications</span>
+      </section>
+
+      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111111] to-[#111111] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Applications brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">{counts.PENDING} pending · {counts.APPROVED} approved · {counts.REJECTED} rejected.</p>
+      </section>
+
       <section className="grid gap-3 sm:grid-cols-3">
         {(["PENDING", "APPROVED", "REJECTED"] as StatusTab[]).map((item) => (
           <button
@@ -271,6 +281,7 @@ export default function SellerApplicationsManager() {
             <table className="w-full min-w-[680px] text-left text-sm">
               <thead className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">
                 <tr className="border-b border-[#B99A68]/20">
+                  <th className="py-3 pr-4 font-normal">Sr. No.</th>
                   <th className="py-3 pr-4 font-normal">Business</th>
                   <th className="py-3 pr-4 font-normal">Contact</th>
                   <th className="py-3 pr-4 font-normal">Tax IDs</th>
@@ -279,7 +290,7 @@ export default function SellerApplicationsManager() {
                 </tr>
               </thead>
               <tbody>
-                {applications.map((application) => {
+                {applications.map((application, index) => {
                   const waiting = application.status === "PENDING" ? daysSince(application.createdAt) : null;
                   return (
                     <tr
@@ -287,6 +298,7 @@ export default function SellerApplicationsManager() {
                       onClick={() => selectApplication(application)}
                       className={`cursor-pointer border-b border-[#B99A68]/10 transition hover:bg-[#1a160f] ${selectedId === application.id ? "bg-[#1a160f]" : ""}`}
                     >
+                      <td className="py-3 pr-4 tabular-nums text-[#A7A198]">{index + 1}</td>
                       <td className="py-3 pr-4">
                         <p className="text-[#F5F0E7]">{application.businessName}</p>
                         <p className="text-xs text-[#8F887E]">{application.city}, {application.state}</p>

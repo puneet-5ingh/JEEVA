@@ -110,7 +110,7 @@ export default function ShippingOperationsClient({ initial }: { initial: Parcel[
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-5 py-10 text-[#F5F0E7] sm:px-8">
+    <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
       <AdminPageHeader
         eyebrow="Fulfilment · Operations"
         title="Shipping command centre"
@@ -122,6 +122,16 @@ export default function ShippingOperationsClient({ initial }: { initial: Parcel[
           </>
         }
       />
+
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${attention ? "border-amber-500/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+        <span>{attention ? `${attention} parcels failed, have an NDR or are returning to origin` : "No parcel needs attention right now"}</span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · fulfilment</span>
+      </section>
+
+      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111111] to-[#111111] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Shipping brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">{rows.length} parcels loaded · {inTransit} on the way · {attention} need attention · {visible.length} showing with the current filter.</p>
+      </section>
 
       <section aria-label="Parcel summary" className="grid gap-3 sm:grid-cols-3">
         <article className="border border-[#B99A68]/20 bg-[#111111] p-5">
@@ -157,7 +167,7 @@ export default function ShippingOperationsClient({ initial }: { initial: Parcel[
       {message && <div role="status" aria-live="polite" className="mt-4 border border-[#B99A68]/30 bg-[#171512] px-4 py-3 text-sm text-[#E8D8BD]">{message}</div>}
 
       <div className="mt-6 space-y-4">
-        {visible.map((r) => {
+        {visible.map((r, index) => {
           const x = d(r);
           const canDispatch = r.status === "CREATED" && !r.bookingState && ["PACKING", "SHIPPED"].includes(r.orderStatus) && !r.isDemo;
           const canUpdate = Boolean(next[r.status]?.length) && !r.isDemo && (!r.bookingState || r.bookingState === "CANCELLED");
@@ -166,6 +176,7 @@ export default function ShippingOperationsClient({ initial }: { initial: Parcel[
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
+                    <span className="tabular-nums text-xs text-[#777168]">#{index + 1}</span>
                     <Link href={"/admin/orders/" + r.orderId} className="font-medium text-[#E7C990] underline underline-offset-4">{r.orderNumber}</Link>
                     <span className={`border px-2 py-0.5 text-[10px] uppercase tracking-wider ${TONE[r.status] ?? "border-stone-500/40 text-stone-300"}`}>{label(r.status)}</span>
                     {r.isDemo && <span className="border border-amber-500/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-300">Demo · read only</span>}

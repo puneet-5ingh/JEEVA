@@ -50,11 +50,29 @@ export function StoreChrome({ children, isOwner = false }: { children: ReactNode
   const [openCategory, setOpenCategory] = useState<string | null>(null);
   const [saleOpen, setSaleOpen] = useState(false);
   const [panelPos, setPanelPos] = useState<{ left: number; width: number } | null>(null);
+  // Menu closes on page scroll, or on a tap anywhere outside the panel and its toggle button.
   useEffect(() => {
     if (!menuOpen) return;
-    const closeOnScroll = () => setMenuOpen(false);
-    window.addEventListener("scroll", closeOnScroll, { passive: true });
-    return () => window.removeEventListener("scroll", closeOnScroll);
+    const close = () => setMenuOpen(false);
+    const closeOnOutsideTap = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (target?.closest?.("[data-mobile-menu-panel],[data-mobile-menu-toggle]")) return;
+      setMenuOpen(false);
+    };
+    window.addEventListener("scroll", close, { passive: true });
+    document.addEventListener("pointerdown", closeOnOutsideTap, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", close);
+      document.removeEventListener("pointerdown", closeOnOutsideTap);
+    };
+  }, [menuOpen]);
+  // Keeps the panel mounted while its close animation runs. Without this the panel unmounts in the same
+  // render that closes it, then remounts a frame later, which shows up as a blink.
+  const [menuMounted, setMenuMounted] = useState(false);
+  useEffect(() => {
+    if (menuOpen) { setMenuMounted(true); return; }
+    const timer = window.setTimeout(() => setMenuMounted(false), 200);
+    return () => window.clearTimeout(timer);
   }, [menuOpen]);
   const [storeSettings, setStoreSettings] = useState<StorefrontChromeSettings>(DEFAULT_STOREFRONT);
   const [activeFestivalAnimation, setActiveFestivalAnimation] = useState<PublicFestivalAnimation | null>(null);
@@ -161,6 +179,7 @@ export function StoreChrome({ children, isOwner = false }: { children: ReactNode
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;color:#f5f0e7}
 *{box-sizing:border-box}
 ${activeFestivalAnimation.css}
+[data-jeeva-festival-animation]{height:100%}[data-jeeva-festival-animation]>*{height:100%!important;min-height:100%}[data-jeeva-festival-animation] .jc-tree{top:auto!important;bottom:1px!important;transform:none!important}
 </style>
 </head>
 <body>
@@ -281,7 +300,7 @@ ${activeFestivalAnimation.css}
           </div>
         )}
         <Container className="relative z-10 grid min-h-[76px] w-full max-w-none grid-cols-[5.25rem_auto_5.25rem] items-center gap-3 sm:grid-cols-[9rem_auto_9rem] lg:grid-cols-[18rem_auto_18rem] px-4 sm:px-8 lg:px-12">
-          <div className="justify-self-start flex items-center gap-2"><button type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className={`z-10 inline-flex h-9 w-9 shrink-0 items-center justify-center border text-xl transition duration-200 sm:h-10 sm:w-10 2xl:hidden ${menuOpen || pathname === "/" || pathname.startsWith("/category") || pathname.startsWith("/categories") || pathname.startsWith("/collections") || pathname.startsWith("/sale") ? "border-gold/70 bg-gold/[0.07] text-gold" : "border-white/10 text-ivory/75 hover:border-gold/70 hover:bg-white/[0.04] hover:text-gold"}`}>{menuOpen ? "×" : "☰"}</button><button type="button" aria-label={searchOpen ? "Close search" : "Open search"} aria-expanded={searchOpen} onClick={() => { setSearchOpen((open) => !open); setTimeout(() => document.getElementById("store-search-header")?.focus(), 60); }} className={`inline-flex h-9 w-9 shrink-0 items-center justify-center border transition duration-200 sm:h-10 sm:w-10 2xl:hidden ${searchOpen || pathname.startsWith("/search") ? "border-gold/70 bg-gold/[0.07] text-gold" : "border-white/10 text-ivory/75 hover:border-gold/70 hover:bg-white/[0.04] hover:text-gold"}`}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2" strokeLinecap="round"/></svg></button></div>
+          <div className="justify-self-start flex items-center gap-2"><button type="button" data-mobile-menu-toggle="" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className={`z-10 inline-flex h-9 w-9 shrink-0 items-center justify-center border text-xl transition duration-200 sm:h-10 sm:w-10 2xl:hidden ${menuOpen || pathname === "/" || pathname.startsWith("/category") || pathname.startsWith("/categories") || pathname.startsWith("/collections") || pathname.startsWith("/sale") ? "border-gold/70 bg-gold/[0.07] text-gold" : "border-white/10 text-ivory/75 hover:border-gold/70 hover:bg-white/[0.04] hover:text-gold"}`}>{menuOpen ? "×" : "☰"}</button><button type="button" aria-label={searchOpen ? "Close search" : "Open search"} aria-expanded={searchOpen} onClick={() => { setSearchOpen((open) => !open); setTimeout(() => document.getElementById("store-search-header")?.focus(), 60); }} className={`inline-flex h-9 w-9 shrink-0 items-center justify-center border transition duration-200 sm:h-10 sm:w-10 2xl:hidden ${searchOpen || pathname.startsWith("/search") ? "border-gold/70 bg-gold/[0.07] text-gold" : "border-white/10 text-ivory/75 hover:border-gold/70 hover:bg-white/[0.04] hover:text-gold"}`}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2" strokeLinecap="round"/></svg></button></div>
           <div className="pointer-events-auto justify-self-center"><Logo className="text-2xl sm:text-[28px]" animation={storeSettings.header.logoAnimation} /></div>
           <div className="justify-self-end flex shrink-0 items-center justify-end gap-1.5 sm:gap-2.5">
             <Link href="/sell" className={`group hidden h-9 items-center border px-3 text-[9px] font-medium uppercase tracking-[0.16em] transition duration-200 lg:inline-flex sm:h-10 ${pathname.startsWith("/sell") ? "border-gold/70 bg-gold/[0.07] text-gold" : "border-white/10 text-ivory/75 hover:border-gold/70 hover:bg-white/[0.04] hover:text-gold"}`}>Sell on JEEVA</Link>
@@ -323,7 +342,7 @@ ${activeFestivalAnimation.css}
             {storeSettings.header.showSearch && <form action="/search" method="get" className="ml-auto flex shrink-0 border-b border-white/25 focus-within:border-gold"><label htmlFor="store-search-desktop" className="sr-only">Search products</label><input id="store-search-desktop" name="q" type="search" placeholder="Search collection" className="w-36 bg-transparent px-2 py-2 text-xs text-ivory outline-none placeholder:text-ivory/40 lg:w-44"/><button type="submit" aria-label="Search" className="px-2 text-gold hover:text-white"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button></form>}
           </Container>
         </nav>
-        {menuOpen && <div className="absolute left-0 top-full z-50 w-[72vw] max-w-[280px] max-h-[70vh] overflow-y-auto overscroll-contain border-r border-b border-white/10 bg-onyx px-5 py-4 shadow-2xl 2xl:hidden"><nav aria-label="Mobile navigation" className="mx-auto flex max-w-7xl flex-col">
+        {(menuOpen || menuMounted) && <div data-mobile-menu-panel="" className={`jeeva-mobile-menu absolute left-0 top-full z-50 w-[72vw] max-w-[280px] max-h-[70vh] overflow-y-auto overscroll-contain border-r border-b border-white/10 bg-onyx px-5 py-4 shadow-2xl 2xl:hidden ${menuOpen ? "" : "is-leaving"}`}><nav aria-label="Mobile navigation" className="mx-auto flex max-w-7xl flex-col">
           
           {visibleLinks.map((item) => <Link key={item.href} href={item.href} onClick={closeMobile} className={`border-b border-white/10 py-4 text-xs uppercase tracking-[0.2em] hover:text-gold ${(item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)) ? "text-gold" : "text-ivory/85"}`}>{item.label}</Link>)}
           {categoryMenu(true)}
@@ -335,6 +354,11 @@ ${activeFestivalAnimation.css}
       </header>
       <div id="store-content">{children}</div>
       <style jsx>{`
+        .jeeva-mobile-menu { animation: jeeva-menu-drop .32s cubic-bezier(.22,.61,.36,1) both; will-change: clip-path; }
+        .jeeva-mobile-menu.is-leaving { animation: jeeva-menu-raise .2s cubic-bezier(.4,0,1,1) both; pointer-events: none; }
+        @keyframes jeeva-menu-drop { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+        @keyframes jeeva-menu-raise { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 100% 0); } }
+        @media (prefers-reduced-motion: reduce) { .jeeva-mobile-menu, .jeeva-mobile-menu.is-leaving { animation: none; } }
         .jeeva-announcement-track { animation: jeeva-marquee 36s linear infinite; will-change: transform; }
         .jeeva-announcement-track:hover, .jeeva-announcement-track:focus-within, .jeeva-announcement-track.is-paused { animation-play-state: paused; }
         @keyframes jeeva-marquee { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--announcement-shift, -1000px), 0, 0); } }
@@ -378,24 +402,26 @@ ${activeFestivalAnimation.css}
               <Link href="/contact" className="mt-5 inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.22em] text-ivory/60 transition hover:text-gold">Write to us <span aria-hidden="true">→</span></Link>
             </div>
           </div>
-          <nav aria-label="Discover links">
+          <div className="col-span-full grid grid-cols-3 gap-x-5 md:contents">
+          <nav aria-label="Discover links" className="min-w-0">
             <h2 className="text-[10px] font-medium uppercase tracking-[0.24em] text-gold">{storeSettings.footer.discoverHeading}</h2>
-            <ul className="mt-5 space-y-3.5 text-sm text-ivory/60">
+            <ul className="mt-4 space-y-3 text-xs text-ivory/60 sm:text-sm md:mt-5 md:space-y-3.5">
               {storeSettings.footer.discoverLinks.map((item,index)=><li key={index}><Link className="transition hover:translate-x-1 hover:text-gold" href={item.href}>{item.label}</Link></li>)}
             </ul>
           </nav>
-          <nav aria-label="Customer care links">
+          <nav aria-label="Customer care links" className="min-w-0">
             <h2 className="text-[10px] font-medium uppercase tracking-[0.24em] text-gold">{storeSettings.footer.customerHeading}</h2>
-            <ul className="mt-5 space-y-3.5 text-sm text-ivory/60">
+            <ul className="mt-4 space-y-3 text-xs text-ivory/60 sm:text-sm md:mt-5 md:space-y-3.5">
               {storeSettings.footer.customerLinks.map((item,index)=><li key={index}><Link className="transition hover:translate-x-1 hover:text-gold" href={item.href}>{item.label}</Link></li>)}
             </ul>
           </nav>
-          <nav aria-label="About JEEVA links">
+          <nav aria-label="About JEEVA links" className="min-w-0">
             <h2 className="text-[10px] font-medium uppercase tracking-[0.24em] text-gold">{storeSettings.footer.houseHeading}</h2>
-            <ul className="mt-5 space-y-3.5 text-sm text-ivory/60">
+            <ul className="mt-4 space-y-3 text-xs text-ivory/60 sm:text-sm md:mt-5 md:space-y-3.5">
               {storeSettings.footer.houseLinks.map((item,index)=><li key={index}><Link className="transition hover:translate-x-1 hover:text-gold" href={item.href}>{item.label}</Link></li>)}
             </ul>
           </nav>
+          </div>
         </Container>
         <div className="border-t border-white/10">
           <Container className="flex flex-col gap-3 py-5 text-[9px] uppercase tracking-[0.16em] text-ivory/40 sm:flex-row sm:items-center sm:justify-between">

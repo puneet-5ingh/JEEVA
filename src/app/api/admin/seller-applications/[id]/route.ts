@@ -124,6 +124,40 @@ export async function POST(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ success: true, status: "REJECTED" });
   }
 
+  // Pickup address must be complete before a seller can be activated.
+  const addressProblems: string[] = [];
+  if (application.addressLine1.trim().length < 5) addressProblems.push("address line");
+  if (!application.city.trim()) addressProblems.push("city");
+  if (!application.state.trim()) addressProblems.push("state");
+  if (!/^\d{6}$/.test(application.pincode.trim())) addressProblems.push("6-digit pincode");
+  if (!application.contactName.trim()) addressProblems.push("contact name");
+  if (!application.phone.trim()) addressProblems.push("phone");
+  if (addressProblems.length > 0) {
+    const reason = "Pickup address incomplete: please correct " + addressProblems.join(", ") + " in your seller application.";
+    await db.$transaction([
+      db.sellerApplication.update({ where: { id }, data: { adminNote: reason, reviewedAt, reviewedBy } }),
+      db.notification.create({
+        data: {
+          audience: "USER",
+          userId: application.userId,
+          channel: "IN_APP",
+          type: "SELLER_ADDRESS_INCOMPLETE",
+          title: "Complete your pickup address",
+          body: reason,
+          dedupeKey: "seller-address-" + id + "-" + reviewedAt.getTime(),
+          data: { applicationId: id },
+        },
+      }),
+      db.auditLog.create({
+        data: { actorId: owner.id, action: "SELLER_APPLICATION_ADDRESS_INCOMPLETE", entity: "SellerApplication", entityId: id, after: { missing: addressProblems } },
+      }),
+    ]);
+    return NextResponse.json(
+      { success: false, error: "Approval blocked: " + reason + " The applicant has been notified." },
+      { status: 422 },
+    );
+  }
+
   const alreadySeller = await db.seller.findUnique({ where: { userId: application.userId }, select: { id: true } });
   if (alreadySeller) {
     return NextResponse.json({ success: false, error: "This customer account already has a seller profile." }, { status: 409 });

@@ -1012,6 +1012,18 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
           <button type="button" onClick={() => window.dispatchEvent(new Event("jeeva:open-product-form"))} className="bg-gradient-to-r from-[#B99A68] to-[#E7C990] px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#090909] shadow-[0_10px_30px_-12px_rgba(231,201,144,0.6)] transition hover:brightness-110">+ Add product</button>
         </div>
       )}
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${products.filter((product) => product.status !== "ACTIVE").length ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+        <span>{products.filter((product) => product.status !== "ACTIVE").length ? `${products.filter((product) => product.status !== "ACTIVE").length} products not live on the storefront` : "Every product is live on the storefront"}</span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · catalogue</span>
+      </section>
+
+      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111111] to-[#111111] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Catalogue brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">
+          {products.length} products · {products.filter((product) => product.status === "ACTIVE").length} active · {products.filter((product) => product.status !== "ACTIVE").length} not live · {categories.length} categories · {brands.length} brands.
+        </p>
+      </section>
+
       <section id="product-overview" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {statCards.map((card) => (
           <button
@@ -1854,6 +1866,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                     <caption className="sr-only">Product catalogue</caption>
                     <thead className="bg-[#090909] text-[9px] uppercase tracking-[0.16em] text-[#B99A68]">
                       <tr className="border-b border-[#B99A68]/20">
+                        <th scope="col" className="w-12 px-3 py-3 font-semibold">Sr. No.</th>
                         <th scope="col" className="w-10 px-3 py-3"><span className="sr-only">Select</span></th>
                         <th scope="col" className="px-3 py-3 font-semibold">Product</th>
                         <th scope="col" className="px-3 py-3 font-semibold">Status</th>
@@ -1864,11 +1877,12 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#B99A68]/15">
-                      {filteredProducts.map((product) => {
+                      {filteredProducts.map((product, index) => {
                         const row = productSummary(product);
                         const isActive = product.status === "ACTIVE";
                         return (
                           <tr key={product.id} className="align-middle transition hover:bg-[#15130F]">
+                            <td className="px-3 py-3 tabular-nums text-[#A7A198]">{index + 1}</td>
                             <td className="px-3 py-3">
                               <input
                                 aria-label={`Select ${product.title}`}

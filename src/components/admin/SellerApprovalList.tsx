@@ -45,11 +45,11 @@ export default function SellerApprovalList({ products }: { products: PendingProd
   return (
     <div className="space-y-4">
       {message && <p className="text-xs text-amber-300">{message}</p>}
-      {products.map((product) => (
-        <div key={product.id} className="border border-white/10 p-4">
+      {products.map((product, index) => (
+        <div key={product.id} className="border border-[#B99A68]/20 bg-[#111110] p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="font-display text-xl text-[#F5F0E7]">{product.title}</p>
+              <p className="font-display text-xl text-[#F5F0E7]"><span className="mr-2 tabular-nums text-xs text-[#777168]">#{index + 1}</span>{product.title}</p>
               <p className="mt-1 text-xs text-[#A7A198]">Seller: {product.seller} · Submitted {new Date(product.createdAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</p>
               <p className="mt-2 text-xs text-[#D6CFC4]">Price {inr(product.price)} · Cost {inr(product.sellerCostPrice)} · {product.variantCount} variants · {product.totalStock} units · {product.mediaCount} images</p>
               {product.mediaCount === 0 && <p className="mt-2 text-xs text-amber-300">No images yet. Add images before approving, or approval will go live without photos.</p>}

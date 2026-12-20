@@ -19,6 +19,8 @@ export default function StoreSettingsClient({ pins, pinCount, methods, policies,
   const [methodForm, setMethodForm] = useState<{ id?: string; name: string; price: string; freeAbove: string; minDays: string; maxDays: string; isActive: boolean }>({ name: "", price: "", freeAbove: "", minDays: "3", maxDays: "7", isActive: true });
   const [policy, setPolicy] = useState<Policy | null>(null);
   const [search, setSearch] = useState(query);
+  const activeMethods = methods.filter((m) => m.isActive).length;
+  const publishedPolicies = policies.filter((p) => p.customised).length;
 
   async function act(body: Record<string, unknown>) {
     setBusy(true);
@@ -45,9 +47,27 @@ export default function StoreSettingsClient({ pins, pinCount, methods, policies,
         <h1 className="mt-2 font-display text-4xl">Delivery & policies</h1>
         <p className="mt-2 max-w-3xl text-sm text-[#A7A198]">Checkout delivers only to PIN codes listed here (unless live Shiprocket serviceability is switched on). Add your serviceable PIN codes before launch.</p>
       </header>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${pinCount === 0 || activeMethods === 0 ? "border-amber-600/40 bg-[#1a1408] text-amber-200" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+        <span>
+          {pinCount === 0
+            ? "No delivery PIN codes yet. Customers cannot check out until you add the areas you deliver to."
+            : activeMethods === 0
+              ? "No active shipping method. Checkout needs at least one."
+              : "Delivery areas and shipping methods are set up."}
+        </span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · delivery</span>
+      </section>
+
+      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111110] to-[#111110] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Delivery brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">
+          {pinCount} PIN codes listed · {methods.length} shipping methods ({activeMethods} active) · {publishedPolicies}/{policies.length} policies published by you.
+        </p>
+      </section>
+
       {msg && <p role="status" className={`text-sm ${msg.ok ? "text-emerald-300" : "text-red-300"}`}>{msg.text}</p>}
 
-      <section className="border border-white/10 bg-[#111] p-5">
+      <section className="border border-[#B99A68]/20 bg-[#111110] p-5">
         <h2 className="font-display text-xl">Serviceable PIN codes <span className="text-sm text-[#888]">({pinCount})</span></h2>
         {pinCount === 0 && <p className="mt-2 border border-amber-500/30 bg-amber-500/[.06] p-3 text-xs text-amber-100">No PIN codes yet. Customers cannot check out until you add the areas you deliver to.</p>}
         <label className="mt-3 block text-[10px] uppercase tracking-wider text-[#888]">Add or update PIN codes (paste many: separated by commas, spaces or new lines)
@@ -69,10 +89,11 @@ export default function StoreSettingsClient({ pins, pinCount, methods, policies,
         </form>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="text-[10px] uppercase tracking-wider text-[#888]"><tr><th className="p-2">PIN</th><th className="p-2">City / State</th><th className="p-2">ETA</th><th className="p-2">Delivery</th><th className="p-2">COD</th><th className="p-2">Source</th></tr></thead>
+            <thead className="text-[10px] uppercase tracking-wider text-[#B99A68]"><tr><th className="p-2 font-normal">Sr. No.</th><th className="p-2">PIN</th><th className="p-2">City / State</th><th className="p-2">ETA</th><th className="p-2">Delivery</th><th className="p-2">COD</th><th className="p-2">Source</th></tr></thead>
             <tbody>
-              {pins.map((p) => (
+              {pins.map((p, index) => (
                 <tr key={p.pincode} className="border-t border-white/5">
+                  <td className="p-2 text-xs tabular-nums text-[#777]">{index + 1}</td>
                   <td className="p-2 font-mono">{p.pincode}</td>
                   <td className="p-2 text-xs text-[#A7A198]">{[p.city, p.state].filter(Boolean).join(", ") || "—"}</td>
                   <td className="p-2 text-xs">{p.etaDays ? `${p.etaDays} days` : "Default"}</td>
@@ -81,20 +102,20 @@ export default function StoreSettingsClient({ pins, pinCount, methods, policies,
                   <td className="p-2 text-[10px] text-[#777]">{p.source}</td>
                 </tr>
               ))}
-              {pins.length === 0 && <tr><td colSpan={6} className="p-6 text-center text-[#888]">No PIN codes match.</td></tr>}
+              {pins.length === 0 && <tr><td colSpan={7} className="p-6 text-center text-[#888]">No PIN codes match.</td></tr>}
             </tbody>
           </table>
           {pinCount > pins.length && <p className="mt-2 text-[10px] text-[#777]">Showing {pins.length} of {pinCount}. Use search to find a specific PIN.</p>}
         </div>
       </section>
 
-      <section className="border border-white/10 bg-[#111] p-5">
+      <section className="border border-[#B99A68]/20 bg-[#111110] p-5">
         <h2 className="font-display text-xl">Shipping methods</h2>
         {methods.length === 0 && <p className="mt-2 border border-amber-500/30 bg-amber-500/[.06] p-3 text-xs text-amber-100">No shipping method yet. Checkout needs at least one active method.</p>}
         <div className="mt-3 space-y-2">
-          {methods.map((m) => (
+          {methods.map((m, index) => (
             <div key={m.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-2 text-sm">
-              <span>{m.name} · ₹{m.price}{m.freeAbove ? ` (free above ₹${m.freeAbove})` : ""} · {m.minDays}–{m.maxDays} days {m.isActive ? "" : <span className="text-amber-300">· off</span>}</span>
+              <span><span className="mr-2 text-xs tabular-nums text-[#777]">#{index + 1}</span>{m.name} · ₹{m.price}{m.freeAbove ? ` (free above ₹${m.freeAbove})` : ""} · {m.minDays}–{m.maxDays} days {m.isActive ? "" : <span className="text-amber-300">· off</span>}</span>
               <button type="button" className={btn} onClick={() => setMethodForm({ id: m.id, name: m.name, price: m.price, freeAbove: m.freeAbove ?? "", minDays: String(m.minDays), maxDays: String(m.maxDays), isActive: m.isActive })}>Edit</button>
             </div>
           ))}
@@ -115,7 +136,7 @@ export default function StoreSettingsClient({ pins, pinCount, methods, policies,
         </div>
       </section>
 
-      <section className="border border-white/10 bg-[#111] p-5">
+      <section className="border border-[#B99A68]/20 bg-[#111110] p-5">
         <h2 className="font-display text-xl">Store policies</h2>
         <p className="mt-1 text-xs text-[#777]">Shown in the footer and required for payment-gateway approval. Default text is a starting template. Review it with your legal advisor before launch.</p>
         <div className="mt-3 flex flex-wrap gap-2">

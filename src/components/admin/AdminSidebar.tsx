@@ -26,8 +26,8 @@ const groups: NavGroup[] = [
     title: "Sales & customers",
     links: [
       { href: "/admin/orders", label: "Orders", icon: "▤" },
+      { href: "/admin/automation", label: "Shipping automation", icon: "↻" },
       { href: "/admin/promotions", label: "Seller promotions", icon: "%" },
-      { href: "/admin/automation", label: "Order automation", icon: "↻" },
       { href: "/admin/customers", label: "Customers", icon: "♙" },
       { href: "/admin/coupons", label: "Coupons", icon: "%" },
       { href: "/admin/returns", label: "Returns & refunds", icon: "↩" },

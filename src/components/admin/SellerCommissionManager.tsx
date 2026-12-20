@@ -296,6 +296,24 @@ export default function SellerCommissionManager() {
 
   return (
     <div className="space-y-6">
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${summary.changed > 0 ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : summary.unset > 0 ? "border-amber-600/40 bg-[#1a1408] text-amber-200" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+        <span>
+          {summary.changed > 0
+            ? `${summary.changed} unsaved commission change(s). Save to apply them to new supplier products.`
+            : summary.unset > 0
+              ? `${summary.unset} categor${summary.unset === 1 ? "y has" : "ies have"} no default, so products there use 0%.`
+              : "Every category has a commission default."}
+        </span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · defaults</span>
+      </section>
+
+      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111111] to-[#111111] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Commission brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">
+          {summary.total} categories · {summary.withRule} with an active default · {summary.unset} at 0% · {summary.changed} unsaved.
+        </p>
+      </section>
+
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
           { label: "Categories", value: summary.total, onClick: () => setFilter("ALL") },
@@ -403,6 +421,7 @@ export default function SellerCommissionManager() {
             <table className="w-full min-w-[820px] text-left text-sm">
               <thead className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">
                 <tr className="border-b border-[#B99A68]/20">
+                  <th className="py-3 pr-4 font-normal">Sr. No.</th>
                   <th className="py-3 pr-4 font-normal">Category</th>
                   <th className="py-3 pr-4 font-normal">Saved default</th>
                   <th className="py-3 pr-4 font-normal">Type</th>
@@ -412,12 +431,13 @@ export default function SellerCommissionManager() {
                 </tr>
               </thead>
               <tbody>
-                {visible.map((row) => {
+                {visible.map((row, index) => {
                   const draft = draftFor(row);
                   const changed = changedIds.has(row.id);
                   const rowError = rowErrors[row.id];
                   return (
                     <tr key={row.id} className={`border-b border-[#B99A68]/10 align-top ${changed ? "bg-[#1a160f]" : ""}`}>
+                      <td className="py-3 pr-4 tabular-nums text-xs text-[#777168]">{index + 1}</td>
                       <td className="py-3 pr-4">
                         <p className="text-[#F5F0E7]">{row.name}</p>
                         <p className="text-xs text-[#8F887E]">{row.parentName ? `in ${row.parentName}` : "Top level"}{row.isActive ? "" : " · category hidden"}</p>

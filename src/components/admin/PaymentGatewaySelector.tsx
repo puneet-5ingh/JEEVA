@@ -49,7 +49,7 @@ function GatewayTile({ card, selected, saved, canSwitch, connection, onSelect }:
       disabled={!selectable}
       onClick={onSelect}
       className={`group relative flex h-full flex-col border p-6 text-left transition ${
-        selected ? "border-[#B99A68] bg-gradient-to-b from-[#B99A68]/12 to-transparent shadow-[0_0_0_1px_rgba(185,154,104,0.35)]" : "border-white/10 bg-[#0F0E0C] hover:border-[#B99A68]/40"
+        selected ? "border-[#B99A68] bg-gradient-to-b from-[#B99A68]/12 to-transparent shadow-[0_0_0_1px_rgba(185,154,104,0.35)]" : "border-[#B99A68]/20 bg-[#111110] hover:border-[#B99A68]/40"
       } ${selectable ? "cursor-pointer" : "cursor-not-allowed"}`}
     >
       <div className="flex items-start justify-between gap-3">
@@ -139,7 +139,7 @@ export default function PaymentGatewaySelector({ initial, canSwitch }: { initial
   }
 
   return (
-    <main className="space-y-8 p-5 sm:p-8 lg:p-10">
+    <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 sm:px-6 lg:px-8">
       <header className="flex flex-wrap items-end justify-between gap-5 border-b border-[#B99A68]/20 pb-7">
         <div>
           <p className="text-[10px] uppercase tracking-[0.28em] text-[#B99A68]">Settings · Payments</p>
@@ -156,18 +156,28 @@ export default function PaymentGatewaySelector({ initial, canSwitch }: { initial
         </div>
       </header>
 
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${choice === null ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+        <span>{choice === null ? "Online payments are switched OFF. Only Cash on Delivery is accepted." : `Online payments run through ${NAME[choice]}`}</span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · gateway</span>
+      </section>
+
+      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111110] to-[#111110] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Gateway brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">{overview.cards.length} gateways available · {overview.audit.length} gateway changes recorded · cash on delivery is controlled separately by PIN code.</p>
+      </section>
+
       <section className="grid gap-4 sm:grid-cols-3">
-        <div className="border border-white/10 bg-[#0F0E0C] p-5">
+        <div className="border border-[#B99A68]/20 bg-[#111110] p-5">
           <p className="text-[10px] uppercase tracking-[0.22em] text-[#887B67]">Active online gateway</p>
           <p className="mt-2 font-display text-2xl text-[#E7C990]">{overview.active ? NAME[overview.active] : "Online payments off"}</p>
           {!overview.savedExplicitly && <p className="mt-1 text-[11px] text-[#887B67]">Default from RAZORPAY_ENABLED; save once to lock in your choice.</p>}
         </div>
-        <div className="border border-white/10 bg-[#0F0E0C] p-5">
+        <div className="border border-[#B99A68]/20 bg-[#111110] p-5">
           <p className="text-[10px] uppercase tracking-[0.22em] text-[#887B67]">Last changed</p>
           <p className="mt-2 text-sm text-[#E8D8BD]">{when(overview.updatedAt)}</p>
           <p className="mt-1 text-[11px] text-[#887B67]">{overview.updatedBy ? `by ${overview.updatedBy}` : "No change recorded"}</p>
         </div>
-        <div className="border border-white/10 bg-[#0F0E0C] p-5">
+        <div className="border border-[#B99A68]/20 bg-[#111110] p-5">
           <p className="text-[10px] uppercase tracking-[0.22em] text-[#887B67]">Cash on Delivery</p>
           <p className="mt-2 text-sm text-[#E8D8BD]">Independent</p>
           <p className="mt-1 text-[11px] text-[#887B67]">Managed in <Link className="underline" href="/admin/store-settings">Delivery &amp; policies</Link>.</p>
@@ -193,7 +203,7 @@ export default function PaymentGatewaySelector({ initial, canSwitch }: { initial
       </section>
 
       {canSwitch && (
-        <section className="flex flex-wrap items-center justify-between gap-4 border border-white/10 bg-[#0F0E0C] p-5">
+        <section className="flex flex-wrap items-center justify-between gap-4 border border-[#B99A68]/20 bg-[#111110] p-5">
           <label className="flex items-center gap-3 text-xs text-[#A7A198]">
             <input type="radio" name="gateway-off" checked={choice === null} onChange={() => setChoice(null)} className="accent-[#B99A68]" />
             Switch online payments off (COD only)
@@ -217,12 +227,12 @@ export default function PaymentGatewaySelector({ initial, canSwitch }: { initial
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-xs">
-            <thead className="text-[10px] uppercase tracking-[0.16em] text-[#887B67]"><tr><th className="px-5 py-3">When</th><th className="px-5 py-3">By</th><th className="px-5 py-3">From</th><th className="px-5 py-3">To</th><th className="px-5 py-3">Note</th></tr></thead>
+            <thead className="text-[10px] uppercase tracking-[0.16em] text-[#887B67]"><tr><th className="px-5 py-3">Sr. No.</th><th className="px-5 py-3">When</th><th className="px-5 py-3">By</th><th className="px-5 py-3">From</th><th className="px-5 py-3">To</th><th className="px-5 py-3">Note</th></tr></thead>
             <tbody>
-              {overview.audit.map((row) => (
-                <tr key={row.id} className="border-t border-white/5 text-[#E8D8BD]"><td className="px-5 py-3">{when(row.at)}</td><td className="px-5 py-3">{row.actor}</td><td className="px-5 py-3">{row.from}</td><td className="px-5 py-3 text-[#E7C990]">{row.to}</td><td className="px-5 py-3 text-[#A7A198]">{row.note || "—"}</td></tr>
+              {overview.audit.map((row, index) => (
+                <tr key={row.id} className="border-t border-white/5 text-[#E8D8BD]"><td className="px-5 py-3 tabular-nums text-[#A7A198]">{index + 1}</td><td className="px-5 py-3">{when(row.at)}</td><td className="px-5 py-3">{row.actor}</td><td className="px-5 py-3">{row.from}</td><td className="px-5 py-3 text-[#E7C990]">{row.to}</td><td className="px-5 py-3 text-[#A7A198]">{row.note || "—"}</td></tr>
               ))}
-              {!overview.audit.length && <tr><td colSpan={5} className="px-5 py-8 text-center text-[#887B67]">No gateway changes recorded yet.</td></tr>}
+              {!overview.audit.length && <tr><td colSpan={6} className="px-5 py-8 text-center text-[#887B67]">No gateway changes recorded yet.</td></tr>}
             </tbody>
           </table>
         </div>

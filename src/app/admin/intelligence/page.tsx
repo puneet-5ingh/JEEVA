@@ -48,8 +48,20 @@ export default async function OwnerIntelligencePage() {
   const categories = [...categoryMap.entries()].map(([category, units]) => ({ category, units })).sort((a, b) => b.units - a.units).slice(0, 8);
 
   return <main className="min-h-screen bg-[#090909] px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
-    <div className="mx-auto max-w-[1500px] space-y-7">
+    <div className="mx-auto max-w-[1600px] space-y-8">
       <AdminPageHeader eyebrow={"JEEVA · Owner intelligence"} title={"Business intelligence centre"} description={"Operational signals, historical demand, scenario planning and a daily owner report in one workspace."} />
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${(pendingRefunds + returnsPending + lateShipments + failedNotifications) ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+        <span>{(pendingRefunds + returnsPending + lateShipments + failedNotifications) ? `${pendingRefunds} refunds pending · ${returnsPending} returns to decide · ${lateShipments} late shipments · ${failedNotifications} failed owner alerts` : "Nothing needs owner action in these signals"}</span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · intelligence</span>
+      </section>
+
+      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111110] to-[#111110] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Intelligence brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">
+          Yesterday: {yesterdayOrders} orders, ₹{Number(yesterdayRevenue._sum.amount ?? 0).toLocaleString("en-IN")} captured · {forecast.length} forecast products · {categories.length} categories ranked · {lowStockRows.filter((variant) => variant.stock <= variant.lowStockThreshold).length} low-stock variants.
+        </p>
+      </section>
+
       <OwnerIntelligenceWorkbench
         forecast={forecast}
         categories={categories}

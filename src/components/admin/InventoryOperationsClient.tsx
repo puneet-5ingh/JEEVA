@@ -138,7 +138,7 @@ export default function InventoryOperationsClient({ variants: initial }: { varia
   ];
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-8 text-[#F5F0E7] sm:px-8 sm:py-10">
+    <main className="mx-auto w-full max-w-[1600px] space-y-8 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
       <AdminPageHeader
         eyebrow="Stock control · Operations"
         title="Inventory"
@@ -171,6 +171,18 @@ export default function InventoryOperationsClient({ variants: initial }: { varia
         })}
       </section>
 
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${out + low ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+        <span>{out + low ? `${units(out)} variants out of stock and ${units(low)} low on stock` : "All tracked variants are healthy"}</span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · stock control</span>
+      </section>
+
+      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111110] to-[#111110] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Stock brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">
+          {units(items.length)} variants tracked · {units(totalUnits)} sellable units · {units(low)} low · {units(out)} out of stock · {units(healthy)} healthy.
+        </p>
+      </section>
+
       {pageMessage && (
         <div role="status" aria-live="polite" className={`mt-4 flex items-center justify-between gap-4 border px-4 py-3 text-sm ${pageMessage.tone === "ok" ? "border-emerald-700/40 bg-emerald-950/20 text-emerald-200" : "border-red-500/30 bg-red-950/20 text-red-200"}`}>
           <span>{pageMessage.text}</span>
@@ -178,7 +190,7 @@ export default function InventoryOperationsClient({ variants: initial }: { varia
         </div>
       )}
 
-      <section aria-label="Inventory list" className="mt-6 space-y-3">
+      <section aria-label="Inventory list" className="space-y-3">
         <div className="flex flex-col gap-2 sm:flex-row">
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search product, SKU, supplier, size or colour" aria-label="Search inventory" className={`${field} mt-0 min-w-0 flex-1 bg-[#111111] px-4 py-3`} />
           <select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Stock state" className="border border-[#B99A68]/25 bg-[#111111] px-4 py-3 text-sm text-[#F5F0E7] [color-scheme:dark] sm:w-52">
@@ -193,16 +205,18 @@ export default function InventoryOperationsClient({ variants: initial }: { varia
           <table className="w-full table-fixed text-left text-sm">
             <caption className="sr-only">Inventory variants</caption>
             <colgroup>
+              <col className="w-14" />
               <col />
               <col className="w-0 xl:w-36" />
               <col className="w-0 xl:w-40" />
               <col className="w-20" />
               <col className="w-0 xl:w-24" />
               <col className="w-24" />
-              <col className="w-40 sm:w-48" />
+              <col className="w-52 sm:w-64" />
             </colgroup>
             <thead className="bg-[#090909] text-[10px] uppercase tracking-[0.14em] text-[#B99A68]">
               <tr className="border-b border-[#B99A68]/20">
+                <th scope="col" className="px-3 py-3 font-semibold sm:px-4">Sr. No.</th>
                 <th scope="col" className="px-3 py-3 font-semibold sm:px-4">Product / variant</th>
                 <th scope="col" className="hidden px-4 py-3 font-semibold xl:table-cell">SKU</th>
                 <th scope="col" className="hidden px-4 py-3 font-semibold xl:table-cell">Supplier (internal)</th>
@@ -213,11 +227,12 @@ export default function InventoryOperationsClient({ variants: initial }: { varia
               </tr>
             </thead>
             <tbody className="divide-y divide-[#B99A68]/15">
-              {filtered.map((v) => {
+              {filtered.map((v, index) => {
                 const state = stockState(v);
                 const open = drawerId === v.id;
                 return (
                   <tr key={v.id} className={`align-middle transition hover:bg-[#15130F] ${open ? "bg-[#191711]" : ""}`}>
+                    <td className="px-3 py-3 tabular-nums text-[#A7A198] sm:px-4">{index + 1}</td>
                     <td className="px-3 py-3 sm:px-4">
                       <p className="truncate font-medium">{v.title}</p>
                       <p className="mt-0.5 truncate text-[11px] text-[#8F887E]">{[v.size, v.colorName].filter(Boolean).join(" / ") || "Default"} · {v.productStatus.toLowerCase()}</p>
@@ -234,6 +249,7 @@ export default function InventoryOperationsClient({ variants: initial }: { varia
                     </td>
                     <td className="px-3 py-3 sm:px-4">
                       <div className="flex justify-end gap-2">
+                        <button type="button" onClick={() => void navigator.clipboard?.writeText(v.sku)} aria-label={`Copy SKU ${v.sku}`} className={rowButton}>Copy SKU</button>
                         <button type="button" onClick={() => void openDrawer(v, "adjust")} aria-label={`Adjust stock for ${v.sku}`} className={rowButton}>Adjust</button>
                         <button type="button" onClick={() => void openDrawer(v, "history")} aria-label={`View history for ${v.sku}`} className={`${rowButton} border-[#A7C7D8]/35 text-[#A7C7D8] hover:border-[#A7C7D8] hover:bg-[#A7C7D8]/10`}>History</button>
                       </div>
@@ -241,7 +257,7 @@ export default function InventoryOperationsClient({ variants: initial }: { varia
                   </tr>
                 );
               })}
-              {!filtered.length && <tr><td colSpan={7} className="px-4 py-12 text-center text-sm text-[#8F887E]">No matching inventory variants.</td></tr>}
+              {!filtered.length && <tr><td colSpan={8} className="px-4 py-12 text-center text-sm text-[#8F887E]">No matching inventory variants.</td></tr>}
             </tbody>
           </table>
         </div>

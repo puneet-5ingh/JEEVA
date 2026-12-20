@@ -41,6 +41,18 @@ export default async function SellerApprovalsPage() {
   return (
     <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
       <AdminPageHeader eyebrow="Supplier catalogue" title="Seller approvals" description="Products submitted by sellers wait here. Approving makes them live on the storefront. Rejecting sends them back to the seller with your reason." />
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${rows.length ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+        <span>{rows.length ? `${rows.length} seller products are waiting for your approval` : "No seller product is waiting for approval"}</span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · approvals</span>
+      </section>
+
+      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111110] to-[#111110] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Approvals brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">
+          {rows.length} products waiting · {rows.reduce((sum, row) => sum + row.totalStock, 0)} units in total · {rows.filter((row) => row.mediaCount === 0).length} without images.
+        </p>
+      </section>
+
       <section className="border border-[#B99A68]/20 bg-[#111110] p-5">
         <SellerApprovalList products={rows} />
       </section>

@@ -73,7 +73,7 @@ const validDate = (value?: string) => { if (!value || !/^\d{4}-\d{2}-\d{2}$/.tes
  const customPeriod = Boolean(params.from || params.to);
 
  return (
-  <main className="mx-auto max-w-7xl px-5 py-10 text-[#F5F0E7] sm:px-8">
+  <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
    <AdminPageHeader
      eyebrow="Reconciliation · Operations"
      title="Finance control centre"
@@ -101,6 +101,15 @@ const validDate = (value?: string) => { if (!value || !/^\d{4}-\d{2}-\d{2}$/.tes
      </div>
     </div>
     <p className="mt-3 text-[11px] text-[#8F887E]">Showing {date(from)} – {date(to)}</p>
+   </section>
+
+   <section aria-live="polite" className={`mb-4 flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${pendingRefunds.length ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+    <span>{pendingRefunds.length ? `${pendingRefunds.length} refunds (${money(pendingRefundTotal)}) awaiting reconciliation` : "No refund is waiting for reconciliation"}</span>
+    <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · finance</span>
+   </section>
+   <section className="mb-4 border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111111] to-[#111111] px-5 py-4">
+    <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Finance brief · {periodLabel}</p>
+    <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">Net recorded collection {money(netCollected)} · {payments.length} payment records · {pendingPayouts.length} unpaid supplier payouts · {pendingRefunds.length} refunds pending.</p>
    </section>
 
    <section aria-label="Key totals" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -173,11 +182,11 @@ const validDate = (value?: string) => { if (!value || !/^\d{4}-\d{2}-\d{2}$/.tes
     </div>
     <TableFrame minWidth={750}>
      <thead className="bg-[#090909] text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">
-      <tr className="border-b border-[#B99A68]/20">{["Order", "Customer", "Reason", "Amount", "Created", "Action"].map((heading) => <th key={heading} scope="col" className={thCls}>{heading}</th>)}</tr>
+      <tr className="border-b border-[#B99A68]/20">{["Sr. No.", "Order", "Customer", "Reason", "Amount", "Created", "Action"].map((heading) => <th key={heading} scope="col" className={thCls}>{heading}</th>)}</tr>
      </thead>
      <tbody className="divide-y divide-[#B99A68]/15">
-      {pendingRefunds.map((refund) => (
-        <tr key={refund.id} className="transition hover:bg-[#15130F]">
+      {pendingRefunds.map((refund, index) => (
+        <tr key={refund.id} className="transition hover:bg-[#15130F]"><td className="px-4 py-3 tabular-nums text-[#A7A198]">{index + 1}</td>
          <td className="px-4 py-3 font-medium">{refund.order.orderNumber}</td>
          <td className="px-4 py-3 text-xs text-[#A7A198]">{refund.order.email}</td>
          <td className="px-4 py-3 text-xs">{refund.reason || refund.returnRequest?.reason || "—"}</td>
@@ -186,7 +195,7 @@ const validDate = (value?: string) => { if (!value || !/^\d{4}-\d{2}-\d{2}$/.tes
          <td className="px-4 py-3"><Link href={"/admin/orders/" + refund.order.id} className="text-xs text-[#E7C990] underline underline-offset-4">Open order</Link></td>
         </tr>
       ))}
-      {!pendingRefunds.length && <tr><td colSpan={6} className="px-4 py-10 text-center text-sm text-[#8F887E]">No refunds awaiting reconciliation.</td></tr>}
+      {!pendingRefunds.length && <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-[#8F887E]">No refunds awaiting reconciliation.</td></tr>}
      </tbody>
     </TableFrame>
    </section>
@@ -198,11 +207,11 @@ const validDate = (value?: string) => { if (!value || !/^\d{4}-\d{2}-\d{2}$/.tes
     </div>
     <TableFrame minWidth={800}>
      <thead className="bg-[#090909] text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">
-      <tr className="border-b border-[#B99A68]/20">{["Order", "Customer", "Provider", "Status", "Amount", "Last updated", "Review"].map((heading) => <th key={heading} scope="col" className={thCls}>{heading}</th>)}</tr>
+      <tr className="border-b border-[#B99A68]/20">{["Sr. No.", "Order", "Customer", "Provider", "Status", "Amount", "Last updated", "Review"].map((heading) => <th key={heading} scope="col" className={thCls}>{heading}</th>)}</tr>
      </thead>
      <tbody className="divide-y divide-[#B99A68]/15">
-      {payments.map((payment) => (
-        <tr key={payment.id} className="transition hover:bg-[#15130F]">
+      {payments.map((payment, index) => (
+        <tr key={payment.id} className="transition hover:bg-[#15130F]"><td className="px-4 py-3 tabular-nums text-[#A7A198]">{index + 1}</td>
          <td className="px-4 py-3 font-medium">{payment.order.orderNumber}</td>
          <td className="px-4 py-3 text-xs text-[#A7A198]">{payment.order.email}</td>
          <td className="px-4 py-3 text-xs">{payment.provider}</td>
@@ -212,7 +221,7 @@ const validDate = (value?: string) => { if (!value || !/^\d{4}-\d{2}-\d{2}$/.tes
          <td className="px-4 py-3"><Link href={"/admin/orders/" + payment.order.id} className="text-xs text-[#E7C990] underline underline-offset-4">Open order</Link></td>
         </tr>
       ))}
-      {!payments.length && <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-[#8F887E]">No payment records in this period.</td></tr>}
+      {!payments.length && <tr><td colSpan={8} className="px-4 py-10 text-center text-sm text-[#8F887E]">No payment records in this period.</td></tr>}
      </tbody>
     </TableFrame>
    </section>
@@ -224,11 +233,11 @@ const validDate = (value?: string) => { if (!value || !/^\d{4}-\d{2}-\d{2}$/.tes
     </div>
     <TableFrame minWidth={750}>
      <thead className="bg-[#090909] text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">
-      <tr className="border-b border-[#B99A68]/20">{["Supplier", "Status", "Amount", "Period", "Reference", "Updated"].map((heading) => <th key={heading} scope="col" className={thCls}>{heading}</th>)}</tr>
+      <tr className="border-b border-[#B99A68]/20">{["Sr. No.", "Supplier", "Status", "Amount", "Period", "Reference", "Updated"].map((heading) => <th key={heading} scope="col" className={thCls}>{heading}</th>)}</tr>
      </thead>
      <tbody className="divide-y divide-[#B99A68]/15">
-      {payouts.map((payout) => (
-        <tr key={payout.id} className="transition hover:bg-[#15130F]">
+      {payouts.map((payout, index) => (
+        <tr key={payout.id} className="transition hover:bg-[#15130F]"><td className="px-4 py-3 tabular-nums text-[#A7A198]">{index + 1}</td>
          <td className="px-4 py-3 font-medium">{payout.seller.businessName || payout.seller.name}</td>
          <td className="px-4 py-3"><StatusBadge value={payout.status} /></td>
          <td className="px-4 py-3 tabular-nums">{money(payout.amount)}</td>
@@ -237,7 +246,7 @@ const validDate = (value?: string) => { if (!value || !/^\d{4}-\d{2}-\d{2}$/.tes
          <td className="px-4 py-3 text-xs text-[#A7A198]">{date(payout.updatedAt)}</td>
         </tr>
       ))}
-      {!payouts.length && <tr><td colSpan={6} className="px-4 py-10 text-center text-sm text-[#8F887E]">No supplier payouts recorded.</td></tr>}
+      {!payouts.length && <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-[#8F887E]">No supplier payouts recorded.</td></tr>}
      </tbody>
     </TableFrame>
    </section>

@@ -94,6 +94,100 @@ function loadStoredChat(): { language: ChatLanguage; messages: Message[]; nextId
   }
 }
 
+const ORDER_NUMBER_IN_TEXT = /\bJV-[A-Za-z0-9]{3,}\b/i;
+const ORDER_NUMBER_SHAPE = /^[A-Za-z0-9-]{4,40}$/;
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const TRACK_INTENT = /\b(track|tracking|order status|mera order|order kahan|kahan hai|kab aayega|kab milega)\b|ट्रैक|ऑर्डर कहाँ|ऑर्डर कहां/i;
+
+// Hinglish words mapped to the English keywords the FAQ already understands.
+const HINGLISH_TERMS: [RegExp, string][] = [
+  [/\b(wapas|vapas|vapis|wapsi|vapsi|lautana)\b/gi, "return"],
+  [/\b(paisa|paise|rupaye|rupay)\b/gi, "refund"],
+  [/\b(kitne din|kitne dino|kab tak|kab aayega|kab milega|kab pahunchega)\b/gi, "shipping delivery time"],
+  [/\b(bhugtan|bhugtaan)\b/gi, "payment"],
+  [/\b(kupon|kupan|coupan)\b/gi, "coupon"],
+  [/\b(saiz)\b/gi, "size"],
+];
+
+function normalizeQuestion(question: string): string {
+  return HINGLISH_TERMS.reduce((text, [pattern, english]) => text.replace(pattern, english), question);
+}
+
+type LookedUpOrder = {
+  orderNumber: string;
+  status: string;
+  placedAt: string;
+  estimatedDeliveryAt: string | null;
+  items: { title: string; quantity: number }[];
+  shipments: { courier: string | null; status: string; trackingUrl: string | null; estimatedDeliveryAt: string | null; deliveredAt: string | null }[];
+};
+
+const ORDER_TEXT = {
+  en: {
+    askOrder: "Sure. Please share your order number (it usually starts with JV-).",
+    askEmail: (orderNumber: string) => `Thanks. Now enter the email you used for order ${orderNumber}.`,
+    badOrder: "That doesn't look like an order number. It usually starts with JV-, for example JV-123456.",
+    badEmail: "Please enter a valid email address.",
+    notFound: "No order matches that number and email. Please check both, or write to us and we will help.",
+    tooMany: "Too many attempts. Please try again after 15 minutes.",
+    error: "Something went wrong. Please try again in a moment.",
+    status: "Status",
+    placed: "Placed on",
+    eta: "Expected delivery",
+    items: "Items",
+    shipment: "Shipment",
+    delivered: "delivered on",
+    noShipment: "Not shipped yet.",
+    openTracking: "Track shipment",
+  },
+  hi: {
+    askOrder: "ज़रूर। कृपया अपना ऑर्डर नंबर बताएं (आमतौर पर JV- से शुरू होता है)।",
+    askEmail: (orderNumber: string) => `धन्यवाद। अब ऑर्डर ${orderNumber} के लिए इस्तेमाल किया गया ईमेल लिखें।`,
+    badOrder: "ये ऑर्डर नंबर सही नहीं लगता। आमतौर पर वो JV- से शुरू होता है, जैसे JV-123456।",
+    badEmail: "कृपया सही ईमेल पता लिखें।",
+    notFound: "इस ऑर्डर नंबर और ईमेल से कोई ऑर्डर नहीं मिला। दोनों जाँचें, या हमें लिखें।",
+    tooMany: "बहुत ज़्यादा कोशिशें हो गईं। कृपया 15 मिनट बाद फिर कोशिश करें।",
+    error: "कुछ गड़बड़ हो गई। कृपया थोड़ी देर बाद फिर कोशिश करें।",
+    status: "स्थिति",
+    placed: "ऑर्डर की तारीख",
+    eta: "अनुमानित डिलीवरी",
+    items: "सामान",
+    shipment: "शिपमेंट",
+    delivered: "डिलीवर हुआ",
+    noShipment: "अभी शिप नहीं हुआ।",
+    openTracking: "शिपमेंट ट्रैक करें",
+  },
+} as const;
+
+function titleCase(value: string): string {
+  const spaced = value.toLowerCase().replace(/_/g, " ");
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
+function orderSummary(order: LookedUpOrder, language: ChatLanguage): string {
+  const c = ORDER_TEXT[language];
+  const locale = language === "hi" ? "hi-IN" : "en-IN";
+  const date = (value: string | null) =>
+    value ? new Date(value).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) : "";
+  const parts = [`${order.orderNumber}: ${c.status} ${titleCase(order.status)}`, `${c.placed} ${date(order.placedAt)}`];
+  const delivered = order.shipments.some((shipment) => shipment.deliveredAt);
+  if (order.estimatedDeliveryAt && !delivered) parts.push(`${c.eta} ${date(order.estimatedDeliveryAt)}`);
+  if (order.shipments.length === 0) parts.push(c.noShipment);
+  order.shipments.forEach((shipment) => {
+    const courier = shipment.courier ? ` (${shipment.courier})` : "";
+    const deliveredNote = shipment.deliveredAt ? `, ${c.delivered} ${date(shipment.deliveredAt)}` : "";
+    parts.push(`${c.shipment}${courier}: ${titleCase(shipment.status)}${deliveredNote}`);
+  });
+  if (order.items.length > 0) parts.push(`${c.items}: ${order.items.map((item) => `${item.title} × ${item.quantity}`).join(", ")}`);
+  return parts.join(" · ");
+}
+
+function shipmentLinks(order: LookedUpOrder, language: ChatLanguage): FaqLink[] {
+  return order.shipments
+    .filter((shipment) => shipment.trackingUrl?.startsWith("https://"))
+    .map((shipment) => ({ label: ORDER_TEXT[language].openTracking, href: shipment.trackingUrl as string }));
+}
+
 export function SupportChatbot() {
   const [open, setOpen] = useState(false);
   const [language, setLanguage] = useState<ChatLanguage>("en");
@@ -101,6 +195,7 @@ export function SupportChatbot() {
   const [draft, setDraft] = useState("");
   const [typing, setTyping] = useState(false);
   const [hint, setHint] = useState(false);
+  const [orderFlow, setOrderFlow] = useState<{ step: "order" | "email"; orderNumber?: string } | null>(null);
   const nextId = useRef(1);
   const listRef = useRef<HTMLDivElement>(null);
   const replyTimer = useRef<number | null>(null);
@@ -148,26 +243,78 @@ export function SupportChatbot() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  function pushBot(text: string, extra?: Partial<Message>) {
+    setTyping(false);
+    setMessages((current) => [...current, { id: nextId.current++, from: "bot", text, ...extra }]);
+  }
+
+  function botSay(text: string, extra?: Partial<Message>, delay = 650) {
+    setTyping(true);
+    replyTimer.current = window.setTimeout(() => pushBot(text, extra), delay);
+  }
+
+  async function lookUpOrder(orderNumber: string, email: string) {
+    const c = ORDER_TEXT[language];
+    setTyping(true);
+    try {
+      const response = await fetch("/api/support/order-status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderNumber, email }),
+        cache: "no-store",
+      });
+      const data = await response.json().catch(() => null);
+      if (response.status === 429) return pushBot(c.tooMany);
+      if (response.status === 404) return pushBot(c.notFound);
+      if (!response.ok || !data?.ok) return pushBot(c.error);
+      const order = data.order as LookedUpOrder;
+      pushBot(orderSummary(order, language), { links: shipmentLinks(order, language) });
+    } catch {
+      pushBot(c.error);
+    }
+  }
+
   function ask(question: string) {
     const trimmed = question.trim();
     if (!trimmed) return;
-    const answer = answerFor(trimmed, language);
+    const c = ORDER_TEXT[language];
     setMessages((current) => [...current, { id: nextId.current++, from: "user", text: trimmed }]);
     setDraft("");
-    // A short, natural pause before the reply.
-    setTyping(true);
-    replyTimer.current = window.setTimeout(() => {
-      setTyping(false);
-      setMessages((current) => [
-        ...current,
-        { id: nextId.current++, from: "bot", text: answer.text, links: answer.links, topic: answer.topic, search: answer.search },
-      ]);
-    }, 650);
+
+    // Step 2 of the order lookup: the order number was given, now expect the email.
+    if (orderFlow) {
+      if (orderFlow.step === "order") {
+        if (!ORDER_NUMBER_SHAPE.test(trimmed)) return botSay(c.badOrder);
+        setOrderFlow({ step: "email", orderNumber: trimmed });
+        return botSay(c.askEmail(trimmed));
+      }
+      if (!EMAIL_SHAPE.test(trimmed)) return botSay(c.badEmail);
+      const orderNumber = orderFlow.orderNumber ?? "";
+      setOrderFlow(null);
+      setTyping(true);
+      void lookUpOrder(orderNumber, trimmed);
+      return;
+    }
+
+    // Starting the order lookup: either the order number is already in the message, or we ask for it.
+    const orderMatch = trimmed.match(ORDER_NUMBER_IN_TEXT);
+    if (orderMatch) {
+      setOrderFlow({ step: "email", orderNumber: orderMatch[0] });
+      return botSay(c.askEmail(orderMatch[0]));
+    }
+    if (TRACK_INTENT.test(trimmed)) {
+      setOrderFlow({ step: "order" });
+      return botSay(c.askOrder);
+    }
+
+    const answer = answerFor(normalizeQuestion(trimmed), language);
+    botSay(answer.text, { links: answer.links, topic: answer.topic, search: answer.search });
   }
 
   function resetChat(nextLanguage: ChatLanguage) {
     if (replyTimer.current) window.clearTimeout(replyTimer.current);
     setTyping(false);
+    setOrderFlow(null);
     setLanguage(nextLanguage);
     setMessages([]);
   }

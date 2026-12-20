@@ -86,7 +86,7 @@ export default async function CategoryPage({ params }: PageProps) {
           {!inStock && <span className="absolute bottom-3 left-3 bg-white/90 px-3 py-2 text-[9px] uppercase tracking-wider text-neutral-700">Out of stock</span>}
         </div>
         <div className="pt-4">
-          {product.brand?.name && <p className="text-[10px] uppercase tracking-[0.16em] text-neutral-500">{product.brand.name}</p>}
+          <p className="min-h-[1em] text-[10px] uppercase tracking-[0.16em] text-neutral-500">{product.brand?.name ?? "JEEVA"}</p>
           <h3 className="mt-1 line-clamp-2 text-sm font-medium text-neutral-900">{product.title}</h3>
           <div className="mt-2 flex flex-wrap items-center gap-2"><span className="text-sm font-semibold">{formatPrice(product.price)}</span>
             {product.compareAtPrice && Number(product.compareAtPrice) > Number(product.price) && <span className="text-xs text-neutral-400 line-through">{formatPrice(product.compareAtPrice)}</span>}

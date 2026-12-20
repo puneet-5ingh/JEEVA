@@ -11,8 +11,9 @@ export const metadata: Metadata = {
   title: { default: `${brand.name} — ${brand.tagline}`, template: `%s | ${brand.name}` },
   description: brand.description,
   applicationName: brand.name,
-  openGraph: { type: "website", siteName: brand.name, locale: "en_IN", url: absoluteUrl("/"), title: `${brand.name} — ${brand.tagline}`, description: brand.description },
-  twitter: { card: "summary_large_image", title: `${brand.name} — ${brand.tagline}`, description: brand.description },
+  keywords: [...brand.seo.keywords],
+  openGraph: { type: "website", siteName: brand.name, locale: "en_IN", url: absoluteUrl("/"), title: brand.seo.ogTitle, description: brand.seo.ogDescription },
+  twitter: { card: "summary_large_image", title: brand.seo.ogTitle, description: brand.seo.ogDescription },
 };
 export const viewport: Viewport = { themeColor: "#090909", width: "device-width", initialScale: 1 };
 

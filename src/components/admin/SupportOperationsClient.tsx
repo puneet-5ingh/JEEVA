@@ -98,22 +98,35 @@ export default function SupportOperationsClient({ initial }: { initial: Ticket[]
   const replyLocked = !selected || ["CLOSED", "RESOLVED"].includes(selected.status);
 
   return (
-    <main className="mx-auto max-w-7xl px-5 py-10 text-[#F5F0E7] sm:px-8">
+    <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
       <AdminPageHeader
         eyebrow="Customer care · Operations"
         title="Support desk"
         description="Reply to customers, control ticket status and keep an owner audit trail."
       />
 
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${open ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+        <span>{open ? `${open} customer tickets need a reply or are waiting on the customer` : "No open customer tickets right now"}</span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · customer care</span>
+      </section>
+
+      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111111] to-[#111111] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Support brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">
+          {tickets.length} tickets loaded · {open} open or waiting · {closedCount} resolved or closed.
+        </p>
+      </section>
+
       <section aria-label="Ticket summary" className="grid gap-3 sm:grid-cols-3">
         {[
-          { label: "All loaded", value: tickets.length },
-          { label: "Open / waiting", value: open },
-          { label: "Resolved / closed", value: closedCount },
+          { label: "All loaded", value: tickets.length, hint: "Latest 200 tickets" },
+          { label: "Open / waiting", value: open, hint: "Needs a reply or customer response" },
+          { label: "Resolved / closed", value: closedCount, hint: "Completed conversations" },
         ].map((card) => (
           <article key={card.label} className="border border-[#B99A68]/20 bg-[#111111] p-5">
             <p className="text-[10px] uppercase tracking-[0.16em] text-[#A7A198]">{card.label}</p>
             <p className="mt-3 font-display text-3xl tabular-nums text-[#E7C990]">{card.value}</p>
+            <p className="mt-2 text-[11px] text-[#777168]">{card.hint}</p>
           </article>
         ))}
       </section>
@@ -139,7 +152,7 @@ export default function SupportOperationsClient({ initial }: { initial: Ticket[]
           </div>
 
           <ul className="space-y-2">
-            {filtered.map((t) => (
+            {filtered.map((t, index) => (
               <li key={t.id}>
                 <button
                   type="button"
@@ -148,7 +161,10 @@ export default function SupportOperationsClient({ initial }: { initial: Ticket[]
                   className={`w-full border p-4 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E7C990] ${selectedId === t.id ? "border-[#B99A68] bg-[#191711]" : "border-white/10 bg-[#111111] hover:border-[#B99A68]/40"}`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <strong className="text-sm font-medium">{t.subject}</strong>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="shrink-0 tabular-nums text-xs text-[#777168]">#{index + 1}</span>
+                      <strong className="truncate text-sm font-medium">{t.subject}</strong>
+                    </span>
                     <span className={`border px-2 py-0.5 text-[10px] uppercase tracking-wider ${TONE[t.status] ?? "border-stone-500/40 text-stone-300"}`}>{label(t.status)}</span>
                   </div>
                   <p className="mt-1 text-xs text-[#A7A198]">{t.email}{t.orderRef ? ` · Order ${t.orderRef}` : ""}</p>

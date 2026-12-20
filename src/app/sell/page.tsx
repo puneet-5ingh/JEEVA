@@ -69,6 +69,11 @@ export default async function SellPage() {
           Your application for {latest.businessName} was received on{" "}
           {latest.createdAt.toLocaleDateString("en-IN", { dateStyle: "medium" })}. We will email you once it is reviewed.
         </p>
+        {latest.adminNote && (
+          <p className="mt-4 border border-[#B99A68]/40 bg-[#fbf7ef] p-4 text-sm leading-6 text-neutral-800">
+            Action needed: {latest.adminNote}
+          </p>
+        )}
       </Panel>
     );
   }

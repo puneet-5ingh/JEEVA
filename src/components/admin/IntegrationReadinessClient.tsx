@@ -17,20 +17,41 @@ export default function IntegrationReadinessClient() {
     } catch (e) { setError(e instanceof Error ? e.message : "Connection check failed."); }
     finally { setLoading(false); }
   }
+  const providers = ["Razorpay", "Resend", "WhatsApp Cloud API", "Shiprocket", "Cloudinary"];
+  const connectedCount = result?.checks.filter((c) => c.connected).length ?? 0;
+  const configuredCount = result?.checks.filter((c) => c.configured).length ?? 0;
+  const checkedCount = result?.checks.length ?? 0;
+  const allConnected = Boolean(result) && checkedCount > 0 && connectedCount === checkedCount;
   return <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
     <header><p className="text-xs uppercase tracking-[.2em] text-[#B99A68]">Owner control / Deployment</p><h1 className="mt-2 font-display text-4xl">Integration readiness</h1><p className="mt-2 max-w-3xl text-sm text-[#A7A198]">Verify that the server can authenticate with each provider. This check never sends customer messages, creates payments, books shipments or uploads files.</p></header>
+    <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${!result ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : allConnected ? "border-emerald-700/40 bg-[#0F1A12] text-emerald-100" : "border-amber-600/40 bg-[#1a1408] text-amber-200"}`}><span>{!result ? "Not checked yet. Run a check to test each provider's server-side credentials." : allConnected ? `All ${checkedCount} providers are connected.` : `${checkedCount - connectedCount} of ${checkedCount} providers need attention.`}</span><span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · readiness</span></section>
+    <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111110] to-[#111110] px-5 py-4"><p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Readiness brief · live</p><p className="mt-2 text-sm leading-6 text-[#E7DCCB]">{providers.length} providers · {configuredCount} configured · {connectedCount} connected{result ? ` · last checked ${new Date(result.checkedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}` : " · not checked yet"}.</p></section>
     <div className="flex flex-wrap items-center gap-3"><button onClick={check} disabled={loading} className="bg-[#C7A46B] px-5 py-3 text-xs font-bold uppercase tracking-wider text-black disabled:opacity-50">{loading ? "Checking providers…" : "Run connection checks"}</button>{result && <span className="text-xs text-[#A7A198]">Checked {new Date(result.checkedAt).toLocaleString("en-IN")}</span>}</div>
     {error && <p role="alert" className="border border-red-500/30 bg-red-950/20 p-4 text-sm text-red-200">{error}</p>}
-    <section className="grid gap-3 md:grid-cols-2">
-      {["Razorpay","Resend","WhatsApp Cloud API","Shiprocket","Cloudinary"].map(name => {
-        const item = result?.checks.find(x => x.provider === name);
-        return <article key={name} className="border border-[#B99A68]/20 bg-[#111] p-5">
-          <div className="flex items-center justify-between gap-3"><h2 className="font-display text-xl">{name}</h2><span className={"text-[10px] uppercase tracking-wider "+(!item ? "text-[#888]" : item.connected ? "text-emerald-300" : item.configured ? "text-red-300" : "text-amber-200")}>{!item ? "Not checked" : item.connected ? "Connected" : item.configured ? "Failed" : "Not configured"}</span></div>
-          <p className="mt-3 text-sm text-[#A7A198]">{item?.detail || "Run a check to test server-side credentials."}</p>
-        </article>;
-      })}
+    <section className="overflow-x-auto border border-[#B99A68]/20 bg-[#111110] p-5">
+      <table className="w-full min-w-[720px] text-left text-sm">
+        <thead className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">
+          <tr className="border-b border-[#B99A68]/20">
+            <th className="py-3 pr-4 font-normal">Sr. No.</th>
+            <th className="py-3 pr-4 font-normal">Provider</th>
+            <th className="py-3 pr-4 font-normal">Status</th>
+            <th className="py-3 font-normal">Detail</th>
+          </tr>
+        </thead>
+        <tbody>
+          {providers.map((name, index) => {
+            const item = result?.checks.find(x => x.provider === name);
+            return <tr key={name} className="border-b border-[#B99A68]/10 align-top">
+              <td className="py-3 pr-4 tabular-nums text-xs text-[#777168]">{index + 1}</td>
+              <td className="py-3 pr-4 font-display text-lg text-[#F5F0E7]">{name}</td>
+              <td className="py-3 pr-4"><span className={"text-[10px] uppercase tracking-wider "+(!item ? "text-[#888]" : item.connected ? "text-emerald-300" : item.configured ? "text-red-300" : "text-amber-200")}>{!item ? "Not checked" : item.connected ? "Connected" : item.configured ? "Failed" : "Not configured"}</span></td>
+              <td className="py-3 text-sm text-[#A7A198]">{item?.detail || (result ? "No result for this provider." : "—")}</td>
+            </tr>;
+          })}
+        </tbody>
+      </table>
     </section>
     {result && <p className="border border-white/10 p-4 text-xs leading-6 text-[#A7A198]">{result.note}</p>}
-    <div className="border border-white/10 bg-[#111] p-5"><h2 className="font-display text-xl">Staging tests still required</h2><ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-[#A7A198]"><li>Razorpay test checkout, verified webhook, captured payment and refund.</li><li>Resend verified sender domain, OTP inbox delivery, bounce/spam checks.</li><li>WhatsApp approved templates, customer opt-in and owner alert delivery.</li><li>Shiprocket serviceability, pickup, label, tracking, NDR and RTO on test shipment.</li><li>Cloudinary signed image/video upload, file limits and product image rendering.</li></ul></div>
+    <div className="border border-[#B99A68]/20 bg-[#111110] p-5"><h2 className="font-display text-xl">Staging tests still required</h2><ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-[#A7A198]"><li>Razorpay test checkout, verified webhook, captured payment and refund.</li><li>Resend verified sender domain, OTP inbox delivery, bounce/spam checks.</li><li>WhatsApp approved templates, customer opt-in and owner alert delivery.</li><li>Shiprocket serviceability, pickup, label, tracking, NDR and RTO on test shipment.</li><li>Cloudinary signed image/video upload, file limits and product image rendering.</li></ul></div>
   </main>;
 }

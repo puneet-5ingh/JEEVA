@@ -12,7 +12,7 @@ export default async function AdminProductsPage() {
 
   return (
     <main className="mx-auto min-h-screen max-w-[1600px] bg-[#090909] px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl px-5 py-10">
+      <div className="space-y-8">
         <AdminPageHeader
           eyebrow="Catalogue control"
           title="Product Manager"

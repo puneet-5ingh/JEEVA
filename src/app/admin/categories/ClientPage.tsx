@@ -283,14 +283,14 @@ export default function AdminCategoriesPage() {
   const visibleIds = categories.filter(matchesCategory).map((category) => category.id);
 
   return (
-    <main className="min-h-screen bg-neutral-950 px-4 py-8 text-white sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl space-y-8">
+    <main className="min-h-screen bg-[#090909] px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1600px] space-y-8">
         <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-amber-500">
+            <p className="text-[10px] uppercase tracking-[0.24em] text-[#B99A68]">
               JEEVA · Catalogue Control
             </p>
-            <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h1 className="mt-3 font-display text-3xl tracking-tight sm:text-4xl">
               Category Manager
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-neutral-400">
@@ -302,24 +302,43 @@ export default function AdminCategoriesPage() {
           <button
             type="button"
             onClick={() => startCreate()}
-            className="rounded-xl bg-amber-500 px-5 py-3 text-sm font-semibold text-black transition hover:bg-amber-400"
+            className="border border-[#B99A68]/40 px-5 py-3 text-xs uppercase tracking-[0.14em] text-[#E7C990] transition hover:border-[#E7C990]"
           >
             + Create category
           </button>
         </header>
 
-        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {[
-            { label: "Total categories", value: allCategories.length },
-            { label: "Main departments", value: rootCategories.length },
-            { label: "Subcategories", value: totalSubcategories },
-            { label: "Active categories", value: activeCount },
-          ].map((item) => (
-            <div key={item.label} className="rounded-2xl border border-neutral-800 bg-neutral-900 p-5">
-              <p className="text-sm text-neutral-400">{item.label}</p>
-              <p className="mt-3 text-3xl font-semibold tabular-nums">{item.value}</p>
-            </div>
-          ))}
+        <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${allCategories.length - activeCount ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+          <span>{allCategories.length - activeCount ? `${allCategories.length - activeCount} categories hidden from the storefront` : "Every category is visible on the storefront"}</span>
+          <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · catalogue</span>
+        </section>
+
+        <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111110] to-[#111110] px-5 py-4">
+          <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Catalogue brief · live</p>
+          <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">
+            {allCategories.length} categories · {rootCategories.length} departments · {totalSubcategories} subcategories · {activeCount} active · {productCount} products linked.
+          </p>
+        </section>
+
+        <section>
+          <div className="mb-3 flex items-end justify-between">
+            <h2 className="font-display text-2xl">Category tiles</h2>
+            <span className="text-[10px] uppercase tracking-widest text-[#777168]">Live counts</span>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              { label: "Total categories", value: allCategories.length, hint: "Every department and subcategory" },
+              { label: "Main departments", value: rootCategories.length, hint: "Top-level storefront sections" },
+              { label: "Subcategories", value: totalSubcategories, hint: "Nested under a department" },
+              { label: "Active categories", value: activeCount, hint: "Visible on the storefront" },
+            ].map((item) => (
+              <div key={item.label} className="border border-[#B99A68]/20 bg-[#111110] p-4">
+                <p className="text-[10px] uppercase tracking-[0.16em] text-[#A7A198]">{item.label}</p>
+                <p className="mt-2 font-display text-2xl tabular-nums text-[#F5F0E7]">{item.value}</p>
+                <p className="mt-2 text-[11px] text-[#777168]">{item.hint}</p>
+              </div>
+            ))}
+          </div>
         </section>
 
         <section className="grid gap-8 xl:grid-cols-[minmax(0,1.15fr)_minmax(380px,0.85fr)]">
@@ -350,7 +369,7 @@ export default function AdminCategoriesPage() {
               <div className="flex gap-2"><button type="button" disabled={!selectedIds.length || bulkBusy} onClick={() => void runBulkAction("ACTIVATE")} className="rounded-lg border border-emerald-800 px-3 py-2 text-xs text-emerald-300 disabled:opacity-40">Activate</button><button type="button" disabled={!selectedIds.length || bulkBusy} onClick={() => void runBulkAction("DEACTIVATE")} className="rounded-lg border border-neutral-700 px-3 py-2 text-xs text-neutral-300 disabled:opacity-40">Deactivate</button></div>
             </div>
             {loading ? (
-              <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-8 text-sm text-neutral-400">
+              <div className="border border-[#B99A68]/20 bg-[#111110] p-8 text-sm text-neutral-400">
                 Loading categories...
               </div>
             ) : visibleRootCategories.length === 0 ? (
@@ -366,7 +385,7 @@ export default function AdminCategoriesPage() {
               </div>
             ) : (
               <div className="space-y-3">
-                {visibleRootCategories.map((category) => {
+                {visibleRootCategories.map((category, index) => {
                   const children = categories.filter(
                     (item) => item.parentId === category.id && (matchesCategory(item) || (matchesSearch(category) && matchesVisibility(item))),
                   );
@@ -374,12 +393,13 @@ export default function AdminCategoriesPage() {
                   return (
                     <article
                       key={category.id}
-                      className="overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-900"
+                      className="overflow-hidden border border-[#B99A68]/20 bg-[#111110]"
                     >
                       <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             <input aria-label={`Select ${category.name}`} type="checkbox" checked={selectedIds.includes(category.id)} onChange={(event) => setSelectedIds((current) => event.target.checked ? (current.length < 100 ? [...current, category.id] : current) : current.filter((id) => id !== category.id))} className="h-4 w-4 accent-amber-500" />
+                            <span className="tabular-nums text-xs text-[#777168]">#{index + 1}</span>
                             <h3 className="font-semibold">{category.name}</h3>
                             <span className={`rounded-full px-2 py-1 text-[10px] font-semibold ${
                               category.isActive
@@ -474,7 +494,7 @@ export default function AdminCategoriesPage() {
             )}
           </div>
 
-          <section className="h-fit rounded-2xl border border-neutral-800 bg-neutral-900 p-5 sm:p-6">
+          <section className="h-fit border border-[#B99A68]/20 bg-[#111110] p-5 sm:p-6">
             <div className="mb-6 flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-amber-500">

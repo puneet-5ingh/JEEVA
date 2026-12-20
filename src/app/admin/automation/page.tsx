@@ -1,44 +1,25 @@
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
+import Link from "next/link";
 import { getOwnerSession } from "@/lib/owner-auth";
-import { loadRules, previewRule, AUTOMATION_META } from "@/lib/order-automation";
-import { isShiprocketConfigured } from "@/lib/shiprocket";
-import AdminPageHeader from "@/components/admin/AdminPageHeader";
-import OrderAutomationClient from "@/components/admin/OrderAutomationClient";
+import ShipAutomationPanel from "@/components/admin/ShipAutomationPanel";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminAutomationPage() {
+export default async function ShippingAutomationPage() {
   const owner = await getOwnerSession();
   if (!owner) redirect("/admin/login?next=%2Fadmin%2Fautomation");
 
-  const rules = await loadRules();
-  const previews = await Promise.all(rules.map((rule) => previewRule(rule)));
-  const runs = await db.auditLog.findMany({
-    where: { action: "ORDER_AUTOMATION_RUN" },
-    orderBy: { createdAt: "desc" },
-    take: 12,
-    select: { id: true, createdAt: true, entityId: true, after: true },
-  });
-
-  const rows = rules.map((rule, index) => ({
-    ...AUTOMATION_META[rule.key],
-    ...rule,
-    preview: previews[index] ?? { count: 0, capped: false },
-  }));
-
   return (
-    <main className="mx-auto max-w-6xl px-5 py-10 text-[#F5F0E7] sm:px-8">
-      <AdminPageHeader
-        eyebrow="Sales · Operations"
-        title="Order automation"
-        description="Let JEEVA handle routine order steps on a schedule. Every rule is off until you turn it on, and each run is capped and logged."
-      />
-      <OrderAutomationClient
-        rules={rows}
-        shiprocketReady={isShiprocketConfigured()}
-        runs={runs.map((run) => ({ id: run.id, createdAt: run.createdAt.toISOString(), key: run.entityId, after: run.after as Record<string, unknown> | null }))}
-      />
+    <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+      <nav aria-label="Breadcrumb" className="mb-6 text-[11px] uppercase tracking-[0.16em] text-[#8F887E]">
+        <Link href="/admin" className="hover:text-[#E7C990]">Dashboard</Link>
+        <span aria-hidden="true" className="mx-2">/</span>
+        <span className="text-[#C9C1B5]">Shipping automation</span>
+      </nav>
+      <div><p className="text-[10px] uppercase tracking-[0.24em] text-[#B99A68]">Shipping settings</p><h1 className="mt-2 font-display text-4xl text-[#F5F0E7]">Shipping automation</h1></div>
+      <div>
+        <ShipAutomationPanel />
+      </div>
     </main>
   );
 }

@@ -140,7 +140,7 @@ export default function ReturnsOperationsClient({ initial }: { initial: Row[] })
   ];
 
   return (
-    <main className="mx-auto max-w-7xl px-5 py-10 text-[#F5F0E7] sm:px-8">
+    <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
       <AdminPageHeader
         eyebrow="After-sales · Operations"
         title="Returns & refunds"
@@ -151,6 +151,18 @@ export default function ReturnsOperationsClient({ initial }: { initial: Row[] })
           </button>
         }
       />
+
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${rows.filter((r) => r.status === "REQUESTED").length ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+        <span>{rows.filter((r) => r.status === "REQUESTED").length ? `${rows.filter((r) => r.status === "REQUESTED").length} return requests waiting for a decision` : "No return request is waiting for a decision"}</span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · after-sales</span>
+      </section>
+
+      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111111] to-[#111111] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Returns brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">
+          {rows.length} return requests loaded · {rows.filter((r) => r.status === "REQUESTED").length} awaiting decision · {visible.length} showing with the current filter.
+        </p>
+      </section>
 
       <section aria-label="Return status filters" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => {
@@ -190,13 +202,14 @@ export default function ReturnsOperationsClient({ initial }: { initial: Row[] })
       )}
 
       <div className="mt-6 space-y-4">
-        {visible.map((r) => {
+        {visible.map((r, index) => {
           const d = draft(r);
           const next = transitions[r.status] || [];
           const actionable = next.length > 0 && !r.isDemo;
           return (
             <article key={r.id} className="border border-[#B99A68]/20 bg-[#111111] p-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
+                <span className="shrink-0 tabular-nums text-xs text-[#777168]">#{index + 1}</span>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <a href={"/admin/orders/" + r.orderId} className="font-medium text-[#E7C990] underline underline-offset-4">{r.orderNumber}</a>

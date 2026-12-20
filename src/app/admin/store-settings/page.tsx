@@ -13,7 +13,7 @@ export default async function StoreSettingsPage({ searchParams }: { searchParams
     ? { OR: [{ pincode: { startsWith: q } }, { city: { contains: q, mode: "insensitive" as const } }, { state: { contains: q, mode: "insensitive" as const } }] }
     : {};
   const [pins, pinCount, methods, pages] = await Promise.all([
-    db.pincodeServiceability.findMany({ where, orderBy: { pincode: "asc" }, take: 200 }),
+    db.pincodeServiceability.findMany({ where, orderBy: [{ updatedAt: "desc" }, { pincode: "asc" }], take: 200 }),
     db.pincodeServiceability.count(),
     db.shippingMethod.findMany({ orderBy: { sortOrder: "asc" } }),
     db.cmsPage.findMany({ where: { slug: { in: [...POLICY_SLUGS] } } }),

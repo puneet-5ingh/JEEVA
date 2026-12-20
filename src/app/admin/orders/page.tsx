@@ -96,12 +96,23 @@ export default async function AdminOrdersPage({ searchParams }: {
 
   return (
     <main className="mx-auto min-h-screen max-w-[1600px] bg-[#090909] px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl px-5 py-10">
+      <div className="space-y-8">
         <AdminPageHeader
           eyebrow="Store operations"
           title="Order management"
           description="All orders · Live database records · INR"
         />
+
+        <section aria-live="polite" className={`mt-8 flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${(counts.get("PENDING_CONFIRMATION") ?? 0) + (counts.get("RETURN_REQUESTED") ?? 0) ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+          <span>{(counts.get("PENDING_CONFIRMATION") ?? 0) + (counts.get("RETURN_REQUESTED") ?? 0) ? `${(counts.get("PENDING_CONFIRMATION") ?? 0) + (counts.get("RETURN_REQUESTED") ?? 0)} orders need confirmation or a return decision` : "No order needs confirmation or a return decision"}</span>
+          <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · orders</span>
+        </section>
+        <section className="mt-4 border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111111] to-[#111111] px-5 py-4">
+          <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Orders brief · live</p>
+          <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">
+            {statusCounts.reduce((sum, item) => sum + item._count._all, 0)} orders in total · {counts.get("PENDING_CONFIRMATION") ?? 0} awaiting confirmation · {counts.get("RETURN_REQUESTED") ?? 0} return requests · {deliveredTotals._count._all} delivered.
+          </p>
+        </section>
 
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
@@ -129,10 +140,11 @@ export default async function AdminOrdersPage({ searchParams }: {
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-[#A7A198]">{total} matching orders · Page {page} of {totalPages} · {pageSize} per page</p><div className="flex items-center gap-4"><p className="text-xs text-[#777168]">Delivered sales: {deliveredTotals._count._all} orders</p><Link href={queryString(1).replace("/admin/orders","/api/admin/orders/export")} className="border border-[#B99A68]/40 px-4 py-2 text-xs uppercase tracking-wider text-[#D9BD8D]">Export CSV</Link></div></div>
         <div className="mt-4 overflow-x-auto border border-[#B99A68]/25">
           <table className="w-full min-w-[1050px] text-left text-sm">
-            <thead className="bg-[#171512] text-[10px] uppercase tracking-[0.16em] text-[#B99A68]"><tr><th className="px-5 py-4 font-medium">Order</th><th className="px-5 py-4 font-medium">Customer</th><th className="px-5 py-4 font-medium">Supplier</th><th className="px-5 py-4 font-medium">Date</th><th className="px-5 py-4 font-medium">Payment</th><th className="px-5 py-4 font-medium">Status</th><th className="px-5 py-4 text-right font-medium">Total</th><th className="px-5 py-4 text-right font-medium">Action</th></tr></thead>
-            <tbody>{orders.map((order) => {
+            <thead className="bg-[#171512] text-[10px] uppercase tracking-[0.16em] text-[#B99A68]"><tr><th className="px-5 py-4 font-medium">Sr. No.</th><th className="px-5 py-4 font-medium">Order</th><th className="px-5 py-4 font-medium">Customer</th><th className="px-5 py-4 font-medium">Supplier</th><th className="px-5 py-4 font-medium">Date</th><th className="px-5 py-4 font-medium">Payment</th><th className="px-5 py-4 font-medium">Status</th><th className="px-5 py-4 text-right font-medium">Total</th><th className="px-5 py-4 text-right font-medium">Action</th></tr></thead>
+            <tbody>{orders.map((order, index) => {
               const names = actor.isOwner ? [...new Set(order.items.map((item) => item.sellerBusinessNameSnapshot || item.sellerNameSnapshot).filter(Boolean))] : [];
               return <tr key={order.id} className="border-t border-[#B99A68]/15 hover:bg-[#15130F]">
+                <td className="px-5 py-4 tabular-nums text-[#A7A198]">{(page - 1) * pageSize + index + 1}</td>
                 <td className="px-5 py-4"><Link href={`/admin/orders/${order.id}`} className="font-medium text-[#E8D8BD] underline-offset-4 hover:underline">{order.orderNumber}</Link>{order.isDemo && <span className="ml-2 border border-amber-500/40 px-1.5 py-0.5 text-[9px] uppercase text-amber-300">Demo</span>}</td>
                 <td className="px-5 py-4 text-[#C5BFB5]"><div>{order.email}</div>{order.phone && <div className="mt-1 text-xs text-[#777168]">{order.phone}</div>}</td>
                 <td className="px-5 py-4 text-xs text-[#A7A198]">{names.length ? names.join(", ") : "—"}</td>
@@ -143,7 +155,7 @@ export default async function AdminOrdersPage({ searchParams }: {
                 <td className="px-5 py-4 text-right"><Link href={`/admin/orders/${order.id}`} aria-label={`Manage order ${order.orderNumber}`} className="inline-flex items-center gap-2 border border-[#B99A68]/50 px-3.5 py-2 text-[10px] uppercase tracking-[0.14em] text-[#E7C990] transition hover:border-[#E7C990] hover:bg-[#B99A68]/10">Manage <span aria-hidden="true">→</span></Link></td>
               </tr>;
             })}
-            {orders.length === 0 && <tr><td colSpan={8} className="px-5 py-14 text-center text-[#A7A198]">No matching orders found.</td></tr>}</tbody>
+            {orders.length === 0 && <tr><td colSpan={9} className="px-5 py-14 text-center text-[#A7A198]">No matching orders found.</td></tr>}</tbody>
           </table>
         </div>
         <div className="mt-6 flex items-center justify-between"><Link aria-disabled={page <= 1} href={queryString(Math.max(1,page-1))} className={`border border-[#B99A68]/35 px-5 py-3 text-xs uppercase tracking-wider ${page <= 1 ? "pointer-events-none opacity-30" : "text-[#D9BD8D]"}`}>Previous</Link><span className="text-xs text-[#777168]">Showing {total ? (page-1)*pageSize+1 : 0}–{Math.min(page*pageSize,total)} of {total}</span><Link aria-disabled={page >= totalPages} href={queryString(Math.min(totalPages,page+1))} className={`border border-[#B99A68]/35 px-5 py-3 text-xs uppercase tracking-wider ${page >= totalPages ? "pointer-events-none opacity-30" : "text-[#D9BD8D]"}`}>Next</Link></div>
