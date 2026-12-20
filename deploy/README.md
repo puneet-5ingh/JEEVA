@@ -29,7 +29,7 @@ docker compose --env-file .env.production -f docker-compose.production.yml ps
 curl -fsS http://127.0.0.1:3000/api/health
 ```
 
-The one-shot `migrate` service applies checked-in Prisma migrations before the web service starts. Review migration SQL and take a database backup before every release.
+Migrations are NOT applied automatically. The `migrate` service runs only when you start it on purpose, after a database backup and a review of the migration SQL: `docker compose -f docker-compose.production.yml --env-file .env.production --profile migrate run --rm migrate`. Then start the web service with `docker compose -f docker-compose.production.yml --env-file .env.production up -d web`.
 
 ## Reverse proxy
 
