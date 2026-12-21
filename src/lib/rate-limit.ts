@@ -39,3 +39,26 @@ export function clientKey(request: Request): string {
 export function resetRateLimitsForTests() {
   buckets.clear();
 }
+
+
+/**
+ * Like rateLimit, but when a key is blocked again and again the lockout grows:
+ * lockoutsMs[0] for the first block, lockoutsMs[1] for the second, and so on (the last value repeats).
+ * Strikes are forgotten 24 hours after the last block.
+ */
+const strikes = new Map<string, { count: number; until: number; lastStrikeAt: number }>();
+const STRIKE_MEMORY_MS = 24 * 60 * 60 * 1000;
+
+export function escalatingLimit(key: string, limit: number, windowMs: number, lockoutsMs: number[], now = Date.now()): { ok: boolean; retryAfterSeconds: number } {
+  const current = strikes.get(key);
+  if (current && current.until > now) return { ok: false, retryAfterSeconds: Math.max(1, Math.ceil((current.until - now) / 1000)) };
+  const result = rateLimit(key, limit, windowMs, now);
+  if (result.ok) return result;
+  const previous = current && now - current.lastStrikeAt < STRIKE_MEMORY_MS ? current.count : 0;
+  const count = previous + 1;
+  const lockout = lockoutsMs[Math.min(count - 1, lockoutsMs.length - 1)] ?? windowMs;
+  if (strikes.size >= MAX_KEYS) strikes.clear();
+  strikes.set(key, { count, until: now + lockout, lastStrikeAt: now });
+  buckets.delete(key); // the next window starts fresh once the lockout ends
+  return { ok: false, retryAfterSeconds: Math.ceil(lockout / 1000) };
+}

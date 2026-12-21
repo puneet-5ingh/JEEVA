@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useAdminLive } from "@/lib/admin-live";
 
 type StatusTab = "PENDING" | "APPROVED" | "REJECTED";
 
@@ -92,6 +93,16 @@ function daysSince(value: string) {
   return Math.floor((Date.now() - new Date(value).getTime()) / 86_400_000);
 }
 
+const REVIEW_ITEMS: { key: string; label: string }[] = [
+  { key: "contact", label: "Contact name matches the application" },
+  { key: "loginEmail", label: "Login email is correct" },
+  { key: "businessEmail", label: "Business email is reachable" },
+  { key: "phone", label: "Phone number is correct" },
+  { key: "gstin", label: "GSTIN checked (or confirmed not required)" },
+  { key: "pan", label: "PAN matches the business" },
+  { key: "address", label: "Pickup address is complete and in the right state" },
+  { key: "bank", label: "Bank account holder and IFSC match" },
+];
 export default function SellerApplicationsManager() {
   const [tab, setTab] = useState<StatusTab>("PENDING");
   const [counts, setCounts] = useState<Record<StatusTab, number>>({ PENDING: 0, APPROVED: 0, REJECTED: 0 });
@@ -103,6 +114,17 @@ export default function SellerApplicationsManager() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [duplicateOverride, setDuplicateOverride] = useState(false);
   const [rejectNote, setRejectNote] = useState("");
+  const [reviewed, setReviewed] = useState<Record<string, boolean>>({});
+  const tickBox = (key: string, name: string) => (
+    <input
+      type="checkbox"
+      aria-label={`${name} checked`}
+      title={`Mark ${name} as checked`}
+      className="h-4 w-4 shrink-0 cursor-pointer accent-[#B99A68]"
+      checked={Boolean(reviewed[key])}
+      onChange={(event) => setReviewed((current) => ({ ...current, [key]: event.target.checked }))}
+    />
+  );
   const [adminNote, setAdminNote] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -114,27 +136,68 @@ export default function SellerApplicationsManager() {
     return () => window.clearTimeout(timer);
   }, [query]);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const seenPending = useRef<number | null>(null);
+
+  // quiet = background refresh: no loading flash, and it never resets the review popup or the filters.
+  const fetchList = useCallback(async (quiet: boolean) => {
+    if (!quiet) setLoading(true);
     try {
       const params = new URLSearchParams({ status: tab });
       if (debouncedQuery) params.set("q", debouncedQuery);
       const response = await fetch(`/api/admin/seller-applications?${params.toString()}`, { cache: "no-store" });
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.error || "Could not load applications.");
+      const nextCounts = result.counts as Record<StatusTab, number>;
+      if (quiet && seenPending.current !== null && nextCounts.PENDING > seenPending.current) {
+        const added = nextCounts.PENDING - seenPending.current;
+        setNotice(`${added} new seller application${added > 1 ? "s" : ""} received.`);
+      }
+      seenPending.current = nextCounts.PENDING;
       setApplications(result.applications as Application[]);
-      setCounts(result.counts as Record<StatusTab, number>);
+      setCounts(nextCounts);
+      setLastUpdated(new Date());
       setError("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load applications.");
     } finally {
-      setLoading(false);
+      if (!quiet) setLoading(false);
     }
   }, [tab, debouncedQuery]);
 
+  const load = useCallback(() => fetchList(false), [fetchList]);
+  const quietLoad = useCallback(() => fetchList(true), [fetchList]);
+
+  // Seller applications arrive at any time, so this list polls itself every 10 seconds
+  // and also refreshes when the owner comes back to the tab.
+  useAdminLive(quietLoad);
   useEffect(() => {
     void load();
   }, [load]);
+  useEffect(() => {
+    const tick = () => {
+      if (document.visibilityState === "visible") void fetchList(true);
+    };
+    const timer = window.setInterval(tick, 10000);
+    document.addEventListener("visibilitychange", tick);
+    window.addEventListener("focus", tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+      window.removeEventListener("focus", tick);
+    };
+  }, [fetchList]);
+
+  // Close the review popup with the Escape key.
+  useEffect(() => {
+    if (!selectedId) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelectedId(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedId]);
+
 
   const loadDetail = useCallback(async (id: string) => {
     setDetailLoading(true);
@@ -155,6 +218,10 @@ export default function SellerApplicationsManager() {
     if (selectedId) void loadDetail(selectedId);
   }, [selectedId, loadDetail]);
 
+  useEffect(() => {
+    setReviewed({});
+  }, [selectedId]);
+
   const selected = applications.find((item) => item.id === selectedId) ?? null;
 
   const checks = useMemo(() => {
@@ -174,7 +241,13 @@ export default function SellerApplicationsManager() {
   }, [selected, detail]);
 
   const blockingFailures = checks.filter((check) => check.blocking && !check.ok && !(check.overridable && duplicateOverride));
-  const canApprove = selected?.status === "PENDING" && !detailLoading && blockingFailures.length === 0;
+  const docSource = (detail?.application.documents ?? selected?.documents ?? {}) as Record<string, unknown>;
+  const presentDocKeys = Object.keys(DOCUMENT_LABELS).filter((key) => Boolean(docSource[key]));
+  const documentsDone = presentDocKeys.length > 0 && presentDocKeys.every((key) => Boolean(reviewed[`doc:${key}`]));
+  const REVIEW_TOTAL = REVIEW_ITEMS.length + 1;
+  const reviewedCount = REVIEW_ITEMS.filter((item) => Boolean(reviewed[item.key])).length + (documentsDone ? 1 : 0);
+  const allReviewed = reviewedCount === REVIEW_TOTAL;
+  const canApprove = selected?.status === "PENDING" && !detailLoading && blockingFailures.length === 0 && allReviewed;
 
   function selectApplication(application: Application) {
     setSelectedId(application.id);
@@ -263,6 +336,15 @@ export default function SellerApplicationsManager() {
           placeholder="Search business, email, phone, GSTIN or PAN"
           aria-label="Search applications"
         />
+        <div className="ml-auto flex items-center gap-3 text-xs text-[#A7A198]">
+          <span className="inline-flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+            Live{lastUpdated ? ` · ${lastUpdated.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}` : ""}
+          </span>
+          <button type="button" onClick={() => void fetchList(false)} className="border border-[#B99A68]/40 px-3 py-1.5 uppercase tracking-[0.14em] text-[#B99A68] hover:bg-[#B99A68]/10">
+            Refresh
+          </button>
+        </div>
         {tab === "PENDING" && counts.PENDING > 0 && (
           <p className="text-xs text-[#A7A198]">Oldest first. Applications waiting more than 2 days are marked in amber.</p>
         )}
@@ -271,7 +353,7 @@ export default function SellerApplicationsManager() {
       {error && <p role="alert" className="border border-red-500/30 bg-red-950/20 p-3 text-sm text-red-300">{error}</p>}
       {notice && <p role="status" className="border border-emerald-700/30 bg-emerald-950/20 p-3 text-sm text-emerald-300">{notice}</p>}
 
-      <div className={`grid gap-6 ${selected ? "xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]" : "grid-cols-1"}`}>
+      <div className="grid grid-cols-1 gap-6">
         <section className="overflow-x-auto border border-[#B99A68]/25 bg-[#111111] p-4">
           {loading ? (
             <p className="p-4 text-sm text-[#A7A198]">Loading applications…</p>
@@ -327,7 +409,14 @@ export default function SellerApplicationsManager() {
         </section>
 
         {selected && (
-          <aside className="space-y-5 border border-[#B99A68]/25 bg-[#111111] p-5 sm:p-6">
+          <div
+            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/75 p-3 sm:p-8"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Seller application review"
+            onClick={() => setSelectedId(null)}
+          >
+          <aside onClick={(event) => event.stopPropagation()} className="w-full max-w-3xl space-y-5 border border-[#B99A68]/25 bg-[#111111] p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Application review</p>
@@ -350,15 +439,15 @@ export default function SellerApplicationsManager() {
               </div>
             )}
 
-            <dl className="grid grid-cols-[120px_1fr] gap-y-2 text-sm">
-              <dt className="text-[#8F887E]">Contact</dt><dd>{selected.contactName}</dd>
-              <dt className="text-[#8F887E]">Login email</dt><dd>{selected.user.email}</dd>
-              <dt className="text-[#8F887E]">Business email</dt><dd>{selected.email}</dd>
-              <dt className="text-[#8F887E]">Phone</dt><dd>{selected.phone}</dd>
-              <dt className="text-[#8F887E]">GSTIN</dt><dd>{selected.gstin || "Not provided"}</dd>
-              <dt className="text-[#8F887E]">PAN</dt><dd>{selected.pan}</dd>
-              <dt className="text-[#8F887E]">Address</dt><dd>{selected.addressLine1}, {selected.city}, {selected.state} {selected.pincode}</dd>
-              <dt className="text-[#8F887E]">Bank account</dt><dd>{selected.bankAccountHolder} · ending {selected.bankAccountLast4} · {selected.bankIfsc}</dd>
+            <dl className="grid grid-cols-[120px_1fr_auto] items-center gap-x-3 gap-y-2 text-sm">
+              <dt className="text-[#8F887E]">Contact</dt><dd>{selected.contactName}</dd><span className="flex justify-end">{tickBox("contact", "Contact")}</span>
+              <dt className="text-[#8F887E]">Login email</dt><dd>{selected.user.email}</dd><span className="flex justify-end">{tickBox("loginEmail", "Login email")}</span>
+              <dt className="text-[#8F887E]">Business email</dt><dd>{selected.email}</dd><span className="flex justify-end">{tickBox("businessEmail", "Business email")}</span>
+              <dt className="text-[#8F887E]">Phone</dt><dd>{selected.phone}</dd><span className="flex justify-end">{tickBox("phone", "Phone")}</span>
+              <dt className="text-[#8F887E]">GSTIN</dt><dd>{selected.gstin || "Not provided"}</dd><span className="flex justify-end">{tickBox("gstin", "GSTIN")}</span>
+              <dt className="text-[#8F887E]">PAN</dt><dd>{selected.pan}</dd><span className="flex justify-end">{tickBox("pan", "PAN")}</span>
+              <dt className="text-[#8F887E]">Address</dt><dd>{selected.addressLine1}, {selected.city}, {selected.state} {selected.pincode}</dd><span className="flex justify-end">{tickBox("address", "Address")}</span>
+              <dt className="text-[#8F887E]">Bank account</dt><dd>{selected.bankAccountHolder} · ending {selected.bankAccountLast4} · {selected.bankIfsc}</dd><span className="flex justify-end">{tickBox("bank", "Bank account")}</span>
             </dl>
 
             <div>
@@ -367,16 +456,34 @@ export default function SellerApplicationsManager() {
                 {Object.entries(DOCUMENT_LABELS).map(([key, label]) => (
                   <li key={key} className="flex justify-between gap-3">
                     <span className="text-[#A7A198]">{label}</span>
-                    {documents[key] ? (
-                      <a href={`/api/admin/seller-applications/${selected.id}/documents/${key}`} target="_blank" rel="noopener noreferrer" className="text-emerald-300 underline">View</a>
-                    ) : (
-                      <span className="text-amber-300">Missing</span>
-                    )}
+                    <span className="flex items-center gap-3">
+                      {documents[key] ? (
+                        <a href={`/api/admin/seller-applications/${selected.id}/documents/${key}`} target="_blank" rel="noopener noreferrer" className="text-emerald-300 underline">View</a>
+                      ) : (
+                        <span className="text-amber-300">Missing</span>
+                      )}
+                      {documents[key] ? tickBox(`doc:${key}`, label) : null}
+                    </span>
                   </li>
                 ))}
               </ul>
             </div>
 
+            {selected.status === "PENDING" && (
+              <div className="border border-[#B99A68]/25 bg-[#0d0c0a] p-4">
+                <div className="mb-3 flex items-center justify-between">
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">Review checklist</p>
+                  <p className="text-xs text-[#E7DCCB]">{reviewedCount} of {REVIEW_TOTAL} checked</p>
+                </div>
+                <div className="mb-3 h-1 w-full bg-[#2a251d]">
+                  <div className="h-1 bg-[#B99A68] transition-all" style={{ width: `${(reviewedCount / REVIEW_TOTAL) * 100}%` }} />
+                </div>
+                <div className="mt-3 flex gap-2">
+                  <button type="button" className={buttonClass} onClick={() => setReviewed(Object.fromEntries([...REVIEW_ITEMS.map((item) => [item.key, true]), ...presentDocKeys.map((key) => [`doc:${key}`, true])]))}>Check all</button>
+                  <button type="button" className={buttonClass} onClick={() => setReviewed({})}>Clear</button>
+                </div>
+              </div>
+            )}
             {selected.status === "PENDING" && (
               <div className="space-y-2 border-t border-[#B99A68]/20 pt-5">
                 <p className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">Pre-approval checks</p>
@@ -408,7 +515,7 @@ export default function SellerApplicationsManager() {
                   <textarea className={`${inputClass} mt-2`} rows={2} maxLength={1000} value={adminNote} onChange={(event) => setAdminNote(event.target.value)} />
                 </label>
                 <button type="button" className={`${primaryButton} w-full`} disabled={busy || !canApprove} onClick={() => act("approve")}>
-                  {busy ? "Working…" : canApprove ? "Approve and create supplier" : `Fix ${blockingFailures.length} item(s) to approve`}
+                  {busy ? "Working…" : canApprove ? "Approve and create supplier" : !allReviewed && blockingFailures.length === 0 ? `Check ${REVIEW_TOTAL - reviewedCount} more item(s) to approve` : `Fix ${blockingFailures.length} item(s) to approve`}
                 </button>
                 <label className="block text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">
                   Rejection reason (shown to the applicant)
@@ -438,6 +545,7 @@ export default function SellerApplicationsManager() {
               </div>
             )}
           </aside>
+          </div>
         )}
       </div>
     </div>

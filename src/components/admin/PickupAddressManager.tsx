@@ -2,6 +2,7 @@
 import ExportButtons from "@/components/admin/ExportButtons";
 
 import { useCallback, useEffect, useState } from "react";
+import { useAdminLive } from "@/lib/admin-live";
 
 type PickupAddress = {
   id: string;
@@ -60,6 +61,7 @@ export default function PickupAddressManager() {
     }
   }, []);
 
+  useAdminLive(loadAddresses);
   useEffect(() => {
     void loadAddresses();
   }, [loadAddresses]);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useAdminLive } from "@/lib/admin-live";
 
 // Shiprocket pickup-location console. Each JEEVA pickup address is either linked to a Shiprocket
 // pickup location (ready for booking) or needs setup. Owner-only actions run through owner APIs.
@@ -43,6 +44,7 @@ export default function ShiprocketPickupSync() {
     }
   }, []);
 
+  useAdminLive(load);
   useEffect(() => { void load(); }, [load]);
 
   const active = useMemo(() => addresses.filter((a) => a.isActive), [addresses]);

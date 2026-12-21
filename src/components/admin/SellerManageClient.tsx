@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import ExportButtons from "@/components/admin/ExportButtons";
+import { useAdminLive } from "@/lib/admin-live";
 
 type Counts = { total: number; ACTIVE: number; PENDING_APPROVAL: number; DRAFT: number; ARCHIVED: number };
 type Sales = { revenue: string; units: number; lines: number };
@@ -79,6 +80,7 @@ export default function SellerManageClient() {
     }
   }, []);
 
+  useAdminLive(loadSellers);
   useEffect(() => { void loadSellers(); }, [loadSellers]);
   useEffect(() => {
     if (selectedId) void loadDetail(selectedId);

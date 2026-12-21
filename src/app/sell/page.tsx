@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { db } from "@/lib/db";
 import { getCustomerSession } from "@/lib/customer-auth";
 import SellerApplyForm from "@/components/shop/SellerApplyForm";
+import { KYC_DOCUMENT_LABELS } from "@/lib/seller-kyc-constants";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,10 @@ function Panel({ children }: { children: ReactNode }) {
   );
 }
 
-export default async function SellPage() {
+type SellPageProps = { searchParams: Promise<{ edit?: string; submitted?: string }> };
+
+export default async function SellPage({ searchParams }: SellPageProps) {
+  const params = await searchParams;
   const customer = await getCustomerSession();
 
   if (!customer) {
@@ -47,6 +51,30 @@ export default async function SellPage() {
     }),
   ]);
 
+  const pending = await db.sellerApplication.findFirst({
+    where: { userId: customer.id, status: "PENDING" },
+    orderBy: { createdAt: "desc" },
+    select: {
+      businessName: true, contactName: true, phone: true, email: true, gstin: true, pan: true,
+      addressLine1: true, city: true, state: true, pincode: true, bankAccountHolder: true, bankAccountLast4: true,
+      bankIfsc: true, documents: true, createdAt: true,
+    },
+  });
+  const existing = pending
+    ? {
+        values: {
+          businessName: pending.businessName, contactName: pending.contactName, phone: pending.phone, email: pending.email,
+          gstin: pending.gstin ?? "", pan: pending.pan, addressLine1: pending.addressLine1, city: pending.city, state: pending.state,
+          pincode: pending.pincode, bankAccountHolder: pending.bankAccountHolder, bankIfsc: pending.bankIfsc,
+        },
+        savedDocs: Object.fromEntries(
+          Object.entries((pending.documents ?? {}) as Record<string, { storedAs?: string; name?: string }>)
+            .filter(([, doc]) => Boolean(doc?.storedAs))
+            .map(([key, doc]) => [key, { name: doc.name ?? key }]),
+        ),
+      }
+    : undefined;
+
   if (seller?.status === "ACTIVE") {
     return (
       <Panel>
@@ -60,20 +88,71 @@ export default async function SellPage() {
     );
   }
 
-  if (latest?.status === "PENDING") {
+  const editing = Boolean(pending) && params.edit === "1";
+
+  // Submitted application: show the saved details and an Edit button. The form opens only in edit mode.
+  if (pending && !editing) {
+    const docs = (pending.documents ?? {}) as Record<string, { storedAs?: string; name?: string }>;
+    const detailRows: [string, string][] = [
+      ["Business name", pending.businessName],
+      ["Contact person", pending.contactName],
+      ["Mobile", pending.phone],
+      ["Business email", pending.email],
+      ["GSTIN", pending.gstin || "Not registered"],
+      ["PAN", pending.pan],
+      ["Pickup address", [pending.addressLine1, pending.city, pending.state, pending.pincode].filter(Boolean).join(", ")],
+      ["Account holder", pending.bankAccountHolder],
+      ["IFSC", pending.bankIfsc],
+      ["Account number", `ending ${pending.bankAccountLast4}`],
+    ];
     return (
       <Panel>
         <p className="text-[10px] uppercase tracking-[0.25em] text-[#8a6d3b]">Application received</p>
         <h1 className="mt-3 font-display text-3xl">Under review</h1>
+        {params.submitted === "1" && (
+          <p className="mt-4 border border-emerald-600/40 bg-emerald-50 p-4 text-sm text-emerald-900">
+            Your application is submitted. We will email you after review. You can still edit it until a decision is made.
+          </p>
+        )}
         <p className="mt-4 text-sm leading-6 text-neutral-700">
-          Your application for {latest.businessName} was received on{" "}
-          {latest.createdAt.toLocaleDateString("en-IN", { dateStyle: "medium" })}. We will email you once it is reviewed.
+          Application for {pending.businessName}, received {pending.createdAt.toLocaleDateString("en-IN", { dateStyle: "medium" })}.
         </p>
-        {latest.adminNote && (
+        {latest?.adminNote && (
           <p className="mt-4 border border-[#B99A68]/40 bg-[#fbf7ef] p-4 text-sm leading-6 text-neutral-800">
             Action needed: {latest.adminNote}
           </p>
         )}
+        <dl className="mt-6 divide-y divide-neutral-200 text-sm">
+          {detailRows.map(([label, value]) => (
+            <div key={label} className="grid gap-1 py-2 sm:grid-cols-[180px_1fr]">
+              <dt className="text-neutral-500">{label}</dt>
+              <dd className="break-words font-medium">{value || "—"}</dd>
+            </div>
+          ))}
+        </dl>
+        <h2 className="mt-8 font-display text-xl">Documents</h2>
+        <ul className="mt-3 divide-y divide-neutral-200 text-sm">
+          {Object.entries(KYC_DOCUMENT_LABELS).map(([key, label]) => {
+            const doc = docs[key];
+            return (
+              <li key={key} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <span className="text-neutral-500">{label}</span>
+                {doc?.storedAs ? (
+                  <a href={`/api/seller/apply/documents/${key}`} target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-4">
+                    View {doc.name ?? "document"}
+                  </a>
+                ) : (
+                  <span className="text-neutral-500">Not uploaded</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-8">
+          <Link href="/sell?edit=1" className="inline-block bg-[#B99A68] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#8a6d3b]">
+            Edit application
+          </Link>
+        </div>
       </Panel>
     );
   }
@@ -82,8 +161,11 @@ export default async function SellPage() {
     <main className="min-h-[75vh] bg-ivory px-5 py-16">
       <div className="mx-auto max-w-3xl">
         <p className="text-[10px] uppercase tracking-[0.25em] text-[#8a6d3b]">Sell on JEEVA</p>
-        <h1 className="mt-3 font-display text-3xl text-[#1a1a1a]">Seller application</h1>
-        {latest?.status === "REJECTED" && (
+        <h1 className="mt-3 font-display text-3xl text-[#1a1a1a]">{editing ? "Edit application" : "Seller application"}</h1>
+        {editing && (
+          <Link href="/sell" className="mt-3 inline-block text-sm text-[#8a6d3b] underline underline-offset-4">Back to application</Link>
+        )}
+        {!editing && latest?.status === "REJECTED" && (
           <p className="mt-4 border border-red-300 bg-red-50 p-4 text-sm text-red-800">
             Your previous application was not approved.{latest.adminNote ? ` Reason: ${latest.adminNote}` : ""} You can apply again with corrected details.
           </p>
@@ -92,7 +174,7 @@ export default async function SellPage() {
           Your bank details and documents are encrypted and used only for payouts and verification. Pickup address is where our courier collects your orders.
         </p>
         <div className="mt-8">
-          <SellerApplyForm defaults={{ email: customer.email, contactName: customer.name ?? "", phone: customer.phone ?? "" }} />
+          <SellerApplyForm defaults={{ email: customer.email, contactName: customer.name ?? "", phone: customer.phone ?? "" }} existing={editing ? existing : undefined} />
         </div>
       </div>
     </main>

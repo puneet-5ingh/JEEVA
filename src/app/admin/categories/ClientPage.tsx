@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import { useAdminLive } from "@/lib/admin-live";
 
 type Category = {
   id: string;
@@ -125,6 +126,7 @@ export default function AdminCategoriesPage() {
     }
   }, []);
 
+  useAdminLive(loadCategories);
   useEffect(() => {
     void loadCategories();
   }, [loadCategories]);

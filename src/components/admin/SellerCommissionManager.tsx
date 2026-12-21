@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useAdminLive } from "@/lib/admin-live";
 
 type Rule = {
   commissionType: "PERCENTAGE" | "FIXED";
@@ -95,6 +96,7 @@ export default function SellerCommissionManager() {
     }
   }, []);
 
+  useAdminLive(load);
   useEffect(() => {
     void load();
   }, [load]);

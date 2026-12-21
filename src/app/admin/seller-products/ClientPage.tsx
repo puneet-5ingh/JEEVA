@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useAdminLive } from "@/lib/admin-live";
 
 type Address = {
   id: string;
@@ -87,6 +88,7 @@ export default function SellerProductsPage() {
     }
   }, []);
 
+  useAdminLive(load);
   useEffect(() => { void load(); }, [load]);
 
   const activeSellers = useMemo(() => sellers.filter((seller) => seller.status === "ACTIVE"), [sellers]);

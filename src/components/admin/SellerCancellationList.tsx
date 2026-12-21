@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useAdminLive } from "@/lib/admin-live";
 
 type Item = { title: string; sku: string; quantity: number };
 type Request = {
@@ -41,6 +42,7 @@ export default function SellerCancellationList() {
     }
   }, []);
 
+  useAdminLive(load);
   useEffect(() => {
     load();
   }, [load]);

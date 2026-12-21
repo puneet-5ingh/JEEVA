@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useAdminLive } from "@/lib/admin-live";
 
 type Address = {
   id: string;
@@ -87,6 +88,7 @@ export default function AdminSellersPage() {
     }
   }, []);
 
+  useAdminLive(loadSellers);
   useEffect(() => { void loadSellers(); }, [loadSellers]);
 
   async function saveSeller(event: React.FormEvent<HTMLFormElement>) {
@@ -99,8 +101,13 @@ export default function AdminSellersPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...form, commissionValue: Number(form.commissionValue), settlementMode: form.settlementMode || null }),
       });
-      const data = await response.json();
-      if (!response.ok || !data.success) throw new Error(data.error || "Seller could not be saved.");
+      // Read as text first: an empty or non-JSON response (session expired, proxy, redirect) must not crash with a JSON parse error.
+      const raw = await response.text();
+      let data: { success?: boolean; error?: string } = {};
+      try { data = raw ? JSON.parse(raw) : {}; } catch { data = {}; }
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || (raw ? "Seller could not be saved." : `Server gave no response (HTTP ${response.status}). Refresh the page, check you are still signed in as owner, and try again.`));
+      }
       setForm(emptySeller);
       setEditingId(null);
       setMessage(editingId ? "Seller details updated." : "Seller created successfully.");

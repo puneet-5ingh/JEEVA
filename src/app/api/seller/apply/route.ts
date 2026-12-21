@@ -4,7 +4,7 @@ import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { getCustomerSession } from "@/lib/customer-auth";
 import { isSameOriginRequest } from "@/lib/request-origin";
-import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { clientKey, escalatingLimit } from "@/lib/rate-limit";
 import { encryptSecret, KYC_PATTERNS, lastFour } from "@/lib/seller-kyc";
 import {
   KYC_DOCUMENT_KEYS,
@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
   if (!customer) return NextResponse.json({ success: false, error: "Sign in to your JEEVA account first." }, { status: 401 });
   if (!isSameOriginRequest(request)) return NextResponse.json({ success: false, error: "Invalid request origin." }, { status: 403 });
 
-  const limit = rateLimit(`seller-apply:${clientKey(request)}`, 5, 60 * 60 * 1000);
+  const limit = escalatingLimit(`seller-apply:${clientKey(request)}`, 5, 60 * 60 * 1000, [60 * 1000, 5 * 60 * 1000, 15 * 60 * 1000, 60 * 60 * 1000]);
   if (!limit.ok) {
     return NextResponse.json({ success: false, error: "Too many applications from this network. Try again later." }, { status: 429 });
   }
@@ -59,12 +59,15 @@ export async function POST(request: NextRequest) {
     db.seller.findUnique({ where: { userId: customer.id }, select: { id: true } }),
     db.sellerApplication.findFirst({
       where: { userId: customer.id, status: { in: ["PENDING", "APPROVED"] } },
-      select: { id: true },
+      select: { id: true, status: true, documents: true },
     }),
   ]);
-  if (existingSeller || activeApplication) {
-    return NextResponse.json({ success: false, error: "You already have an application under review or an active seller account." }, { status: 409 });
+  if (existingSeller || activeApplication?.status === "APPROVED") {
+    return NextResponse.json({ success: false, error: "You already have an active seller account." }, { status: 409 });
   }
+  // A pending application is edited in place: details can be corrected and documents replaced.
+  const pendingApplication = activeApplication?.status === "PENDING" ? activeApplication : null;
+  const savedDocs = (pendingApplication?.documents ?? {}) as Record<string, unknown>;
 
   const form = await request.formData();
   const text = (key: string) => String(form.get(key) ?? "");
@@ -94,17 +97,25 @@ export async function POST(request: NextRequest) {
   const requiredDocs: KycDocumentKey[] = ["panCard", "addressProof", "cancelledCheque"];
   if (data.gstin) requiredDocs.push("gstCertificate");
 
+  // Documents the applicant removed from a pending application (sent as repeated removeDocs fields).
+  const removedKeys = form.getAll("removeDocs").map(String).filter((k): k is KycDocumentKey => (KYC_DOCUMENT_KEYS as readonly string[]).includes(k));
+
   const uploads: { key: KycDocumentKey; value: Awaited<ReturnType<typeof readUploadedFile>> & { ok: true } }[] = [];
   for (const key of KYC_DOCUMENT_KEYS) {
     const entry = form.get(key);
     const provided = entry instanceof File && entry.size > 0;
-    if (!requiredDocs.includes(key) && !provided) continue;
+    if (!provided && removedKeys.includes(key)) {
+      if (requiredDocs.includes(key)) return NextResponse.json({ success: false, error: `Upload ${KYC_DOCUMENT_LABELS[key]} again. It was removed.` }, { status: 400 });
+      continue;
+    }
+    if (!provided && (!requiredDocs.includes(key) || savedDocs[key])) continue;
     const result = await readUploadedFile(entry, KYC_DOCUMENT_LABELS[key]);
     if (!result.ok) return NextResponse.json({ success: false, error: result.error }, { status: 400 });
     uploads.push({ key, value: result });
   }
 
-  const documents: Record<string, { storedAs: string; name: string; mime: string; size: number; uploadedAt: string }> = {};
+  const documents: Record<string, unknown> = { ...savedDocs };
+  for (const key of removedKeys) delete documents[key];
   for (const upload of uploads) {
     const storedAs = await saveKycFile(upload.value.value.buffer);
     documents[upload.key] = {
@@ -116,28 +127,29 @@ export async function POST(request: NextRequest) {
     };
   }
 
-  const application = await db.sellerApplication.create({
-    data: {
-      userId: customer.id,
-      status: "PENDING",
-      businessName: data.businessName,
-      contactName: data.contactName,
-      phone: data.phone,
-      email: data.email,
-      gstin: data.gstin,
-      pan: data.pan,
-      addressLine1: data.addressLine1,
-      city: data.city,
-      state: data.state,
-      pincode: data.pincode,
-      bankAccountHolder: data.bankAccountHolder,
-      bankAccountNumberEnc: encryptSecret(data.bankAccountNumber),
-      bankAccountLast4: lastFour(data.bankAccountNumber),
-      bankIfsc: data.bankIfsc,
-      documents: documents as Prisma.InputJsonValue,
-    },
-    select: { id: true, status: true },
-  });
+  const fields = {
+    businessName: data.businessName,
+    contactName: data.contactName,
+    phone: data.phone,
+    email: data.email,
+    gstin: data.gstin,
+    pan: data.pan,
+    addressLine1: data.addressLine1,
+    city: data.city,
+    state: data.state,
+    pincode: data.pincode,
+    bankAccountHolder: data.bankAccountHolder,
+    bankAccountNumberEnc: encryptSecret(data.bankAccountNumber),
+    bankAccountLast4: lastFour(data.bankAccountNumber),
+    bankIfsc: data.bankIfsc,
+    documents: documents as Prisma.InputJsonValue,
+  };
+  const application = pendingApplication
+    ? await db.sellerApplication.update({ where: { id: pendingApplication.id }, data: fields, select: { id: true, status: true } })
+    : await db.sellerApplication.create({ data: { userId: customer.id, status: "PENDING", ...fields }, select: { id: true, status: true } });
 
-  return NextResponse.json({ success: true, id: application.id, status: application.status }, { status: 201 });
+  return NextResponse.json(
+    { success: true, id: application.id, status: application.status, updated: Boolean(pendingApplication) },
+    { status: pendingApplication ? 200 : 201 },
+  );
 }
