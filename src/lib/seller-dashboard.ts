@@ -32,7 +32,7 @@ export async function loadSellerDashboard(sellerId: string, days: number, now = 
   const orderFilter = (from: Date, to: Date) => ({ placedAt: { gte: from, lte: to }, status: { notIn: [...EXCLUDED_ORDER] } });
 
   const [
-    items, prevSalesAgg, todaySalesAgg, subOrdersInRange, pipeline, shipmentsInRange, returnsInRange,
+    items, prevSalesAgg, todaySalesAgg, subOrdersInRange, pipeline, readyOpen, shipmentsInRange, returnsInRange,
     accruals, prevAccruals, ledgerBalance, openPayouts, lowStockVariants, pendingApproval, recentSubOrders,
     recentPayouts, recentReviews, reviewAgg, notifications, soldUnitsAgg,
   ] = await Promise.all([
@@ -44,6 +44,8 @@ export async function loadSellerDashboard(sellerId: string, days: number, now = 
     db.orderItem.aggregate({ where: { sellerId, order: orderFilter(todayStart, end) }, _sum: { lineTotal: true } }),
     db.sellerSubOrder.groupBy({ by: ["status"], where: { sellerId, createdAt: { gte: start, lte: end } }, _count: { _all: true } }),
     db.sellerSubOrder.groupBy({ by: ["status"], where: { sellerId, status: { in: ["NEW", "ACCEPTED", "PACKED", "READY_TO_SHIP"] } }, _count: { _all: true } }),
+    // Ready-to-ship parcels the courier has not picked up yet (order still before SHIPPED).
+    db.sellerSubOrder.count({ where: { sellerId, status: "READY_TO_SHIP", order: { status: { in: ["CONFIRMED", "PROCESSING", "PACKING"] } } } }),
     db.shipment.groupBy({ by: ["status"], where: { sellerId, createdAt: { gte: start, lte: end } }, _count: { _all: true } }),
     db.returnRequest.findMany({ where: { createdAt: { gte: start, lte: end }, orderItem: { sellerId } }, select: { status: true, createdAt: true } }),
     db.sellerLedgerEntry.aggregate({ where: { sellerId, entryType: "ACCRUAL", createdAt: { gte: start, lte: end } }, _sum: { amount: true } }),
@@ -164,7 +166,7 @@ export async function loadSellerDashboard(sellerId: string, days: number, now = 
       totalSales, prevSales, todaySales: num(todaySalesAgg._sum.lineTotal),
       totalOrders: uniqueOrders,
       pending: statusCount(pipeline, "NEW"),
-      processing: statusCount(pipeline, "ACCEPTED") + statusCount(pipeline, "PACKED") + statusCount(pipeline, "READY_TO_SHIP"),
+      processing: statusCount(pipeline, "ACCEPTED") + statusCount(pipeline, "PACKED") + readyOpen,
       shipped: shippedCount,
       delivered: deliveredCount,
       cancelled,

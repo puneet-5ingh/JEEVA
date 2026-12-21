@@ -173,7 +173,7 @@ export default function SellerFulfilmentClient() {
                     </p>
                   </div>
                   <span className="border border-[#B99A68]/40 px-2 py-1 text-[11px] text-[#E8D8BD]">
-                    {STATUS_LABEL[order.status] ?? order.status}
+                    {order.status === "READY_TO_SHIP" && order.orderStatus === "DELIVERED" ? "Delivered" : order.status === "READY_TO_SHIP" && order.orderStatus === "SHIPPED" ? "Picked up by courier" : order.status === "READY_TO_SHIP" && order.orderStatus === "RETURNED" ? "Returned" : (STATUS_LABEL[order.status] ?? order.status)}
                   </span>
                 </div>
 

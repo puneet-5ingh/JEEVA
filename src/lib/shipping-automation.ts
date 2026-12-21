@@ -71,6 +71,22 @@ async function bookingsToday() {
   return db.auditLog.count({ where: { action: "SHIP_AUTO_BOOKED", createdAt: { gte: startOfToday() } } });
 }
 
+/** Tells the owner (in-app) and the seller (in-app) that an automatic booking did not go through. */
+async function notifyBookingFailure(shipmentId: string, sellerId: string, message: string) {
+  const seller = await db.seller.findUnique({ where: { id: sellerId }, select: { userId: true } });
+  const dedupeBase = `ship-auto-fail-${shipmentId}-${Date.now()}`;
+  const title = "Courier booking did not go through";
+  const body = `${message} Open Shipping automation or the order to book this parcel manually.`;
+  await db.notification.create({
+    data: { audience: "OWNER", channel: "IN_APP", type: "SHIP_AUTO_BOOK_FAILED", title, body, dedupeKey: `${dedupeBase}-owner`, data: { shipmentId } },
+  });
+  if (seller?.userId) {
+    await db.notification.create({
+      data: { audience: "USER", userId: seller.userId, channel: "IN_APP", type: "SHIP_AUTO_BOOK_FAILED", title, body: "Your parcel for this order could not be booked for pickup yet. The store team has been alerted.", dedupeKey: `${dedupeBase}-seller`, data: { shipmentId } },
+    });
+  }
+}
+
 async function record(action: (typeof ACTIVITY_ACTIONS)[number], shipmentId: string, message: string) {
   await db.auditLog.create({ data: { actorId: null, action, entity: "Shipment", entityId: shipmentId, after: { message } } });
 }
@@ -132,6 +148,7 @@ export async function autoShipSellerParcels(orderId: string, sellerId: string): 
     const booked = await bookShipment({ shipmentId: parcel.id, actorId: null });
     if (!booked.ok) {
       await record("SHIP_AUTO_BOOK_FAILED", parcel.id, booked.message);
+      await notifyBookingFailure(parcel.id, sellerId, booked.message);
       results.push({ shipmentId: parcel.id, step: "book", ok: false, message: booked.message });
       continue;
     }

@@ -48,7 +48,7 @@ export async function linkShiprocketPickupLocations(actorId: string) {
   const locations = parseShiprocketPickupLocations(raw.data);
 
   const unlinked = await db.pickupAddress.findMany({
-    where: { isActive: true, OR: [{ shiprocketPickupLocation: null }, { shiprocketPickupLocation: "" }] },
+    where: { isActive: true, sellerId: { not: null }, OR: [{ shiprocketPickupLocation: null }, { shiprocketPickupLocation: "" }] },
     select: { id: true, label: true, pincode: true, city: true, line1: true },
   });
 
@@ -95,6 +95,7 @@ export async function createShiprocketPickupLocations(actorId: string, onlyId?: 
   const addresses = await db.pickupAddress.findMany({
     where: {
       isActive: true,
+      sellerId: { not: null },
       ...(onlyId ? { id: onlyId } : {}),
       OR: [{ shiprocketPickupLocation: null }, { shiprocketPickupLocation: "" }],
     },
