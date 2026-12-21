@@ -44,7 +44,7 @@ export default function IntegrationReadinessClient() {
             return <tr key={name} className="border-b border-[#B99A68]/10 align-top">
               <td className="py-3 pr-4 tabular-nums text-xs text-[#777168]">{index + 1}</td>
               <td className="py-3 pr-4 font-display text-lg text-[#F5F0E7]">{name}</td>
-              <td className="py-3 pr-4"><span className={"text-[10px] uppercase tracking-wider "+(!item ? "text-[#888]" : item.connected ? "text-emerald-300" : item.configured ? "text-red-300" : "text-amber-200")}>{!item ? "Not checked" : item.connected ? "Connected" : item.configured ? "Failed" : "Not configured"}</span></td>
+              <td className="py-3 pr-4"><span className={"text-[10px] uppercase tracking-wider "+(!item ? "text-[#888]" : item.connected ? "text-emerald-300" : item.connected === null && item.configured ? "text-amber-200" : item.configured ? "text-red-300" : "text-amber-200")}>{!item ? "Not checked" : item.connected ? "Connected" : item.connected === null && item.configured ? "Restricted key" : item.configured ? "Failed" : "Not configured"}</span></td>
               <td className="py-3 text-sm text-[#A7A198]">{item?.detail || (result ? "No result for this provider." : "—")}</td>
             </tr>;
           })}

@@ -5,12 +5,15 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 type Check = { provider: string; configured: boolean; connected: boolean | null; detail: string };
+// A key that is valid but limited (for example a sending-only key) is shown as restricted, never as connected.
+class RestrictedKeyError extends Error {}
 async function probe(provider: string, configured: boolean, run?: () => Promise<string>): Promise<Check> {
   if (!configured || !run) return { provider, configured, connected: null, detail: "Credentials missing" };
   try {
     const detail = await run();
     return { provider, configured: true, connected: true, detail };
   } catch (error) {
+    if (error instanceof RestrictedKeyError) return { provider, configured: true, connected: null, detail: error.message.slice(0, 180) };
     const message = error instanceof Error ? error.message : "Provider check failed";
     return { provider, configured: true, connected: false, detail: message.slice(0, 180) };
   }
@@ -47,6 +50,12 @@ export async function GET() {
         headers: { Authorization: "Bearer " + resendKey },
         cache: "no-store", signal: AbortSignal.timeout(12000),
       });
+      if (!response.ok) {
+        const body = await response.text().catch(() => "");
+        if ((response.status === 401 || response.status === 403) && /restricted/i.test(body)) {
+          throw new RestrictedKeyError("Restricted key: sending is allowed, but listing domains needs a full-access key, so sending is not verified here.");
+        }
+      }
       await readProvider(response, "Resend");
       return "API key accepted; sender-domain verification and inbox delivery need separate checks.";
     }),
