@@ -3,6 +3,8 @@ import { notFound,redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
 import CustomerAccountControl from "@/components/admin/CustomerAccountControl";
+
+export const metadata = { title: "Customer details" };
 export const dynamic="force-dynamic";
 const money=(v:unknown)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"}).format(Number(v??0));
 export default async function CustomerDetailPage({params}:{params:Promise<{id:string}>}){

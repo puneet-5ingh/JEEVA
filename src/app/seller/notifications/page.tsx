@@ -4,7 +4,7 @@ import { NotLinked, PageHeader, dayLabel, panel, resolveSellerPage } from "@/lib
 import SellerNotificationsList from "@/components/seller/SellerNotificationsList";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Notifications · JEEVA Seller", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Notifications", robots: { index: false, follow: false } };
 
 export default async function SellerNotificationsPage() {
   const seller = await resolveSellerPage("/seller/notifications");

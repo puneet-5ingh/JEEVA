@@ -4,10 +4,51 @@ import { db } from "@/lib/db";
 import { getCustomerSession } from "@/lib/customer-auth";
 import SellerSidebar from "@/components/seller/SellerSidebar";
 
+export const metadata = {
+  title: { template: "%s · JEEVA Seller", default: "JEEVA Seller" },
+  robots: { index: false, follow: false },
+};
+
+// Shown instead of the seller console to anyone who is not an approved seller: no sidebar, no seller pages.
+function SellerAccessGate({ eyebrow, title, text, primary, secondary }: {
+  eyebrow: string; title: string; text: string;
+  primary: { href: string; label: string }; secondary?: { href: string; label: string };
+}) {
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-[#090909] px-5 py-16 text-[#F5F0E7]">
+      <div className="w-full max-w-xl border border-[#B99A68]/30 bg-gradient-to-b from-[#15130F] to-[#0D0C0A] p-8 text-center sm:p-12">
+        <p className="font-display text-3xl tracking-[0.3em] text-[#E7C990]">JEEVA</p>
+        <p className="mt-6 text-[10px] uppercase tracking-[0.3em] text-[#B99A68]">{eyebrow}</p>
+        <h1 className="mt-3 font-display text-3xl sm:text-4xl">{title}</h1>
+        <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-[#A7A198]">{text}</p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Link href={primary.href} className="bg-[#C7A46B] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-black transition hover:bg-[#E7C990]">{primary.label}</Link>
+          {secondary && <Link href={secondary.href} className="border border-[#B99A68]/40 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#E7C990] transition hover:bg-[#B99A68]/10">{secondary.label}</Link>}
+        </div>
+      </div>
+    </main>
+  );
+}
+
 // Seller console shell. Sidebar counters are computed on the server for this seller only.
 export default async function SellerLayout({ children }: { children: ReactNode }) {
   const customer = await getCustomerSession();
-  const seller = customer ? await db.seller.findUnique({ where: { userId: customer.id }, select: { id: true, name: true, businessName: true } }) : null;
+  const seller = customer ? await db.seller.findUnique({ where: { userId: customer.id }, select: { id: true, name: true, businessName: true, status: true } }) : null;
+
+  // Only an approved (ACTIVE) seller sees the console. Everyone else gets a clear next step instead.
+  if (!customer) {
+    return <SellerAccessGate eyebrow="Seller panel" title="Sign in to continue" text="The seller panel is for approved JEEVA sellers. Sign in with the account you used to apply." primary={{ href: "/account/login", label: "Sign in" }} secondary={{ href: "/sell", label: "Sell on JEEVA" }} />;
+  }
+  if (!seller || seller.status !== "ACTIVE") {
+    const application = seller ? null : await db.sellerApplication.findFirst({ where: { userId: customer.id }, orderBy: { createdAt: "desc" }, select: { status: true } });
+    if (seller) {
+      return <SellerAccessGate eyebrow="Seller account" title="Your seller account is paused" text="Your seller account is not active right now, so the seller panel is closed. Please contact the JEEVA team for help." primary={{ href: "/support", label: "Contact JEEVA" }} secondary={{ href: "/", label: "Back to store" }} />;
+    }
+    if (application?.status === "PENDING") {
+      return <SellerAccessGate eyebrow="Application under review" title="We are reviewing your application" text="The seller panel opens as soon as JEEVA approves your application. You can view or edit what you submitted meanwhile." primary={{ href: "/sell", label: "View my application" }} secondary={{ href: "/", label: "Back to store" }} />;
+    }
+    return <SellerAccessGate eyebrow="Seller panel" title="You do not have a seller account yet" text="Sell your products to customers across India on JEEVA. Apply once with your business, GST, pickup and bank details; our team reviews every application." primary={{ href: "/sell", label: application?.status === "REJECTED" ? "Apply again" : "Apply to sell on JEEVA" }} secondary={{ href: "/", label: "Back to store" }} />;
+  }
   const sellerName = seller?.businessName || seller?.name || "";
   const istHour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
   const greeting = istHour >= 5 && istHour < 12 ? "Good morning" : istHour >= 12 && istHour < 17 ? "Good afternoon" : istHour >= 17 && istHour < 21 ? "Good evening" : "Good night";

@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { estimateDelivery } from "@/lib/delivery";
 import { resolveActiveGateway } from "@/lib/payments/gateway-service";
 import { checkCheckoutServiceability, isLiveServiceabilityEnabled } from "@/lib/checkout-serviceability";
+import { codeMessage, findSellerCode, normalizeCode, priceCart } from "@/lib/pricing";
 
 const quoteSchema = z.object({
   pincode: z.string().regex(/^[1-9][0-9]{5}$/, "Enter a valid 6-digit PIN code."),
@@ -78,8 +79,27 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      subtotal += Number(variant.price ?? product.price) * item.quantity;
     }
+
+    // A code is either a seller offer code (Promotion) or a JEEVA store coupon (Coupon).
+    const sellerCode = parsed.data.couponCode ? await findSellerCode(parsed.data.couponCode) : null;
+    // Same engine as place-order: deals and approved seller offers (lowest price wins).
+    const priced = await priceCart(cart.items.map((item) => ({
+      productId: item.variant.product.id,
+      sellerId: item.variant.product.sellerId,
+      basePaise: Math.round(Number(item.variant.price ?? item.variant.product.price) * 100),
+      quantity: item.quantity,
+    })), { code: sellerCode?.running ? sellerCode.code : null });
+    const sellerCoupon = sellerCode
+      ? !sellerCode.running
+        ? { code: sellerCode.code, ok: false, message: `${sellerCode.code} is not active right now.`, kind: "SELLER" as const }
+        : (() => {
+          const result = priced.code ?? { status: "NOT_IN_BAG" as const, title: sellerCode.title, minOrderPaise: 0 };
+          return { code: sellerCode.code, ok: result.status === "APPLIED", message: codeMessage(sellerCode.code, result), kind: "SELLER" as const };
+        })()
+      : null;
+    subtotal = priced.subtotalPaise / 100;
+    const sellerFreeShipping = priced.freeShippingOffers.length > 0;
 
     if (isLiveServiceabilityEnabled()) {
       // Group the bag by pickup origin; check every origin → destination route.
@@ -101,7 +121,7 @@ export async function POST(request: NextRequest) {
         }
         const group = groups.get(pickupPincode) ?? { weightKg: 0, declaredValue: 0 };
         group.weightKg += ((product.weightGrams || 400) * item.quantity) / 1000;
-        group.declaredValue += Number(item.variant.price ?? product.price) * item.quantity;
+        group.declaredValue += (priced.lines[cart.items.indexOf(item)]?.lineTotalPaise ?? 0) / 100;
         groups.set(pickupPincode, group);
       }
       try {
@@ -161,7 +181,8 @@ export async function POST(request: NextRequest) {
 
     const options = await Promise.all(methods.map(async (method) => {
       const freeAbove = method.freeAbove === null ? null : Number(method.freeAbove);
-      const shipping = freeAbove !== null && subtotal >= freeAbove
+      // A seller free-shipping offer covering the whole bag waives delivery (the seller funds it).
+      const shipping = sellerFreeShipping || (freeAbove !== null && subtotal >= freeAbove)
         ? 0
         : Number(method.price);
 
@@ -172,8 +193,8 @@ export async function POST(request: NextRequest) {
       // Coupon preview: the same server-side rules place-order enforces.
       let discount = 0;
       let shippingAfter = shipping;
-      let coupon: { code: string; ok: boolean; message: string } | null = null;
-      if (parsed.data.couponCode) {
+      let coupon: { code: string; ok: boolean; message: string; kind: "SELLER" | "STORE" } | null = sellerCoupon;
+      if (parsed.data.couponCode && !sellerCode) {
         const result = await resolveCoupon(db, {
           code: parsed.data.couponCode,
           subtotalPaise,
@@ -182,7 +203,7 @@ export async function POST(request: NextRequest) {
           // Only the signed-in customer's own history; guests are checked at order time.
           email: customer?.email ?? null,
         });
-        coupon = { code: result.code, ok: result.ok, message: result.ok ? result.label : result.reason };
+        coupon = { code: result.code || normalizeCode(parsed.data.couponCode), ok: result.ok, message: result.ok ? result.label : result.reason, kind: "STORE" };
         if (result.ok) {
           discount = result.discountPaise / 100;
           shippingAfter = Math.max(0, shipping - result.shippingDiscountPaise / 100);
@@ -195,6 +216,8 @@ export async function POST(request: NextRequest) {
         shipping: shippingAfter,
         discount,
         coupon,
+        sellerFreeShipping,
+        savings: priced.savingsPaise / 100,
         subtotal,
         total: Math.round((subtotal - discount + shippingAfter) * 100) / 100,
         minDays,

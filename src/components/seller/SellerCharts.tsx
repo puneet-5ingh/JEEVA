@@ -64,21 +64,20 @@ export function Donut({ title, center, rows, format }: { title: string; center: 
   const total = rows.reduce((sum, r) => sum + r.value, 0);
   const R = 52;
   const C = 2 * Math.PI * R;
-  let offset = 0;
+  const lengths = rows.map((row) => (total ? (row.value / total) * C : 0));
+  const offsets = lengths.map((_, i) => lengths.slice(0, i).reduce((sum, len) => sum + len, 0));
   return (
     <div className="flex flex-wrap items-center gap-6">
       <svg viewBox="0 0 140 140" role="img" aria-label={title} className="h-36 w-36 shrink-0">
         <g transform="rotate(-90 70 70)">
           <circle cx="70" cy="70" r={R} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth={18} />
           {rows.map((row, i) => {
-            const len = total ? (row.value / total) * C : 0;
-            const segment = (
-              <circle key={row.name} cx="70" cy="70" r={R} fill="none" stroke={PALETTE[i % PALETTE.length]} strokeWidth={18} strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-offset}>
+            const len = lengths[i] ?? 0;
+            return (
+              <circle key={row.name} cx="70" cy="70" r={R} fill="none" stroke={PALETTE[i % PALETTE.length]} strokeWidth={18} strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-(offsets[i] ?? 0)}>
                 <title>{`${row.name}: ${format(row.value)}`}</title>
               </circle>
             );
-            offset += len;
-            return segment;
           })}
         </g>
         <text x="70" y="75" textAnchor="middle" fill="#F5F0E7" fontSize="14">{center}</text>

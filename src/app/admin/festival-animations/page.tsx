@@ -4,7 +4,7 @@ import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import { FestivalAnimationManagerPanel } from "@/components/admin/FestivalAnimationManagerPanel";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Festival animations · JEEVA Admin", robots: { index: false, follow: false } };
+export const metadata = { title: "Festival animations", robots: { index: false, follow: false } };
 
 // Owner only, same as the Storefront studio. Festival animations change what customers see on the storefront.
 export default async function FestivalAnimationsPage() {

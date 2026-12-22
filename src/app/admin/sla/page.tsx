@@ -6,6 +6,8 @@ import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import { detectSlaBreaches } from "@/lib/sla/detect";
 import { SLA_RULES } from "@/lib/sla/policy";
 
+export const metadata = { title: "SLA monitor" };
+
 export const dynamic = "force-dynamic";
 
 const fmt = (date: Date) => date.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
@@ -13,7 +15,7 @@ const fmt = (date: Date) => date.toLocaleString("en-IN", { timeZone: "Asia/Kolka
 export default async function SlaMonitorPage() {
   if (!await getOwnerSession()) redirect("/admin/login?next=%2Fadmin%2Fsla");
   const now = new Date();
-  const [{ breaches, checkedOrders, checkedReturns }, recentAlerts] = await Promise.all([
+  const [{ breaches, checkedOrders, checkedReturns, checkedSellerOrders }, recentAlerts] = await Promise.all([
     detectSlaBreaches(now),
     db.notification.findMany({
       where: { type: "SLA_BREACH", channel: "IN_APP" },
@@ -29,7 +31,7 @@ export default async function SlaMonitorPage() {
       <AdminPageHeader
         eyebrow="Operations"
         title="SLA monitor"
-        description={`Orders and returns that have stayed too long in one status. Checked ${checkedOrders} orders and ${checkedReturns} returns at load time.`}
+        description={`Orders, returns and seller orders that have stayed too long in one status. Checked ${checkedOrders} orders, ${checkedReturns} returns and ${checkedSellerOrders} seller orders at load time.`}
       />
 
       <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${sorted.length ? "border-red-500/30 bg-red-950/20 text-red-200" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
@@ -40,7 +42,7 @@ export default async function SlaMonitorPage() {
       <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111110] to-[#111110] px-5 py-4">
         <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">SLA brief · live</p>
         <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">
-          Checked {checkedOrders} orders and {checkedReturns} returns · {sorted.length} current breaches · {recentAlerts.length} recent breach alerts.
+          Checked {checkedOrders} orders, {checkedReturns} returns and {checkedSellerOrders} seller orders · {sorted.length} current breaches · {recentAlerts.length} recent breach alerts.
         </p>
       </section>
 
@@ -84,6 +86,7 @@ export default async function SlaMonitorPage() {
                     <td className="px-4 py-3">
                       <Link href={`/admin/orders/${b.orderId}`} className="text-[#E7C990] underline-offset-4 hover:underline">{b.orderNumber}</Link>
                       {b.subject === "RETURN" && <span className="ml-2 text-[10px] uppercase text-[#8F887E]">return</span>}
+                      {b.subject === "SELLER" && <span className="ml-2 text-[10px] uppercase text-[#8F887E]">seller · {b.sellerName}</span>}
                     </td>
                     <td className="px-4 py-3 text-[#C9BFAE]">{b.status.replaceAll("_", " ").toLowerCase()}</td>
                     <td className="px-4 py-3 text-[#C9BFAE]">{fmt(b.enteredAt)}</td>

@@ -5,6 +5,7 @@ import { getCustomerSession } from "@/lib/customer-auth";
 import { db } from "@/lib/db";
 import { getSellerPortalSettings } from "@/lib/seller-portal-settings";
 import { loadSellerDashboard, RANGE_OPTIONS } from "@/lib/seller-dashboard";
+import { loadSellerRating, RATING_WINDOW_DAYS } from "@/lib/seller-rating";
 import { Donut, LineChart } from "@/components/seller/SellerCharts";
 
 const inr = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value);
@@ -69,7 +70,7 @@ export default async function SellerDashboard({ days }: { days: number }) {
   }
 
   const range = (RANGE_OPTIONS as readonly number[]).includes(days) ? days : 30;
-  const data = await loadSellerDashboard(seller.id, range);
+  const [data, rating] = await Promise.all([loadSellerDashboard(seller.id, range), loadSellerRating(seller.id)]);
   const k = data.kpis;
   const recentOrdersRows = data.recentSubOrders;
   const statusTotal = data.orderStatus.reduce((s, r) => s + r.count, 0);
@@ -103,6 +104,37 @@ export default async function SellerDashboard({ days }: { days: number }) {
           </nav>
           <a href={`/api/seller/dashboard/export?range=${range}`} className="border border-[#B99A68]/50 px-4 py-2 text-[11px] uppercase tracking-[0.16em] text-[#E8D8BD] transition hover:bg-[#B99A68]/10">Export CSV</a>
         </div>
+
+        <section className={panel} aria-labelledby="seller-performance-title">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Seller performance · last {RATING_WINDOW_DAYS} days</p>
+              <h2 id="seller-performance-title" className="mt-1 font-display text-2xl">{rating.trusted ? "Trusted Seller" : "Working towards Trusted Seller"}</h2>
+            </div>
+            <span className={`border px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] ${rating.trusted ? "border-[#E7C990] text-[#E7C990]" : "border-[#B99A68]/30 text-[#A7A198]"}`}>
+              {rating.trusted ? "Badge shown to buyers" : "Badge not shown yet"}
+            </span>
+          </div>
+          <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              ["On-time dispatch", rating.onTimeRate === null ? "No orders yet" : `${Math.round(rating.onTimeRate * 100)}%`, "Ready to ship within 72 hours"],
+              ["Return rate", rating.returnRate === null ? "No deliveries yet" : `${Math.round(rating.returnRate * 100)}%`, "Returned items ÷ delivered items"],
+              ["Your cancellations", rating.cancelRate === null ? "—" : `${Math.round(rating.cancelRate * 100)}%`, "Orders you asked to cancel"],
+              ["Buyer rating", rating.reviewAverage === null ? "No reviews yet" : `${rating.reviewAverage.toFixed(1)} ★`, `${rating.reviewCount} published reviews`],
+            ].map(([title, value, hint]) => (
+              <div key={title} className="border border-white/10 p-3">
+                <dt className="text-[10px] uppercase tracking-[0.14em] text-[#A7A198]">{title}</dt>
+                <dd className="mt-1 font-display text-2xl">{value}</dd>
+                <dd className="mt-1 text-[11px] text-[#777168]">{hint}</dd>
+              </div>
+            ))}
+          </dl>
+          {!rating.trusted && rating.missing.length > 0 && (
+            <ul className="mt-4 list-disc space-y-1 pl-5 text-xs text-[#D6CFC4]">
+              {rating.missing.map((item) => <li key={item}>{item}</li>)}
+            </ul>
+          )}
+        </section>
 
         <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Kpi href="/seller/sales" label="Total sales" value={inr(k.totalSales)} footer={<Delta current={k.totalSales} previous={k.prevSales} />} />

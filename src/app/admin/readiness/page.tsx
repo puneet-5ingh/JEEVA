@@ -4,6 +4,8 @@ import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
+export const metadata = { title: "System health" };
+
 export const dynamic = "force-dynamic";
 
 type State = "READY" | "ACTION_REQUIRED" | "MANUAL" | "UNKNOWN";
@@ -53,7 +55,7 @@ export default async function ProductionReadinessPage() {
     { name: "Scheduled jobs", detail: envReady("CRON_SECRET") ? "Cron authentication secret exists. Confirm the hosting scheduler calls the protected endpoint on schedule." : "CRON_SECRET is missing; scheduled notification and stock-alert processing cannot authenticate.", state: envReady("CRON_SECRET") ? "MANUAL" : "ACTION_REQUIRED", action: "Verify scheduled job configuration" },
     { name: "Product image coverage", detail: !imageGaps.ok ? "Could not inspect product media records." : imageGaps.value + " active product(s) have no image media record.", state: !imageGaps.ok ? "UNKNOWN" : imageGaps.value ? "ACTION_REQUIRED" : "READY", href: "/admin/products", action: "Review catalogue" },
     { name: "Notification queue", detail: !failedNotifications.ok ? "Could not inspect notification delivery records." : failedNotifications.value + " notification(s) currently have FAILED status.", state: !failedNotifications.ok ? "UNKNOWN" : failedNotifications.value ? "ACTION_REQUIRED" : "READY", href: "/admin/notifications", action: "Review notifications" },
-    { name: "Webhook exceptions", detail: !webhookErrors.ok ? "Could not inspect webhook event records." : webhookErrors.value + " unprocessed webhook event(s) contain an error.", state: !webhookErrors.ok ? "UNKNOWN" : webhookErrors.value ? "ACTION_REQUIRED" : "READY", href: "/admin/operations", action: "Review operations" },
+    { name: "Webhook exceptions", detail: !webhookErrors.ok ? "Could not inspect webhook event records." : webhookErrors.value + " unprocessed webhook event(s) contain an error.", state: !webhookErrors.ok ? "UNKNOWN" : webhookErrors.value ? "ACTION_REQUIRED" : "READY", href: "/admin/sla", action: "Review operations" },
     { name: "Admin two-factor authentication", detail: "A verified admin 2FA enrollment and challenge flow is not exposed by the current admin authentication workflow. Do not treat password login as 2FA.", state: "ACTION_REQUIRED", action: "Implement admin 2FA" },
     { name: "Backup and restore", detail: "This application cannot prove that an external backup exists or that a restore works. Verify a recent off-site backup and perform a restore drill.", state: "MANUAL", action: "Complete a restore drill" },
     { name: "Rate limiting and abuse controls", detail: "Configuration presence alone cannot prove route-level enforcement. Run authentication, checkout, OTP and public API abuse tests before launch.", state: "MANUAL", action: "Run security verification" },
@@ -69,7 +71,7 @@ export default async function ProductionReadinessPage() {
 
   return <main className="min-h-screen bg-[#090909] px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
     <div className="mx-auto max-w-[1600px] space-y-8">
-      <AdminPageHeader eyebrow={"JEEVA · System control"} title={"Production readiness centre"} description={"Live configuration and database checks, plus clearly identified tasks that still require human or provider verification."} actions={<Link href="/admin/operations" className="border border-[#B99A68]/40 px-4 py-3 text-xs uppercase tracking-wider text-[#E7C990]">Operations overview ↗</Link>} />
+      <AdminPageHeader eyebrow={"JEEVA · System control"} title={"System health"} description={"Live configuration and database checks, plus clearly identified tasks that still require human or provider verification."} />
 
       <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${actionRequired ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
         <span>{actionRequired ? `${actionRequired} launch checks need action before go-live` : "No launch check is failing right now"}</span>

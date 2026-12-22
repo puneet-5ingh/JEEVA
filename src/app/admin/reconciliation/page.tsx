@@ -5,6 +5,8 @@ import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import { loadReconciliationInput } from "@/lib/reconciliation/load";
 import { FINDING_LABELS, reconcileOrder, reconcileRemittance, type Finding, type Severity } from "@/lib/reconciliation/rules";
 
+export const metadata = { title: "Reconciliation" };
+
 export const dynamic = "force-dynamic";
 
 const ORDER_OF: Record<Severity, number> = { HIGH: 0, MEDIUM: 1, LOW: 2 };

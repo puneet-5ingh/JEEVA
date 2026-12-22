@@ -10,8 +10,8 @@ export async function loadReconciliationInput(now: Date): Promise<{ orders: RecO
     where: { isDemo: false, placedAt: { gte: new Date(now.getTime() - 90 * DAY_MS) } },
     select: {
       id: true, orderNumber: true, status: true,
-      payments: { select: { status: true, amount: true, updatedAt: true, refunds: { select: { status: true, amount: true, createdAt: true } } } },
-      shipments: { select: { status: true, lastSyncedAt: true, codRemittanceLine: { select: { id: true } } } },
+      payments: { select: { status: true, amount: true, updatedAt: true, capturedAt: true, refunds: { select: { status: true, amount: true, createdAt: true } } } },
+      shipments: { select: { status: true, lastSyncedAt: true, trackingNumber: true, providerOrderId: true, bookingState: true, codRemittanceLine: { select: { id: true } } } },
       items: { select: { id: true, supplierAccruedAt: true, returns: { select: { status: true } } } },
     },
     orderBy: { placedAt: "desc" },
@@ -41,9 +41,10 @@ export async function loadReconciliationInput(now: Date): Promise<{ orders: RecO
       status: p.status,
       amount: money(p.amount),
       updatedAt: p.updatedAt,
+      capturedAt: p.capturedAt,
       refunds: p.refunds.map((r) => ({ status: r.status, amount: money(r.amount), createdAt: r.createdAt })),
     })),
-    shipments: o.shipments.map((s) => ({ status: s.status, lastSyncedAt: s.lastSyncedAt, hasRemittanceLine: Boolean(s.codRemittanceLine) })),
+    shipments: o.shipments.map((s) => ({ status: s.status, lastSyncedAt: s.lastSyncedAt, hasRemittanceLine: Boolean(s.codRemittanceLine), booked: Boolean(s.trackingNumber || s.providerOrderId) && s.bookingState !== "CANCELLED" })),
     items: o.items.map((i): RecItem => {
       const c = counts.get(i.id) ?? { accrual: 0, reversal: 0 };
       return {

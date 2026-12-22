@@ -42,23 +42,36 @@ export function resetRateLimitsForTests() {
 
 
 /**
- * Like rateLimit, but when a key is blocked again and again the lockout grows:
- * lockoutsMs[0] for the first block, lockoutsMs[1] for the second, and so on (the last value repeats).
- * Strikes are forgotten 24 hours after the last block.
+ * Lockout that counts failed attempts only. Every `failuresPerStage` failures start the next lockout:
+ * lockoutsMs[0] after the first stage, lockoutsMs[1] after the second, and so on (the last value repeats).
+ * A success clears the count with clearFailures. Failures are forgotten 24 hours after the last one.
  */
-const strikes = new Map<string, { count: number; until: number; lastStrikeAt: number }>();
-const STRIKE_MEMORY_MS = 24 * 60 * 60 * 1000;
+type FailureRecord = { failures: number; lockedUntil: number; lastFailureAt: number };
+const failureRecords = new Map<string, FailureRecord>();
+const FAILURE_MEMORY_MS = 24 * 60 * 60 * 1000;
 
-export function escalatingLimit(key: string, limit: number, windowMs: number, lockoutsMs: number[], now = Date.now()): { ok: boolean; retryAfterSeconds: number } {
-  const current = strikes.get(key);
-  if (current && current.until > now) return { ok: false, retryAfterSeconds: Math.max(1, Math.ceil((current.until - now) / 1000)) };
-  const result = rateLimit(key, limit, windowMs, now);
-  if (result.ok) return result;
-  const previous = current && now - current.lastStrikeAt < STRIKE_MEMORY_MS ? current.count : 0;
-  const count = previous + 1;
-  const lockout = lockoutsMs[Math.min(count - 1, lockoutsMs.length - 1)] ?? windowMs;
-  if (strikes.size >= MAX_KEYS) strikes.clear();
-  strikes.set(key, { count, until: now + lockout, lastStrikeAt: now });
-  buckets.delete(key); // the next window starts fresh once the lockout ends
-  return { ok: false, retryAfterSeconds: Math.ceil(lockout / 1000) };
+/** Seconds left on a lockout, 0 when the key is free to try. */
+export function lockoutRemaining(key: string, now = Date.now()): number {
+  const record = failureRecords.get(key);
+  if (!record || record.lockedUntil <= now) return 0;
+  return Math.ceil((record.lockedUntil - now) / 1000);
+}
+
+/** Records one failed attempt and returns the seconds of lockout it started (0 if none). */
+export function recordFailure(key: string, failuresPerStage: number, lockoutsMs: number[], now = Date.now()): number {
+  const previous = failureRecords.get(key);
+  const fresh = previous !== undefined && now - previous.lastFailureAt < FAILURE_MEMORY_MS;
+  const failures = (fresh ? previous.failures : 0) + 1;
+  let lockedUntil = fresh ? previous.lockedUntil : 0;
+  if (failures % failuresPerStage === 0) {
+    const stage = failures / failuresPerStage;
+    lockedUntil = now + (lockoutsMs[Math.min(stage - 1, lockoutsMs.length - 1)] ?? 0);
+  }
+  if (failureRecords.size >= MAX_KEYS) failureRecords.clear();
+  failureRecords.set(key, { failures, lockedUntil, lastFailureAt: now });
+  return Math.max(0, Math.ceil((lockedUntil - now) / 1000));
+}
+
+export function clearFailures(key: string) {
+  failureRecords.delete(key);
 }

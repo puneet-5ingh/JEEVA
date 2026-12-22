@@ -49,6 +49,18 @@ describe("settlement modes", () => {
     expect(r.payablePaise).toBe(0);
     expect(r.excessDeductionPaise).toBe(20000 + 9900 - 10000);
   });
+  it("deducts seller-funded offers in both modes", () => {
+    const full = settleLine("FULL_ACTUAL_COST", { ...line, sellerFundedPaise: 15000 });
+    expect(full.payablePaise).toBe(240000 - 15000);
+    expect(full.sellerFundedPaise).toBe(15000);
+    const deduct = settleLine("DEDUCT_SHIPPING_AND_COMMISSION", { ...line, sellerFundedPaise: 15000 });
+    expect(deduct.payablePaise).toBe(240000 - 40000 - 9900 - 15000);
+  });
+  it("carries an offer larger than the payable as excess", () => {
+    const r = settleLine("FULL_ACTUAL_COST", { ...line, quantity: 1, costPaise: 10000, sellerFundedPaise: 12000 });
+    expect(r.payablePaise).toBe(0);
+    expect(r.excessDeductionPaise).toBe(2000);
+  });
 });
 
 describe("shipping allocation", () => {

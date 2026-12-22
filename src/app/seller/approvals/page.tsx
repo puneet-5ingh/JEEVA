@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { NotLinked, PageHeader, dayLabel, label, panel, resolveSellerPage } from "@/lib/seller-page";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Product approval · JEEVA Seller", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Product approval", robots: { index: false, follow: false } };
 
 // Sellers see their own products' review state. Only JEEVA admins can approve, so no approve action exists here.
 export default async function ApprovalsPage({ searchParams }: { searchParams: Promise<{ state?: string }> }) {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { blockingIssues, checkListing } from "@/lib/listing-checks";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
 
@@ -35,13 +36,29 @@ export async function GET() {
       sellerCostPrice: true,
       createdAt: true,
       seller: { select: { name: true, businessName: true } },
-      variants: { select: { stock: true } },
+      description: true,
+      specs: true,
+      weightGrams: true,
+      variants: { select: { stock: true, size: true, colorName: true } },
       _count: { select: { media: true } },
     },
     orderBy: { createdAt: "asc" },
     take: 200,
   });
-  return NextResponse.json({ products: products.map((product) => ({ ...product, price: product.price.toString(), sellerCostPrice: product.sellerCostPrice?.toString() ?? null })) });
+  return NextResponse.json({ products: products.map(({ description, specs, weightGrams, ...product }) => ({
+    ...product,
+    price: product.price.toString(),
+    sellerCostPrice: product.sellerCostPrice?.toString() ?? null,
+    issues: checkListing({
+      title: product.title,
+      description,
+      imageCount: product._count.media,
+      specCount: Object.keys((specs ?? {}) as Record<string, unknown>).length,
+      price: Number(product.price),
+      variants: product.variants,
+      weightGrams,
+    }),
+  })) });
 }
 
 export async function POST(request: NextRequest) {
@@ -63,6 +80,9 @@ export async function POST(request: NextRequest) {
   if (action === "approve") {
     const imageCount = await db.productMedia.count({ where: { productId: id, type: "IMAGE" } });
     if (imageCount === 0) return NextResponse.json({ error: "Add at least one product image before approving." }, { status: 400 });
+    const text = await db.product.findUnique({ where: { id }, select: { title: true, description: true, weightGrams: true } });
+    const blocked = text ? blockingIssues(checkListing({ title: text.title, description: text.description, imageCount, specCount: 1, price: 100, variants: [], weightGrams: text.weightGrams })) : [];
+    if (blocked.length) return NextResponse.json({ error: `Auto-check blocked this listing: ${blocked.map((issue) => issue.message).join(" ")} Reject it with a note instead.` }, { status: 409 });
   }
 
   await db.product.update({

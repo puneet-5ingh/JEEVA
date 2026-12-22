@@ -4,7 +4,7 @@ import { getCustomerSession } from "@/lib/customer-auth";
 import SellerInventoryClient from "@/components/seller/SellerInventoryClient";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Inventory · JEEVA Seller", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Inventory", robots: { index: false, follow: false } };
 
 export default async function SellerInventoryPage() {
   if (!(await getCustomerSession())) redirect("/account/login?next=%2Fseller%2Finventory");

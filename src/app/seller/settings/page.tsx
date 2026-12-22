@@ -3,7 +3,7 @@ import Link from "next/link";
 import { NotLinked, PageHeader, panel, resolveSellerPage } from "@/lib/seller-page";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Settings · JEEVA Seller", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Settings", robots: { index: false, follow: false } };
 
 const SECTIONS = [
   { href: "/seller/store", title: "Store profile", text: "Business name, contact email and phone. Tax and bank details are shown masked." },

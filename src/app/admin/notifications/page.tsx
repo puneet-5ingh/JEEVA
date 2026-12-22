@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
+export const metadata = { title: "Notifications" };
 export const dynamic="force-dynamic";
 const pageSize=50;
 export default async function AdminNotificationsPage({searchParams}:{searchParams:Promise<{q?:string;status?:string;channel?:string;page?:string}>}){

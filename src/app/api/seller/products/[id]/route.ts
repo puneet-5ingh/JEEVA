@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCustomerSession } from "@/lib/customer-auth";
 import { getSellerPortalSettings } from "@/lib/seller-portal-settings";
-import { productSchema } from "@/lib/seller-product-input";
+import { ownedImageUrl, productSchema } from "@/lib/seller-product-input";
+import { parseRichContent } from "@/lib/rich-content";
+import { blockingIssues, checkListing } from "@/lib/listing-checks";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,9 +33,13 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
     return NextResponse.json({ error: "Live products cannot be edited here. Contact the JEEVA team for changes." }, { status: 409 });
   }
 
-  const parsed = editSchema.safeParse(await request.json().catch(() => null));
+  const raw = await request.json().catch(() => null);
+  const parsed = editSchema.safeParse(raw);
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid product details." }, { status: 400 });
   const data = parsed.data;
+  const richRaw = raw && typeof raw === "object" ? (raw as { richContent?: unknown }).richContent : undefined;
+  const rich = richRaw === undefined ? null : parseRichContent(richRaw, ownedImageUrl);
+  if (rich && !rich.ok) return NextResponse.json({ error: rich.error }, { status: 400 });
 
   const current = await db.product.findUnique({ where: { id }, select: { sellerCostPrice: true } });
   const cost = Number(data.sellerCostPrice);
@@ -42,6 +48,11 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
   if (data.compareAtPrice && Number(data.compareAtPrice) < price) {
     return NextResponse.json({ error: "Compare-at price must be greater than or equal to the selling price." }, { status: 400 });
   }
+
+  const blocked = blockingIssues(checkListing({
+    title: data.title, description: data.description, imageCount: 3, specCount: 1, price, variants: [], weightGrams: data.weightGrams,
+  }));
+  if (blocked.length) return NextResponse.json({ error: blocked.map((issue) => issue.message).join(" ") }, { status: 400 });
 
   const [category, brand] = await Promise.all([
     db.category.findFirst({ where: { id: data.categoryId, isActive: true }, select: { id: true } }),
@@ -66,6 +77,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
           gender: data.gender,
           tags,
           specs,
+          ...(rich && rich.ok ? { richContent: rich.blocks } : {}),
           price: data.price,
           compareAtPrice: data.compareAtPrice || null,
           sellerCostPrice: data.sellerCostPrice,

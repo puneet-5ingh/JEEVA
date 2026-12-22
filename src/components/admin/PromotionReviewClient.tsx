@@ -23,7 +23,8 @@ export default function PromotionReviewClient({ pending, recent }: { pending: Ro
     router.refresh();
   }
 
-  const describe = (r: Row) => `${r.type.replaceAll("_", " ").toLowerCase()}${r.type !== "FREE_SHIPPING" ? ` ${r.value}` : ""}${r.minOrderAmount ? ` · min ₹${r.minOrderAmount}` : ""}${r.code ? ` · code ${r.code}` : ""}`;
+  const when = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short" }) : null);
+  const describe = (r: Row) => `${r.type === "PERCENT_OFF" ? `${r.value}% off` : r.type === "FLAT_OFF" ? `₹${r.value} off` : "Free delivery"}${r.minOrderAmount ? ` · min ₹${r.minOrderAmount}` : ""}${r.startsAt ? ` · from ${when(r.startsAt)}` : ""}${r.endsAt ? ` · until ${when(r.endsAt)}` : ""}${r.code ? ` · code ${r.code}` : " · automatic"}`;
 
   return (
     <div className="space-y-8">
@@ -81,7 +82,7 @@ export default function PromotionReviewClient({ pending, recent }: { pending: Ro
         <ul className="divide-y divide-white/10">
           {recent.map((r, index) => (
             <li key={r.id} className="py-3 text-sm">
-              <span className="mr-2 tabular-nums text-xs text-[#777168]">#{index + 1}</span><span className="text-[#F5F0E7]">{r.title}</span> <span className="text-xs text-[#777168]">· {r.seller} · {r.status.replaceAll("_", " ").toLowerCase()}{r.rejectionReason ? ` · ${r.rejectionReason}` : ""}</span>
+              {["ACTIVE", "PAUSED"].includes(r.status) ? <button className={`${button} float-right`} disabled={busy} onClick={() => { if (window.confirm(`End "${r.title}" now? Prices go back to normal at checkout.`)) review(r.id, { action: "end" }); }}>End</button> : null}<span className="mr-2 tabular-nums text-xs text-[#777168]">#{index + 1}</span><span className="text-[#F5F0E7]">{r.title}</span> <span className="text-xs text-[#A7A198]">· {describe(r)}</span> <span className="text-xs text-[#777168]">· {r.seller} · {r.status.replaceAll("_", " ").toLowerCase()}{r.rejectionReason ? ` · ${r.rejectionReason}` : ""}</span>
             </li>
           ))}
         </ul>

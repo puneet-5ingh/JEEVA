@@ -12,6 +12,7 @@ import { resolveActiveGateway } from "@/lib/payments/gateway-service";
 import { createPaymentStatusToken } from "@/lib/payments/status-token";
 import { rateLimit, clientKey } from "@/lib/rate-limit";
 import { isSameOriginRequest } from "@/lib/request-origin";
+import { codeMessage, findSellerCode, priceCart, splitWaivedShipping } from "@/lib/pricing";
 
 /**
  * Gateway-agnostic online checkout creation.
@@ -33,6 +34,8 @@ export const onlineCheckoutSchema = z.object({
   pincode: z.string().regex(/^[1-9][0-9]{5}$/),
   shippingMethodId: z.string().min(1).max(100),
   idempotencyKey: z.string().min(8).max(120),
+  // Seller offer codes only; JEEVA store coupons stay Cash on Delivery only.
+  couponCode: z.string().trim().max(40).optional(),
 });
 
 export type OnlineCheckoutInput = z.infer<typeof onlineCheckoutSchema>;
@@ -171,8 +174,22 @@ export async function createOnlineCheckout(request: Request, rawBody: unknown) {
     const shippingMethod = await db.shippingMethod.findFirst({ where: { id: input.shippingMethodId, isActive: true } });
     if (!shippingMethod) return errorResponse("The selected delivery option is no longer available.", 422);
 
+    const sellerCode = input.couponCode ? await findSellerCode(input.couponCode) : null;
+    if (input.couponCode && !sellerCode) return errorResponse("JEEVA coupons apply to Cash on Delivery only. Remove the coupon or choose Cash on Delivery.", 422);
+    if (sellerCode && !sellerCode.running) return errorResponse(`${sellerCode.code} is not active right now.`, 422);
+    // Same engine as the cart, quote and COD: deals and approved seller offers (lowest price wins).
+    const priced = await priceCart(cart.items.map((item) => ({
+      productId: item.variant.product.id,
+      sellerId: item.variant.product.sellerId,
+      basePaise: toPaise(item.variant.price ?? item.variant.product.price),
+      quantity: item.quantity,
+    })), { code: sellerCode ? sellerCode.code : null });
+    if (sellerCode) {
+      const result = priced.code ?? { status: "NOT_IN_BAG" as const, title: sellerCode.title, minOrderPaise: 0 };
+      if (result.status !== "APPLIED") return errorResponse(codeMessage(sellerCode.code, result), 422);
+    }
     let subtotalPaise = 0;
-    const orderItems = cart.items.map((item) => {
+    const pricedItems = cart.items.map((item, index) => {
       const variant = item.variant;
       const product = variant.product;
       if (!variant.isActive || product.status !== "ACTIVE" || product.deletedAt !== null || !product.category.isActive) {
@@ -181,7 +198,8 @@ export async function createOnlineCheckout(request: Request, rawBody: unknown) {
       if (!Number.isInteger(item.quantity) || item.quantity < 1 || variant.stock < item.quantity) {
         throw new Error("INSUFFICIENT_STOCK");
       }
-      const unitPricePaise = toPaise(variant.price ?? product.price);
+      const line = priced.lines[index]!;
+      const unitPricePaise = line.unitPricePaise;
       if (!Number.isSafeInteger(unitPricePaise) || unitPricePaise <= 0) throw new Error("INVALID_PRODUCT_PRICE");
       const lineTotalPaise = unitPricePaise * item.quantity;
       if (!Number.isSafeInteger(lineTotalPaise)) throw new Error("INVALID_ORDER_TOTAL");
@@ -207,11 +225,21 @@ export async function createOnlineCheckout(request: Request, rawBody: unknown) {
         discountAmount: 0,
         taxAmount: 0,
         lineTotal: fromPaise(lineTotalPaise),
+        listPriceSnapshot: fromPaise(line.basePaise),
+        promotionIdSnapshot: line.offerId,
+        offerTitleSnapshot: line.offerTitle,
+        sellerOfferDiscount: fromPaise(line.sellerPriceDiscountPaise),
+        lineTotalPaise,
       };
     });
 
     const freeAbove = shippingMethod.freeAbove === null ? null : toPaise(shippingMethod.freeAbove);
-    const shippingPaise = freeAbove !== null && subtotalPaise >= freeAbove ? 0 : toPaise(shippingMethod.price);
+    const chargedShippingPaise = freeAbove !== null && subtotalPaise >= freeAbove ? 0 : toPaise(shippingMethod.price);
+    // A seller free-shipping offer covering the whole bag waives delivery; the sellers fund it.
+    const waivedShippingPaise = priced.freeShippingOffers.length > 0 ? chargedShippingPaise : 0;
+    const shippingPaise = chargedShippingPaise - waivedShippingPaise;
+    const waiverShares = splitWaivedShipping(pricedItems, waivedShippingPaise);
+    const orderItems = pricedItems.map(({ lineTotalPaise: _lineTotalPaise, ...item }, index) => ({ ...item, sellerShippingWaiver: fromPaise(waiverShares[index] ?? 0) }));
     const grandTotalPaise = subtotalPaise + shippingPaise;
     if (!Number.isSafeInteger(grandTotalPaise) || grandTotalPaise <= 0) return errorResponse("Invalid order total.", 400);
 

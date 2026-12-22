@@ -3,9 +3,12 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import { addDays, istDateKey, istDateTime, istDayStart } from "@/lib/ist";
+
+export const metadata = { title: "Finance" };
 export const dynamic="force-dynamic";
 const money=(v:unknown)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2}).format(Number(v??0));
-const date=(v:Date)=>new Intl.DateTimeFormat("en-IN",{dateStyle:"medium",timeStyle:"short"}).format(v);
+const date=(v:Date)=>istDateTime(v);
 const STATUS_TONE: Record<string, string> = {
   CAPTURED: "border-emerald-600/40 text-emerald-300",
   COD_COLLECTED: "border-emerald-600/40 text-emerald-300",
@@ -38,23 +41,26 @@ export default async function AdminFinancePage({ searchParams }: { searchParams:
 const validDate = (value?: string) => { if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false; const parts = value.split("-"); if (parts.length !== 3) return false; const year = Number(parts[0]); const month = Number(parts[1]); const day = Number(parts[2]); if (![year, month, day].every(Number.isInteger) || month < 1 || month > 12 || day < 1 || day > 31) return false; const parsed = new Date(Date.UTC(year, month - 1, day)); return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day; };
  const today = new Date();
  const preset = params.range || "30d";
- const fromDefault = new Date(today);
- if (preset === "7d") fromDefault.setDate(today.getDate() - 6);
- else if (preset === "month") fromDefault.setDate(1);
- else if (preset === "all") fromDefault.setFullYear(2000, 0, 1);
- else fromDefault.setDate(today.getDate() - 29);
- const from = validDate(params.from) ? new Date(params.from + "T00:00:00.000Z") : fromDefault;
- const to = validDate(params.to) ? new Date(params.to + "T23:59:59.999Z") : new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59, 999);
+ // Periods are whole India days: from 12:00 am IST on the first day up to (not including) 12:00 am IST after the last.
+ const todayKey = istDateKey(today);
+ const todayStart = istDayStart(todayKey)!;
+ const fromDefault = preset === "7d" ? addDays(todayStart, -6) : preset === "month" ? istDayStart(todayKey.slice(0, 7) + "-01")! : preset === "all" ? new Date("2000-01-01T00:00:00+05:30") : addDays(todayStart, -29);
+ const customFrom = validDate(params.from) ? istDayStart(params.from) : undefined;
+ const customTo = validDate(params.to) ? istDayStart(params.to) : undefined;
+ const from = customFrom ?? fromDefault;
+ const toExclusive = customTo ? addDays(customTo, 1) : addDays(todayStart, 1);
+ const to = new Date(toExclusive.getTime() - 1); // last moment shown in the period label
  const periodLabel = preset === "custom" || params.from || params.to ? "Custom period" : preset === "7d" ? "Last 7 days" : preset === "month" ? "This month" : preset === "all" ? "All time" : "Last 30 days";
- const onlineWindow = { capturedAt: { gte: from, lte: to } };
- const codWindow = { updatedAt: { gte: from, lte: to } };
- const refundWindow = { processedAt: { gte: from, lte: to } };
+ const onlineWindow = { capturedAt: { gte: from, lt: toExclusive } };
+ // COD counts on the day the cash was recorded as collected (capturedAt), not on later record edits.
+ const codWindow = { capturedAt: { gte: from, lt: toExclusive } };
+ const refundWindow = { processedAt: { gte: from, lt: toExclusive } };
  const [online,cod,processedRefunds,pendingRefunds,payments,sellers,payouts,ledgerTotals]=await Promise.all([
   db.payment.aggregate({where:{status:{in:["CAPTURED","PARTIALLY_REFUNDED","REFUNDED"]},provider:"RAZORPAY",order:{isDemo:false},...onlineWindow},_sum:{amount:true},_count:{_all:true}}),
   db.payment.aggregate({where:{status:"COD_COLLECTED",provider:"COD",order:{isDemo:false},...codWindow},_sum:{amount:true},_count:{_all:true}}),
   db.refund.aggregate({where:{status:"PROCESSED",order:{isDemo:false},...refundWindow},_sum:{amount:true},_count:{_all:true}}),
   db.refund.findMany({where:{status:"PENDING",order:{isDemo:false}},include:{order:{select:{id:true,orderNumber:true,email:true}},returnRequest:{select:{reason:true}}},orderBy:{createdAt:"desc"},take:100}),
-  db.payment.findMany({where:{status:{in:["CAPTURED","COD_COLLECTED","PARTIALLY_REFUNDED","REFUNDED","FAILED"]},order:{isDemo:false},updatedAt:{gte:from,lte:to}},include:{order:{select:{id:true,orderNumber:true,email:true,isDemo:true}}},orderBy:{updatedAt:"desc"},take:100}),
+  db.payment.findMany({where:{order:{isDemo:false},OR:[{status:"COD_COLLECTED",provider:"COD",...codWindow},{status:{in:["CAPTURED","PARTIALLY_REFUNDED","REFUNDED"]},provider:"RAZORPAY",...onlineWindow},{status:"FAILED",createdAt:{gte:from,lt:toExclusive}}]},include:{order:{select:{id:true,orderNumber:true,email:true,isDemo:true}}},orderBy:{updatedAt:"desc"},take:100}),
   db.seller.findMany({orderBy:{name:"asc"},select:{id:true,name:true,businessName:true,settlementMode:true}}),
   db.sellerPayout.findMany({include:{seller:{select:{name:true,businessName:true}}},orderBy:{createdAt:"desc"},take:100}),
   db.sellerLedgerEntry.groupBy({by:["sellerId"],_sum:{amount:true},_count:{_all:true}}),
@@ -84,8 +90,8 @@ const validDate = (value?: string) => { if (!value || !/^\d{4}-\d{2}-\d{2}$/.tes
    <section aria-label="Report period" className="mb-8 border border-[#B99A68]/20 bg-[#111111] p-4 sm:p-5">
     <div className="flex flex-wrap items-end justify-between gap-4">
      <form method="GET" className="flex flex-wrap items-end gap-3">
-      <label className={labelCls}>From<input name="from" type="date" defaultValue={from.toISOString().slice(0, 10)} className={fieldCls} /></label>
-      <label className={labelCls}>To<input name="to" type="date" defaultValue={to.toISOString().slice(0, 10)} className={fieldCls} /></label>
+      <label className={labelCls}>From<input name="from" type="date" defaultValue={istDateKey(from)} className={fieldCls} /></label>
+      <label className={labelCls}>To<input name="to" type="date" defaultValue={istDateKey(to)} className={fieldCls} /></label>
       <button name="range" value="custom" className="bg-[#C7A46B] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-black transition hover:bg-[#D9BD8D]">Apply period</button>
      </form>
      <div role="group" aria-label="Quick periods" className="flex flex-wrap gap-1.5">
@@ -253,7 +259,7 @@ const validDate = (value?: string) => { if (!value || !/^\d{4}-\d{2}-\d{2}$/.tes
 
    <aside aria-label="Reconciliation notes" className="mt-10 border-l-2 border-[#B99A68]/60 bg-[#111111] p-5 text-xs leading-6 text-[#8F887E]">
     <p className="mb-1 text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">Reconciliation notes</p>
-    COD collection date is based on the payment record update. Only CAPTURED online (Razorpay) and COD_COLLECTED COD payments are included in collected totals. Failed, pending and unverified payments are excluded. Do not mark a payout as paid without bank transfer confirmation.
+    COD collection date is the time the cash was recorded as collected. Only CAPTURED online (Razorpay) and COD_COLLECTED COD payments are included in collected totals. Failed, pending and unverified payments are excluded. Do not mark a payout as paid without bank transfer confirmation.
    </aside>
   </main>
  );

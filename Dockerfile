@@ -32,6 +32,9 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
+# Owner screens, invoices and day-wise reports are read in India time. Without this the container runs in UTC.
+ENV TZ=Asia/Kolkata
+RUN apk add --no-cache tzdata
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./

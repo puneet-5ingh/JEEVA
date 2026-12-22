@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { isSameOriginRequest } from "@/lib/request-origin";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { loadPricingContext, priceLines, type PricedLine } from "@/lib/pricing";
 
 const addSchema = z.object({
   variantId: z.string().min(1).max(100),
@@ -64,9 +65,26 @@ export async function GET() {
     return NextResponse.json({ items: [], savedItems: [], subtotal: 0, itemCount: 0, unavailableCount: 0, checkoutReady: false });
   }
 
+  // Same engine as checkout: deals and approved seller offers; offer minimums count the active cart only.
+  const pricing = await loadPricingContext(cart.items.map((item) => item.variant.product.id));
+  const toInput = (item: (typeof cart.items)[number]) => ({
+    productId: item.variant.product.id,
+    sellerId: item.variant.product.sellerId,
+    basePaise: Math.round(Number(item.variant.price ?? item.variant.product.price) * 100),
+    quantity: item.quantity,
+  });
+  const activeRows = cart.items.filter((item) => !item.savedForLater);
+  const savedRows = cart.items.filter((item) => item.savedForLater);
+  const activePriced = priceLines(activeRows.map(toInput), pricing);
+  const savedPriced = priceLines(savedRows.map(toInput), pricing);
+  const pricedById = new Map<string, PricedLine>();
+  activeRows.forEach((item, index) => pricedById.set(item.id, activePriced.lines[index]!));
+  savedRows.forEach((item, index) => pricedById.set(item.id, savedPriced.lines[index]!));
+
   const items = cart.items.map((item) => {
     const product = item.variant.product;
-    const price = Number(item.variant.price ?? product.price);
+    const priced = pricedById.get(item.id)!;
+    const price = priced.unitPricePaise / 100;
     const productActive =
       item.variant.isActive &&
       product.status === "ACTIVE" &&
@@ -87,6 +105,9 @@ export async function GET() {
       colorName: item.variant.colorName,
       colorHex: item.variant.colorHex,
       price,
+      originalPrice: priced.source === "LIST" ? null : priced.basePaise / 100,
+      dealName: priced.dealName,
+      offerTitle: priced.offerText,
       lineTotal: price * item.quantity,
       savedForLater: item.savedForLater,
       available,
@@ -114,6 +135,7 @@ export async function GET() {
     itemCount,
     unavailableCount,
     checkoutReady: activeItems.length > 0 && unavailableCount === 0,
+    freeShipping: activePriced.freeShippingOffers.length > 0,
   });
 }
 

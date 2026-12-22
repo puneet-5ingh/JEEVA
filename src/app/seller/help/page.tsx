@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { NotLinked, PageHeader, panel, resolveSellerPage } from "@/lib/seller-page";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Help · JEEVA Seller", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Help", robots: { index: false, follow: false } };
 
 const FAQ = [
   { q: "How do I fulfil an order?", a: "Open Orders, accept the new sub-order, pack it, then mark it Ready to ship. The store owner books the courier pickup." },

@@ -4,9 +4,10 @@ import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { getCustomerSession } from "@/lib/customer-auth";
 import { isSameOriginRequest } from "@/lib/request-origin";
-import { clientKey, escalatingLimit } from "@/lib/rate-limit";
+import { clearFailures, lockoutRemaining, recordFailure } from "@/lib/rate-limit";
 import { encryptSecret, KYC_PATTERNS, lastFour } from "@/lib/seller-kyc";
 import {
+  deleteKycFile,
   KYC_DOCUMENT_KEYS,
   KYC_DOCUMENT_LABELS,
   readUploadedFile,
@@ -45,16 +46,52 @@ const applySchema = z
     path: ["bankAccountNumberConfirm"],
   });
 
+// Failed attempts: every 3 failures start the next lockout (1, 5, 15, then 60 minutes). Successes are not counted.
+const LOCK_STAGE_FAILURES = 3;
+const LOCK_STAGES_MS = [60 * 1000, 5 * 60 * 1000, 15 * 60 * 1000, 60 * 60 * 1000];
+
+// One request at a time per account, so a double click cannot create two applications.
+const queues = new Map<string, Promise<unknown>>();
+async function serialize<T>(key: string, task: () => Promise<T>): Promise<T> {
+  const previous = queues.get(key) ?? Promise.resolve();
+  const run = previous.catch(() => undefined).then(task);
+  const tail = run.catch(() => undefined);
+  queues.set(key, tail);
+  try {
+    return await run;
+  } finally {
+    if (queues.get(key) === tail) queues.delete(key);
+  }
+}
+
 export async function POST(request: NextRequest) {
   const customer = await getCustomerSession();
   if (!customer) return NextResponse.json({ success: false, error: "Sign in to your JEEVA account first." }, { status: 401 });
   if (!isSameOriginRequest(request)) return NextResponse.json({ success: false, error: "Invalid request origin." }, { status: 403 });
 
-  const limit = escalatingLimit(`seller-apply:${clientKey(request)}`, 5, 60 * 60 * 1000, [60 * 1000, 5 * 60 * 1000, 15 * 60 * 1000, 60 * 60 * 1000]);
-  if (!limit.ok) {
-    return NextResponse.json({ success: false, error: "Too many applications from this network. Try again later." }, { status: 429 });
+  // Keyed by account, not by IP, so one person's mistakes never block other people.
+  const lockKey = `seller-apply:user:${customer.id}`;
+  const wait = lockoutRemaining(lockKey);
+  if (wait > 0) {
+    const minutes = Math.ceil(wait / 60);
+    return NextResponse.json(
+      { success: false, error: `Too many failed attempts. Try again in ${minutes} minute${minutes > 1 ? "s" : ""}.` },
+      { status: 429, headers: { "Retry-After": String(wait) } },
+    );
   }
 
+  return serialize(customer.id, async () => {
+    const response = await handleApply(request, customer);
+    if (response.ok) {
+      clearFailures(lockKey);
+    } else if (response.status >= 400 && ![401, 403, 429].includes(response.status)) {
+      recordFailure(lockKey, LOCK_STAGE_FAILURES, LOCK_STAGES_MS);
+    }
+    return response;
+  });
+}
+
+async function handleApply(request: NextRequest, customer: { id: string }): Promise<NextResponse> {
   const [existingSeller, activeApplication] = await Promise.all([
     db.seller.findUnique({ where: { userId: customer.id }, select: { id: true } }),
     db.sellerApplication.findFirst({
@@ -147,6 +184,13 @@ export async function POST(request: NextRequest) {
   const application = pendingApplication
     ? await db.sellerApplication.update({ where: { id: pendingApplication.id }, data: fields, select: { id: true, status: true } })
     : await db.sellerApplication.create({ data: { userId: customer.id, status: "PENDING", ...fields }, select: { id: true, status: true } });
+  // Replaced or removed documents are no longer referenced, so their encrypted files go once the update is saved.
+  if (pendingApplication) {
+    const current = documents as Record<string, { storedAs?: string } | undefined>;
+    for (const [key, doc] of Object.entries(savedDocs as Record<string, { storedAs?: string } | undefined>)) {
+      if (doc?.storedAs && doc.storedAs !== current[key]?.storedAs) await deleteKycFile(doc.storedAs);
+    }
+  }
 
   return NextResponse.json(
     { success: true, id: application.id, status: application.status, updated: Boolean(pendingApplication) },

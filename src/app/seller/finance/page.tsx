@@ -5,7 +5,7 @@ import { RANGE_OPTIONS, loadSellerDashboard } from "@/lib/seller-dashboard";
 import { NotLinked, PageHeader, card, dayLabel, inr, label, panel, resolveSellerPage } from "@/lib/seller-page";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Finance & earnings · JEEVA Seller", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Finance & earnings", robots: { index: false, follow: false } };
 
 const ENTRY_LABEL: Record<string, string> = {
   ACCRUAL: "Earning added",

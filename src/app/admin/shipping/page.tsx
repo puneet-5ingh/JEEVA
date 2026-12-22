@@ -1,10 +1,14 @@
 import { db } from "@/lib/db";
 import { requirePagePermission } from "@/lib/admin-page-guard";
 import ShippingOperationsClient from "@/components/admin/ShippingOperationsClient";
+
+export const metadata = { title: "Shipments" };
 export const dynamic = "force-dynamic";
 export default async function AdminShippingPage() {
   const actor = await requirePagePermission("shipping:manage", "/admin/shipping");
+  // Real orders only. Parcels of test orders never reach a courier and would distort the counts.
   const rows = await db.shipment.findMany({
+    where: { order: { isDemo: false } },
     include: { order: { select: { id:true,orderNumber:true,email:true,status:true,isDemo:true } }, seller: { select: { name:true,businessName:true } }, pickupAddress: { select: { label:true,city:true,state:true,pincode:true } }, events: { orderBy:{occurredAt:"desc"},take:5,select:{id:true,status:true,note:true,location:true,occurredAt:true} }, items: { include: { orderItem: { select:{titleSnapshot:true,skuSnapshot:true,quantity:true} } } } },
     orderBy:{createdAt:"desc"},take:300,
   });

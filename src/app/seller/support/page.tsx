@@ -4,7 +4,7 @@ import SellerSupportClient from "@/components/seller/SellerSupportClient";
 import { NotLinked, PageHeader, resolveSellerPage } from "@/lib/seller-page";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Support · JEEVA Seller", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Support", robots: { index: false, follow: false } };
 
 // Only tickets linked to this seller are shown. Customer email and contact details are never selected.
 export default async function SupportPage() {

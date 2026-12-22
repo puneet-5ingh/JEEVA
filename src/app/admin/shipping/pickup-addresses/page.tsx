@@ -6,6 +6,8 @@ import ShiprocketPickupSync from "@/components/admin/ShiprocketPickupSync";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import { db } from "@/lib/db";
 
+export const metadata = { title: "Pickup addresses" };
+
 export const dynamic = "force-dynamic";
 
 export default async function PickupAddressesPage() {

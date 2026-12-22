@@ -3,6 +3,8 @@ import { getCustomerSession } from "@/lib/customer-auth";
 import { db } from "@/lib/db";
 import AccountDashboard from "@/components/account/AccountDashboard";
 
+export const metadata = { title: "My account" };
+
 export const dynamic = "force-dynamic";
 
 export default async function AccountPage() {

@@ -37,9 +37,9 @@ export async function GET(request: NextRequest) {
     ]);
 
     const results = [
-      ...orders.map((item) => ({ type: "Order", title: item.orderNumber, detail: item.email, status: item.status, href: `/admin/orders?search=${encodeURIComponent(item.orderNumber)}` })),
+      ...orders.map((item) => ({ type: "Order", title: item.orderNumber, detail: item.email, status: item.status, href: `/admin/orders/${item.id}` })),
       ...products.map((item) => ({ type: "Product", title: item.title, detail: item.slug, status: item.status, href: `/admin/products?search=${encodeURIComponent(item.title)}` })),
-      ...customers.map((item) => ({ type: "Customer", title: item.name || item.email, detail: item.email, status: "CUSTOMER", href: `/admin/customers?search=${encodeURIComponent(item.email)}` })),
+      ...customers.map((item) => ({ type: "Customer", title: item.name || item.email, detail: item.email, status: "CUSTOMER", href: `/admin/customers/${item.id}` })),
       ...suppliers.map((item) => ({ type: "Supplier", title: item.businessName || item.name, detail: item.email || item.name, status: item.status, href: `/admin/sellers?search=${encodeURIComponent(item.name)}` })),
     ];
     return NextResponse.json({ results });

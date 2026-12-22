@@ -3,9 +3,10 @@ import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import SellerApprovalList from "@/components/admin/SellerApprovalList";
+import { checkListing } from "@/lib/listing-checks";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Seller approvals · JEEVA Admin", robots: { index: false, follow: false } };
+export const metadata = { title: "Seller approvals", robots: { index: false, follow: false } };
 
 export default async function SellerApprovalsPage() {
   if (!(await getOwnerSession())) redirect("/admin/login?next=%2Fadmin%2Fseller-approvals");
@@ -19,7 +20,10 @@ export default async function SellerApprovalsPage() {
       sellerCostPrice: true,
       createdAt: true,
       seller: { select: { name: true, businessName: true } },
-      variants: { select: { stock: true } },
+      description: true,
+      specs: true,
+      weightGrams: true,
+      variants: { select: { stock: true, size: true, colorName: true } },
       _count: { select: { media: true, variants: true } },
     },
     orderBy: { createdAt: "asc" },
@@ -36,6 +40,15 @@ export default async function SellerApprovalsPage() {
     totalStock: product.variants.reduce((sum, variant) => sum + variant.stock, 0),
     variantCount: product._count.variants,
     mediaCount: product._count.media,
+    issues: checkListing({
+      title: product.title,
+      description: product.description,
+      imageCount: product._count.media,
+      specCount: Object.keys((product.specs ?? {}) as Record<string, unknown>).length,
+      price: Number(product.price),
+      variants: product.variants,
+      weightGrams: product.weightGrams,
+    }),
   }));
 
   return (
@@ -49,7 +62,7 @@ export default async function SellerApprovalsPage() {
       <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111110] to-[#111110] px-5 py-4">
         <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Approvals brief · live</p>
         <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">
-          {rows.length} products waiting · {rows.reduce((sum, row) => sum + row.totalStock, 0)} units in total · {rows.filter((row) => row.mediaCount === 0).length} without images.
+          {rows.length} products waiting · {rows.reduce((sum, row) => sum + row.totalStock, 0)} units in total · {rows.filter((row) => row.mediaCount === 0).length} without images · {rows.filter((row) => row.issues.some((issue) => issue.level === "block")).length} blocked by auto-checks · {rows.filter((row) => row.issues.length > 0).length} with warnings.
         </p>
       </section>
 

@@ -1,3 +1,4 @@
+import { ProductGrid } from "@/components/store/ProductGrid";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -6,11 +7,24 @@ import { absoluteUrl, jsonLd } from "@/lib/seo";
 import { db } from "@/lib/db";
 import { getCustomerSession } from "@/lib/customer-auth";
 import { ProductPurchase } from "@/components/shop/ProductPurchase";
+import DeliveryCheck from "@/components/shop/DeliveryCheck";
 import { ProductCustomerActions } from "@/components/shop/ProductCustomerActions";
 import { ProductReviews } from "@/components/shop/ProductReviews";
 import { ProductQuestions } from "@/components/shop/ProductQuestions";
 import BackInStockForm from "@/components/shop/BackInStockForm";
 import { ProductPageEntrance } from "@/components/shop/ProductPageEntrance";
+import TrustedSellerBadge from "@/components/store/TrustedSellerBadge";
+import ReportButton from "@/components/shop/ReportButton";
+import { cachedSellerRating } from "@/lib/seller-rating";
+import DealCountdown from "@/components/shop/DealCountdown";
+import { withDealPricing } from "@/lib/deals";
+import { loadPricingContext, offerLabel, offersForProduct, priceLines } from "@/lib/pricing";
+import { readSizeTable } from "@/lib/content-admin";
+import { readRichContent } from "@/lib/rich-content";
+import RichContent from "@/components/shop/RichContent";
+import RecentlyViewed, { TrackRecentlyViewed } from "@/components/shop/RecentlyViewed";
+import ProductGallery from "@/components/shop/ProductGallery";
+import LazySection from "@/components/ui/LazySection";
 
 type ProductPageProps = { params: Promise<{ slug: string }> };
 
@@ -43,6 +57,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const soldBy = product.sellerId
     ? await db.seller.findFirst({ where: { id: product.sellerId, status: "ACTIVE" }, select: { id: true, businessName: true } })
     : null;
+  const soldByTrusted = soldBy ? (await cachedSellerRating(soldBy.id).catch(() => null))?.trusted ?? false : false;
   const customer = await getCustomerSession();
   if (customer) {
     const recentView = await db.productView.findFirst({ where: { userId: customer.id, productId: product.id, viewedAt: { gte: new Date(Date.now() - 30 * 60 * 1000) } }, select: { id: true } });
@@ -54,15 +69,28 @@ export default async function ProductPage({ params }: ProductPageProps) {
     db.productVariant.findMany({ where: { productId: product.id, isActive: true }, orderBy: { sku: "asc" } }),
     product.brandId ? db.brand.findUnique({ where: { id: product.brandId }, select: { id: true, name: true } }) : Promise.resolve(null),
     db.category.findUnique({ where: { id: product.categoryId }, select: { id: true, name: true, slug: true, sizeGuide: true } }),
-    db.product.findMany({ where: { status: "ACTIVE", deletedAt: null, categoryId: product.categoryId, category: { isActive: true }, id: { not: product.id } }, orderBy: [{ isBestSeller: "desc" }, { salesCount: "desc" }], take: 4, include: { media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 1 } } }),
+    db.product.findMany({ where: { status: "ACTIVE", deletedAt: null, categoryId: product.categoryId, category: { isActive: true }, id: { not: product.id } }, orderBy: [{ isBestSeller: "desc" }, { salesCount: "desc" }], take: 4, include: { media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 1 }, brand: { select: { name: true } }, variants: { where: { isActive: true, stock: { gt: 0 } }, select: { id: true }, take: 1 } } }).then(async (rows) => rows.length >= 4 ? rows : [...rows, ...(await db.product.findMany({ where: { ...publicProductWhere, id: { notIn: [product.id, ...rows.map((r) => r.id)] } }, orderBy: [{ isBestSeller: "desc" }, { salesCount: "desc" }], take: 4 - rows.length, include: { media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 1 }, brand: { select: { name: true } }, variants: { where: { isActive: true, stock: { gt: 0 } }, select: { id: true }, take: 1 } } }))]),
   ]);
 
   const images = media.filter(item => item.type === "IMAGE" && item.url);
   const videos = media.filter(item => item.type === "VIDEO" && item.url);
   const availableStock = variants.reduce((total, variant) => total + variant.stock, 0);
-  const mappedVariants = variants.map(variant => ({ id: variant.id, sku: variant.sku, size: variant.size, colorName: variant.colorName, colorHex: variant.colorHex, price: (variant.price ?? product.price).toString(), stock: variant.stock }));
-  const basePrice = product.price.toString();
-  const compareAtPrice = product.compareAtPrice ? Number(product.compareAtPrice) : null;
+  // A running deal or an approved seller offer changes the price shown here and charged at checkout
+  // (same engine as the cart; the lower of the two applies, they never stack).
+  const pricing = await loadPricingContext([product.id]);
+  const unitLine = (value: { toString(): string }) => priceLines([{ productId: product.id, sellerId: product.sellerId, basePaise: Math.round(Number(value.toString()) * 100), quantity: 1 }], pricing).lines[0]!;
+  const priceFor = (value: { toString(): string }) => (unitLine(value).unitPricePaise / 100).toFixed(2);
+  const mainLine = unitLine(product.price);
+  const deal = mainLine.source === "DEAL" ? pricing.deals.get(product.id) : undefined;
+  const appliedOffer = mainLine.source === "SELLER_OFFER" ? offersForProduct(pricing, product.id, product.sellerId).find((offer) => offer.id === mainLine.offerId) : undefined;
+  // Offers that need a bigger bag (minimum order) or give free delivery are mentioned, not pre-applied.
+  const otherOffers = offersForProduct(pricing, product.id, product.sellerId).filter((offer) => offer.id !== mainLine.offerId && (offer.type === "FREE_SHIPPING" || offer.minOrderPaise > 0));
+  const mappedVariants = variants.map(variant => ({ id: variant.id, sku: variant.sku, size: variant.size, colorName: variant.colorName, colorHex: variant.colorHex, price: priceFor(variant.price ?? product.price), stock: variant.stock }));
+  const basePrice = priceFor(product.price);
+  const listCompareAt = product.compareAtPrice ? Number(product.compareAtPrice) : null;
+  const compareAtPrice = mainLine.source !== "LIST" ? Math.max(Number(product.price), listCompareAt ?? 0) : listCompareAt;
+  const relatedPriced = await withDealPricing(related);
+  const sizeTable = readSizeTable(category?.sizeGuide?.table);
 
   // Product structured data: values come from the database, never invented.
   const productJsonLd = {
@@ -77,7 +105,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       "@type": "Offer",
       url: absoluteUrl(`/products/${product.slug}`),
       priceCurrency: "INR",
-      price: Number(product.price).toFixed(2),
+      price: Number(basePrice).toFixed(2),
       availability: availableStock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
     },
@@ -94,7 +122,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       </nav>
       <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
         <section>
-          {images.length ? <div className="grid grid-cols-2 gap-3">{images.map((item,index)=><div key={item.id} className={`group overflow-hidden bg-[#f0eee9] ${index===0?"col-span-2":"col-span-1"}`}><img src={item.url} alt={item.alt||product.title} className={`w-full object-cover transition duration-500 group-hover:scale-110 ${index===0?"aspect-[4/5] max-h-[760px]":"aspect-[4/5]"}`}/></div>)}</div>:<div className="flex aspect-[4/5] items-center justify-center bg-[#f0eee9] text-sm text-neutral-500">Product image coming soon</div>}
+          <ProductGallery images={images.map((item)=>({ id: item.id, url: item.url, alt: item.alt||product.title }))}/>
           {videos.map(video=><video key={video.id} controls playsInline preload="metadata" className="mt-3 w-full bg-black" aria-label={video.alt||product.title}><source src={video.url}/></video>)}
         </section>
         <section className="lg:sticky lg:top-8 lg:h-fit">
@@ -105,25 +133,33 @@ export default async function ProductPage({ params }: ProductPageProps) {
             {product.badge&&<span className="border border-neutral-300 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]">{product.badge}</span>}
           </div>
           {brand&&<p className="mb-2 text-xs font-semibold uppercase tracking-[0.24em] text-[#9a7b46]">{brand.name}</p>}
-          <h1 className="font-serif text-3xl leading-tight tracking-tight sm:text-4xl lg:text-5xl">{product.title}</h1>{soldBy && <p className="mt-2 text-sm text-neutral-600">Sold by <Link href={`/sellers/${soldBy.id}`} className="underline underline-offset-4 hover:text-[#9a7b46]">{soldBy.businessName}</Link></p>}
+          <h1 className="font-serif text-3xl leading-tight tracking-tight sm:text-4xl lg:text-5xl">{product.title}</h1>{soldBy && <p className="mt-2 text-sm text-neutral-600">Sold by <Link href={`/sellers/${soldBy.id}`} className="underline underline-offset-4 hover:text-[#9a7b46]">{soldBy.businessName}</Link>{soldByTrusted && <TrustedSellerBadge className="ml-2 align-middle" />}</p>}
           <div className="mt-5 flex flex-wrap items-center gap-3"><span className="text-2xl font-medium">{formatINR(basePrice)}</span>
             {compareAtPrice!==null&&compareAtPrice>Number(basePrice)&&<><span className="text-base text-neutral-400 line-through">{formatINR(compareAtPrice)}</span><span className="text-xs font-semibold text-[#8a6b34]">{Math.round(((compareAtPrice-Number(basePrice))/compareAtPrice)*100)}% OFF</span></>}
           </div>
+          {deal&&<DealCountdown endsAt={deal.endsAt.toISOString()} label={`${deal.name} · ${Math.round(deal.bps/100)}% off`}/>}
+          {appliedOffer&&<p className="mt-3 inline-flex items-center gap-2 border border-[#b89b62]/50 bg-[#fbf6ec] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8a6b34]">Seller offer · {offerLabel(appliedOffer)}</p>}
+          {otherOffers.length>0&&<ul className="mt-3 space-y-1 text-xs text-[#8a6b34]">{otherOffers.map((offer)=><li key={offer.id}>• {offer.type==="FREE_SHIPPING"?`${offerLabel(offer)}: applies when every item in your bag has a free-delivery offer`:`${offerLabel(offer)} from this seller: applied in your bag automatically`}</li>)}</ul>}
           {product.ratingCount>0&&<p className="mt-3 text-sm text-neutral-600">★ {Number(product.ratingAvg).toFixed(1)} <span className="ml-2 text-neutral-400">({product.ratingCount} reviews)</span></p>}
           <div className="my-7 h-px bg-neutral-200"/>
           {product.description&&<div className="mb-8"><h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.2em]">Product Description</h2><p className="whitespace-pre-line text-sm leading-7 text-neutral-600">{product.description}</p></div>}
-          {availableStock>0?<ProductPurchase variants={mappedVariants} basePrice={basePrice}/>:<BackInStockForm variants={mappedVariants} productTitle={product.title}/>}
+          {availableStock>0?<ProductPurchase variants={mappedVariants} basePrice={basePrice} imageUrl={images[0]?.url ?? null} title={product.title}/>:<BackInStockForm variants={mappedVariants} productTitle={product.title}/>}
+          {availableStock>0&&<DeliveryCheck/>}
           <ProductCustomerActions productId={product.id} title={product.title} slug={product.slug}/>
-          {category?.sizeGuide&&<details className="mt-6 border-y border-neutral-200 py-4"><summary className="cursor-pointer text-xs font-semibold uppercase tracking-[.18em]">Size guide · {category.sizeGuide.unit}</summary><div className="mt-4 overflow-x-auto"><p className="mb-3 text-sm">{category.sizeGuide.title}</p><pre className="whitespace-pre-wrap text-xs text-neutral-600">{JSON.stringify(category.sizeGuide.table,null,2)}</pre></div></details>}
+          {category?.sizeGuide&&<details className="mt-6 border-y border-neutral-200 py-4"><summary className="cursor-pointer text-xs font-semibold uppercase tracking-[.18em]">Size guide · {category.sizeGuide.unit}</summary><div className="mt-4 overflow-x-auto"><p className="mb-3 text-sm">{category.sizeGuide.title}</p>{sizeTable?<table className="w-full min-w-[320px] border-collapse text-left text-xs"><thead><tr>{sizeTable.columns.map((col,i)=><th key={i} className="border-b border-neutral-300 px-2 py-2 font-semibold uppercase tracking-wider">{col}</th>)}</tr></thead><tbody>{sizeTable.rows.map((row,r)=><tr key={r} className="border-b border-neutral-100">{row.map((cell,i)=><td key={i} className="px-2 py-2 text-neutral-700">{cell}</td>)}</tr>)}</tbody></table>:<p className="text-xs text-neutral-500">Measurements coming soon.</p>}</div></details>}
           {product.specs&&Object.keys(product.specs as Record<string,unknown>).length>0&&<section className="mt-7"><h2 className="text-xs font-semibold uppercase tracking-[.2em]">Product specifications</h2><dl className="mt-3 divide-y divide-neutral-200 border-y border-neutral-200">{Object.entries(product.specs as Record<string,unknown>).map(([key,value])=><div key={key} className="flex justify-between gap-4 py-3 text-xs"><dt className="capitalize text-neutral-500">{key.replace(/([A-Z])/g," $1")}</dt><dd className="text-right">{String(value)}</dd></div>)}</dl></section>}
           <div className="my-8 h-px bg-neutral-200"/>
           <div className="grid grid-cols-2 gap-4 text-xs text-neutral-600"><div className="border border-neutral-200 bg-white p-4"><p className="font-semibold uppercase tracking-wider text-neutral-900">Secure Shopping</p><p className="mt-2">Protected checkout experience</p></div><div className="border border-neutral-200 bg-white p-4"><p className="font-semibold uppercase tracking-wider text-neutral-900">JEEVA Quality</p><p className="mt-2">Carefully selected products</p></div></div>
           {category&&<p className="mt-7 text-xs text-neutral-500">Category: <Link href={`/category/${category.slug}`} className="font-medium text-neutral-900 underline underline-offset-4">{category.name}</Link></p>}
         </section>
       </div>
-      <ProductReviews productId={product.id}/>
-      <ProductQuestions productId={product.id}/>
-      {related.length>0&&<section className="mt-20 border-t border-neutral-200 pt-12"><p className="text-[10px] uppercase tracking-[.25em] text-[#9a7b46]">Complete the edit</p><h2 className="mt-3 font-serif text-3xl">You may also like</h2><div className="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-4">{related.map(item=><Link key={item.id} href={`/products/${item.slug}`} className="group"><div className="overflow-hidden bg-[#f0eee9]">{item.media[0]?.url?<img src={item.media[0].url} alt={item.title} className="aspect-[4/5] w-full object-cover transition duration-500 group-hover:scale-105"/>:<div className="aspect-[4/5]"/>}</div><p className="mt-3 text-sm">{item.title}</p><p className="mt-1 text-xs text-neutral-500">{formatINR(item.price)}</p></Link>)}</div></section>}
+      <div className="mt-6 text-right"><ReportButton targetType="PRODUCT" targetId={product.id} label="Report this listing" /></div>
+      <RichContent blocks={readRichContent(product.richContent)} productTitle={product.title}/>
+      <LazySection label="Reviews" minHeight={420}><ProductReviews productId={product.id}/></LazySection>
+      <LazySection label="Questions" minHeight={260}><ProductQuestions productId={product.id}/></LazySection>
+      {related.length>0&&<section className="mt-20 border-t border-neutral-200 pt-12"><p className="text-[10px] uppercase tracking-[.25em] text-[#9a7b46]">Complete the edit</p><h2 className="mt-3 font-serif text-3xl">You may also like</h2><div className="mt-9"><ProductGrid products={relatedPriced.map(item=>({id:item.id,title:item.title,slug:item.slug,price:item.price.toString(),compareAtPrice:item.compareAtPrice?.toString()??null,badge:item.badge,image:item.media[0]?.url??null,brandName:item.brand?.name??null,inStock:item.variants.length>0,isNewArrival:item.isNewArrival,ratingAvg:Number(item.ratingAvg),ratingCount:item.ratingCount}))}/></div></section>}
+      <TrackRecentlyViewed slug={product.slug}/>
+      <LazySection minHeight={1}><RecentlyViewed currentSlug={product.slug}/></LazySection>
     </div>
     </ProductPageEntrance>
   </main>;

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import type { ListingIssue } from "@/lib/listing-checks";
 
 export type PendingProduct = {
   id: string;
@@ -13,6 +14,7 @@ export type PendingProduct = {
   totalStock: number;
   variantCount: number;
   mediaCount: number;
+  issues: ListingIssue[];
 };
 
 const inr = (value: string | null) => (value ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value)) : "—");
@@ -53,6 +55,17 @@ export default function SellerApprovalList({ products }: { products: PendingProd
               <p className="mt-1 text-xs text-[#A7A198]">Seller: {product.seller} · Submitted {new Date(product.createdAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</p>
               <p className="mt-2 text-xs text-[#D6CFC4]">Price {inr(product.price)} · Cost {inr(product.sellerCostPrice)} · {product.variantCount} variants · {product.totalStock} units · {product.mediaCount} images</p>
               {product.mediaCount === 0 && <p className="mt-2 text-xs text-amber-300">No images yet. Add images before approving, or approval will go live without photos.</p>}
+              {product.issues.length > 0 && (
+                <ul className="mt-3 space-y-1 text-xs" aria-label="Automatic listing checks">
+                  {product.issues.map((issue) => (
+                    <li key={issue.code + issue.message} className={issue.level === "block" ? "text-red-300" : "text-amber-300"}>
+                      <span className="mr-2 uppercase tracking-[0.12em]">{issue.level === "block" ? "Blocked" : "Check"}</span>
+                      {issue.message}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {product.issues.length === 0 && <p className="mt-2 text-xs text-emerald-300">Auto-checks passed.</p>}
             </div>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-2">

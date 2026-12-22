@@ -3,8 +3,8 @@ export type Severity = "HIGH" | "MEDIUM" | "LOW";
 export type Finding = { code: string; severity: Severity; orderId: string | null; reference: string; detail: string };
 
 export type RecRefund = { status: string; amount: number; createdAt: Date };
-export type RecPayment = { status: string; amount: number; updatedAt: Date; refunds: RecRefund[] };
-export type RecShipment = { status: string; lastSyncedAt: Date | null; hasRemittanceLine: boolean };
+export type RecPayment = { status: string; amount: number; updatedAt: Date; capturedAt?: Date | null; refunds: RecRefund[] };
+export type RecShipment = { status: string; lastSyncedAt: Date | null; hasRemittanceLine: boolean; /** false when no courier booking or AWB exists */ booked?: boolean };
 export type RecItem = { supplierAccruedAt: Date | null; accrualCount: number; reversalCount: number; returnStatuses: string[] };
 export type RecOrder = { id: string; orderNumber: string; status: string; payments: RecPayment[]; shipments: RecShipment[]; items: RecItem[] };
 export type RecRemittance = { id: string; reference: string; collectedTotal: number; deductionTotal: number; netAmount: number; lines: { collectedAmount: number; deduction: number }[] };
@@ -59,7 +59,7 @@ export function reconcileOrder(order: RecOrder, now: Date): Finding[] {
     if (payment.status === "CAPTURED" && payment.amount > 0 && processed + EPS >= payment.amount) {
       add("PAYMENT_STATUS_MISMATCH", "MEDIUM", "Payment is still captured, but processed refunds cover the full amount.");
     }
-    if (payment.status === "COD_COLLECTED" && nowMs - payment.updatedAt.getTime() > REC_THRESHOLDS.codRemitDays * DAY_MS && !order.shipments.some((s) => s.hasRemittanceLine)) {
+    if (payment.status === "COD_COLLECTED" && nowMs - (payment.capturedAt ?? payment.updatedAt).getTime() > REC_THRESHOLDS.codRemitDays * DAY_MS && !order.shipments.some((s) => s.hasRemittanceLine)) {
       add("COD_NOT_REMITTED", "MEDIUM", `COD cash was collected more than ${REC_THRESHOLDS.codRemitDays} days ago with no remittance line.`);
     }
   }
@@ -71,6 +71,7 @@ export function reconcileOrder(order: RecOrder, now: Date): Finding[] {
   }
   if (order.status === "CANCELLED") {
     for (const s of order.shipments) {
+      if (s.status === "CREATED" && s.booked === false) continue; // never handed to a courier
       if (!["CANCELLED", "RETURNED_TO_SENDER", "RTO_DELIVERED", "LOST", "DAMAGED"].includes(s.status)) {
         add("CANCELLED_WITH_LIVE_SHIPMENT", "HIGH", `Cancelled order has a shipment still in ${s.status}.`);
       }

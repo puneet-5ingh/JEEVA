@@ -4,21 +4,23 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 
 type Widget = { id: string; label: string };
 const WIDGETS: Widget[] = [
-  { id: "metrics", label: "Business metrics" },
+  { id: "metrics", label: "Key metrics & right now" },
+  { id: "orders", label: "Recent orders & action centre" },
+  { id: "marketplace", label: "Marketplace & sellers" },
   { id: "trend", label: "14-day performance" },
-  { id: "pro", label: "Funnel, operations & sources" },
   { id: "sales", label: "Sales & payments" },
-  { id: "insights", label: "Smart business insights" },
-  { id: "products", label: "Products & customers" },
-  { id: "orders", label: "Orders & action centre" },
-  { id: "marketing", label: "Marketing & audience" },
+  { id: "pro", label: "Funnel, operations & sources" },
+  { id: "products", label: "Top products & categories" },
+  { id: "insights", label: "Business signals & demand" },
+  { id: "marketing", label: "Catalogue, marketing & system" },
   { id: "audit", label: "Audit & activity" },
 ];
 type Preferences = { hidden: string[]; order: string[] };
 type ContextValue = Preferences & { setHidden: (id: string, hidden: boolean) => void; move: (id: string, direction: -1 | 1) => void };
 const DashboardContext = createContext<ContextValue | null>(null);
 const DEFAULT_ORDER = WIDGETS.map((widget) => widget.id);
-const STORAGE_KEY = "jeeva-owner-dashboard-layout-v1";
+// v2: sections were reorganised; older saved layouts start from the new default once.
+const STORAGE_KEY = "jeeva-owner-dashboard-layout-v2";
 
 export function DashboardCustomizer({ children }: { children: ReactNode }) {
   const [hidden, setHiddenState] = useState<string[]>([]);
@@ -67,8 +69,12 @@ export function DashboardCustomizer({ children }: { children: ReactNode }) {
   }), [hidden, order]);
 
   return <DashboardContext.Provider value={value}>
-    <section className="border border-[#B99A68]/20 bg-[#111110] p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <details className="group border border-[#B99A68]/20 bg-[#111110] px-4 py-3">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">
+        <span>Customize dashboard{hidden.length ? ` · ${hidden.length} hidden` : ""}</span>
+        <span className="text-[#777168] group-open:rotate-180" aria-hidden="true">▾</span>
+      </summary>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <div><p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Personal workspace</p><p className="mt-1 text-xs text-[#A7A198]">Show, hide or reorder dashboard sections. Your layout is saved in this browser.</p></div>
         <button type="button" onClick={() => { setHiddenState([]); setOrder(DEFAULT_ORDER); }} className="border border-white/15 px-3 py-2 text-[10px] uppercase tracking-wider text-[#D9BD8D] hover:border-[#B99A68]">Reset layout</button>
       </div>
@@ -82,7 +88,7 @@ export function DashboardCustomizer({ children }: { children: ReactNode }) {
           </div>;
         })}
       </div>
-    </section>
+    </details>
     <div className="flex flex-col gap-8">{children}</div>
   </DashboardContext.Provider>;
 }

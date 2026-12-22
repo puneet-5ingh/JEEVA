@@ -24,7 +24,7 @@ export function VisitorTracker() {
   const pathname = usePathname();
   const sessionRef = useRef<string | null>(null);
   const pathRef = useRef(pathname);
-  pathRef.current = pathname;
+  useEffect(() => { pathRef.current = pathname; }, [pathname]);
 
   useEffect(() => {
     let cancelled = false;

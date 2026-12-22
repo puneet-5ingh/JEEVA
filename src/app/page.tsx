@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { unstable_cache } from "next/cache";
 import { brand } from "@/config/brand";
 import { publicProductWhere } from "@/lib/catalog";
 import { Container } from "@/components/ui/Container";
@@ -7,6 +8,11 @@ import { Reveal } from "@/components/ui/Reveal";
 import { ProductGrid } from "@/components/store/ProductGrid";
 import { ShowcaseRail3D, TEST_TSHIRT_MODELS } from "@/components/shop/ShowcaseRail3D";
 import type { StoreProduct } from "@/components/shop/CategoryProductCard";
+import { withDealPricing } from "@/lib/deals";
+import PromoBanners from "@/components/store/PromoBanners";
+import HomeDeals from "@/components/store/HomeDeals";
+import RecentlyViewed from "@/components/shop/RecentlyViewed";
+import LazySection from "@/components/ui/LazySection";
 
 export const dynamic = "force-dynamic";
 
@@ -28,14 +34,23 @@ async function loadHomeData() {
       db.product.findMany({ where: { ...publicProductWhere, isFeatured: true }, orderBy: { createdAt: "desc" }, take: 4, include: { media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 1 }, brand: { select: { name: true } }, variants: { where: { isActive: true }, select: { stock: true } } } }),
     ]);
     const map = (items: typeof arrivals): StoreProduct[] => items.map((item) => ({ id: item.id, title: item.title, slug: item.slug, price: item.price.toString(), compareAtPrice: item.compareAtPrice?.toString() ?? null, badge: item.badge, image: item.media[0]?.url ?? null, brandName: item.brand?.name ?? null, inStock: item.variants.some((variant) => variant.stock > 0), isNewArrival: item.isNewArrival }));
-    return { categories, arrivals: map(arrivals), bestSellers: map(bestSellers), featured: map(featured), error: "" };
+    const [arrivalsPriced, bestPriced, featuredPriced] = await Promise.all([withDealPricing(arrivals), withDealPricing(bestSellers), withDealPricing(featured)]);
+    return { categories, arrivals: map(arrivalsPriced), bestSellers: map(bestPriced), featured: map(featuredPriced), error: "" };
   } catch {
     return { categories: [], arrivals: [], bestSellers: [], featured: [], error: "The collection is temporarily unavailable. Please refresh in a moment." };
   }
 }
 
+// The home page is shared by every visitor: its data is built at most once a minute instead of on
+// every visit. Saving the home hero or Storefront Studio refreshes it at once (tag "storefront-home").
+const HOME_CACHE = { revalidate: 60, tags: ["storefront-home"] };
+// A failed load is never cached: it throws here and the page falls back to an uncached attempt.
+const cachedHomeData = unstable_cache(async () => { const data = await loadHomeData(); if (data.error) throw new Error(data.error); return data; }, ["home-data-v1"], HOME_CACHE);
+const cachedHero = unstable_cache(loadHero, ["home-hero-v1"], HOME_CACHE);
+const cachedStudio = unstable_cache(loadStudio, ["home-studio-v1"], HOME_CACHE);
+
 export default async function HomePage() {
-  const [data, hero, studio] = await Promise.all([loadHomeData(), loadHero(), loadStudio()]);
+  const [data, hero, studio] = await Promise.all([cachedHomeData().catch(() => loadHomeData()), cachedHero(), cachedStudio()]);
   const heroDark = hero.theme === "dark";
   return <main id="main-content">
     {hero.enabled && <section className={"relative isolate overflow-hidden " + (heroDark ? "bg-onyx text-ivory" : "bg-[#eee8dd] text-onyx")}>
@@ -50,6 +65,9 @@ export default async function HomePage() {
     <section className="border-b border-onyx/10 bg-white"><Container className="grid grid-cols-2 gap-5 py-7 text-center sm:grid-cols-4 sm:py-8">{studio.homepage.trustItems.map(({heading,sub})=><div key={heading} className="border-r border-onyx/10 last:border-0"><p className="text-[9px] uppercase tracking-[0.18em]">{heading}</p><p className="mt-1 text-[10px] text-onyx/45">{sub}</p></div>)}</Container></section>
     
     )}
+    <PromoBanners placement="HOME_PROMO" />
+    <HomeDeals />
+    <LazySection minHeight={1}><RecentlyViewed title="Continue browsing" onHome /></LazySection>
     {studio.homepage.categoriesEnabled && (
     <section className="bg-ivory py-16 sm:py-24"><Container><div className="mb-10 flex flex-wrap items-end justify-between gap-5"><div><p className="text-[9px] uppercase tracking-[0.32em] text-gold-deep">{studio.homepage.categoriesEyebrow}</p><h2 className="mt-3 font-display text-4xl sm:text-5xl">{studio.homepage.categoriesTitle}</h2></div><Link href="/categories" className="border-b border-gold-deep pb-2 text-[9px] uppercase tracking-[0.2em]">View all categories ↗</Link></div>{data.categories.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{data.categories.map((category,index)=><Link key={category.id} href={`/category/${category.slug}`} className="group relative min-h-[230px] overflow-hidden bg-[#28231c]">{category.bannerUrl||category.imageUrl ? <img src={category.bannerUrl||category.imageUrl||""} alt={category.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-65 transition duration-700 group-hover:scale-105 group-hover:opacity-80"/>:<div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_25%,rgba(212,175,114,.3),transparent_40%),linear-gradient(135deg,#332b20,#090909)]"/>}<div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent"/><div className="absolute bottom-0 left-0 right-0 p-6 text-white"><p className="text-[8px] uppercase tracking-[0.3em] text-gold">Collection 0{index+1}</p><h3 className="mt-2 font-display text-3xl">{category.name}</h3><span className="mt-3 inline-block border-b border-gold/70 pb-1 text-[9px] uppercase tracking-[0.2em] text-white/75">Explore edit ↗</span></div></Link>)}</div>:<p className="border border-onyx/10 bg-white p-7 text-sm text-onyx/60">Categories will appear here once activated in the JEEVA admin panel.</p>}</Container></section>
     
@@ -63,7 +81,7 @@ export default async function HomePage() {
       // labelled test models, only when explicitly enabled for visual testing.
       const real = data.arrivals.filter((p) => p.image).map((p) => ({ id: p.id, title: p.title, href: `/products/${p.slug}`, price: p.price, image: p.image, brandName: p.brandName, isNewArrival: true }));
       const items = real.length >= 3 ? real : process.env.SHOWCASE_TEST_MODELS === "true" ? TEST_TSHIRT_MODELS : [];
-      return items.length ? <ShowcaseRail3D items={items} eyebrow={studio.homepage.arrivalsEyebrow} title={real.length >= 3 ? "The new arrivals, in motion" : "Showcase preview (test models)"} /> : null;
+      return items.length ? <LazySection label="Showcase" minHeight={560}><ShowcaseRail3D items={items} eyebrow={studio.homepage.arrivalsEyebrow} title={real.length >= 3 ? "The new arrivals, in motion" : "Showcase preview (test models)"} /></LazySection> : null;
     })()}
     {studio.homepage.bestSellersEnabled && (
     <section className="bg-[#eee9df] py-16 sm:py-24"><Container><div className="mb-10 flex flex-wrap items-end justify-between gap-5"><div><p className="text-[9px] uppercase tracking-[0.32em] text-gold-deep">{studio.homepage.bestSellersEyebrow}</p><h2 className="mt-3 font-display text-4xl sm:text-5xl">{studio.homepage.bestSellersTitle}</h2><p className="mt-3 text-sm text-onyx/55">{studio.homepage.bestSellersDescription}</p></div><Link href="/collections/best-sellers" className="border-b border-gold-deep pb-2 text-[9px] uppercase tracking-[0.2em]">Shop best sellers ↗</Link></div><ProductGrid products={data.bestSellers} emptyTitle="A best-selling edit is coming soon"/></Container></section>

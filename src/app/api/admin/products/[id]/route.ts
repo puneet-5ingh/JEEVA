@@ -1,4 +1,6 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+﻿import { devLocalUploadEnabled, isDevLocalImagePath } from "@/lib/dev-local-upload";
+import { parseRichContent, safeImageUrl } from "@/lib/rich-content";
+import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
 import { randomUUID } from "node:crypto";
@@ -180,6 +182,12 @@ function parseMedia(value: unknown, legacyImages: unknown, title: string):
     if (!isRecord(item)) return { ok: false, error: "Invalid product media entry." };
     const url = text(item.url, 2000);
     if (!url) continue;
+    // Local development photos (no Cloudinary) are stored as /uploads/seller-products/... paths.
+    if (devLocalUploadEnabled() && isDevLocalImagePath(url)) {
+      const devType = text(item.type, 10) || "IMAGE";
+      if (!seen.has(devType + ":" + url)) { seen.add(devType + ":" + url); const requested = Number(item.sortOrder); media.push({ type: "IMAGE", url, alt: text(item.alt, 300) || title, sortOrder: Number.isInteger(requested) && requested >= 0 ? requested : index }); }
+      continue;
+    }
     try {
       const parsed = new URL(url);
       if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return { ok: false, error: "Product media URLs must use HTTP or HTTPS." };
@@ -312,6 +320,9 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     const rawSpecs = isRecord(body.specs) ? body.specs : {};
     const specs = Object.fromEntries(Object.entries(rawSpecs).filter(([key, value]) => typeof value === "string" && key.trim() && key.length <= 80 && value.trim()).slice(0, 30).map(([key, value]) => [key.trim(), String(value).trim().slice(0, 500)]));
     const mediaResult = parseMedia(body.media, body.images, title);
+    // Premium content: left unchanged when an older form does not send it.
+    const rich = body.richContent === undefined ? null : parseRichContent(body.richContent, safeImageUrl);
+    if (rich && !rich.ok) return errorResponse(rich.error);
 
     if (!mediaResult.ok) {
       return errorResponse(mediaResult.error);
@@ -420,6 +431,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
           slug: requestedSlug,
           description,
           specs,
+          ...(rich && rich.ok ? { richContent: rich.blocks } : {}),
           categoryId,
           brandId,
           sellerId,

@@ -3,6 +3,8 @@ import WarehouseClient, { type WarehouseParcel } from "@/components/admin/Wareho
 import { requirePagePermission } from "@/lib/admin-page-guard";
 import { db } from "@/lib/db";
 
+export const metadata = { title: "Warehouse" };
+
 export const dynamic = "force-dynamic";
 
 export default async function AdminWarehousePage() {

@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { toPaise } from "@/lib/money";
+import { heldByDisputeWhere } from "@/lib/disputes";
 import {
   allocateShipping,
   isPastReturnWindow,
@@ -37,6 +38,7 @@ const FINISHED_UNDELIVERED = new Set(["RTO_DELIVERED", "RETURNED_TO_SENDER", "CA
 const itemSelect = {
   id: true, quantity: true, unitPrice: true, titleSnapshot: true, sellerId: true, supplierAccruedAt: true,
   sellerCostPriceSnapshot: true, commissionTypeSnapshot: true, commissionValueSnapshot: true, settlementModeSnapshot: true,
+  sellerOfferDiscount: true, sellerShippingWaiver: true,
   seller: { select: { id: true, settlementMode: true, commissionType: true, commissionValue: true } },
   returns: { select: { id: true, status: true, quantity: true } },
   shipmentItems: { select: { quantity: true, shipment: { select: { status: true, deliveredAt: true } } } },
@@ -104,10 +106,13 @@ function evaluateItem(item: AccrualItem, windowDays: number, now: Date): Evaluat
     commissionType,
     commissionValue: commissionValue === null ? null : Number(commissionValue),
     shippingSharePaise: Math.round((fullShare * netQty) / item.quantity),
+    // Seller-funded offer amounts, for the units actually kept.
+    sellerFundedPaise: Math.round(((toPaise(item.sellerOfferDiscount) + toPaise(item.sellerShippingWaiver)) * netQty) / item.quantity),
   });
+  const offerDetail = breakdown.sellerFundedPaise ? ` − seller offer ₹${(breakdown.sellerFundedPaise / 100).toFixed(2)}` : "";
   const detail = mode === "FULL_ACTUAL_COST"
-    ? "full cost"
-    : `cost ₹${(breakdown.costTotalPaise / 100).toFixed(2)} − commission ₹${(breakdown.commissionPaise / 100).toFixed(2)} − shipping ₹${(breakdown.shippingDeductionPaise / 100).toFixed(2)}`;
+    ? `full cost${offerDetail}`
+    : `cost ₹${(breakdown.costTotalPaise / 100).toFixed(2)} − commission ₹${(breakdown.commissionPaise / 100).toFixed(2)} − shipping ₹${(breakdown.shippingDeductionPaise / 100).toFixed(2)}${offerDetail}`;
   return { kind: "accrue", netQty, mode, payablePaise: breakdown.payablePaise, excessPaise: breakdown.excessDeductionPaise, description: `${item.titleSnapshot} × ${netQty} · ${detail}` };
 }
 
@@ -148,6 +153,9 @@ export async function runSupplierAccruals(now = new Date(), limit = 500): Promis
           await tx.$queryRaw`SELECT 1 FROM "OrderItem" WHERE "id" = ${candidate.id} FOR UPDATE`;
           const item = await tx.orderItem.findUnique({ where: { id: candidate.id }, select: itemSelect });
           if (!item || item.supplierAccruedAt) return null;
+          // An open buyer dispute keeps the seller's payable on hold until JEEVA decides it.
+          const disputed = await tx.dispute.count({ where: heldByDisputeWhere({ id: item.id, orderId: item.order.id, sellerId: item.seller?.id ?? null }) });
+          if (disputed > 0) return { kind: "wait" as const };
           const evaluation = evaluateItem(item, windowDays, now);
           if (evaluation.kind !== "accrue") return evaluation;
           await tx.sellerLedgerEntry.create({

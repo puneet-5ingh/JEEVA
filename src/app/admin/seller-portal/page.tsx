@@ -5,7 +5,7 @@ import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import SellerPortalToggles from "@/components/admin/SellerPortalToggles";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Seller portal · JEEVA Admin", robots: { index: false, follow: false } };
+export const metadata = { title: "Seller portal", robots: { index: false, follow: false } };
 
 export default async function SellerPortalPage() {
   if (!(await getOwnerSession())) redirect("/admin/login?next=%2Fadmin%2Fseller-portal");

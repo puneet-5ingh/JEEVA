@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { cachedJson } from "@/lib/client-cache";
 import { useRouter } from "next/navigation";
 
 type Item = { id: string; question: string; answer: string | null; askerName: string | null; answeredAt: string | null };
@@ -14,7 +15,7 @@ export function ProductQuestions({ productId }: { productId: string }) {
 
   useEffect(() => {
     let active = true;
-    fetch(`/api/products/${productId}/questions`).then((r) => r.json()).then((d) => { if (active) setItems(d.questions || []); }).catch(() => undefined);
+    cachedJson<{ questions?: typeof items }>(`/api/products/${productId}/questions`).then((d) => { if (active) setItems(d.questions || []); }).catch(() => undefined);
     return () => { active = false; };
   }, [productId]);
 

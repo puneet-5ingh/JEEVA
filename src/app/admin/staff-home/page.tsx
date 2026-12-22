@@ -4,6 +4,8 @@ import { getAdminSession } from "@/lib/owner-auth";
 import { hasPermission, PERMISSIONS, STAFF_PAGES } from "@/lib/permissions";
 import ChangePasswordForm from "@/components/admin/ChangePasswordForm";
 
+export const metadata = { title: "Staff home" };
+
 export const dynamic = "force-dynamic";
 
 const LABELS: Record<string, string> = {

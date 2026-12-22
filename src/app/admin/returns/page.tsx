@@ -1,6 +1,8 @@
 import { db } from "@/lib/db";
 import { requirePagePermission } from "@/lib/admin-page-guard";
 import ReturnsOperationsClient from "@/components/admin/ReturnsOperationsClient";
+
+export const metadata = { title: "Returns & refunds" };
 export const dynamic = "force-dynamic";
 export default async function AdminReturnsPage() {
   const actor = await requirePagePermission("returns:manage", "/admin/returns");

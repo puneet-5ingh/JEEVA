@@ -183,7 +183,7 @@ export default function AdminSellersPage() {
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-amber-300">JEEVA / ADMIN</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight">Seller Management</h1>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight">Seller profiles, commission & pickup</h1>
             <p className="mt-2 text-sm text-[#8F887E]">Manage seller profiles, commissions and private pickup locations.</p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-[#111110] px-5 py-3">

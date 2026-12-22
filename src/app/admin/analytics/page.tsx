@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
 
+export const metadata = { title: "Visitor analytics" };
+
 export const dynamic = "force-dynamic";
 
 type RangeKey = "today" | "7d" | "30d" | "month" | "all";

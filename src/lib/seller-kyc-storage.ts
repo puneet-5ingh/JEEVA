@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
 import { decryptSecret, encryptSecret } from "@/lib/seller-kyc";
@@ -48,4 +48,10 @@ export async function loadKycFile(storedAs: string): Promise<Buffer> {
   if (!/^[a-f0-9]{48}\.enc$/.test(storedAs)) throw new Error("Invalid document reference.");
   const payload = await readFile(path.join(kycStorageRoot(), storedAs), "utf8");
   return Buffer.from(decryptSecret(payload), "base64");
+}
+
+/** Removes a stored file that is no longer referenced. Missing files are ignored. */
+export async function deleteKycFile(storedAs: string): Promise<void> {
+  if (!/^[a-f0-9]{48}\.enc$/.test(storedAs)) return;
+  await unlink(path.join(kycStorageRoot(), storedAs)).catch(() => undefined);
 }

@@ -13,6 +13,8 @@ import CourierBookingPanel from "@/components/admin/CourierBookingPanel";
 import ReturnPickupPanel from "@/components/admin/ReturnPickupPanel";
 import { isShiprocketConfigured } from "@/lib/shiprocket";
 
+export const metadata = { title: "Order details" };
+
 export const dynamic = "force-dynamic";
 
 function money(value: { toString(): string }) {
@@ -147,6 +149,13 @@ export default async function AdminOrderDetailPage({
                       <p className="mt-1 text-xs text-[#A7A198]">
                         {[item.sizeSnapshot, item.colorSnapshot].filter(Boolean).join(" · ")}
                       </p>
+                      {(item.offerTitleSnapshot || Number(item.sellerShippingWaiver) > 0) && (
+                        <p className="mt-2 text-xs text-[#D9BD8D]">
+                          Seller offer{item.offerTitleSnapshot ? `: ${item.offerTitleSnapshot}` : ""}
+                          {item.listPriceSnapshot && Number(item.listPriceSnapshot) > Number(item.unitPrice) ? ` · list ${money(item.listPriceSnapshot)} each` : ""}
+                          {isOwner ? ` · seller funds ${money(Number(item.sellerOfferDiscount) + Number(item.sellerShippingWaiver))}${Number(item.sellerShippingWaiver) > 0 ? ` (incl. ${money(item.sellerShippingWaiver)} free delivery)` : ""}, deducted from the payable` : ""}
+                        </p>
+                      )}
                       {isOwner && (<>
                       <p className="mt-2 text-xs text-[#777168]">Internal supplier: {item.sellerBusinessNameSnapshot || item.sellerNameSnapshot || item.seller?.businessName || item.seller?.name || "Not mapped"}</p>
                       <p className="mt-1 text-xs text-[#777168]">Supplier cost snapshot: {item.sellerCostPriceSnapshot ? money(item.sellerCostPriceSnapshot) : "Not recorded"} · Commission: {item.commissionTypeSnapshot ? label(item.commissionTypeSnapshot) : "Not recorded"} {item.commissionValueSnapshot ? item.commissionTypeSnapshot === "PERCENTAGE" ? item.commissionValueSnapshot.toString() + "%" : money(item.commissionValueSnapshot) : ""}</p>

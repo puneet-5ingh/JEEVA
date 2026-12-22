@@ -171,6 +171,13 @@ export async function cancelOrderInTransaction(
     data: { status: "CANCELLED", cancelledAt: new Date() },
   });
 
+  // A parcel that was never booked with the courier has nothing to cancel there; close it with the order.
+  // Booked parcels (with a courier order or AWB) stay open until the owner cancels the booking.
+  await tx.shipment.updateMany({
+    where: { orderId: order.id, status: "CREATED", providerOrderId: null, trackingNumber: null },
+    data: { status: "CANCELLED", cancelledAt: new Date() },
+  });
+
   await releaseCouponUse(tx, order.id);
 
   // Restore only stock that was actually reserved for this order.

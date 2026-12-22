@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { getAdminSession, getOwnerSession } from "@/lib/owner-auth";
 import SellerApplicationsManager from "@/components/admin/SellerApplicationsManager";
 
+export const metadata = { title: "Seller applications" };
+
 export const dynamic = "force-dynamic";
 
 export default async function SellerApplicationsPage() {

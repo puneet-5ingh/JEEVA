@@ -16,6 +16,8 @@ model AdminRole {
 }
 
 model User {
+  disputes        Dispute[]
+  contentReports  ContentReport[]
   id                     String          @id @default(cuid())
   email                  String          @unique
   emailVerified          DateTime?
@@ -196,6 +198,8 @@ model Product {
   slug            String               @unique
   description     String
   specs           Json                 @default("{}")
+  // Premium content blocks (before/after, features, highlights, images, story). See src/lib/rich-content.ts.
+  richContent     Json                 @default("[]")
   categoryId      String
   brandId         String?
   gender          Gender               @default(UNISEX)
@@ -308,6 +312,8 @@ model Review {
   rating      Int
   title       String?
   body        String?
+  // Up to 4 photos uploaded by the reviewer.
+  photos      String[]     @default([])
   status      ReviewStatus @default(PENDING)
   createdAt   DateTime     @default(now())
   product     Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
@@ -456,6 +462,7 @@ model NewsletterSubscriber {
 
 model Order {
   sellerSubOrders SellerSubOrder[]
+  disputes        Dispute[]
   id                  String               @id @default(cuid())
   orderNumber         String               @unique
   userId              String?
@@ -524,6 +531,13 @@ model OrderItem {
   supplierAccruedAt          DateTime?
   // Supplier policy at order time; older orders fall back to the supplier's current policy.
   settlementModeSnapshot     SupplierSettlementMode?
+  // Price before any deal or seller offer, and the seller offer applied (if any).
+  listPriceSnapshot          Decimal?              @db.Decimal(12, 2)
+  promotionIdSnapshot        String?
+  offerTitleSnapshot         String?
+  // Seller-funded amounts deducted from the seller's payable: offer discount and share of waived delivery.
+  sellerOfferDiscount        Decimal               @default(0) @db.Decimal(12, 2)
+  sellerShippingWaiver       Decimal               @default(0) @db.Decimal(12, 2)
   order                      Order                 @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product                    Product               @relation(fields: [productId], references: [id])
   seller                     Seller?               @relation(fields: [sellerId], references: [id])
@@ -976,6 +990,7 @@ model NavItem {
 
 model Seller {
   subOrders SellerSubOrder[]
+  disputes  Dispute[]
   promotions      Promotion[]
   teamMembers     TeamMember[]
   customerQuestions CustomerQuestion[]
@@ -1724,4 +1739,91 @@ model CustomerQuestion {
 
   @@index([productId, status])
   @@index([sellerId, status])
+}
+
+// ---------------------------------------------------------------------------
+// Marketplace disputes: a buyer reports a problem with an order (not received,
+// damaged, wrong item). Buyer, seller and admin write in one thread; the admin
+// records the decision. Money moves only through the existing refund flow.
+// ---------------------------------------------------------------------------
+enum DisputeReason {
+  NOT_RECEIVED
+  DAMAGED
+  WRONG_ITEM
+  NOT_AS_DESCRIBED
+  MISSING_PARTS
+  OTHER
+}
+
+enum DisputeStatus {
+  OPEN
+  SELLER_RESPONDED
+  UNDER_REVIEW
+  RESOLVED_REFUND
+  RESOLVED_PARTIAL_REFUND
+  RESOLVED_SELLER
+  CLOSED
+}
+
+model Dispute {
+  id             String          @id @default(cuid())
+  orderId        String
+  orderItemId    String?
+  userId         String
+  sellerId       String?
+  reason         DisputeReason
+  status         DisputeStatus   @default(OPEN)
+  description    String
+  // Seller is asked to reply by this time (48 hours after opening).
+  respondBy      DateTime
+  resolution     String?
+  resolvedAmount Decimal?        @db.Decimal(12, 2)
+  resolvedById   String?
+  resolvedAt     DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  order          Order           @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  user           User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  seller         Seller?         @relation(fields: [sellerId], references: [id], onDelete: SetNull)
+  messages       DisputeMessage[]
+
+  @@index([status, createdAt])
+  @@index([sellerId, status])
+  @@index([orderId])
+  @@index([userId, createdAt])
+}
+
+model DisputeMessage {
+  id         String   @id @default(cuid())
+  disputeId  String
+  // BUYER, SELLER or ADMIN
+  authorRole String
+  authorId   String?
+  body       String
+  createdAt  DateTime @default(now())
+  dispute    Dispute  @relation(fields: [disputeId], references: [id], onDelete: Cascade)
+
+  @@index([disputeId, createdAt])
+}
+
+// Buyer reports of a listing or review (fake review, prohibited item). Goes to the admin queue.
+model ContentReport {
+  id             String    @id @default(cuid())
+  // PRODUCT or REVIEW
+  targetType     String
+  targetId       String
+  reason         String
+  details        String?
+  reporterId     String
+  // OPEN, ACTIONED or DISMISSED
+  status         String    @default("OPEN")
+  resolutionNote String?
+  resolvedById   String?
+  resolvedAt     DateTime?
+  createdAt      DateTime  @default(now())
+  reporter       User      @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@unique([targetType, targetId, reporterId])
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
 }

@@ -32,7 +32,10 @@ type ShippingOption = {
   subtotal: number;
   total: number;
   discount?: number;
-  coupon?: { code: string; ok: boolean; message: string } | null;
+  /** Savings already in the item prices (deals and seller offers / seller codes). */
+  savings?: number;
+  sellerFreeShipping?: boolean;
+  coupon?: { code: string; ok: boolean; message: string; kind?: "SELLER" | "STORE" } | null;
   minDays: number;
   maxDays: number;
   earliest: string;
@@ -240,7 +243,8 @@ export function CheckoutClient() {
       return;
     }
 
-    if (paymentMethod === "ONLINE" && selectedOption?.coupon?.ok) {
+    // Seller offer codes work with online payment too; JEEVA store coupons stay Cash on Delivery only.
+    if (paymentMethod === "ONLINE" && selectedOption?.coupon?.ok && selectedOption.coupon.kind !== "SELLER") {
       setError("Coupons currently apply to Cash on Delivery orders only. Remove the coupon or choose Cash on Delivery.");
       return;
     }
@@ -299,6 +303,7 @@ export function CheckoutClient() {
           ...form,
           shippingMethodId: selectedMethod,
           idempotencyKey: key,
+          ...(selectedOption?.coupon?.ok && selectedOption.coupon.kind === "SELLER" ? { couponCode: selectedOption.coupon.code } : {}),
         }),
       });
 
@@ -684,6 +689,12 @@ export function CheckoutClient() {
                     <span className="text-mist">Items subtotal</span>
                     <span>{formatINR(selectedOption?.subtotal ?? quote.options[0]?.subtotal ?? 0)}</span>
                   </div>
+                  {selectedOption?.savings ? (
+                    <div className="mt-3 flex justify-between text-sm text-gold-deep">
+                      <span>Offers applied{selectedOption.coupon?.ok && selectedOption.coupon.kind === "SELLER" ? ` (incl. code ${selectedOption.coupon.code})` : ""}</span>
+                      <span>You save {formatINR(selectedOption.savings)}</span>
+                    </div>
+                  ) : null}
                   {selectedOption?.discount ? (
                     <div className="mt-3 flex justify-between text-sm text-gold-deep">
                       <span>Coupon {selectedOption.coupon?.code}</span>
@@ -709,7 +720,7 @@ export function CheckoutClient() {
                       <button type="button" disabled={checkoutLocked || loading || couponInput.trim().length < 3} onClick={() => void applyCoupon(couponInput.trim())} className="border border-onyx px-3 py-2 text-[10px] uppercase tracking-luxe disabled:opacity-40">Apply</button>
                     )}
                   </div>
-                  {selectedOption?.coupon?.ok && paymentMethod === "ONLINE" && (
+                  {selectedOption?.coupon?.ok && selectedOption.coupon.kind !== "SELLER" && paymentMethod === "ONLINE" && (
                     <p className="mt-2 text-xs text-red-700">Coupons apply to Cash on Delivery only. Online payment would be charged without this discount.</p>
                   )}
                   {selectedOption?.coupon && (

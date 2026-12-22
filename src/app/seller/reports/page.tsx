@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { NotLinked, PageHeader, panel, resolveSellerPage } from "@/lib/seller-page";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Reports · JEEVA Seller", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Reports", robots: { index: false, follow: false } };
 
 const REPORTS = [
   { type: "orders", title: "Order items", text: "Every item sold in the period, with order status and line totals." },
@@ -25,9 +26,9 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <PageHeader title="Reports & exports" description="Download CSV files of your own orders, returns, earnings and stock. Files open in Excel or Google Sheets." />
         <nav aria-label="Report period" className="flex flex-wrap gap-2">
           {RANGES.map((d) => (
-            <a key={d} href={`/seller/reports?range=${d}`} aria-current={d === days ? "page" : undefined} className={`border px-3 py-1.5 text-xs transition ${d === days ? "border-[#E7C990] bg-[#B99A68]/15 text-[#E7C990]" : "border-white/15 text-[#A7A198] hover:border-[#B99A68]/50"}`}>
+            <Link key={d} href={`/seller/reports?range=${d}`} scroll={false} aria-current={d === days ? "page" : undefined} className={`border px-3 py-1.5 text-xs transition ${d === days ? "border-[#E7C990] bg-[#B99A68]/15 text-[#E7C990]" : "border-white/15 text-[#A7A198] hover:border-[#B99A68]/50"}`}>
               Last {d} days
-            </a>
+            </Link>
           ))}
         </nav>
         <section className="grid gap-4 md:grid-cols-2">

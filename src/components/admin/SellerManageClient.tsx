@@ -227,7 +227,9 @@ export default function SellerManageClient() {
             <input className={`${input} mt-1`} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name, business, email, phone, GSTIN" />
           </label>
           <ExportButtons filename={`sellers-${new Date().toISOString().slice(0, 10)}.csv`} rows={exportSellers()} />
-          <a href="/api/admin/sellers/export" className="border border-[#B99A68]/40 px-3 py-2 text-[10px] uppercase tracking-[0.18em] text-[#E7C990] transition hover:border-[#E7C990]">Full seller sheet (CSV)</a>
+          {/* A CSV download from an API route: a plain link is correct here, not client-side navigation. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href="/api/admin/sellers/export" download className="border border-[#B99A68]/40 px-3 py-2 text-[10px] uppercase tracking-[0.18em] text-[#E7C990] transition hover:border-[#E7C990]">Full seller sheet (CSV)</a>
         </div>
         <div className="mb-4 flex flex-wrap gap-2">
           {([["ALL", "All"], ["ACTIVE", "Active"], ["INACTIVE", "Inactive"], ["WAITING", "Has waiting products"], ["LIVE", "Has live products"], ["NO_PRODUCTS", "No products yet"]] as [QuickFilter, string][]).map(([key, label]) => (

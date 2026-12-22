@@ -3,6 +3,8 @@ import { getOwnerSession } from "@/lib/owner-auth";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import SettlementReconcileClient from "@/components/admin/SettlementReconcileClient";
 
+export const metadata = { title: "Settlements" };
+
 export const dynamic = "force-dynamic";
 
 export default async function SettlementsPage() {

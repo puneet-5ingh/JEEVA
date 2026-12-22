@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
 import CouponManager from "@/components/admin/CouponManager";
 
+export const metadata = { title: "Coupons" };
+
 export const dynamic = "force-dynamic";
 
 export default async function CouponsPage() {

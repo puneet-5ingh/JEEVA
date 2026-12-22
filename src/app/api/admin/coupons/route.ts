@@ -78,6 +78,10 @@ export async function POST(request: NextRequest) {
     if (Number.isNaN(startsAt.getTime()) || Number.isNaN(endsAt.getTime()) || endsAt <= startsAt) {
       return NextResponse.json({ error: "End date must be after the start date." }, { status: 400 });
     }
+    // Buyers type store coupons and seller offer codes into the same box, so codes must not clash.
+    if (await db.promotion.findUnique({ where: { code: input.code }, select: { id: true } })) {
+      return NextResponse.json({ error: "A seller offer already uses this code. Choose another code." }, { status: 409 });
+    }
     const coupon = await db.coupon.create({
       data: {
         code: input.code,

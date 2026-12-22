@@ -8,6 +8,9 @@
  *  - DEDUCT_SHIPPING_AND_COMMISSION deducts the shipping CHARGED TO THE
  *    CUSTOMER, split across order items in proportion to their line value.
  *  - FULL_ACTUAL_COST pays supplier cost × qty with no deductions.
+ *  - Seller offers (owner-approved, 2026-12-22) are funded by the seller in
+ *    both modes: the offer discount and any delivery charge waived by the
+ *    seller's free-shipping offer are deducted from the payable.
  *  - Accrual happens only after delivery + the return window (see service).
  */
 
@@ -24,12 +27,16 @@ export type SettlementLineInput = {
   commissionValue: number | null;
   /** This item's share of customer-paid shipping (paise). */
   shippingSharePaise: number;
+  /** Seller-funded offer discount + waived delivery for these units (paise). Default 0. */
+  sellerFundedPaise?: number;
 };
 
 export type SettlementBreakdown = {
   costTotalPaise: number;
   commissionPaise: number;
   shippingDeductionPaise: number;
+  /** Seller-funded offers deducted (discount + waived delivery). */
+  sellerFundedPaise: number;
   /** What JEEVA owes the supplier for this item (never negative). */
   payablePaise: number;
   /** Shortfall when deductions exceed cost; carried as a separate debit, never hidden. */
@@ -58,17 +65,21 @@ export function settleLine(mode: SettlementMode, line: SettlementLineInput): Set
   assertPaise(line.unitPricePaise, "PRICE");
   assertPaise(line.costPaise, "COST");
   assertPaise(line.shippingSharePaise, "SHIPPING");
+  const sellerFunded = line.sellerFundedPaise ?? 0;
+  assertPaise(sellerFunded, "SELLER_FUNDED");
   const costTotalPaise = line.costPaise * line.quantity;
   if (mode === "FULL_ACTUAL_COST") {
-    return { costTotalPaise, commissionPaise: 0, shippingDeductionPaise: 0, payablePaise: costTotalPaise, excessDeductionPaise: 0 };
+    const raw = costTotalPaise - sellerFunded;
+    return { costTotalPaise, commissionPaise: 0, shippingDeductionPaise: 0, sellerFundedPaise: sellerFunded, payablePaise: Math.max(0, raw), excessDeductionPaise: raw < 0 ? -raw : 0 };
   }
   const commission = commissionPaise(line);
   const shipping = line.shippingSharePaise;
-  const raw = costTotalPaise - commission - shipping;
+  const raw = costTotalPaise - commission - shipping - sellerFunded;
   return {
     costTotalPaise,
     commissionPaise: commission,
     shippingDeductionPaise: shipping,
+    sellerFundedPaise: sellerFunded,
     payablePaise: Math.max(0, raw),
     excessDeductionPaise: raw < 0 ? -raw : 0,
   };

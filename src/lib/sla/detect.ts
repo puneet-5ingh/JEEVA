@@ -14,6 +14,9 @@ export type SlaBreach = {
   status: string;
   enteredAt: Date;
   hoursOver: number;
+  /** Seller sub-order breaches only: who to alert besides the owner. */
+  sellerName?: string;
+  sellerId?: string;
 };
 
 /**
@@ -62,5 +65,34 @@ export async function detectSlaBreaches(now: Date) {
     }
   }
 
-  return { breaches, checkedOrders: orders.length, checkedReturns: returns.length };
+  // Seller sub-orders: the step's own timestamp shows when the current status began.
+  const subOrders = await db.sellerSubOrder.findMany({
+    where: {
+      status: { in: ["NEW", "ACCEPTED", "PACKED"] },
+      cancellationRequestedAt: null,
+      createdAt: { lt: cutoff },
+      order: { isDemo: false, status: { notIn: ["CANCELLED", "DELIVERED", "RETURNED"] } },
+    },
+    select: {
+      id: true, status: true, createdAt: true, acceptedAt: true, packedAt: true,
+      order: { select: { id: true, orderNumber: true } },
+      seller: { select: { id: true, name: true, businessName: true } },
+    },
+    orderBy: { createdAt: "asc" },
+    take: 500,
+  });
+  for (const sub of subOrders) {
+    const enteredAt = (sub.status === "ACCEPTED" ? sub.acceptedAt : sub.status === "PACKED" ? sub.packedAt : null) ?? sub.createdAt;
+    for (const rule of rulesFor("SELLER", sub.status)) {
+      const result = evaluateSla(rule, { status: sub.status, enteredAt, now });
+      if (result) {
+        breaches.push({
+          rule, subject: "SELLER", entityId: sub.id, orderId: sub.order.id, orderNumber: sub.order.orderNumber, status: sub.status,
+          enteredAt, hoursOver: result.hoursOver, sellerName: sub.seller.businessName || sub.seller.name, sellerId: sub.seller.id,
+        });
+      }
+    }
+  }
+
+  return { breaches, checkedOrders: orders.length, checkedReturns: returns.length, checkedSellerOrders: subOrders.length };
 }

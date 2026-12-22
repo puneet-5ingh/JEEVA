@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { NotLinked, PageHeader, dayLabel, label, panel, resolveSellerPage } from "@/lib/seller-page";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Shipments · JEEVA Seller", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Shipments", robots: { index: false, follow: false } };
 
 const STAGES = ["CREATED", "PICKED_UP", "IN_TRANSIT", "OUT_FOR_DELIVERY", "DELIVERED"] as const;
 

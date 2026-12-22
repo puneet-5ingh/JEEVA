@@ -20,14 +20,17 @@ export async function POST(request: NextRequest) {
   }
 
   const now = new Date();
-  const { breaches, checkedOrders, checkedReturns } = await detectSlaBreaches(now);
+  const { breaches, checkedOrders, checkedReturns, checkedSellerOrders } = await detectSlaBreaches(now);
 
   let inAppCreated = 0;
   if (breaches.length > 0) {
     await db.$transaction(async (tx) => {
       for (const breach of breaches) {
         const dedupeKey = slaDedupeKey(breach.rule, breach.entityId, breach.enteredAt);
-        const reference = breach.subject === "ORDER" ? `Order ${breach.orderNumber}` : `Return for order ${breach.orderNumber}`;
+        const reference =
+          breach.subject === "ORDER" ? `Order ${breach.orderNumber}`
+          : breach.subject === "SELLER" ? `Seller ${breach.sellerName ?? ""} on order ${breach.orderNumber}`
+          : `Return for order ${breach.orderNumber}`;
         const title = `SLA breach: ${breach.rule.label}`;
         const body = `${reference}: ${breach.rule.label.toLowerCase()} for ${breach.hoursOver} hours beyond the ${breach.rule.limitHours}-hour limit.`;
         const data = { ruleId: breach.rule.id, entityId: breach.entityId, orderId: breach.orderId, limitHours: breach.rule.limitHours, hoursOver: breach.hoursOver };
@@ -37,6 +40,16 @@ export async function POST(request: NextRequest) {
           skipDuplicates: true,
         });
         inAppCreated += inApp.count;
+        // The seller gets their own reminder in the seller portal. No internal limits or other sellers' data.
+        if (breach.subject === "SELLER" && breach.sellerId) {
+          const sellerBody = breach.rule.id === "SELLER_ACCEPT"
+            ? `Order ${breach.orderNumber} is waiting for you to accept it. Please accept or request cancellation now.`
+            : `Order ${breach.orderNumber} is waiting to be packed and marked ready to ship.`;
+          await tx.notification.createMany({
+            data: [{ audience: "SELLER", channel: "IN_APP", type: "SELLER_SLA_REMINDER", title: "Order needs your action", body: sellerBody, status: "SENT", sentAt: now, dedupeKey: dedupeKey + "-seller", data: { sellerId: breach.sellerId, orderId: breach.orderId, subOrderId: breach.entityId } }],
+            skipDuplicates: true,
+          });
+        }
         const external = [
           ...(process.env.OWNER_EMAIL ? [{ audience: "OWNER", channel: "EMAIL" as const, type: "SLA_BREACH", title, body, recipient: process.env.OWNER_EMAIL, status: "PENDING" as const, dedupeKey: dedupeKey + "-email", data }] : []),
           ...(process.env.OWNER_WHATSAPP ? [{ audience: "OWNER", channel: "WHATSAPP" as const, type: "SLA_BREACH", title, body, recipient: process.env.OWNER_WHATSAPP, status: "PENDING" as const, dedupeKey: dedupeKey + "-whatsapp", data }] : []),
@@ -50,6 +63,7 @@ export async function POST(request: NextRequest) {
     ok: true,
     checkedOrders,
     checkedReturns,
+    checkedSellerOrders,
     breaches: breaches.length,
     newInAppAlerts: inAppCreated,
     externalChannelsConfigured: { email: Boolean(process.env.OWNER_EMAIL), whatsapp: Boolean(process.env.OWNER_WHATSAPP) },

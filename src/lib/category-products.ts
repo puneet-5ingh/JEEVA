@@ -1,0 +1,55 @@
+import { db } from "@/lib/db";
+import { withDealPricing } from "@/lib/deals";
+
+/** One product card on a category page (server-rendered first page and scroll-loaded pages share it). */
+export type CategoryCardData = {
+  id: string; slug: string; title: string; image: string | null; brandName: string | null;
+  price: string; compareAtPrice: string | null;
+  isNewArrival: boolean; isBestSeller: boolean; isFeatured: boolean; inStock: boolean;
+};
+
+export const CATEGORY_PAGE_SIZE = 24;
+
+/** The category and every active descendant, so a parent (e.g. Fashion) shows products of nested groups. */
+export async function categoryTreeIds(rootId: string): Promise<string[]> {
+  const ids = [rootId];
+  let frontier = [rootId];
+  for (let depth = 0; frontier.length > 0 && depth < 8; depth += 1) {
+    const children = await db.category.findMany({ where: { parentId: { in: frontier }, isActive: true }, select: { id: true } });
+    frontier = children.map((c) => c.id).filter((id) => !ids.includes(id));
+    ids.push(...frontier);
+  }
+  return ids;
+}
+
+/** A page of category cards with the price the cart will charge (deals and seller offers applied). */
+export async function loadCategoryCards(categoryIds: string[], options: { skip?: number; take?: number; newArrivalsOnly?: boolean } = {}): Promise<CategoryCardData[]> {
+  const rows = await db.product.findMany({
+    where: { categoryId: { in: categoryIds }, status: "ACTIVE", deletedAt: null, ...(options.newArrivalsOnly ? { isNewArrival: true } : {}) },
+    orderBy: [{ isNewArrival: "desc" }, { isFeatured: "desc" }, { createdAt: "desc" }, { id: "asc" }],
+    skip: options.skip ?? 0,
+    take: options.take ?? CATEGORY_PAGE_SIZE,
+    select: {
+      id: true, slug: true, title: true, price: true, compareAtPrice: true, sellerId: true,
+      isNewArrival: true, isBestSeller: true, isFeatured: true,
+      brand: { select: { name: true } },
+      media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } },
+      variants: { where: { isActive: true, stock: { gt: 0 } }, select: { id: true }, take: 1 },
+    },
+  });
+  const priced = await withDealPricing(rows);
+  return priced.map((row) => ({
+    id: row.id, slug: row.slug, title: row.title, image: row.media[0]?.url ?? null, brandName: row.brand?.name ?? null,
+    price: row.price.toString(), compareAtPrice: row.compareAtPrice?.toString() ?? null,
+    isNewArrival: row.isNewArrival, isBestSeller: row.isBestSeller, isFeatured: row.isFeatured, inStock: row.variants.length > 0,
+  }));
+}
+
+export async function countCategoryProducts(categoryIds: string[]) {
+  const where = { categoryId: { in: categoryIds }, status: "ACTIVE" as const, deletedAt: null };
+  const [total, inStock] = await Promise.all([
+    db.product.count({ where }),
+    db.product.count({ where: { ...where, variants: { some: { isActive: true, stock: { gt: 0 } } } } }),
+  ]);
+  return { total, inStock };
+}

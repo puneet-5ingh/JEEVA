@@ -11,7 +11,7 @@ export async function GET() {
   const customer = await getCustomerSession();
   if (!customer) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
 
-  const [addresses, orders] = await Promise.all([
+  const [addresses, orders, seller] = await Promise.all([
     db.address.findMany({ where: { userId: customer.id }, orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }] }),
     db.order.findMany({
       where: { userId: customer.id },
@@ -19,9 +19,11 @@ export async function GET() {
       take: 25,
       select: { id: true, orderNumber: true, status: true, grandTotal: true, placedAt: true, estimatedDeliveryAt: true },
     }),
+    db.seller.findUnique({ where: { userId: customer.id }, select: { status: true } }),
   ]);
 
-  return NextResponse.json({ customer, addresses, orders }, { headers: { "Cache-Control": "no-store" } });
+  // The header sends approved sellers to their seller panel instead of the application page.
+  return NextResponse.json({ customer, addresses, orders, isSeller: seller?.status === "ACTIVE" }, { headers: { "Cache-Control": "no-store" } });
 }
 
 // Every field is optional so the account page can save profile details and privacy choices separately.

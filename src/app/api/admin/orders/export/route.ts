@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { istDayStart } from "@/lib/ist";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
 
@@ -9,9 +10,8 @@ function csv(value: unknown) {
   return '"' + text.replace(/"/g, '""') + '"';
 }
 function date(value: string | null) {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
-  const d = new Date(value + "T00:00:00.000Z");
-  return Number.isNaN(d.getTime()) ? undefined : d;
+  // Same IST day boundaries as the orders screen, so an export matches what the owner filtered.
+  return istDayStart(value);
 }
 export async function GET(request: NextRequest) {
   const owner = await getOwnerSession();

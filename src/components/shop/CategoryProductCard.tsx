@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import Link from "next/link";
+import type { ReactNode } from "react";
 import { formatINR } from "@/lib/money";
 import { discountPercent } from "@/lib/catalog";
 
@@ -13,59 +14,63 @@ export type StoreProduct = {
   brandName: string | null;
   inStock: boolean;
   isNewArrival: boolean;
+  ratingAvg?: number | null;
+  ratingCount?: number | null;
 };
 
+/** Grid for product cards. The hanger wrapper gives every card the New Arrivals look and hover. */
+export const PRODUCT_GRID_CLASS = "category-experience experience-hanger grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4 lg:gap-y-12";
+
+/**
+ * The one JEEVA product card, used on every store page (the New Arrivals look): hanger hook, soft
+ * frame, and the luxury hover (frame lifts, gold hairline, title warms to gold).
+ * `action` adds a small button in the photo's top-right corner, e.g. remove.
+ */
 export function CategoryProductCard({
   product,
   displayType = "GRID",
-  fashion = false,
+  action,
 }: {
   product: StoreProduct;
   displayType?: string;
-  fashion?: boolean;
+  action?: ReactNode;
 }) {
   const price = Number(product.price);
-  const compareAt = product.compareAtPrice
-    ? Number(product.compareAtPrice)
-    : null;
+  const compareAt = product.compareAtPrice ? Number(product.compareAtPrice) : null;
   const discount = discountPercent(price, compareAt);
+  const rated = (product.ratingCount ?? 0) > 0 && Number(product.ratingAvg) > 0;
 
   const hanger = displayType === "HANGER";
-  const floating = displayType === "FLOATING";
-  const room = displayType === "ROOM";
-  const shelf = displayType === "SHELF";
-
-  const animationClass = product.isNewArrival ? "is-new-arrival" : "";
 
   return (
     <article
       className={[
-        "group min-w-0 jeeva-luxury-card",
-        hanger || fashion ? "hanger-card" : "",
-        floating ? "floating-item" : "",
-        room ? "room-item" : "",
-        shelf ? "shelf-product" : "",
-        animationClass,
+        "group relative min-w-0 jeeva-luxury-card hanger-card",
+        displayType === "FLOATING" ? "floating-item" : "",
+        displayType === "ROOM" ? "room-item" : "",
+        displayType === "SHELF" ? "shelf-product" : "",
+        product.isNewArrival ? "is-new-arrival" : "",
       ].filter(Boolean).join(" ")}
     >
-      {fashion && <span className="jeeva-hanger-hook" aria-hidden="true" />}
+      <span className="jeeva-hanger-hook" aria-hidden="true" />
       <Link href={`/products/${product.slug}`} className="block">
-        <div className={`relative overflow-hidden ${fashion ? "aspect-[3/4] rounded-xl bg-[#eeece7]" : "aspect-[4/5] bg-[#171717]"} ${hanger ? "rounded-sm" : ""}`}>
+        <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-[#eeece7]">
           {product.image ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={product.image}
               alt={product.title}
               loading="lazy"
+              decoding="async"
               className={`h-full w-full object-cover transition duration-700 group-hover:scale-105 ${hanger ? "hanger-product-image" : ""}`}
             />
           ) : (
-            <div className="flex h-full items-center justify-center font-display text-5xl text-[#D4AF72]">
-              {fashion ? <span className="text-xs text-neutral-400">Image coming soon</span> : product.title.charAt(0)}
+            <div className="flex h-full items-center justify-center">
+              <span className="text-xs text-neutral-400">Image coming soon</span>
             </div>
           )}
 
-          <div className="absolute left-3 top-3 flex flex-wrap gap-2">
+          <div className={`absolute left-3 top-3 flex flex-wrap gap-2 ${action ? "pr-10" : ""}`}>
             {product.isNewArrival && (
               <span className="bg-[#D4AF72] px-2 py-1 text-[10px] font-semibold uppercase text-[#090909]">
                 New Arrival
@@ -94,7 +99,7 @@ export function CategoryProductCard({
           <p className="text-[10px] uppercase tracking-[0.18em] text-[#8A8175]">
             {product.brandName ?? "JEEVA"}
           </p>
-          <h3 className="mt-1 text-sm text-[#171717] transition group-hover:text-[#A17A3F]">
+          <h3 className="mt-1 line-clamp-2 text-sm text-[#171717] transition group-hover:text-[#A17A3F]">
             {product.title}
           </h3>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
@@ -105,8 +110,14 @@ export function CategoryProductCard({
               </span>
             )}
           </div>
+          {rated && (
+            <p className="mt-1 text-[11px] text-[#8A8175]">
+              <span className="text-[#A17A3F]">★</span> {Number(product.ratingAvg).toFixed(1)} <span className="text-[#aaa39a]">({product.ratingCount})</span>
+            </p>
+          )}
         </div>
       </Link>
+      {action && <div className="jeeva-card-action absolute right-2.5 top-2.5 z-10">{action}</div>}
     </article>
   );
 }

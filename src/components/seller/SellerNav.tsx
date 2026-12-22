@@ -41,6 +41,7 @@ export const groups: NavGroup[] = [
     { href: "/seller/shipments", label: "Shipments", icon: "➜" },
     { href: "/seller/inventory", label: "Inventory", icon: "▦", countKey: "lowStock" },
     { href: "/seller/returns", label: "Returns", icon: "↩" },
+    { href: "/seller/disputes", label: "Disputes", icon: "⚑" },
   ] },
   { title: "Catalogue & money", links: [
     { href: "/seller/products", label: "Products", icon: "◇" },

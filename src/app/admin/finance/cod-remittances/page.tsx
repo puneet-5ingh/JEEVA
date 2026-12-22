@@ -5,6 +5,8 @@ import { getOwnerSession } from "@/lib/owner-auth";
 import { listUnremittedCodParcels } from "@/lib/finance/cod-remittance-service";
 import CodRemittanceClient from "@/components/admin/CodRemittanceClient";
 
+export const metadata = { title: "COD remittances" };
+
 export const dynamic = "force-dynamic";
 
 export default async function CodRemittancesPage() {

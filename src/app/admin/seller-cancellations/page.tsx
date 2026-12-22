@@ -4,7 +4,7 @@ import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import SellerCancellationList from "@/components/admin/SellerCancellationList";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Seller cancellations · JEEVA Admin", robots: { index: false, follow: false } };
+export const metadata = { title: "Seller cancellations", robots: { index: false, follow: false } };
 
 export default async function SellerCancellationsPage() {
   if (!(await getOwnerSession())) redirect("/admin/login?next=%2Fadmin%2Fseller-cancellations");

@@ -6,6 +6,9 @@ import { getCustomerSession } from "@/lib/customer-auth";
 import { defaultWarehouseId, restockVariant, ensureStockRow } from "@/lib/inventory/stock-engine";
 import { getSellerPortalSettings } from "@/lib/seller-portal-settings";
 import { hexColor, productSchema, ownedImageUrl, slugify } from "@/lib/seller-product-input";
+import { parseRichContent } from "@/lib/rich-content";
+import { blockingIssues, checkListing } from "@/lib/listing-checks";
+import { codeInUse, OfferCodeTakenError, offerFitsPrice, offerInputSchema, offerWithinCost, saveProductOffer } from "@/lib/seller-offers";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,14 +36,20 @@ export async function GET() {
         brand: { select: { id: true, name: true } },
         media: { orderBy: { sortOrder: "asc" } },
         variants: { orderBy: { sku: "asc" } },
+        // The seller's own automatic offers on this product (no coupon code), newest first.
+        promotionProducts: {
+          where: { promotion: { sellerId: seller.id, status: { in: ["PENDING_APPROVAL", "ACTIVE", "PAUSED", "REJECTED"] } } },
+          select: { promotion: { select: { id: true, title: true, code: true, type: true, value: true, minOrderAmount: true, status: true, startsAt: true, endsAt: true, rejectionReason: true, createdAt: true } } },
+        },
       },
     }),
     db.category.findMany({ where: { isActive: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true, parentId: true } }),
     db.brand.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
   ]);
 
-  const safe = products.map((product) => ({
+  const safe = products.map(({ promotionProducts, ...product }) => ({
     ...product,
+    offers: promotionProducts.map((link) => link.promotion).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()),
     commissionType: undefined,
     commissionValue: undefined,
     pickupAddressId: undefined,
@@ -59,9 +68,18 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "New product submissions are paused by JEEVA right now." }, { status: 403 });
   }
 
-  const parsed = productSchema.safeParse(await request.json().catch(() => null));
+  const raw = await request.json().catch(() => null);
+  const parsed = productSchema.safeParse(raw);
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid product details." }, { status: 400 });
   const data = parsed.data;
+  // Optional offer chosen in the same form (% off, ₹ off or free delivery). It also waits for approval.
+  const offerRaw = raw && typeof raw === "object" && "offer" in raw ? (raw as { offer?: unknown }).offer : null;
+  const offerParsed = offerRaw ? offerInputSchema.safeParse(offerRaw) : null;
+  if (offerParsed && !offerParsed.success) return NextResponse.json({ error: offerParsed.error.issues[0]?.message ?? "Offer details are not valid." }, { status: 400 });
+  const offer = offerParsed?.success ? offerParsed.data : null;
+  // Premium content blocks; sellers may only use photos they uploaded.
+  const rich = parseRichContent(raw && typeof raw === "object" ? (raw as { richContent?: unknown }).richContent : undefined, ownedImageUrl);
+  if (!rich.ok) return NextResponse.json({ error: rich.error }, { status: 400 });
 
   if (!data.media.every((item) => ownedImageUrl(item.url))) {
     return NextResponse.json({ error: "One of the product images is not a valid upload. Please upload the photos again." }, { status: 400 });
@@ -72,6 +90,13 @@ export async function POST(request: NextRequest) {
   if (data.compareAtPrice && Number(data.compareAtPrice) < price) {
     return NextResponse.json({ error: "Compare-at price must be greater than or equal to the selling price." }, { status: 400 });
   }
+  if (offer) {
+    const prices = [price, ...data.variants.map((variant) => (variant.price ? Number(variant.price) : price))];
+    const problem = offerFitsPrice(offer, Math.min(...prices)) ?? offerWithinCost(offer, Math.max(...prices), cost);
+    if (problem) return NextResponse.json({ error: problem }, { status: 400 });
+    // Check the code before the product is created, so the seller can fix it in the same form.
+    if (offer.code && (await codeInUse(offer.code))) return NextResponse.json({ error: "This coupon code is already in use. Choose another code." }, { status: 409 });
+  }
   for (const variant of data.variants) {
     if (variant.compareAtPrice && variant.price && Number(variant.compareAtPrice) < Number(variant.price)) {
       return NextResponse.json({ error: "A variant's compare-at price cannot be lower than its price." }, { status: 400 });
@@ -80,6 +105,19 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Colour hex must look like #A1B2C3." }, { status: 400 });
     }
   }
+
+  // Automatic listing checks: prohibited items and off-platform contact details stop the submission.
+  const listingIssues = checkListing({
+    title: data.title,
+    description: data.description,
+    imageCount: data.media.length,
+    specCount: Object.entries(data.specs ?? {}).filter(([key, value]) => key.trim() && value.trim()).length,
+    price,
+    variants: data.variants.map((variant) => ({ size: variant.size, colorName: variant.colorName, stock: variant.stock })),
+    weightGrams: data.weightGrams,
+  });
+  const blocked = blockingIssues(listingIssues);
+  if (blocked.length) return NextResponse.json({ error: blocked.map((issue) => issue.message).join(" "), issues: listingIssues }, { status: 400 });
 
   const [category, brand, pickup] = await Promise.all([
     db.category.findFirst({ where: { id: data.categoryId, isActive: true }, select: { id: true } }),
@@ -103,6 +141,7 @@ export async function POST(request: NextRequest) {
           slug,
           description: data.description,
           specs,
+          richContent: rich.blocks,
           categoryId: data.categoryId,
           brandId: data.brandId || null,
           gender: data.gender,
@@ -157,7 +196,19 @@ export async function POST(request: NextRequest) {
       return created;
     });
 
-    return NextResponse.json({ id: product.id, status: product.status, message: "Product submitted. It will go live after JEEVA approves it." }, { status: 201 });
+    let offerNote = "";
+    if (offer) {
+      try {
+        await saveProductOffer(seller.id, product.id, offer);
+        offerNote = " Your offer is also waiting for approval.";
+      } catch (error) {
+        offerNote = error instanceof OfferCodeTakenError
+          ? " The offer was not saved because its coupon code was just taken; add it again with another code."
+          : " The offer could not be saved; add it again from the product or the Promotions page.";
+      }
+    }
+
+    return NextResponse.json({ id: product.id, status: product.status, message: `Product submitted. It will go live after JEEVA approves it.${offerNote}`, warnings: listingIssues.map((issue) => issue.message) }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Product could not be saved. Please check the details and try again." }, { status: 500 });
   }

@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { istDayStart } from "@/lib/ist";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requirePagePermission } from "@/lib/admin-page-guard";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
+export const metadata = { title: "Payments" };
 
 export const dynamic = "force-dynamic";
 
@@ -24,9 +27,8 @@ function when(value: Date) {
   return new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(value);
 }
 function validDate(value?: string) {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
-  const date = new Date(value + "T00:00:00.000Z");
-  return Number.isNaN(date.getTime()) ? undefined : date;
+  // A filter date means that whole day in India (12:00 am IST), not UTC midnight.
+  return istDayStart(value);
 }
 /** Show enough of a provider reference to search for it, not the whole thing. */
 function maskRef(value: string | null) {
@@ -64,7 +66,7 @@ export default async function PaymentMonitoringPage({ searchParams }: {
     ...(statusGroup ? { status: { in: [...STATUS_GROUPS[statusGroup]] } } : {}),
   };
 
-  const [rows, total, byStatus, byProvider, refunds] = await Promise.all([
+  const [rows, total, byStatus, byProvider, refunds, abandoned] = await Promise.all([
     db.payment.findMany({
       where,
       orderBy: { createdAt: "desc" },
@@ -79,15 +81,19 @@ export default async function PaymentMonitoringPage({ searchParams }: {
     db.payment.count({ where }),
     db.payment.groupBy({ by: ["status"], where: { ...base, ...(provider ? { provider } : {}) }, _count: { _all: true }, _sum: { amount: true } }),
     db.payment.groupBy({ by: ["provider", "status"], where: base, _count: { _all: true }, _sum: { amount: true } }),
-    db.refund.aggregate({ where: { status: "PROCESSED", ...(from || to ? { createdAt: dateWhere.createdAt as Prisma.DateTimeFilter } : {}), ...(provider ? { payment: { provider } } : {}) }, _count: { _all: true }, _sum: { amount: true } }),
+    db.refund.aggregate({ where: { status: "PROCESSED", order: { isDemo: false }, ...(from || to ? { createdAt: dateWhere.createdAt as Prisma.DateTimeFilter } : {}), ...(provider ? { payment: { provider } } : {}) }, _count: { _all: true }, _sum: { amount: true } }),
+    // Unpaid attempts and COD on cancelled orders: money that will never arrive, so not "pending".
+    db.payment.count({ where: { ...base, ...(provider ? { provider } : {}), status: { in: [...STATUS_GROUPS.pending] }, order: { isDemo: false, status: "CANCELLED" } } }),
   ]);
 
   const count = (statuses: readonly string[]) => byStatus.filter((r) => statuses.includes(r.status)).reduce((n, r) => n + r._count._all, 0);
   const totalCount = byStatus.reduce((n, r) => n + r._count._all, 0);
+  const openPending = count(STATUS_GROUPS.pending) - abandoned;
   const stats = [
     { label: "Total payments", value: totalCount.toLocaleString("en-IN") },
     { label: "Successful", value: count(STATUS_GROUPS.success).toLocaleString("en-IN"), tone: "text-emerald-300" },
-    { label: "Pending", value: count(STATUS_GROUPS.pending).toLocaleString("en-IN"), tone: "text-amber-200" },
+    { label: "Pending", value: openPending.toLocaleString("en-IN"), tone: "text-amber-200" },
+    { label: "Closed (order cancelled)", value: abandoned.toLocaleString("en-IN") },
     { label: "Failed", value: count(STATUS_GROUPS.failed).toLocaleString("en-IN"), tone: "text-red-300" },
     { label: "Refunds processed", value: `${refunds._count._all} · ${money(refunds._sum.amount)}`, tone: "text-sky-300" },
   ];
@@ -125,14 +131,14 @@ export default async function PaymentMonitoringPage({ searchParams }: {
         }
       />
 
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${count(STATUS_GROUPS.failed) || count(STATUS_GROUPS.pending) ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
-        <span>{count(STATUS_GROUPS.failed) || count(STATUS_GROUPS.pending) ? `${count(STATUS_GROUPS.failed)} failed and ${count(STATUS_GROUPS.pending)} pending payments in this view` : "No failed or pending payment in this view"}</span>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${count(STATUS_GROUPS.failed) || openPending ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+        <span>{count(STATUS_GROUPS.failed) || openPending ? `${count(STATUS_GROUPS.failed)} failed and ${openPending} pending payments in this view` : "No failed or pending payment in this view"}</span>
         <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · payments</span>
       </section>
 
       <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111111] to-[#111111] px-5 py-4">
         <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Payments brief · live</p>
-        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">{totalCount.toLocaleString("en-IN")} payments · {count(STATUS_GROUPS.success).toLocaleString("en-IN")} successful · {count(STATUS_GROUPS.pending).toLocaleString("en-IN")} pending · {count(STATUS_GROUPS.failed).toLocaleString("en-IN")} failed · refunds {refunds._count._all}.</p>
+        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">{totalCount.toLocaleString("en-IN")} payments · {count(STATUS_GROUPS.success).toLocaleString("en-IN")} successful · {openPending.toLocaleString("en-IN")} pending · {count(STATUS_GROUPS.failed).toLocaleString("en-IN")} failed · refunds {refunds._count._all}.</p>
       </section>
 
       <section aria-label="Payment totals" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">

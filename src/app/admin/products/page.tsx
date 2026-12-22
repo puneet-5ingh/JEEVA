@@ -4,6 +4,8 @@ import ProductManager from "@/components/admin/ProductManager";
 import ProductManagerHeaderActions from "@/components/admin/ProductManagerHeaderActions";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
+export const metadata = { title: "Products" };
+
 export const dynamic = "force-dynamic";
 
 export default async function AdminProductsPage() {

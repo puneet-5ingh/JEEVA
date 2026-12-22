@@ -2,6 +2,7 @@
 
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { KYC_DOCUMENT_LABELS } from "@/lib/seller-kyc-constants";
 
 type Defaults = { email: string; contactName: string; phone: string };
@@ -125,7 +126,7 @@ function DocumentRow({
       </div>
       {file ? (
         <div className="mt-3 flex gap-3">
-          {thumb && <img src={thumb} alt={`${label} preview`} className="h-20 w-16 shrink-0 border border-neutral-200 object-cover" />}
+          {thumb && <Image src={thumb} alt={`${label} preview`} width={64} height={80} unoptimized className="h-20 w-16 shrink-0 border border-neutral-200 object-cover" />}
           <div className="min-w-0 flex-1 space-y-2">
             <p className="truncate text-xs text-neutral-700" title={file.name}>{file.name}</p>
             <p className="text-[11px] text-neutral-500">{formatSize(file.size)} · {file.type === "application/pdf" ? "PDF" : file.type.replace("image/", "").toUpperCase()}</p>

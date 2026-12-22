@@ -2,6 +2,8 @@ import { db } from "@/lib/db";
 import { requirePagePermission } from "@/lib/admin-page-guard";
 import InventoryOperationsClient from "@/components/admin/InventoryOperationsClient";
 
+export const metadata = { title: "Inventory" };
+
 export const dynamic = "force-dynamic";
 
 export default async function AdminInventoryPage() {

@@ -4,7 +4,7 @@ import SellerPromotionsClient from "@/components/seller/SellerPromotionsClient";
 import { NotLinked, PageHeader, resolveSellerPage } from "@/lib/seller-page";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Promotions · JEEVA Seller", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Promotions", robots: { index: false, follow: false } };
 
 // Promotions need owner approval before they go live. Only this seller's products are offered.
 export default async function PromotionsPage() {

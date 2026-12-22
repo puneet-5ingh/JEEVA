@@ -4,7 +4,7 @@ import SellerQuestionsClient from "@/components/seller/SellerQuestionsClient";
 import { NotLinked, PageHeader, dayLabel, resolveSellerPage } from "@/lib/seller-page";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Customer questions · JEEVA Seller", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Customer questions", robots: { index: false, follow: false } };
 
 // Only questions on this seller's own products are loaded. Hidden questions are shown so they can be restored later.
 export default async function QuestionsPage() {

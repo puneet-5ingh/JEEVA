@@ -5,6 +5,9 @@ import { FashionRunway } from "@/components/shop/FashionRunway";
 import { FashionBoutiqueRail } from "@/components/shop/FashionBoutiqueRail";
 import type { Metadata } from "next";
 import { absoluteUrl } from "@/lib/seo";
+import { CATEGORY_PAGE_SIZE, categoryTreeIds, countCategoryProducts, loadCategoryCards } from "@/lib/category-products";
+import CategoryCard from "@/components/shop/CategoryCard";
+import CategoryInfiniteGrid from "@/components/shop/CategoryInfiniteGrid";
 
 type PageProps = { params: Promise<{ slug: string }> };
 const INR = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
@@ -34,79 +37,33 @@ export default async function CategoryPage({ params }: PageProps) {
   const studio = await loadCategoryStudio();
   const category = await db.category.findFirst({ where: { slug, isActive: true }, include: { children: { where: { isActive: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] } } });
   if (!category) notFound();
-  // Include every descendant so parent collections (e.g. Fashion) aggregate products
-  // from nested groups such as Men > Shirts without changing product ownership.
-  const categoryIds = [category.id];
-  let frontier = [category.id];
-  while (frontier.length > 0) {
-    const descendants = await db.category.findMany({
-      where: { parentId: { in: frontier }, isActive: true },
-      select: { id: true },
-    });
-    frontier = descendants.map((item) => item.id).filter((id) => !categoryIds.includes(id));
-    categoryIds.push(...frontier);
-  }
-  const products = await db.product.findMany({ where: { categoryId: { in: categoryIds }, status: "ACTIVE", deletedAt: null }, orderBy: [{ isNewArrival: "desc" }, { isFeatured: "desc" }, { createdAt: "desc" }] });
-  const productIds = products.map((product) => product.id);
-  const brandIds = [...new Set(products.map((product) => product.brandId).filter((id): id is string => Boolean(id)))];
-  const [media, variants, brands] = await Promise.all([
-    db.productMedia.findMany({ where: { productId: { in: productIds } }, orderBy: { sortOrder: "asc" } }),
-    db.productVariant.findMany({ where: { productId: { in: productIds }, isActive: true }, orderBy: { sku: "asc" } }),
-    db.brand.findMany({ where: { id: { in: brandIds } }, select: { id: true, name: true } }),
+  // Only the first page of products is rendered here; the rest load as the shopper scrolls
+  // (CategoryInfiniteGrid). Parents include every descendant group (e.g. Fashion > Men > Shirts).
+  const categoryIds = await categoryTreeIds(category.id);
+  const [firstPage, counts, newArrivals] = await Promise.all([
+    loadCategoryCards(categoryIds, { take: CATEGORY_PAGE_SIZE }),
+    countCategoryProducts(categoryIds),
+    loadCategoryCards(categoryIds, { newArrivalsOnly: true, take: 60 }),
   ]);
-  const mediaByProduct = new Map<string, typeof media>();
-  for (const item of media) { const current = mediaByProduct.get(item.productId) ?? []; current.push(item); mediaByProduct.set(item.productId, current); }
-  const variantsByProduct = new Map<string, typeof variants>();
-  for (const variant of variants) { const current = variantsByProduct.get(variant.productId) ?? []; current.push(variant); variantsByProduct.set(variant.productId, current); }
-  const brandById = new Map(brands.map((brand) => [brand.id, brand]));
-  const displayProducts = products.map((product) => ({ ...product, media: mediaByProduct.get(product.id) ?? [], variants: variantsByProduct.get(product.id) ?? [], brand: product.brandId ? brandById.get(product.brandId) ?? null : null }));
-  const newArrivals = displayProducts.filter((product) => product.isNewArrival);
   const curatedNewArrivals = studio.fashionRail.useAllProducts
     ? newArrivals
     : studio.fashionRail.productIds.map((id) => newArrivals.find((product) => product.id === id)).filter((product): product is typeof newArrivals[number] => Boolean(product));
   const clothingCategory = /(clothes|clothing|apparel|fashion|men|women|kids|kurta|shirt|t-?shirt|jeans|wear)/i.test(`${category.slug} ${category.name}`);
   const effectiveDisplayType = clothingCategory ? "HANGER" : category.displayType;
   const displayClass = DISPLAY_CLASSES[effectiveDisplayType] ?? "experience-grid";
-  const inStockCount = displayProducts.filter((product) => product.variants.some((variant) => variant.stock > 0)).length;
-
-  const renderCards = (items: typeof displayProducts) => items.map((product) => {
-    const image = product.media.find((item) => item.type === "IMAGE")?.url;
-    const inStock = product.variants.some((variant) => variant.stock > 0);
-    const cardClass = ["category-product-card", "jeeva-luxury-card", effectiveDisplayType === "HANGER" ? "hanger-card" : "", effectiveDisplayType === "FLOATING" ? "floating-item" : "", effectiveDisplayType === "ROOM" ? "room-item" : "", effectiveDisplayType === "SHELF" ? "shelf-product" : "", product.isNewArrival ? "is-new-arrival" : ""].filter(Boolean).join(" ");
-    return <article key={product.id} className={cardClass}>
-      {effectiveDisplayType === "HANGER" && <span className="jeeva-hanger-hook" aria-hidden="true" />}
-      <Link href={`/products/${product.slug}`} className="group block">
-        <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-[#eeece7]">
-          {image ? <img src={image} alt={product.title} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" /> : <div className="flex h-full items-center justify-center text-xs text-neutral-400">Image coming soon</div>}
-          <div className="absolute left-3 top-3 flex flex-col items-start gap-2">
-            {product.isNewArrival && <span className="bg-neutral-950 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-wider text-white">New arrival</span>}
-            {product.isBestSeller && <span className="bg-white px-2.5 py-1 text-[9px] font-semibold uppercase tracking-wider text-neutral-900">Best seller</span>}
-            {product.isFeatured && <span className="bg-[#d8c39a] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-wider text-neutral-950">Featured</span>}
-          </div>
-          {!inStock && <span className="absolute bottom-3 left-3 bg-white/90 px-3 py-2 text-[9px] uppercase tracking-wider text-neutral-700">Out of stock</span>}
-        </div>
-        <div className="pt-4">
-          <p className="min-h-[1em] text-[10px] uppercase tracking-[0.16em] text-neutral-500">{product.brand?.name ?? "JEEVA"}</p>
-          <h3 className="mt-1 line-clamp-2 text-sm font-medium text-neutral-900">{product.title}</h3>
-          <div className="mt-2 flex flex-wrap items-center gap-2"><span className="text-sm font-semibold">{formatPrice(product.price)}</span>
-            {product.compareAtPrice && Number(product.compareAtPrice) > Number(product.price) && <span className="text-xs text-neutral-400 line-through">{formatPrice(product.compareAtPrice)}</span>}
-          </div>
-        </div>
-      </Link>
-    </article>;
-  });
+  const railProducts = curatedNewArrivals.map((product) => ({ id: product.id, title: product.title, slug: product.slug, price: product.price, compareAtPrice: product.compareAtPrice, image: product.image, brandName: product.brandName, inStock: product.inStock }));
 
   return <main className="min-h-screen bg-[#faf9f6] text-neutral-950">
     
     {studio.categoryHero.enabled && <section className="relative overflow-hidden border-b border-neutral-200 bg-[#f0eee8]">
       {category.bannerUrl && <div className="absolute inset-0 bg-cover bg-center opacity-20" style={{ backgroundImage: `url("${category.bannerUrl}")` }} />}
-      <div className="relative mx-auto max-w-7xl px-5 py-16 sm:py-24"><p className="text-xs font-semibold uppercase tracking-[0.3em] text-neutral-500">{studio.categoryHero.eyebrow}</p><h1 className="mt-4 max-w-4xl text-4xl font-light tracking-tight sm:text-6xl">{studio.categoryHero.title || category.heroTitle || category.name}</h1><p className="mt-5 max-w-2xl text-sm leading-7 text-neutral-600 sm:text-base">{studio.categoryHero.description || category.heroDescription || category.description || `Explore the ${category.name} collection at JEEVA.`}</p><div className="mt-7 flex flex-wrap gap-3 text-xs uppercase tracking-wider text-neutral-500">{studio.categoryHero.showProductCount && <span>{displayProducts.length} products</span>}{studio.categoryHero.showProductCount && studio.categoryHero.showDisplayType && <span>·</span>}{studio.categoryHero.showDisplayType && <span>{effectiveDisplayType} experience</span>}</div></div>
+      <div className="relative mx-auto max-w-7xl px-5 py-16 sm:py-24"><p className="text-xs font-semibold uppercase tracking-[0.3em] text-neutral-500">{studio.categoryHero.eyebrow}</p><h1 className="mt-4 max-w-4xl text-4xl font-light tracking-tight sm:text-6xl">{studio.categoryHero.title || category.heroTitle || category.name}</h1><p className="mt-5 max-w-2xl text-sm leading-7 text-neutral-600 sm:text-base">{studio.categoryHero.description || category.heroDescription || category.description || `Explore the ${category.name} collection at JEEVA.`}</p><div className="mt-7 flex flex-wrap gap-3 text-xs uppercase tracking-wider text-neutral-500">{studio.categoryHero.showProductCount && <span>{counts.total} products</span>}{studio.categoryHero.showProductCount && studio.categoryHero.showDisplayType && <span>·</span>}{studio.categoryHero.showDisplayType && <span>{effectiveDisplayType} experience</span>}</div></div>
     </section>}
 
-    {newArrivals.length > 0 && (clothingCategory && studio.fashionRail.enabled ? (studio.fashionRail.mode === "BOUTIQUE_RAIL" ? <FashionBoutiqueRail products={curatedNewArrivals.map((product) => ({ id: product.id, title: product.title, slug: product.slug, price: product.price.toString(), compareAtPrice: product.compareAtPrice?.toString() ?? null, image: product.media.find((item) => item.type === "IMAGE")?.url ?? null, brandName: product.brand?.name ?? null, inStock: product.variants.some((variant) => variant.stock > 0) }))} settings={studio.fashionRail} /> : <FashionRunway products={curatedNewArrivals.map((product) => ({ id: product.id, title: product.title, slug: product.slug, price: product.price.toString(), compareAtPrice: product.compareAtPrice?.toString() ?? null, image: product.media.find((item) => item.type === "IMAGE")?.url ?? null, brandName: product.brand?.name ?? null, inStock: product.variants.some((variant) => variant.stock > 0) }))} settings={studio.fashionRail} />) : <section className="mx-auto max-w-7xl px-5 pt-12 sm:pt-16"><div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#a17a3f]">{studio.arrivalsEyebrow} · {category.name}</p><h2 className="mt-2 text-3xl font-light sm:text-4xl">{studio.arrivalsTitle}</h2><p className="mt-2 text-sm text-neutral-500">{studio.arrivalsDescription}</p></div><span className="text-xs text-neutral-500">{newArrivals.length} new pieces</span></div><div className={`category-experience ${displayClass} ${category.animationStyle === "NONE" ? "animation-none" : ""}`}><div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">{renderCards(newArrivals)}</div></div></section>)}
+    {newArrivals.length > 0 && (clothingCategory && studio.fashionRail.enabled ? (studio.fashionRail.mode === "BOUTIQUE_RAIL" ? <FashionBoutiqueRail products={railProducts} settings={studio.fashionRail} /> : <FashionRunway products={railProducts} settings={studio.fashionRail} />) : <section className="mx-auto max-w-7xl px-5 pt-12 sm:pt-16"><div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#a17a3f]">{studio.arrivalsEyebrow} · {category.name}</p><h2 className="mt-2 text-3xl font-light sm:text-4xl">{studio.arrivalsTitle}</h2><p className="mt-2 text-sm text-neutral-500">{studio.arrivalsDescription}</p></div><span className="text-xs text-neutral-500">{newArrivals.length} new pieces</span></div><div className={`category-experience ${displayClass} ${category.animationStyle === "NONE" ? "animation-none" : ""}`}><div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">{newArrivals.map((product) => <CategoryCard key={product.id} product={product} displayType={effectiveDisplayType} />)}</div></div></section>)}
     {studio.showSubcategoryLinks && category.children.length > 0 && <nav className="border-b border-neutral-200 bg-white"><div className="mx-auto flex max-w-7xl gap-3 overflow-x-auto px-5 py-4"><Link href={`/category/${category.slug}`} className="shrink-0 rounded-full border border-neutral-900 bg-neutral-900 px-4 py-2 text-xs text-white">All {category.name}</Link>{category.children.map((child) => <Link key={child.id} href={`/category/${child.slug}`} className="shrink-0 rounded-full border border-neutral-300 px-4 py-2 text-xs text-neutral-700 transition hover:border-neutral-900 hover:text-neutral-950">{child.name}</Link>)}</div></nav>}
-    <section className="mx-auto max-w-7xl px-5 py-12 sm:py-16"><div className="mb-8 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-neutral-500">{studio.allEyebrow}</p><h2 className="mt-2 text-3xl font-light sm:text-4xl">{studio.allTitlePrefix} {category.name}</h2><p className="mt-2 text-sm text-neutral-500">{studio.allDescription}</p></div><p className="text-xs text-neutral-500">{studio.showProductCounts ? `${displayProducts.length} products · ${inStockCount} in stock` : ""}</p></div>
-      {displayProducts.length === 0 ? <div className="rounded-2xl border border-dashed border-neutral-300 bg-white px-6 py-20 text-center"><h3 className="text-xl font-light">{studio.emptyTitle}</h3><p className="mt-2 text-sm text-neutral-500">{studio.emptyDescription}</p><Link href="/" className="mt-6 inline-block border-b border-neutral-900 pb-1 text-xs uppercase tracking-wider">Continue shopping</Link></div> : <div className={`category-experience ${displayClass} ${category.animationStyle === "NONE" ? "animation-none" : ""}`}><div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">{renderCards(displayProducts)}</div></div>}
+    <section className="mx-auto max-w-7xl px-5 py-12 sm:py-16"><div className="mb-8 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-neutral-500">{studio.allEyebrow}</p><h2 className="mt-2 text-3xl font-light sm:text-4xl">{studio.allTitlePrefix} {category.name}</h2><p className="mt-2 text-sm text-neutral-500">{studio.allDescription}</p></div><p className="text-xs text-neutral-500">{studio.showProductCounts ? `${counts.total} products · ${counts.inStock} in stock` : ""}</p></div>
+      {counts.total === 0 ? <div className="rounded-2xl border border-dashed border-neutral-300 bg-white px-6 py-20 text-center"><h3 className="text-xl font-light">{studio.emptyTitle}</h3><p className="mt-2 text-sm text-neutral-500">{studio.emptyDescription}</p><Link href="/" className="mt-6 inline-block border-b border-neutral-900 pb-1 text-xs uppercase tracking-wider">Continue shopping</Link></div> : <div className={`category-experience ${displayClass} ${category.animationStyle === "NONE" ? "animation-none" : ""}`}><CategoryInfiniteGrid slug={category.slug} initial={firstPage} total={counts.total} displayType={effectiveDisplayType} /></div>}
     </section>
   </main>;
 }

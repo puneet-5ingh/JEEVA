@@ -5,6 +5,8 @@ import { getOwnerSession } from "@/lib/owner-auth";
 import { returnWindowDays, supplierBalances } from "@/lib/finance/supplier-ledger";
 import SupplierSettlementsClient from "@/components/admin/SupplierSettlementsClient";
 
+export const metadata = { title: "Supplier settlements" };
+
 export const dynamic = "force-dynamic";
 
 export default async function SupplierSettlementsPage() {

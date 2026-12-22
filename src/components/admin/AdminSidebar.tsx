@@ -5,90 +5,100 @@ import { usePathname } from "next/navigation";
 import OwnerDashboardActions from "@/components/admin/OwnerDashboardActions";
 import OwnerGlobalSearch from "@/components/admin/OwnerGlobalSearch";
 
-type NavLink = { href: string; label: string; icon: string };
+/** `also`: other pages of the same hub that keep this link highlighted. */
+type NavLink = { href: string; label: string; icon: string; also?: string[] };
 type NavGroup = { title: string; links: NavLink[] };
 
-const groups: NavGroup[] = [
+// Grouped like a marketplace back office: run the business, then catalogue, sellers, money and the storefront.
+// Related pages (seller tools, system checks) are reached from the tab bar at the top of each hub page.
+export const ADMIN_NAV_GROUPS: NavGroup[] = [
   {
     title: "Overview",
     links: [
       { href: "/admin", label: "Dashboard", icon: "◫" },
-      { href: "/admin/operations", label: "Operations overview", icon: "◈" },
-      { href: "/admin/sla", label: "SLA monitor", icon: "◷" },
-      { href: "/admin/reconciliation", label: "Reconciliation", icon: "⇄" },
-      { href: "/admin/settlements", label: "Razorpay settlement", icon: "₹" },
-      { href: "/admin/intelligence", label: "Business intelligence", icon: "✧" },
+      { href: "/admin/marketplace", label: "Marketplace health", icon: "⚖" },
       { href: "/admin/analytics", label: "Visitor analytics", icon: "◎" },
-      { href: "/admin/readiness", label: "Production readiness", icon: "✓" },
+      { href: "/admin/sla", label: "SLA monitor", icon: "◷" },
     ],
   },
   {
-    title: "Sales & customers",
+    title: "Orders & fulfilment",
     links: [
       { href: "/admin/orders", label: "Orders", icon: "▤" },
-      { href: "/admin/automation", label: "Shipping automation", icon: "↻" },
-      { href: "/admin/promotions", label: "Seller promotions", icon: "%" },
-      { href: "/admin/customers", label: "Customers", icon: "♙" },
-      { href: "/admin/coupons", label: "Coupons", icon: "%" },
       { href: "/admin/returns", label: "Returns & refunds", icon: "↩" },
-      { href: "/admin/support", label: "Support", icon: "✉" },
-      { href: "/admin/notifications", label: "Notifications", icon: "◉" },
+      { href: "/admin/disputes", label: "Disputes", icon: "⚑" },
+      { href: "/admin/shipping", label: "Shipments", icon: "⌁" },
+      { href: "/admin/automation", label: "Shipping automation", icon: "↻" },
+      { href: "/admin/warehouse", label: "Warehouse", icon: "▦" },
+      { href: "/admin/shipping/pickup-addresses", label: "Pickup addresses", icon: "⌖" },
     ],
   },
   {
-    title: "Catalogue & stock",
+    title: "Catalogue",
     links: [
       { href: "/admin/products", label: "Products", icon: "◇" },
       { href: "/admin/categories", label: "Categories", icon: "▦" },
+      { href: "/admin/brands", label: "Brands", icon: "◈" },
+      { href: "/admin/collections", label: "Collections", icon: "❖" },
       { href: "/admin/inventory", label: "Inventory", icon: "▥" },
+      { href: "/admin/size-guides", label: "Size guides", icon: "⇲" },
+      { href: "/admin/moderation", label: "Reviews & reports", icon: "★" },
+      { href: "/admin/questions", label: "Customer Q&A", icon: "?" },
     ],
   },
   {
-    title: "Fulfilment",
+    title: "Marketing",
     links: [
-      { href: "/admin/shipping", label: "Shipping", icon: "⌁" },
-      { href: "/admin/shipping/pickup-addresses", label: "Pickup addresses", icon: "⌖" },
-      { href: "/admin/warehouse", label: "Warehouse", icon: "▦" },
+      { href: "/admin/deals", label: "Deals & flash sales", icon: "⚡" },
+      { href: "/admin/coupons", label: "Coupons", icon: "%" },
+      { href: "/admin/promotions", label: "Seller promotions", icon: "✦" },
+      { href: "/admin/banners", label: "Banners", icon: "▭" },
     ],
   },
   {
-    title: "Finance & payments",
+    title: "Customers",
+    links: [
+      { href: "/admin/customers", label: "Customers", icon: "♙" },
+      { href: "/admin/support", label: "Support", icon: "✉" },
+      { href: "/admin/faqs", label: "Help & FAQ", icon: "ⓘ" },
+    ],
+  },
+  {
+    title: "Sellers",
+    links: [
+      { href: "/admin/seller-manage", label: "Sellers", icon: "♧", also: ["/admin/sellers", "/admin/seller-cancellations", "/admin/seller-commissions", "/admin/seller-portal"] },
+      { href: "/admin/seller-applications", label: "Seller applications", icon: "✎" },
+      { href: "/admin/seller-approvals", label: "Listing approvals", icon: "✓" },
+    ],
+  },
+  {
+    title: "Finance",
     links: [
       { href: "/admin/finance", label: "Finance", icon: "₹" },
+      { href: "/admin/payments", label: "Payments", icon: "◎" },
       { href: "/admin/finance/cod-remittances", label: "COD remittances", icon: "⇆" },
-      { href: "/admin/payments", label: "Payment monitoring", icon: "◎" },
-      { href: "/admin/settings/payment-gateway", label: "Payment gateway", icon: "⛁" },
-    ],
-  },
-  {
-    title: "Suppliers & sellers",
-    links: [
-      { href: "/admin/sellers", label: "Suppliers", icon: "♧" },
-      { href: "/admin/seller-products", label: "Supplier mapping", icon: "⇄" },
-      { href: "/admin/finance/suppliers", label: "Supplier settlements", icon: "⚖" },
-      { href: "/admin/seller-applications", label: "Seller applications", icon: "✦" },
-      { href: "/admin/seller-approvals", label: "Seller approvals", icon: "✓" },
-      { href: "/admin/seller-cancellations", label: "Seller cancellations", icon: "✕" },
-      { href: "/admin/seller-manage", label: "Seller management", icon: "◎" },
-      { href: "/admin/seller-portal", label: "Seller portal", icon: "◉" },
-      { href: "/admin/seller-commissions", label: "Commission defaults", icon: "%" },
+      { href: "/admin/finance/suppliers", label: "Seller settlements", icon: "⚖" },
+      { href: "/admin/reconciliation", label: "Reconciliation", icon: "⇄" },
+      { href: "/admin/settlements", label: "Razorpay settlement", icon: "⛁" },
+      { href: "/admin/tax-report", label: "GST report", icon: "§" },
+      { href: "/admin/settings/payment-gateway", label: "Payment gateway", icon: "⚙" },
     ],
   },
   {
     title: "Storefront",
     links: [
       { href: "/admin/storefront-studio", label: "Storefront studio", icon: "✧" },
-      { href: "/admin/festival-animations", label: "Festival animations", icon: "✦" },
-      { href: "/admin/fashion-runway", label: "Fashion arrivals", icon: "♧" },
-      { href: "/admin/announcement", label: "Announcement bar", icon: "✦" },
       { href: "/admin/home-hero", label: "Homepage hero", icon: "▣" },
+      { href: "/admin/announcement", label: "Announcement bar", icon: "✦" },
+      { href: "/admin/fashion-runway", label: "Fashion arrivals", icon: "♧" },
+      { href: "/admin/festival-animations", label: "Festival animations", icon: "✦" },
     ],
   },
   {
-    title: "Settings & team",
+    title: "Settings & system",
     links: [
       { href: "/admin/store-settings", label: "Delivery & policies", icon: "⚙" },
-      { href: "/admin/integrations", label: "Integrations", icon: "⇄" },
+      { href: "/admin/readiness", label: "System health", icon: "✓", also: ["/admin/integrations", "/admin/notifications"] },
       { href: "/admin/security", label: "Security centre", icon: "⌑" },
       { href: "/admin/staff", label: "Staff & permissions", icon: "⚿" },
       { href: "/admin/profile", label: "Admin profile", icon: "◎" },
@@ -96,9 +106,9 @@ const groups: NavGroup[] = [
   },
 ];
 
-function isActive(pathname: string, href: string) {
+function isActive(pathname: string, href: string, also: string[] = []) {
   if (href === "/admin") return pathname === "/admin";
-  return pathname === href || pathname.startsWith(href + "/");
+  return [href, ...also].some((path) => pathname === path || pathname.startsWith(path + "/"));
 }
 
 /**
@@ -111,10 +121,10 @@ export default function AdminSidebar({ staffPaths = null }: { staffPaths?: strin
 
   const visibleGroups: NavGroup[] =
     staffPaths === null
-      ? groups
+      ? ADMIN_NAV_GROUPS
       : [
           { title: "Staff", links: [{ href: "/admin/staff-home", label: "Staff home", icon: "◫" }] },
-          ...groups
+          ...ADMIN_NAV_GROUPS
             .map((group) => ({ ...group, links: group.links.filter((link) => staffPaths.some((prefix) => link.href === prefix)) }))
             .filter((group) => group.links.length > 0),
         ];
@@ -126,6 +136,11 @@ export default function AdminSidebar({ staffPaths = null }: { staffPaths?: strin
           <span className="font-display text-2xl tracking-[0.22em] text-[#F5F0E7]">JEEVA</span>
           <span className="mt-1 block text-[9px] uppercase tracking-[0.28em] text-[#B99A68]">{staffPaths === null ? "Owner administration" : "Staff console"}</span>
         </Link>
+        {staffPaths === null && (
+          <button type="button" onClick={() => window.dispatchEvent(new Event("jeeva:open-command-palette"))} className="mt-4 hidden w-full items-center justify-between border border-[#B99A68]/30 px-3 py-2 text-left text-[11px] text-[#A7A198] transition hover:border-[#E7C990]/60 hover:text-[#E7C990] lg:flex">
+            <span>Quick search…</span><kbd className="border border-white/15 px-1.5 text-[10px]">Ctrl K</kbd>
+          </button>
+        )}
         <div className="lg:hidden"><OwnerDashboardActions /></div>
       </div>
       {staffPaths === null && <OwnerGlobalSearch />}
@@ -136,7 +151,7 @@ export default function AdminSidebar({ staffPaths = null }: { staffPaths?: strin
             <p className="mb-2 px-3 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#887B67]">{group.title}</p>
             <ul className="flex gap-1 lg:block">
               {group.links.map((link) => {
-                const active = isActive(pathname, link.href);
+                const active = isActive(pathname, link.href, link.also);
                 return (
                   <li key={link.href}>
                     <Link

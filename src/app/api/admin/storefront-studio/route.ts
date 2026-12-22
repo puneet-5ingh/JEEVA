@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
@@ -55,6 +56,6 @@ export async function PUT(request:NextRequest){
  const current=await db.siteSetting.findUnique({where:{key:KEY}});
  const currentValue=current?.value&&typeof current.value==="object"&&!Array.isArray(current.value)?current.value as Record<string,unknown>:{};
  const nextSettings={...settings,...(Array.isArray(currentValue.festivalAnimations)?{festivalAnimations:currentValue.festivalAnimations}:{})};
- await db.siteSetting.upsert({where:{key:KEY},create:{key:KEY,value:nextSettings},update:{value:nextSettings}});
+ await db.siteSetting.upsert({where:{key:KEY},create:{key:KEY,value:nextSettings},update:{value:nextSettings}}); revalidateTag("storefront-home",{expire:0}); // show the change on the home page now
  return NextResponse.json({success:true,...settings});
 }

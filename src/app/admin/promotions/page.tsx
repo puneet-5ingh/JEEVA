@@ -5,6 +5,8 @@ import { getOwnerSession } from "@/lib/owner-auth";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import PromotionReviewClient from "@/components/admin/PromotionReviewClient";
 
+export const metadata = { title: "Seller promotions" };
+
 export const dynamic = "force-dynamic";
 
 // Owner-only. Seller promotions are reviewed here before they go live.
@@ -45,7 +47,7 @@ export default async function AdminPromotionsPage() {
         <span aria-hidden="true" className="mx-2">/</span>
         <span className="text-[#C9C1B5]">Seller promotions</span>
       </nav>
-      <AdminPageHeader eyebrow="Sellers" title="Seller promotions" description="Approve or reject offers that sellers submit. Approved promotions go live." />
+      <AdminPageHeader eyebrow="Sellers" title="Seller promotions" description="Approve or reject offers that sellers submit. Approved offers apply at checkout: automatically, or when the buyer enters the offer's coupon code. The seller funds them: the discount and any waived delivery are deducted from the seller's payable." />
       <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${all.filter((r) => r.status === "PENDING_APPROVAL").length ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
         <span>{all.filter((r) => r.status === "PENDING_APPROVAL").length ? `${all.filter((r) => r.status === "PENDING_APPROVAL").length} seller promotions waiting for your approval` : "No seller promotion is waiting for approval"}</span>
         <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · seller offers</span>

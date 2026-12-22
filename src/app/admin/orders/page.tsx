@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { istDayStart } from "@/lib/ist";
 import { db } from "@/lib/db";
 import { requirePagePermission } from "@/lib/admin-page-guard";
 
@@ -33,15 +34,16 @@ function money(value: { toString(): string } | number) {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number(value.toString()));
 }
 function validDate(value?: string) {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
-  const date = new Date(value + "T00:00:00.000Z");
-  return Number.isNaN(date.getTime()) ? undefined : date;
+  // A filter date means that whole day in India (12:00 am IST), not UTC midnight.
+  return istDayStart(value);
 }
 
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
+export const metadata = { title: "Orders" };
+
 export default async function AdminOrdersPage({ searchParams }: {
-  searchParams: Promise<{ q?: string; status?: string; payment?: string; supplier?: string; from?: string; to?: string; page?: string; sort?: string }>;
+  searchParams: Promise<{ q?: string; status?: string; payment?: string; supplier?: string; from?: string; to?: string; page?: string; sort?: string; test?: string }>;
 }) {
   const actor = await requirePagePermission("orders:read", "/admin/orders");
   const params = await searchParams;
@@ -56,7 +58,10 @@ export default async function AdminOrdersPage({ searchParams }: {
   const sort = ["oldest", "amount_high", "amount_low"].includes(params.sort ?? "") ? params.sort : "newest";
   const parsedPage = Number(params.page ?? "1");
   const page = Number.isSafeInteger(parsedPage) && parsedPage > 0 ? Math.min(parsedPage, 100000) : 1;
+  // Test/demo orders are hidden unless the owner asks for them, so counts match the dashboard and finance.
+  const showTest = params.test === "1";
   const where = {
+    ...(showTest ? {} : { isDemo: false }),
     ...(status ? { status: status as never } : {}),
     ...(payment ? { paymentMethodLabel: { contains: payment, mode: "insensitive" as const } } : {}),
     ...(supplier ? { items: { some: { sellerId: supplier } } } : {}),
@@ -75,7 +80,7 @@ export default async function AdminOrdersPage({ searchParams }: {
         items: { select: { sellerId: true, sellerNameSnapshot: true, sellerBusinessNameSnapshot: true } } },
     }),
     db.order.count({ where }),
-    db.order.groupBy({ by: ["status"], _count: { _all: true } }),
+    db.order.groupBy({ by: ["status"], where: showTest ? {} : { isDemo: false }, _count: { _all: true } }),
     db.order.aggregate({ where: { status: "DELIVERED", isDemo: false }, _count: { _all: true }, _sum: { grandTotal: true } }),
     db.seller.findMany({ where: { status: "ACTIVE" }, orderBy: { name: "asc" }, select: { id: true, name: true, businessName: true } }),
   ]);
@@ -90,6 +95,7 @@ export default async function AdminOrdersPage({ searchParams }: {
     if (params.from) next.set("from", params.from);
     if (params.to) next.set("to", params.to);
     if (sort) next.set("sort", sort);
+    if (showTest) next.set("test", "1");
     if (nextPage > 1) next.set("page", String(nextPage));
     return "/admin/orders" + (next.size ? "?" + next.toString() : "");
   };
@@ -134,6 +140,7 @@ export default async function AdminOrdersPage({ searchParams }: {
           <label className="text-xs text-[#A7A198]">From date<input type="date" name="from" defaultValue={params.from ?? ""} className="mt-2 w-full border border-[#B99A68]/25 bg-[#090909] px-3 py-3 text-sm text-white" /></label>
           <label className="text-xs text-[#A7A198]">To date<input type="date" name="to" defaultValue={params.to ?? ""} className="mt-2 w-full border border-[#B99A68]/25 bg-[#090909] px-3 py-3 text-sm text-white" /></label>
           <select name="sort" defaultValue={sort} className="border border-[#B99A68]/25 bg-[#090909] px-4 py-3 text-sm text-white"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="amount_high">Highest amount</option><option value="amount_low">Lowest amount</option></select>
+          <label className="flex items-center gap-2 text-xs text-[#A7A198]"><input type="checkbox" name="test" value="1" defaultChecked={showTest} className="accent-[#B99A68]" />Show test orders</label>
           <div className="flex gap-2"><button className="flex-1 bg-[#C7A46B] px-5 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-[#090909]">Apply filters</button><Link href="/admin/orders" className="border border-[#B99A68]/40 px-4 py-3 text-xs uppercase tracking-wider text-[#D9BD8D]">Reset</Link></div>
         </form>
 

@@ -4,6 +4,8 @@ import { getOwnerSession } from "@/lib/owner-auth";
 import { defaultPolicy, POLICY_SLUGS } from "@/lib/policies";
 import StoreSettingsClient from "@/components/admin/StoreSettingsClient";
 
+export const metadata = { title: "Store settings" };
+
 export const dynamic = "force-dynamic";
 
 export default async function StoreSettingsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {

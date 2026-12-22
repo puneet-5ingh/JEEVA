@@ -1,5 +1,6 @@
 "use client";
 
+import RichContentEditor, { fromDrafts, toDrafts, type DraftBlock } from "@/components/admin/RichContentEditor";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
 type Variant = {
@@ -47,6 +48,10 @@ type Product = {
   sellerCostPrice: string | number | null;
   commissionType: "PERCENTAGE" | "FIXED";
   commissionValue: string | number | null;
+  /** Seller portal only: the seller's automatic offers on this product. */
+  offers?: ProductOffer[];
+  /** Premium content blocks (before/after, features, highlights, photos, story). */
+  richContent?: unknown;
   variants: {
     id: string;
     sku: string;
@@ -60,6 +65,21 @@ type Product = {
     isActive: boolean;
   }[];
 };
+
+type ProductOffer = {
+  id: string;
+  title: string;
+  code: string | null;
+  type: "PERCENT_OFF" | "FLAT_OFF" | "FREE_SHIPPING";
+  value: string | number;
+  minOrderAmount: string | number | null;
+  status: string;
+  startsAt: string | null;
+  endsAt: string | null;
+  rejectionReason: string | null;
+};
+
+type OfferType = "" | "PERCENT_OFF" | "FLAT_OFF" | "FREE_SHIPPING";
 
 type PickupAddress = {
   id: string;
@@ -115,6 +135,14 @@ type FormState = {
   sellerCostPrice: string;
   commissionType: "PERCENTAGE" | "FIXED";
   commissionValue: string;
+  // Seller portal only: optional offer (% off, ₹ off or free delivery), sent for approval.
+  offerType: OfferType;
+  offerCode: string;
+  offerValue: string;
+  offerMinOrder: string;
+  offerStartsAt: string;
+  offerEndsAt: string;
+  richContent: DraftBlock[];
   variants: Variant[];
 };
 
@@ -159,6 +187,13 @@ const createEmptyForm = (): FormState => ({
   sellerCostPrice: "",
   commissionType: "PERCENTAGE",
   commissionValue: "",
+  offerType: "",
+  offerCode: "",
+  offerValue: "",
+  offerMinOrder: "",
+  offerStartsAt: "",
+  offerEndsAt: "",
+  richContent: [],
   variants: [emptyVariant()],
 });
 
@@ -304,7 +339,10 @@ function productSummary(product: ProductRow) {
     product.isFeatured ? "Featured" : null,
     product.isTrending ? "Trending" : null,
     product.badge || null,
-  ].filter((flag): flag is string => Boolean(flag));
+  ]
+    .filter((flag): flag is string => Boolean(flag))
+    // A custom badge can repeat a flag ("Trending"); show each label once.
+    .filter((flag, index, all) => all.findIndex((other) => other.toLowerCase() === flag.toLowerCase()) === index);
   return { activeVariants, stock, lowStockCount, image, health, stockState, flags };
 }
 
@@ -581,6 +619,13 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
       sellerCostPrice: product.sellerCostPrice == null ? "" : String(product.sellerCostPrice),
       commissionType: product.commissionType || "PERCENTAGE",
       commissionValue: product.commissionValue == null ? "" : String(product.commissionValue),
+      offerType: "",
+      offerCode: "",
+      offerValue: "",
+      offerMinOrder: "",
+      offerStartsAt: "",
+      offerEndsAt: "",
+      richContent: toDrafts(product.richContent),
       variants: product.variants.map((variant) => ({
         id: variant.id,
         sku: variant.sku,
@@ -640,7 +685,8 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
     if (!draftInfo) return;
     setEditingId(null);
     setSlugManuallyEdited(draftInfo.form.slug !== "" && draftInfo.form.slug !== slugify(draftInfo.form.title));
-    setForm(draftInfo.form);
+    // Older drafts were saved before offer fields existed; fill any missing field with its default.
+    setForm({ ...createEmptyForm(), ...draftInfo.form });
     setBaselineSnapshot("");
     setIsFormOpen(true);
     setError("");
@@ -691,8 +737,78 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
     }
   }
 
+  function offerProblem(): string | null {
+    if (!sellerMode || !form.offerType) return null;
+    const value = Number(form.offerValue);
+    const price = Number(form.price);
+    if (form.offerType === "PERCENT_OFF" && (!Number.isFinite(value) || value < 1 || value > 90)) return "Offer: percent off must be between 1 and 90.";
+    if (form.offerType === "FLAT_OFF" && (!Number.isFinite(value) || value < 1)) return "Offer: ₹ off must be at least ₹1.";
+    if (form.offerType === "FLAT_OFF" && price > 0 && value >= price) return "Offer: ₹ off must be less than the selling price.";
+    const cost = Number(form.sellerCostPrice);
+    const discount = form.offerType === "PERCENT_OFF" ? (price * value) / 100 : form.offerType === "FLAT_OFF" ? value : 0;
+    if (cost > 0 && discount > cost) return "Offer: the discount cannot be more than your cost price, because you fund the offer.";
+    if (form.offerMinOrder && (!Number.isFinite(Number(form.offerMinOrder)) || Number(form.offerMinOrder) < 0)) return "Offer: minimum order must be 0 or more.";
+    if (form.offerCode.trim() && !/^[A-Za-z0-9]{3,20}$/.test(form.offerCode.trim())) return "Offer: coupon code must be 3 to 20 letters or numbers.";
+    if (form.offerEndsAt && new Date(form.offerEndsAt).getTime() <= Date.now()) return "Offer: end date must be in the future.";
+    if (form.offerStartsAt && form.offerEndsAt && new Date(form.offerEndsAt) <= new Date(form.offerStartsAt)) return "Offer: end date must be after the start date.";
+    return null;
+  }
+
+  function offerPayload() {
+    if (!sellerMode || !form.offerType) return undefined;
+    return {
+      type: form.offerType,
+      code: form.offerCode.trim().toUpperCase() || null,
+      value: form.offerType === "FREE_SHIPPING" ? 0 : Number(form.offerValue),
+      minOrderAmount: form.offerMinOrder ? Number(form.offerMinOrder) : null,
+      startsAt: form.offerStartsAt ? new Date(form.offerStartsAt).toISOString() : "",
+      endsAt: form.offerEndsAt ? new Date(form.offerEndsAt).toISOString() : "",
+    };
+  }
+
+  const [offerBusy, setOfferBusy] = useState(false);
+  async function saveOfferOnly() {
+    if (!editingId) return;
+    const problem = offerProblem() ?? (form.offerType ? null : "Choose an offer type first.");
+    if (problem) { setError(problem); return; }
+    setOfferBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch(`/api/seller/products/${editingId}/offer`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(offerPayload()) });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Offer could not be saved.");
+      setNotice(result.message || "Offer sent for approval.");
+      setForm((previous) => ({ ...previous, offerType: "", offerCode: "", offerValue: "", offerMinOrder: "", offerStartsAt: "", offerEndsAt: "" }));
+      await loadProducts(false);
+    } catch (err) {
+      setError(getErrorMessage(err, "Offer could not be saved."));
+    } finally {
+      setOfferBusy(false);
+    }
+  }
+
+  async function endOffer(offerId: string) {
+    if (!window.confirm("End this offer? The product goes back to its normal price at checkout.")) return;
+    setOfferBusy(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/seller/promotions/${offerId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "end" }) });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Offer could not be ended.");
+      setNotice("Offer ended.");
+      await loadProducts(false);
+    } catch (err) {
+      setError(getErrorMessage(err, "Offer could not be ended."));
+    } finally {
+      setOfferBusy(false);
+    }
+  }
+
   function validateForm() {
     if (!form.title.trim()) return "Product title is required.";
+    const offerIssue = !editingId ? offerProblem() : null;
+    if (offerIssue) return offerIssue;
     if (!form.description.trim()) return "Product description is required.";
     if (form.compareAtPrice && Number(form.compareAtPrice) < Number(form.price)) return "Compare-at price must be greater than or equal to selling price.";
     if (!form.categoryId) return "Please select a category.";
@@ -853,6 +969,9 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
         badge: form.badge.trim() || null,
         metaTitle: form.metaTitle.trim() || null,
         metaDescription: form.metaDescription.trim() || null,
+        richContent: fromDrafts(form.richContent ?? []),
+        // New seller products may carry an offer; on edit the offer is saved with its own button.
+        ...(sellerMode && !editingId && form.offerType ? { offer: offerPayload() } : {}),
       };
 
       const response = await fetch(
@@ -1426,6 +1545,99 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
               </label>
             </div>
 
+            {sellerMode && (
+              <div className="border border-[#B99A68]/25 bg-[#0F0E0C] p-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#D9BD8D]">Offer (optional)</p>
+                  <p className="text-[11px] text-[#8F887E]">Applies at checkout after JEEVA approves it: automatically, or only with your coupon code.</p>
+                </div>
+                {editingId && (() => {
+                  const offers = products.find((product) => product.id === editingId)?.offers ?? [];
+                  return offers.length ? (
+                    <ul className="mt-3 space-y-2">
+                      {offers.map((offer) => (
+                        <li key={offer.id} className="flex flex-wrap items-center justify-between gap-2 border border-white/10 px-3 py-2 text-xs">
+                          <span className="text-[#E7DCCB]">{offer.title}{offer.code ? ` · code ${offer.code}` : " · automatic"}{offer.minOrderAmount ? ` · min ₹${Number(offer.minOrderAmount)}` : ""}{offer.endsAt ? ` · until ${new Date(offer.endsAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}` : ""}</span>
+                          <span className="flex items-center gap-2">
+                            <span className={offer.status === "ACTIVE" ? "text-emerald-300" : offer.status === "REJECTED" ? "text-red-300" : "text-amber-300"}>
+                              {offer.status === "PENDING_APPROVAL" ? "Waiting for approval" : offer.status === "ACTIVE" ? "Live" : offer.status === "PAUSED" ? "Paused" : `Rejected${offer.rejectionReason ? `: ${offer.rejectionReason}` : ""}`}
+                            </span>
+                            {offer.status !== "REJECTED" && (
+                              <button type="button" disabled={offerBusy} onClick={() => void endOffer(offer.id)} className="border border-white/15 px-2 py-1 text-[10px] uppercase tracking-wider text-[#A7A198] hover:text-red-300 disabled:opacity-40">End</button>
+                            )}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null;
+                })()}
+                <div className="mt-3 grid gap-4 sm:grid-cols-3">
+                  <label className={labelClass}>
+                    Offer type
+                    <select className={inputClass} value={form.offerType} onChange={(event) => update("offerType", event.target.value as OfferType)}>
+                      <option value="">No offer</option>
+                      <option value="PERCENT_OFF">% off</option>
+                      <option value="FLAT_OFF">₹ off</option>
+                      <option value="FREE_SHIPPING">Free delivery</option>
+                    </select>
+                  </label>
+                  {(form.offerType === "PERCENT_OFF" || form.offerType === "FLAT_OFF") && (
+                    <label className={labelClass}>
+                      {form.offerType === "PERCENT_OFF" ? "Percent off (1 to 90)" : "Amount off (₹ per unit)"}
+                      <input type="number" min="1" max={form.offerType === "PERCENT_OFF" ? "90" : undefined} step="0.01" className={inputClass} value={form.offerValue} onChange={(event) => update("offerValue", event.target.value)} />
+                    </label>
+                  )}
+                  {form.offerType && (
+                    <label className={labelClass}>
+                      Coupon code (optional)
+                      <input maxLength={20} className={`${inputClass} uppercase`} value={form.offerCode} onChange={(event) => update("offerCode", event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} placeholder="Blank = automatic" />
+                    </label>
+                  )}
+                  {form.offerType && (
+                    <label className={labelClass}>
+                      Minimum order (₹, optional)
+                      <input type="number" min="0" step="0.01" className={inputClass} value={form.offerMinOrder} onChange={(event) => update("offerMinOrder", event.target.value)} placeholder="No minimum" />
+                    </label>
+                  )}
+                  {form.offerType && (
+                    <label className={labelClass}>
+                      Starts (optional)
+                      <input type="datetime-local" className={inputClass} value={form.offerStartsAt} onChange={(event) => update("offerStartsAt", event.target.value)} />
+                    </label>
+                  )}
+                  {form.offerType && (
+                    <label className={labelClass}>
+                      Ends (optional)
+                      <input type="datetime-local" className={inputClass} value={form.offerEndsAt} onChange={(event) => update("offerEndsAt", event.target.value)} />
+                    </label>
+                  )}
+                </div>
+                {form.offerType && (() => {
+                  const price = Number(form.price);
+                  const value = Number(form.offerValue);
+                  const offerPrice = form.offerType === "PERCENT_OFF" ? Math.round(price * (1 - value / 100)) : form.offerType === "FLAT_OFF" ? Math.round(price - value) : price;
+                  const funded = form.offerType === "FREE_SHIPPING" ? null : Math.max(0, price - offerPrice);
+                  return (
+                    <p className="mt-3 text-[11px] leading-5 text-[#A7A198]">
+                      {form.offerType === "FREE_SHIPPING"
+                        ? "Buyers get free delivery when every item in their bag has a free-delivery offer. The delivery charge waived is deducted from your payout."
+                        : price > 0 && value > 0
+                          ? `Buyers pay about ₹${Math.max(1, offerPrice).toLocaleString("en-IN")} instead of ₹${price.toLocaleString("en-IN")}. About ₹${(funded ?? 0).toLocaleString("en-IN")} per unit is deducted from your payout.`
+                          : "Enter the selling price and the offer value to see the offer price."}
+                      {form.offerCode.trim() ? ` Buyers must enter ${form.offerCode.trim().toUpperCase()} at checkout; share the code with them yourself.` : " Applies automatically; no code needed."}
+                      {" "}If a JEEVA deal on this product gives a lower price, the deal applies instead and nothing is deducted.
+                    </p>
+                  );
+                })()}
+                {editingId && (
+                  <div className="mt-3">
+                    <button type="button" disabled={offerBusy || !form.offerType} onClick={() => void saveOfferOnly()} className="border border-[#B99A68]/50 px-4 py-2 text-[10px] uppercase tracking-[0.16em] text-[#E7C990] disabled:opacity-40">{offerBusy ? "Saving…" : "Send offer for approval"}</button>
+                    <span className="ml-3 text-[10px] text-[#8F887E]">Saves only the offer; works for live products too.</span>
+                  </div>
+                )}
+              </div>
+            )}
+
             <div className="grid gap-4 sm:grid-cols-3">
               <label className={labelClass}>
                 Gender
@@ -1567,6 +1779,18 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                   ))}
                 </div>
               )}
+            </div>
+
+            <div className="border-t border-[#B99A68]/20 pt-5">
+              <SectionHeading eyebrow="Premium page" title="Premium content (before/after, features, story)" className="mb-2" />
+              <p className="mb-4 text-xs leading-5 text-[#8F887E]">Shown below the product details on the product page, like brand pages on large marketplaces. Optional, but it makes the product look premium.</p>
+              <RichContentEditor
+                value={form.richContent ?? []}
+                onChange={(next) => update("richContent", next)}
+                uploadUrl={sellerMode ? "/api/seller/media/upload" : "/api/admin/media/upload"}
+                allowUrlInput={!sellerMode}
+                disabled={saving}
+              />
             </div>
 
             <div id="variants-inventory" className="scroll-mt-24 border-t border-[#B99A68]/20 pt-5">

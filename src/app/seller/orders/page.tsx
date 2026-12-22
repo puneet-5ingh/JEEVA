@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import SellerFulfilmentClient from "@/components/seller/SellerFulfilmentClient";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Orders · JEEVA Seller", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Orders", robots: { index: false, follow: false } };
 
 // Same layout as the Inventory page. The fulfilment list is the single source for this page,
 // so the older "Recent orders" list that repeated it has been removed.

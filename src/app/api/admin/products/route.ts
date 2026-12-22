@@ -1,3 +1,4 @@
+import { parseRichContent, safeImageUrl } from "@/lib/rich-content";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
@@ -252,6 +253,9 @@ function parseProduct(body: Record<string, unknown>) {
     throw new Error("Variant SKUs must be unique within this product.");
   }
 
+  const rich = parseRichContent(body.richContent, safeImageUrl);
+  if (!rich.ok) throw new Error(rich.error);
+
   return {
     title,
     description,
@@ -281,6 +285,7 @@ function parseProduct(body: Record<string, unknown>) {
     isBestSeller: body.isBestSeller === true,
     media,
     variants,
+    richContent: rich.blocks,
   };
 }
 
@@ -453,6 +458,7 @@ export async function POST(request: NextRequest) {
           slug,
           description: data.description,
           specs: data.specs,
+          richContent: data.richContent,
           categoryId: data.categoryId,
           brandId: data.brandId,
           sellerId: data.sellerId,

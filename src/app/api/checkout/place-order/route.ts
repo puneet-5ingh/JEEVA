@@ -12,6 +12,7 @@ import { estimateDelivery } from "@/lib/delivery";
 import { createOrderTrackingToken } from "@/lib/order-tracking";
 import { codIdentifier, COD_OTP_TTL_MINUTES, generateCodOtp, hashCodOtp, requiresCodVerification } from "@/lib/cod/verification";
 import { sendCodConfirmationEmail, sendOtpOwnerCopy } from "@/lib/customer-verification-email";
+import { codeMessage, findSellerCode, priceCart, splitWaivedShipping } from "@/lib/pricing";
 
 class CouponError extends Error {}
 
@@ -173,7 +174,21 @@ export async function POST(request: NextRequest) {
 
       let subtotalPaise = 0;
 
-      const orderItems = cart.items.map((item) => {
+      // A code is either a seller offer code (applied per item, seller-funded) or a JEEVA store coupon.
+      const sellerCode = input.couponCode ? await findSellerCode(input.couponCode) : null;
+      if (sellerCode && !sellerCode.running) throw new CouponError(`${sellerCode.code} is not active right now.`);
+      // Same engine as the cart and quote: deals and approved seller offers (lowest price wins).
+      const priced = await priceCart(cart.items.map((item) => ({
+        productId: item.variant.product.id,
+        sellerId: item.variant.product.sellerId,
+        basePaise: toPaise(item.variant.price ?? item.variant.product.price),
+        quantity: item.quantity,
+      })), { code: sellerCode ? sellerCode.code : null });
+      if (sellerCode) {
+        const result = priced.code ?? { status: "NOT_IN_BAG" as const, title: sellerCode.title, minOrderPaise: 0 };
+        if (result.status !== "APPLIED") throw new CouponError(codeMessage(sellerCode.code, result));
+      }
+      const orderItems = cart.items.map((item, index) => {
         const variant = item.variant;
         const product = variant.product;
 
@@ -194,7 +209,8 @@ export async function POST(request: NextRequest) {
           throw new Error("INSUFFICIENT_STOCK");
         }
 
-        const unitPricePaise = toPaise(variant.price ?? product.price);
+        const line = priced.lines[index]!;
+        const unitPricePaise = line.unitPricePaise;
 
         if (!Number.isSafeInteger(unitPricePaise) || unitPricePaise < 0) {
           throw new Error("INVALID_PRODUCT_PRICE");
@@ -221,6 +237,10 @@ export async function POST(request: NextRequest) {
           quantity: item.quantity,
           unitPricePaise,
           lineTotalPaise,
+          listPricePaise: line.basePaise,
+          promotionId: line.offerId,
+          offerTitle: line.offerTitle,
+          sellerOfferDiscountPaise: line.sellerPriceDiscountPaise,
         };
       });
 
@@ -229,16 +249,20 @@ export async function POST(request: NextRequest) {
           ? null
           : toPaise(shippingMethod.freeAbove);
 
-      const baseShippingPaise =
+      const chargedShippingPaise =
         freeAbovePaise !== null && subtotalPaise >= freeAbovePaise
           ? 0
           : toPaise(shippingMethod.price);
+      // A seller free-shipping offer covering the whole bag waives delivery; the sellers fund it.
+      const waivedShippingPaise = priced.freeShippingOffers.length > 0 ? chargedShippingPaise : 0;
+      const baseShippingPaise = chargedShippingPaise - waivedShippingPaise;
+      const waiverShares = splitWaivedShipping(orderItems, waivedShippingPaise);
 
       // Coupon is re-validated inside the transaction with database prices.
       let discountPaise = 0;
       let shippingPaise = baseShippingPaise;
       let couponId: string | null = null;
-      if (input.couponCode) {
+      if (input.couponCode && !sellerCode) {
         const coupon = await resolveCoupon(tx, {
           code: input.couponCode,
           subtotalPaise,
@@ -324,7 +348,7 @@ export async function POST(request: NextRequest) {
           idempotencyKey: input.idempotencyKey,
           isDemo: isDemoOrder,
           items: {
-            create: orderItems.map((item) => ({
+            create: orderItems.map((item, index) => ({
               productId: item.productId,
               variantId: item.variantId,
               sellerId: item.sellerId,
@@ -344,6 +368,11 @@ export async function POST(request: NextRequest) {
               discountAmount: 0,
               taxAmount: 0,
               lineTotal: fromPaise(item.lineTotalPaise),
+              listPriceSnapshot: fromPaise(item.listPricePaise),
+              promotionIdSnapshot: item.promotionId,
+              offerTitleSnapshot: item.offerTitle,
+              sellerOfferDiscount: fromPaise(item.sellerOfferDiscountPaise),
+              sellerShippingWaiver: fromPaise(waiverShares[index] ?? 0),
             })),
           },
           payments: {

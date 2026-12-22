@@ -3,6 +3,8 @@ import Link from "next/link";
 import { getOwnerSession } from "@/lib/owner-auth";
 import ShipAutomationPanel from "@/components/admin/ShipAutomationPanel";
 
+export const metadata = { title: "Shipping automation" };
+
 export const dynamic = "force-dynamic";
 
 export default async function ShippingAutomationPage() {

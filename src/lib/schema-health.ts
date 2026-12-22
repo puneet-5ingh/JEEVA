@@ -26,6 +26,13 @@ const REQUIRED_COLUMNS: [table: string, column: string, migration: string][] = [
   ["StockReservation", "status", "20261218110000_inventory_foundation"],
   ["ShipmentPick", "status", "20261218160000_warehouse_pick_pack"],
   ["ShipmentPickLine", "pickedQty", "20261218160000_warehouse_pick_pack"],
+  ["Dispute", "respondBy", "20261222090000_disputes_and_reports"],
+  ["DisputeMessage", "authorRole", "20261222090000_disputes_and_reports"],
+  ["OrderItem", "sellerOfferDiscount", "20261222110000_seller_offer_funding"],
+  ["OrderItem", "sellerShippingWaiver", "20261222110000_seller_offer_funding"],
+  ["Product", "richContent", "20261222120000_rich_content_and_review_photos"],
+  ["Review", "photos", "20261222120000_rich_content_and_review_photos"],
+  ["ContentReport", "targetType", "20261222090000_disputes_and_reports"],
 ];
 
 export async function checkSchemaReady(): Promise<{ ok: boolean; missing: string[] }> {

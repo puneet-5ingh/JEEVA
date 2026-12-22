@@ -11,10 +11,11 @@ export function ProductCustomerActions({ productId, title, slug }: { productId: 
 
   useEffect(() => {
     let active = true;
-    fetch("/api/customer/wishlist", { cache: "no-store" }).then(async (response) => {
+    // Ask only about this product (the whole wishlist is not loaded on a product page).
+    fetch(`/api/customer/wishlist?productId=${encodeURIComponent(productId)}`, { cache: "no-store" }).then(async (response) => {
       if (!response.ok) return;
       const data = await response.json();
-      if (active) setSaved(Array.isArray(data.items) && data.items.some((item: { productId: string }) => item.productId === productId));
+      if (active) setSaved(data.saved === true);
     }).catch(() => undefined);
     return () => { active = false; };
   }, [productId]);

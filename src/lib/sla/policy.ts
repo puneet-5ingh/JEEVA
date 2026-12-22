@@ -1,4 +1,4 @@
-export type SlaSubject = "ORDER" | "RETURN";
+export type SlaSubject = "ORDER" | "RETURN" | "SELLER";
 
 export type SlaRule = {
   id: string;
@@ -16,6 +16,9 @@ export const SLA_RULES: readonly SlaRule[] = [
   { id: "ORDER_EXCEPTION", subject: "ORDER", statuses: ["EXCEPTION", "ON_HOLD"], limitHours: 24, label: "Order exception unresolved" },
   { id: "RETURN_DECISION", subject: "RETURN", statuses: ["REQUESTED"], limitHours: 48, label: "Return awaiting decision" },
   { id: "RETURN_INSPECTION", subject: "RETURN", statuses: ["RECEIVED"], limitHours: 72, label: "Received return not inspected" },
+  // Marketplace sellers: accept a new order within 24 hours, then pack and hand it to the courier within 48.
+  { id: "SELLER_ACCEPT", subject: "SELLER", statuses: ["NEW"], limitHours: 24, label: "Seller has not accepted the order" },
+  { id: "SELLER_DISPATCH", subject: "SELLER", statuses: ["ACCEPTED", "PACKED"], limitHours: 48, label: "Seller has not made the order ready to ship" },
 ];
 
 export const SLA_MIN_LIMIT_HOURS = 24;

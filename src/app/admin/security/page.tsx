@@ -6,6 +6,8 @@ import SecuritySessionManager from "@/components/admin/SecuritySessionManager";
 import RecoveryCodesPanel from "@/components/admin/RecoveryCodesPanel";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
+export const metadata = { title: "Security" };
+
 export const dynamic = "force-dynamic";
 
 export default async function AdminSecurityPage() {

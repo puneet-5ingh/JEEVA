@@ -4,6 +4,8 @@ import { getOwnerSession } from "@/lib/owner-auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import StaffManager from "@/components/admin/StaffManager";
 
+export const metadata = { title: "Staff & roles" };
+
 export const dynamic = "force-dynamic";
 
 export default async function StaffPage() {

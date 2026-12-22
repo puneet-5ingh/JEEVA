@@ -4,7 +4,7 @@ import SellerTeamClient from "@/components/seller/SellerTeamClient";
 import { NotLinked, PageHeader, resolveSellerPage } from "@/lib/seller-page";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Team · JEEVA Seller", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Team", robots: { index: false, follow: false } };
 
 // Only the store owner manages the team. Portal access for invited members is not enabled yet.
 export default async function TeamPage() {

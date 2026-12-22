@@ -2,6 +2,8 @@ import { db } from "@/lib/db";
 import { requirePagePermission } from "@/lib/admin-page-guard";
 import SupportOperationsClient from "@/components/admin/SupportOperationsClient";
 
+export const metadata = { title: "Support" };
+
 export const dynamic = "force-dynamic";
 
 export default async function AdminSupportPage() {

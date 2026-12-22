@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { NotLinked, PageHeader, dayLabel, panel, resolveSellerPage } from "@/lib/seller-page";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Reviews · JEEVA Seller", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Reviews", robots: { index: false, follow: false } };
 
 // Read-only view. Replies need a schema field that does not exist yet, so sellers cannot reply here.
 export default async function ReviewsPage() {

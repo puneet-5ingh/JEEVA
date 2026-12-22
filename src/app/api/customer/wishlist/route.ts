@@ -3,24 +3,51 @@ import { isSameOriginRequest } from "@/lib/request-origin";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCustomerSession } from "@/lib/customer-auth";
+import { withDealPricing } from "@/lib/deals";
 
 export const runtime = "nodejs";
 const schema = z.object({ productId: z.string().min(1).max(100) });
 
-export async function GET() {
+const PAGE = 24;
+
+// ?productId=… → { saved } (product page heart, no list loaded).
+// Otherwise one page of the wishlist: ?offset=… (24 per page) → { items, total, hasMore }.
+export async function GET(request: NextRequest) {
   const customer = await getCustomerSession();
   if (!customer) return NextResponse.json({ error: "Sign in to view your wishlist." }, { status: 401 });
-  const items = await db.wishlistItem.findMany({
-    where: { userId: customer.id, product: { status: "ACTIVE", deletedAt: null, category: { isActive: true } } },
-    orderBy: { createdAt: "desc" },
-    include: { product: { include: { media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 1 }, variants: { where: { isActive: true }, select: { stock: true } } } } },
-  });
-  return NextResponse.json({ items: items.map(({ id, product, createdAt }) => ({
-    id, productId: product.id, title: product.title, slug: product.slug,
-    price: product.price.toString(), compareAtPrice: product.compareAtPrice?.toString() ?? null,
-    image: product.media[0]?.url ?? null, inStock: product.variants.some(v => v.stock > 0),
-    createdAt,
-  })) }, { headers: { "Cache-Control": "no-store" } });
+  const productId = request.nextUrl.searchParams.get("productId");
+  if (productId) {
+    const saved = await db.wishlistItem.findUnique({ where: { userId_productId: { userId: customer.id, productId: productId.slice(0, 100) } }, select: { id: true } });
+    return NextResponse.json({ saved: Boolean(saved) }, { headers: { "Cache-Control": "no-store" } });
+  }
+  const offset = Math.max(0, Math.min(5000, Number.parseInt(request.nextUrl.searchParams.get("offset") ?? "0", 10) || 0));
+  const where = { userId: customer.id, product: { status: "ACTIVE" as const, deletedAt: null, category: { isActive: true } } };
+  const [items, total] = await Promise.all([
+    db.wishlistItem.findMany({
+      where,
+      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+      skip: offset,
+      take: PAGE,
+      include: { product: { include: { media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 1 }, brand: { select: { name: true } }, variants: { where: { isActive: true, stock: { gt: 0 } }, select: { id: true }, take: 1 } } } },
+    }),
+    db.wishlistItem.count({ where }),
+  ]);
+  const priced = new Map((await withDealPricing(items.map((item) => item.product))).map((product) => [product.id, product]));
+  return NextResponse.json({
+    total,
+    hasMore: offset + items.length < total,
+    items: items.map(({ id, product: raw, createdAt }) => {
+      const product = priced.get(raw.id) ?? raw;
+      return {
+        id, productId: product.id, title: product.title, slug: product.slug,
+        price: product.price.toString(), compareAtPrice: product.compareAtPrice?.toString() ?? null,
+        image: product.media[0]?.url ?? null, inStock: product.variants.length > 0,
+        badge: product.badge, brandName: product.brand?.name ?? null, isNewArrival: product.isNewArrival,
+        ratingAvg: Number(product.ratingAvg), ratingCount: product.ratingCount,
+        createdAt,
+      };
+    }),
+  }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: NextRequest) {if(!isSameOriginRequest(request))return NextResponse.json({error:"Cross-origin request rejected."},{status:403});

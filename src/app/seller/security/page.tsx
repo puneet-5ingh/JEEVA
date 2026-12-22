@@ -4,7 +4,7 @@ import { getCustomerSession } from "@/lib/customer-auth";
 import { NotLinked, PageHeader, dayLabel, panel, resolveSellerPage } from "@/lib/seller-page";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Security · JEEVA Seller", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Security", robots: { index: false, follow: false } };
 
 // Shows only the signed-in seller's own active sessions. Session tokens are never selected or shown.
 export default async function SecurityPage() {

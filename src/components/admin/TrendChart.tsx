@@ -62,7 +62,9 @@ function Segmented<T extends string>({ options, value, onChange, label }: { opti
   );
 }
 
-export default function TrendChart({ rows, metrics = ["traffic", "revenue"], defaultMetric = "traffic" }: { rows: TrendRow[]; metrics?: Metric[]; defaultMetric?: Metric }) {
+export default function TrendChart({ rows, metrics = ["traffic", "revenue"], defaultMetric = "traffic", caption = "the selected period" }: { rows: TrendRow[]; metrics?: Metric[]; defaultMetric?: Metric; caption?: string }) {
+  // Show at most ~14 axis labels so long periods stay readable.
+  const labelStep = Math.max(1, Math.ceil(rows.length / 14));
   const [type, setType] = useState<ChartType>("bar");
   const [metric, setMetric] = useState<Metric>(metrics.includes(defaultMetric) ? defaultMetric : metrics[0] ?? "revenue");
   const metricChoices = METRICS.filter((option) => metrics.includes(option.id));
@@ -89,7 +91,7 @@ export default function TrendChart({ rows, metrics = ["traffic", "revenue"], def
         <Segmented label="Chart type" options={CHART_TYPES} value={type} onChange={setType} />
       </div>
 
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`${metric === "revenue" ? "Revenue" : "Visitors and orders"} for the last 14 days, shown as ${type} chart`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`${metric === "revenue" ? "Revenue" : "Visitors and orders"} for ${caption}, shown as ${type} chart`}>
         {[0, 0.5, 1].map((t) => {
           const y = PT + innerH * (1 - t);
           return (
@@ -129,7 +131,7 @@ export default function TrendChart({ rows, metrics = ["traffic", "revenue"], def
           </g>
         ))}
 
-        {rows.map((row, i) => (
+        {rows.map((row, i) => (i % labelStep !== 0 && !(i === rows.length - 1 && i % labelStep >= Math.max(2, labelStep / 2)) ? null :
           <text key={`x-${row.label}`} x={centerX(i)} y={H - 6} textAnchor="middle" fontSize="8.5" fill="#777168">{row.label.split(" ")[0]}</text>
         ))}
       </svg>

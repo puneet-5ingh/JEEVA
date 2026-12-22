@@ -73,18 +73,16 @@ async function bookingsToday() {
 
 /** Tells the owner (in-app) and the seller (in-app) that an automatic booking did not go through. */
 async function notifyBookingFailure(shipmentId: string, sellerId: string, message: string) {
-  const seller = await db.seller.findUnique({ where: { id: sellerId }, select: { userId: true } });
   const dedupeBase = `ship-auto-fail-${shipmentId}-${Date.now()}`;
   const title = "Courier booking did not go through";
   const body = `${message} Open Shipping automation or the order to book this parcel manually.`;
   await db.notification.create({
     data: { audience: "OWNER", channel: "IN_APP", type: "SHIP_AUTO_BOOK_FAILED", title, body, dedupeKey: `${dedupeBase}-owner`, data: { shipmentId } },
   });
-  if (seller?.userId) {
-    await db.notification.create({
-      data: { audience: "USER", userId: seller.userId, channel: "IN_APP", type: "SHIP_AUTO_BOOK_FAILED", title, body: "Your parcel for this order could not be booked for pickup yet. The store team has been alerted.", dedupeKey: `${dedupeBase}-seller`, data: { shipmentId } },
-    });
-  }
+  // Seller portal reads SELLER-audience rows tagged with the sellerId.
+  await db.notification.create({
+    data: { audience: "SELLER", channel: "IN_APP", type: "SHIP_AUTO_BOOK_FAILED", title, body: "Your parcel for this order could not be booked for pickup yet. The store team has been alerted.", status: "SENT", sentAt: new Date(), dedupeKey: `${dedupeBase}-seller`, data: { sellerId, shipmentId } },
+  });
 }
 
 async function record(action: (typeof ACTIVITY_ACTIONS)[number], shipmentId: string, message: string) {

@@ -16,6 +16,9 @@ type CartItem = {
   colorHex: string | null;
   price: number | string;
   lineTotal: number | string;
+  originalPrice?: number | null;
+  dealName?: string | null;
+  offerTitle?: string | null;
   available?: boolean;
   availabilityMessage?: string | null;
 };
@@ -27,6 +30,7 @@ type CartData = {
   itemCount: number;
   unavailableCount?: number;
   checkoutReady?: boolean;
+  freeShipping?: boolean;
 };
 
 const formatINR = (value: number | string) =>
@@ -77,7 +81,10 @@ export default function CartClient() {
         itemCount: data.itemCount ?? 0,
         unavailableCount: data.unavailableCount ?? 0,
         checkoutReady: Boolean(data.checkoutReady),
+        freeShipping: Boolean(data.freeShipping),
       });
+      // Keep the header bag count in step with the bag page.
+      window.dispatchEvent(new CustomEvent("jeeva:cart-updated", { detail: { count: data.itemCount ?? 0 } }));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load your bag.");
     } finally {
@@ -241,7 +248,11 @@ export default function CartClient() {
                       <div className="flex min-w-0 flex-col">
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div className="min-w-0"><Link href={`/products/${item.slug}`} className="font-serif text-lg leading-snug transition hover:text-[#9a7b46] sm:text-xl">{item.title}</Link><div className="mt-2 space-y-1 text-[11px] text-neutral-500">{item.size && <p>Size: {item.size}</p>}{item.colorName && <p className="flex items-center gap-2">Colour: {item.colorHex && <span className="h-3 w-3 rounded-full border border-neutral-300" style={{ backgroundColor: item.colorHex }} />}{item.colorName}</p>}</div></div>
-                          <p className="shrink-0 text-sm font-semibold tabular-nums">{formatINR(item.price)}</p>
+                          <div className="shrink-0 text-right">
+                            <p className="text-sm font-semibold tabular-nums">{formatINR(item.price)}</p>
+                            {item.originalPrice && Number(item.originalPrice) > Number(item.price) && <p className="text-[11px] tabular-nums text-neutral-400 line-through">{formatINR(item.originalPrice)}</p>}
+                            {(item.offerTitle || item.dealName) && <p className="mt-1 max-w-[12rem] text-[10px] font-semibold uppercase tracking-wider text-[#9a7b46]">{item.offerTitle ? `Offer: ${item.offerTitle}` : item.dealName}</p>}
+                          </div>
                         </div>
                         {!available && <p className="mt-3 border-l-2 border-amber-500 pl-3 text-[11px] leading-5 text-amber-800">{item.availabilityMessage || "This item needs attention before checkout."}</p>}
                         <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-3 pt-5">
@@ -269,7 +280,7 @@ export default function CartClient() {
                 <h2 className="mt-2 font-serif text-2xl">Order summary</h2>
                 <div className="mt-7 space-y-4 text-sm">
                   <div className="flex justify-between gap-4"><span className="text-neutral-500">Items ({cart.itemCount})</span><span className="font-medium tabular-nums">{formatINR(cart.subtotal)}</span></div>
-                  <div className="flex justify-between gap-4"><span className="text-neutral-500">Shipping</span><span className="text-right text-xs text-neutral-500">Calculated after PIN code check</span></div>
+                  <div className="flex justify-between gap-4"><span className="text-neutral-500">Shipping</span>{cart.freeShipping ? <span className="text-right text-xs font-semibold text-emerald-700">Free delivery (seller offer)</span> : <span className="text-right text-xs text-neutral-500">Calculated after PIN code check</span>}</div>
                   <div className="flex justify-between gap-4"><span className="text-neutral-500">Discounts</span><span className="text-xs text-neutral-400">Applied offers at checkout</span></div>
                 </div>
                 <div className="my-6 border-t border-neutral-200" />

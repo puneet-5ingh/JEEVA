@@ -4,7 +4,7 @@ import SellerStoreForm from "@/components/seller/SellerStoreForm";
 import { NotLinked, PageHeader, panel, resolveSellerPage } from "@/lib/seller-page";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Store profile · JEEVA Seller", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Store profile", robots: { index: false, follow: false } };
 
 export default async function StorePage() {
   const seller = await resolveSellerPage("/seller/store");

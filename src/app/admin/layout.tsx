@@ -2,13 +2,18 @@ import type { ReactNode } from "react";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import IdleLogout from "@/components/admin/IdleLogout";
 import AdminLiveRefresh from "@/components/admin/AdminLiveRefresh";
+import AdminHubNav from "@/components/admin/AdminHubNav";
+import AdminCommandPalette from "@/components/admin/AdminCommandPalette";
 import { getAdminSession } from "@/lib/owner-auth";
 import { hasPermission, STAFF_PAGES } from "@/lib/permissions";
 import { checkSchemaReady } from "@/lib/schema-health";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { robots: { index: false, follow: false, nocache: true } };
+export const metadata = {
+  title: { template: "%s · JEEVA Admin", default: "Dashboard · JEEVA Admin" },
+  robots: { index: false, follow: false, nocache: true },
+};
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   // A database behind the code crashes every admin page with a Prisma error.
@@ -47,8 +52,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     <div className="min-h-screen bg-[#090909] text-[#F5F0E7] lg:flex">
       <AdminSidebar staffPaths={staffPaths} />
       <a href="#admin-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-[#E7C990] focus:px-4 focus:py-2 focus:text-black">Skip to content</a>
-      <div id="admin-content" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none"><AdminLiveRefresh>{children}</AdminLiveRefresh></div>
+      <div id="admin-content" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none"><AdminHubNav ownerView={staffPaths === null} /><AdminLiveRefresh>{children}</AdminLiveRefresh></div>
       <IdleLogout />
+      {staffPaths === null && <AdminCommandPalette />}
     </div>
   );
 }

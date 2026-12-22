@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+
+export const metadata = { title: "Customers" };
 export const dynamic="force-dynamic";
 const pageSize=25;
 export default async function AdminCustomersPage({searchParams}:{searchParams:Promise<{q?:string;account?:string;marketing?:string;page?:string}>}){

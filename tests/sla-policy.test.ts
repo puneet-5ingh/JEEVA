@@ -27,4 +27,15 @@ describe("SLA policy", () => {
   it("keeps every limit at or above the cron's 24-hour pre-filter", () => {
     for (const rule of SLA_RULES) expect(rule.limitHours).toBeGreaterThanOrEqual(24);
   });
+  it("asks sellers to accept a new order within 24 hours", () => {
+    const accept = SLA_RULES.find((r) => r.id === "SELLER_ACCEPT")!;
+    expect(rulesFor("SELLER", "NEW").map((r) => r.id)).toEqual(["SELLER_ACCEPT"]);
+    expect(evaluateSla(accept, { status: "NEW", enteredAt: hours(23), now })).toBeNull();
+    expect(evaluateSla(accept, { status: "NEW", enteredAt: hours(30), now })).toEqual({ hoursOver: 6 });
+  });
+  it("asks sellers to make an accepted order ready within 48 hours", () => {
+    expect(rulesFor("SELLER", "ACCEPTED").map((r) => r.id)).toEqual(["SELLER_DISPATCH"]);
+    expect(rulesFor("SELLER", "PACKED").map((r) => r.id)).toEqual(["SELLER_DISPATCH"]);
+    expect(rulesFor("SELLER", "READY_TO_SHIP")).toEqual([]);
+  });
 });

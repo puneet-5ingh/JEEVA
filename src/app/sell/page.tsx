@@ -81,9 +81,13 @@ export default async function SellPage({ searchParams }: SellPageProps) {
         <p className="text-[10px] uppercase tracking-[0.25em] text-[#8a6d3b]">Seller account</p>
         <h1 className="mt-3 font-display text-3xl">You are an approved seller</h1>
         <p className="mt-4 text-sm leading-6 text-neutral-700">
-          {seller.businessName ? `${seller.businessName} is approved. ` : ""}The seller portal for adding products is coming next.
-          Our team will contact you on the email you registered with.
+          {seller.businessName ? `${seller.businessName} is approved. ` : ""}Manage your products, orders, dispatch, offers and payouts from your seller panel.
         </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href="/seller" className="bg-[#B99A68] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#8a6d3b]">Open seller panel</Link>
+          <Link href="/seller/products" className="border border-[#B99A68] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#8a6d3b] transition hover:bg-[#B99A68]/10">Add a product</Link>
+          <Link href="/seller/orders" className="border border-neutral-300 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-neutral-700 transition hover:border-neutral-500">Orders</Link>
+        </div>
       </Panel>
     );
   }

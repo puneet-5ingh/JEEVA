@@ -4,11 +4,11 @@ import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ADMIN_LIVE_EVENT } from "@/lib/admin-live";
 
-// Every 30 seconds the server data of the open admin page is refreshed in place (no browser reload,
+// Every 60 seconds the server data of the open admin page is refreshed in place (no browser reload,
 // no state reset), and list pages that subscribe via useAdminLive re-fetch their own data.
 // It waits while the owner is working: a field has focus, a popup is open, a text box has text,
 // or a checkbox was changed and not saved.
-const INTERVAL_MS = 30000;
+const INTERVAL_MS = 60000;
 
 function ownerIsWorking(): boolean {
   if (document.visibilityState !== "visible") return true;

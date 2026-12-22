@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { getAdminSession, getOwnerSession } from "@/lib/owner-auth";
 import SellerCommissionManager from "@/components/admin/SellerCommissionManager";
 
+export const metadata = { title: "Seller commissions" };
+
 export const dynamic = "force-dynamic";
 
 export default async function SellerCommissionsPage() {

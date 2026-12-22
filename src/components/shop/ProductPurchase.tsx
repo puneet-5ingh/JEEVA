@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import AddToBagAnimation, { type FlightStart } from "@/components/shop/AddToBagAnimation";
 import { useRouter } from "next/navigation";
 import { formatINR } from "@/lib/money";
 
@@ -17,11 +18,19 @@ type Variant = {
 export function ProductPurchase({
   variants,
   basePrice,
+  imageUrl = null,
+  title = "",
 }: {
   variants: Variant[];
   basePrice: string;
+  /** Main product photo, used for the add-to-bag animation. */
+  imageUrl?: string | null;
+  title?: string;
 }) {
   const router = useRouter();
+  // After a successful add, the photo flies into the header bag; the shopper stays on this page.
+  const [celebrate, setCelebrate] = useState<{ start: FlightStart | null; quantity: number } | false>(false);
+  const flightDone = useCallback(() => { setCelebrate(false); router.refresh(); }, [router]);
 
   const availableVariants = variants.filter((variant) => variant.stock > 0);
   const initial = availableVariants[0];
@@ -61,7 +70,19 @@ export function ProductPurchase({
     );
   }
 
-  async function addToCart() {
+  async function addToCart(event?: React.MouseEvent<HTMLButtonElement>) {
+    // The flight starts from the product's own photo when it is on screen, otherwise from the button.
+    const photo = document.querySelector<HTMLElement>("[data-product-main-image]")?.getBoundingClientRect();
+    const button = event?.currentTarget.getBoundingClientRect();
+    const visibleTop = photo ? Math.max(photo.top, 72) : 0;
+    const visibleHeight = photo ? Math.min(photo.bottom, window.innerHeight) - visibleTop : 0;
+    let origin: FlightStart | null = button ? { left: button.left + button.width / 2 - 70, top: button.top - 175, width: 140, height: 175 } : null;
+    if (photo && photo.width > 0 && visibleHeight > 120) {
+      // Start from the part of the photo that is on screen, so the whole flight can be seen.
+      const height = Math.min(photo.height, visibleHeight);
+      const width = Math.min(photo.width, height * 0.8);
+      origin = { left: photo.left + (photo.width - width) / 2, top: visibleTop, width, height };
+    }
     if (!selected || available < 1) {
       setMessage("Please select an available size and colour combination.");
       return;
@@ -85,7 +106,7 @@ export function ProductPurchase({
       }
 
       setMessage("Added to your bag successfully.");
-      router.refresh();
+      setCelebrate({ start: origin, quantity });
     } catch {
       setMessage("Network error. Please try again.");
     } finally {
@@ -201,7 +222,7 @@ export function ProductPurchase({
       <button
         type="button"
         disabled={busy || !selected || available < 1}
-        onClick={addToCart}
+        onClick={(event) => void addToCart(event)}
         className="w-full bg-[#090909] px-6 py-4 text-xs uppercase tracking-[0.2em] text-white transition hover:bg-[#A17A3F] disabled:cursor-not-allowed disabled:opacity-40"
       >
         {busy ? "Adding..." : "Add to bag"}
@@ -220,7 +241,7 @@ export function ProductPurchase({
         <button
           type="button"
           disabled={busy || !selected || available < 1}
-          onClick={addToCart}
+          onClick={(event) => void addToCart(event)}
           className="flex-1 bg-[#090909] px-5 py-3.5 text-xs uppercase tracking-[0.18em] text-white transition hover:bg-[#A17A3F] disabled:cursor-not-allowed disabled:opacity-40"
         >
           {busy ? "Adding..." : !selected ? "Select size & colour" : available < 1 ? "Sold out" : "Add to bag"}
@@ -228,6 +249,7 @@ export function ProductPurchase({
       </div>
     </div>
     <div aria-hidden="true" className="h-24 md:hidden" />
+    {celebrate !== false && <AddToBagAnimation imageUrl={imageUrl} start={celebrate.start} quantity={celebrate.quantity} onDone={flightDone} />}
     </>
   );
 }

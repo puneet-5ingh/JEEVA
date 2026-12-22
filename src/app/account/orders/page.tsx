@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { getCustomerSession } from "@/lib/customer-auth";
 import { db } from "@/lib/db";
 
+export const metadata = { title: "My orders" };
+
 export const dynamic = "force-dynamic";
 
 type SearchParams = Promise<{ page?: string }>;

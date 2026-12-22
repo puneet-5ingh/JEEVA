@@ -217,11 +217,18 @@ body { @apply bg-ivory text-onyx antialiased; }
 .jeeva-luxury-card:hover > a h3 {
   color: #7a5c2a;
 }
+.jeeva-luxury-card > .jeeva-card-action {
+  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.jeeva-luxury-card:hover > .jeeva-card-action {
+  transform: translateY(-8px);
+}
 .jeeva-luxury-card:hover > a p:first-of-type {
   color: #9a7a40;
 }
 @media (prefers-reduced-motion: reduce) {
   .jeeva-luxury-card:hover > a > div:first-child,
+  .jeeva-luxury-card:hover > .jeeva-card-action,
   .jeeva-luxury-card:hover > a > div:first-child img { transform: none; }
 }
 

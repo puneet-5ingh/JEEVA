@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCustomerSession } from "@/lib/customer-auth";
 import { db } from "@/lib/db";
 import { devLocalUploadEnabled } from "@/lib/dev-local-upload";
+import { imageDimensions, MIN_IMAGE_SIDE } from "@/lib/listing-checks";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,6 +41,11 @@ export async function POST(request: NextRequest) {
     if (!(file instanceof File)) return NextResponse.json({ error: "Choose an image file." }, { status: 400 });
     if (!ALLOWED.includes(file.type)) return NextResponse.json({ error: "Only JPG, PNG and WebP images are allowed." }, { status: 400 });
     if (file.size < 1 || file.size > MAX_BYTES) return NextResponse.json({ error: "Each image must be smaller than 10 MB." }, { status: 400 });
+    // Image quality: very small photos look blurry on product pages.
+    const size = imageDimensions(Buffer.from(await file.slice(0, 256 * 1024).arrayBuffer()));
+    if (size && Math.min(size.width, size.height) < MIN_IMAGE_SIDE) {
+      return NextResponse.json({ error: `This photo is ${size.width}×${size.height} px. Use a clearer photo at least ${MIN_IMAGE_SIDE} px on each side.` }, { status: 400 });
+    }
 
     // Development only: no Cloudinary keys, so store the photo under public/uploads (never in production).
     if (!cloud || !apiKey || !apiSecret) {
