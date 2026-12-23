@@ -208,7 +208,7 @@ ${activeFestivalAnimation.css}
 
   const visibleLinks = links.filter((item) => item.href === "/" ? storeSettings.header.showHome : item.href === "/categories" ? storeSettings.header.showShopAll : item.href.includes("new-arrivals") ? storeSettings.header.showNewArrivals : storeSettings.header.showBestSellers);
 
-  if (pathname.startsWith("/admin") || pathname.startsWith("/design-system") || pathname.startsWith("/seller")) return <>{children}</>;
+  if (pathname.startsWith("/admin") || pathname.startsWith("/design-system") || pathname.startsWith("/seller") || pathname === "/product-preview") return <>{children}</>;
 
   const closeMobile = () => setMenuOpen(false);
   // Keep the desktop mega menu inside the viewport: centre it under the item, then clamp to the screen edges.

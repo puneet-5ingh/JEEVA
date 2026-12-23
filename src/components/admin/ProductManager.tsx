@@ -1,6 +1,8 @@
 "use client";
 
 import RichContentEditor, { fromDrafts, toDrafts, type DraftBlock } from "@/components/admin/RichContentEditor";
+import ProductLivePreview, { OPEN_LIVE_PREVIEW_EVENT } from "@/components/admin/ProductLivePreview";
+import { specsFromText, type ProductPreviewData } from "@/lib/product-preview";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
 type Variant = {
@@ -376,6 +378,31 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
   const [bulkVariantPrice, setBulkVariantPrice] = useState("");
   const [bulkVariantThreshold, setBulkVariantThreshold] = useState("");
   const isDirty = isFormOpen && JSON.stringify(form) !== baselineSnapshot;
+  // Live preview: the product page as the form describes it right now (see ProductLivePreview).
+  const previewData = useMemo<ProductPreviewData>(() => ({
+    title: form.title,
+    description: form.description,
+    brandName: brands.find((brand) => brand.id === form.brandId)?.name ?? null,
+    price: form.price,
+    compareAtPrice: form.compareAtPrice,
+    badge: form.badge,
+    isNewArrival: form.isNewArrival,
+    isBestSeller: form.isBestSeller,
+    isFeatured: form.isFeatured,
+    images: form.imageUrls.split(/\r?\n/).map((url) => url.trim()).filter(Boolean),
+    videos: form.videoUrls.split(/\r?\n/).map((url) => url.trim()).filter(Boolean),
+    specs: specsFromText(form.specsText),
+    variants: form.variants.filter((variant) => variant.isActive).map((variant) => ({
+      size: variant.size.trim(),
+      colorName: variant.colorName.trim(),
+      colorHex: variant.colorHex.trim(),
+      price: variant.price,
+      compareAtPrice: variant.compareAtPrice,
+      stock: Number(variant.stock) || 0,
+    })),
+    richContent: fromDrafts(form.richContent ?? []),
+    sellerMode,
+  }), [form, brands, sellerMode]);
 
   async function loadProducts(showLoader = true) {
     if (showLoader) setLoading(true);
@@ -1174,6 +1201,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
       <div className={`grid gap-8 ${isFormOpen ? "xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]" : "grid-cols-1"}`}>
         {isFormOpen && (
         <section id="product-form-panel" className="order-2 scroll-mt-6 border border-[#B99A68]/25 bg-[#111111] p-5 sm:p-7 xl:order-1">
+          <ProductLivePreview data={previewData} />
           <div className="mb-6 flex items-center justify-between gap-3">
             <div>
               <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">
@@ -1265,7 +1293,10 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
           <form id="product-form" onSubmit={submit} className="space-y-5">
             <section className="grid gap-4 border border-[#B99A68]/25 bg-[#090909] p-4 lg:grid-cols-[minmax(0,1fr)_240px]">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">Live storefront preview</p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">Live storefront preview</p>
+                  <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_LIVE_PREVIEW_EVENT))} className="rounded-full border border-[#D9BD8D]/50 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#E8D8BD] transition hover:border-[#D9BD8D] hover:bg-[#D9BD8D]/10">See the full product page ↗</button>
+                </div>
                 <h3 className="mt-2 font-display text-xl text-[#F5F0E7]">{form.title.trim() || "Your product title"}</h3>
                 <p className="mt-1 text-xs text-[#8F887E]">{categories.find((item) => item.id === form.categoryId)?.name || "Choose a category"} · {form.gender}</p>
                 <div className="mt-3 flex flex-wrap items-baseline gap-2">
@@ -1277,17 +1308,17 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                 <p className="mt-3 text-[10px] text-[#8F887E]">{form.variants.filter((item) => item.isActive).length} active variants · {form.variants.filter((item) => item.isActive).reduce((sum, item) => sum + (Number(item.stock) || 0), 0)} units in stock</p>
               </div>
               <div className="grid grid-cols-3 gap-2 lg:grid-cols-2">
-                {form.imageUrls.split(/\\r?\\n/).map((url) => url.trim()).filter(Boolean).slice(0, 4).map((url, index) => (
+                {form.imageUrls.split(/\r?\n/).map((url) => url.trim()).filter(Boolean).slice(0, 4).map((url, index) => (
                   <div key={url + index} className={`relative overflow-hidden border border-[#B99A68]/20 bg-[#111] ${index === 0 ? "col-span-2 row-span-2 aspect-square lg:col-span-2" : "aspect-square"}`}>
                     <img src={url} alt={form.title.trim() || "Product preview"} className="h-full w-full object-cover" />
                     <div className="absolute inset-x-0 bottom-0 flex justify-between gap-1 bg-black/75 p-1">
-                      <button type="button" disabled={index === 0} onClick={() => { const urls = form.imageUrls.split(/\\r?\\n/).map((v) => v.trim()).filter(Boolean); const current = urls[index] ?? ""; const previous = urls[index - 1] ?? ""; urls[index - 1] = current; urls[index] = previous; update("imageUrls", urls.join("\\n")); }} className="text-[9px] text-white disabled:opacity-30">←</button>
-                      <button type="button" onClick={() => update("imageUrls", form.imageUrls.split(/\\r?\\n/).map((v) => v.trim()).filter(Boolean).filter((_, i) => i !== index).join("\\n"))} className="text-[9px] text-rose-200">Remove</button>
-                      <button type="button" disabled={index === form.imageUrls.split(/\\r?\\n/).map((v) => v.trim()).filter(Boolean).length - 1} onClick={() => { const urls = form.imageUrls.split(/\\r?\\n/).map((v) => v.trim()).filter(Boolean); const current = urls[index] ?? ""; const next = urls[index + 1] ?? ""; urls[index] = next; urls[index + 1] = current; update("imageUrls", urls.join("\\n")); }} className="text-[9px] text-white disabled:opacity-30">→</button>
+                      <button type="button" disabled={index === 0} onClick={() => { const urls = form.imageUrls.split(/\r?\n/).map((v) => v.trim()).filter(Boolean); const current = urls[index] ?? ""; const previous = urls[index - 1] ?? ""; urls[index - 1] = current; urls[index] = previous; update("imageUrls", urls.join("\n")); }} className="text-[9px] text-white disabled:opacity-30">←</button>
+                      <button type="button" onClick={() => update("imageUrls", form.imageUrls.split(/\r?\n/).map((v) => v.trim()).filter(Boolean).filter((_, i) => i !== index).join("\n"))} className="text-[9px] text-rose-200">Remove</button>
+                      <button type="button" disabled={index === form.imageUrls.split(/\r?\n/).map((v) => v.trim()).filter(Boolean).length - 1} onClick={() => { const urls = form.imageUrls.split(/\r?\n/).map((v) => v.trim()).filter(Boolean); const current = urls[index] ?? ""; const next = urls[index + 1] ?? ""; urls[index] = next; urls[index + 1] = current; update("imageUrls", urls.join("\n")); }} className="text-[9px] text-white disabled:opacity-30">→</button>
                     </div>
                   </div>
                 ))}
-                {form.imageUrls.split(/\\r?\\n/).map((v) => v.trim()).filter(Boolean).length === 0 && <div className="col-span-3 flex aspect-square items-center justify-center border border-dashed border-[#B99A68]/30 text-center text-xs text-[#8F887E] lg:col-span-2">Upload product photos to preview the listing.</div>}
+                {form.imageUrls.split(/\r?\n/).map((v) => v.trim()).filter(Boolean).length === 0 && <div className="col-span-3 flex aspect-square items-center justify-center border border-dashed border-[#B99A68]/30 text-center text-xs text-[#8F887E] lg:col-span-2">Upload product photos to preview the listing.</div>}
               </div>
             </section>
             <div className="grid gap-4 sm:grid-cols-2">

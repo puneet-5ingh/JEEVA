@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AddToBagAnimation, { type FlightStart } from "@/components/shop/AddToBagAnimation";
 import { useRouter } from "next/navigation";
-import { formatINR } from "@/lib/money";
+import { formatINR as formatMoney } from "@/lib/money";
 
 type Variant = {
   id: string;
@@ -24,6 +24,7 @@ export function ProductPurchase({
   initialColor = null,
   sizeStyle = "buttons",
   sizeTitle = null,
+  preview = false,
 }: {
   variants: Variant[];
   basePrice: string;
@@ -34,6 +35,8 @@ export function ProductPurchase({
   /** "cards": sizes shown as price cards (packs such as "Set of 2"), chosen in the product form. */
   sizeStyle?: "buttons" | "cards";
   sizeTitle?: string | null;
+  /** Live preview in the product form: everything works except adding to the bag. */
+  preview?: boolean;
 }) {
   const router = useRouter();
   // After a successful add, the photo flies into the header bag; the shopper stays on this page.
@@ -63,25 +66,33 @@ export function ProductPurchase({
 
   const available = selected?.stock ?? 0;
 
-  // Desktop: a slim bar with the buy button appears once the main button has scrolled out of view.
+  // Floating buy bar. Desktop: appears once the main button has scrolled above the screen.
+  // Phone: shown whenever the main button is off screen, and steps aside while it is visible.
   const mainButton = useRef<HTMLButtonElement>(null);
-  const [showBar, setShowBar] = useState(false);
+  const [mainButtonState, setMainButtonState] = useState({ visible: true, above: false });
   useEffect(() => {
     const node = mainButton.current;
     if (!node) return;
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry) setShowBar(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+      if (entry) setMainButtonState({ visible: entry.isIntersecting, above: !entry.isIntersecting && entry.boundingClientRect.top < 0 });
     });
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
-  // The chat button sits bottom-right; lift it while a buy bar covers that corner (always on phones, on desktop once shown).
+  const showBar = mainButtonState.above;
+  const showMobileBar = !mainButtonState.visible;
+  // The chat button sits bottom-right; it moves up while a floating bar is on screen (see globals.css).
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.productBar = showBar ? "show" : "mobile";
+    root.dataset.productBar = [showBar ? "desktop" : "", showMobileBar ? "mobile" : ""].filter(Boolean).join(" ") || "none";
     return () => { delete root.dataset.productBar; };
-  }, [showBar]);
+  }, [showBar, showMobileBar]);
   const price = selected?.price ? Number(selected.price) : Number(basePrice);
+  const wasPrice = selected?.compareAtPrice ? Number(selected.compareAtPrice) : null;
+  const choice = [selected?.size, selected?.colorName].filter(Boolean).join(" · ");
+  function chooseOption() {
+    document.getElementById("buy-box")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   function sizeAvailable(size: string) {
     return variants.some((variant) =>
@@ -114,6 +125,10 @@ export function ProductPurchase({
     }
     if (!selected || available < 1) {
       setMessage("Please select an available size and colour combination.");
+      return;
+    }
+    if (preview) {
+      setMessage("Preview: on the live page this button adds the item to the bag.");
       return;
     }
 
@@ -287,55 +302,61 @@ export function ProductPurchase({
         type="button"
         disabled={busy || !selected || available < 1}
         onClick={(event) => void addToCart(event)}
-        className="w-full bg-[#090909] px-6 py-4 text-xs uppercase tracking-[0.2em] text-white transition hover:bg-[#A17A3F] disabled:cursor-not-allowed disabled:opacity-40"
+        className="jeeva-gold-sweep relative w-full overflow-hidden bg-[#0d0c0a] px-6 py-4 text-xs uppercase tracking-[0.22em] text-[#f5f0e7] shadow-[0_18px_40px_-24px_rgba(13,12,10,.9)] transition duration-500 hover:shadow-[0_22px_44px_-18px_rgba(154,123,70,.75)] disabled:cursor-not-allowed disabled:opacity-40"
       >
-        {busy ? "Adding..." : "Add to bag"}
+        <span className="relative z-10 inline-flex items-center justify-center gap-3"><BagIcon className="h-4 w-4 text-[#d9bd8d]" />{busy ? "Adding..." : "Add to bag"}</span>
       </button>
 
       {message && (
         <p aria-live="polite" className="text-sm text-[#80602D]">{message}</p>
       )}
     </div>
-    <div
-      aria-hidden={!showBar}
-      className={`fixed inset-x-0 bottom-0 z-40 hidden border-t border-black/10 bg-white/95 backdrop-blur transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:block ${showBar ? "translate-y-0" : "translate-y-full"}`}
-    >
-      <div className="mx-auto flex max-w-7xl items-center gap-5 px-6 py-3 lg:px-8">
+    {/* Desktop: floating capsule, centred above the page. */}
+    <div aria-hidden={!showBar} className="pointer-events-none fixed inset-x-0 bottom-5 z-40 hidden justify-center px-6 md:flex">
+      <div className={`jeeva-buybar pointer-events-auto relative flex w-full max-w-3xl items-center gap-4 overflow-hidden rounded-full border border-[#d9bd8d]/35 bg-[#0d0c0a]/90 p-2 text-[#f5f0e7] shadow-[0_32px_64px_-24px_rgba(0,0,0,.7),inset_0_1px_0_rgba(255,255,255,.06)] backdrop-blur-xl transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${showBar ? "translate-y-0 opacity-100" : "translate-y-[160%] opacity-0"}`}>
+        <span aria-hidden="true" className="jeeva-buybar-shine" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {imageUrl ? <img src={imageUrl} alt="" className="h-12 w-10 shrink-0 rounded object-cover" /> : null}
+        {imageUrl ? <img src={imageUrl} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-[#d9bd8d]/50" /> : <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#1b1813] font-serif text-lg text-[#d9bd8d] ring-1 ring-[#d9bd8d]/40">J</span>}
         <div className="min-w-0 flex-1">
-          <p className="truncate font-serif text-lg leading-tight">{title}</p>
-          <p className="truncate text-xs text-[#777]">{[selected?.size, selected?.colorName].filter(Boolean).join(" · ") || "Choose your option"}</p>
+          <p className="truncate font-serif text-[17px] leading-tight">{title}</p>
+          <p className="mt-0.5 truncate text-[10px] uppercase tracking-[0.2em] text-[#d9bd8d]/85">{choice || "Choose your option"}</p>
         </div>
-        <p className="shrink-0 text-lg tabular-nums">{formatINR(price)}</p>
+        <div className="shrink-0 text-right leading-tight">
+          <p className="text-lg tabular-nums">{formatINR(price)}</p>
+          {wasPrice !== null && wasPrice > price && <p className="text-[11px] tabular-nums text-[#f5f0e7]/45 line-through">{formatINR(wasPrice)}</p>}
+        </div>
         <button
           type="button"
           tabIndex={showBar ? 0 : -1}
-          disabled={busy || available < 1 && Boolean(selected)}
-          onClick={(event) => { if (!selected) { document.getElementById("buy-box")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; } void addToCart(event); }}
-          className="shrink-0 bg-[#090909] px-8 py-3.5 text-xs uppercase tracking-[0.18em] text-white transition hover:bg-[#A17A3F] disabled:cursor-not-allowed disabled:opacity-40"
+          disabled={busy || (available < 1 && Boolean(selected))}
+          onClick={(event) => { if (!selected) { chooseOption(); return; } void addToCart(event); }}
+          className="jeeva-gold-button inline-flex shrink-0 items-center gap-2.5 rounded-full px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#15110a] disabled:cursor-not-allowed disabled:opacity-50"
         >
+          <BagIcon className="h-4 w-4" />
           {busy ? "Adding..." : !selected ? "Choose option" : available < 1 ? "Sold out" : "Add to bag"}
         </button>
       </div>
     </div>
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-black/10 bg-white/95 px-4 pt-3 backdrop-blur md:hidden" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
-      <div className="flex items-center gap-4">
-        <div className="min-w-0 shrink-0">
-          <p className="text-[10px] uppercase tracking-[0.16em] text-[#777]">Price</p>
-          <p className="text-lg tabular-nums">{formatINR(price)}</p>
+    {/* Phone: floating card above the bottom edge. */}
+    <div aria-hidden={!showMobileBar} className="pointer-events-none fixed inset-x-3 z-40 md:hidden" style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
+      <div className={`jeeva-buybar pointer-events-auto relative flex items-center gap-3 overflow-hidden rounded-2xl border border-[#d9bd8d]/35 bg-[#0d0c0a]/92 p-2 pl-4 text-[#f5f0e7] shadow-[0_24px_50px_-18px_rgba(0,0,0,.75),inset_0_1px_0_rgba(255,255,255,.06)] backdrop-blur-xl transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${showMobileBar ? "translate-y-0 opacity-100" : "translate-y-[150%] opacity-0"}`}>
+        <span aria-hidden="true" className="jeeva-buybar-shine" />
+        <div className="min-w-0 shrink-0 leading-tight">
+          <p className="max-w-[9.5rem] truncate text-[9px] uppercase tracking-[0.2em] text-[#d9bd8d]/85">{choice || "Price"}</p>
+          <p className="mt-0.5 text-lg tabular-nums">{formatINR(price)}{wasPrice !== null && wasPrice > price && <span className="ml-1.5 text-[11px] text-[#f5f0e7]/45 line-through">{formatINR(wasPrice)}</span>}</p>
         </div>
         <button
           type="button"
-          disabled={busy || !selected || available < 1}
-          onClick={(event) => void addToCart(event)}
-          className="flex-1 bg-[#090909] px-5 py-3.5 text-xs uppercase tracking-[0.18em] text-white transition hover:bg-[#A17A3F] disabled:cursor-not-allowed disabled:opacity-40"
+          tabIndex={showMobileBar ? 0 : -1}
+          disabled={busy || (available < 1 && Boolean(selected))}
+          onClick={(event) => { if (!selected) { chooseOption(); return; } void addToCart(event); }}
+          className="jeeva-gold-button inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#15110a] disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {busy ? "Adding..." : !selected ? "Select size & colour" : available < 1 ? "Sold out" : "Add to bag"}
+          <BagIcon className="h-4 w-4" />
+          {busy ? "Adding..." : !selected ? "Choose size" : available < 1 ? "Sold out" : "Add to bag"}
         </button>
       </div>
     </div>
-    <div aria-hidden="true" className="h-24 md:hidden" />
     {celebrate !== false && <AddToBagAnimation imageUrl={imageUrl} start={celebrate.start} quantity={celebrate.quantity} onDone={flightDone} />}
     </>
   );
@@ -353,4 +374,18 @@ function sortSizes(list: string[]) {
     return Number.isFinite(number) ? 100 + number : 10_000;
   };
   return list.map((size, index) => ({ size, index, rank: rank(size) })).sort((a, b) => a.rank - b.rank || a.index - b.index).map((item) => item.size);
+}
+
+function BagIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+      <path d="M6 7h12l1 13H5L6 7Z" />
+      <path d="M9 9V6a3 3 0 0 1 6 0v3" />
+    </svg>
+  );
+}
+
+/** ₹3,499 for whole rupees, ₹3,499.50 otherwise. */
+function formatINR(value: number) {
+  return Number.isInteger(value) ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value) : formatMoney(value);
 }

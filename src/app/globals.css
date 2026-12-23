@@ -272,7 +272,30 @@ body { @apply bg-ivory text-onyx antialiased; }
 .jeeva-card-fade { animation: jeeva-card-fade 0.45s ease both; }
 @media (prefers-reduced-motion: reduce) { .jeeva-card-fade { animation: none; } }
 
-/* Product page: lift the chat button above the buy bar so they never overlap. */
+/* Product page: the chat button moves above the floating buy bar so they never overlap. */
 .jeeva-chat-lift { transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
-@media (max-width: 767px) { html[data-product-bar] .jeeva-chat-lift { translate: 0 -4.75rem; } }
-@media (min-width: 768px) { html[data-product-bar="show"] .jeeva-chat-lift { translate: 0 -4.5rem; } }
+@media (max-width: 767px) {
+  html[data-product-bar~="mobile"] .jeeva-chat-lift { translate: 0 -5rem; }
+  /* Room at the end of the page so the floating bar never covers the footer. */
+  html[data-product-bar] body { padding-bottom: 5.5rem; }
+}
+@media (min-width: 768px) { html[data-product-bar~="desktop"] .jeeva-chat-lift { translate: 0 -5.5rem; } }
+
+/* Floating buy bar: a slow gold light passes over the dark glass now and then. */
+.jeeva-buybar-shine { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 38%, rgba(217, 189, 141, 0.16) 50%, transparent 62%); transform: translateX(-120%); animation: jeeva-buybar-shine 7s ease-in-out 1.5s infinite; }
+@keyframes jeeva-buybar-shine { 0% { transform: translateX(-120%); } 28%, 100% { transform: translateX(120%); } }
+
+/* Gold button: brushed-gold gradient that brightens and lifts slightly on hover. */
+.jeeva-gold-button { position: relative; overflow: hidden; background: linear-gradient(120deg, #b8904f 0%, #e7d09f 45%, #c9a464 70%, #a87f40 100%); background-size: 200% 100%; background-position: 0% 50%; box-shadow: 0 10px 24px -12px rgba(201, 164, 100, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.45); transition: background-position 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s ease, box-shadow 0.3s ease; }
+.jeeva-gold-button:hover:not(:disabled) { background-position: 100% 50%; transform: translateY(-1px); box-shadow: 0 14px 30px -12px rgba(201, 164, 100, 1), inset 0 1px 0 rgba(255, 255, 255, 0.55); }
+.jeeva-gold-button:active:not(:disabled) { transform: translateY(0); }
+
+/* Main Add to bag button: a thin band of gold sweeps across on hover. */
+.jeeva-gold-sweep::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(217, 189, 141, 0.28) 50%, transparent 70%); transform: translateX(-110%); transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+.jeeva-gold-sweep:hover:not(:disabled)::after { transform: translateX(110%); }
+.jeeva-gold-sweep { box-shadow: inset 0 -1px 0 rgba(217, 189, 141, 0.55); }
+
+@media (prefers-reduced-motion: reduce) {
+  .jeeva-buybar-shine { animation: none; display: none; }
+  .jeeva-gold-button, .jeeva-gold-sweep::after { transition: none; }
+}
