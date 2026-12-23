@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
+import { checkSchemaReady } from "@/lib/schema-health";
+import { cronJobStatus } from "@/lib/cron-heartbeat";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 export const metadata = { title: "System health" };
@@ -32,7 +34,7 @@ async function safeCheck<T>(run: () => Promise<T>) {
 export default async function ProductionReadinessPage() {
   if (!await getOwnerSession()) redirect("/admin/login?next=%2Fadmin%2Freadiness");
 
-  const [database, migration, imageGaps, failedNotifications, webhookErrors, activeProducts, activeShipments] = await Promise.all([
+  const [database, migration, imageGaps, failedNotifications, webhookErrors, activeProducts, activeShipments, schema, owners, pinCodes, activeMethods, cronJobs] = await Promise.all([
     safeCheck(() => db.$queryRaw<Array<{ ok: number }>>`SELECT 1 AS ok`),
     safeCheck(() => db.$queryRaw<Array<{ failed: number; applied: number }>>`SELECT
       COUNT(*) FILTER (WHERE finished_at IS NULL AND rolled_back_at IS NULL)::int AS failed,
@@ -43,20 +45,36 @@ export default async function ProductionReadinessPage() {
     safeCheck(() => db.webhookEvent.count({ where: { error: { not: null }, processedAt: null } })),
     safeCheck(() => db.product.count({ where: { status: "ACTIVE", deletedAt: null } })),
     safeCheck(() => db.shipment.count({ where: { status: { in: ["CREATED", "PICKED_UP", "IN_TRANSIT", "OUT_FOR_DELIVERY"] } } })),
+    safeCheck(() => checkSchemaReady()),
+    safeCheck(() => db.user.findMany({ where: { role: "SUPER_ADMIN", isActive: true }, select: { totpEnabledAt: true } })),
+    safeCheck(() => db.pincodeServiceability.count({ where: { isServiceable: true } })),
+    safeCheck(() => db.shippingMethod.count({ where: { isActive: true } })),
+    safeCheck(() => cronJobStatus()),
   ]);
+
+  const unfinished = migration.ok ? migration.value[0]?.failed ?? 0 : 0;
+  const ownersWithout2fa = owners.ok ? owners.value.filter((owner) => !owner.totpEnabledAt).length : 0;
+  const cronLate = cronJobs.ok ? cronJobs.value.filter((job) => job.late) : [];
+  const cronNeverRan = cronJobs.ok && cronJobs.value.every((job) => !job.lastRunAt);
+  const cloudinaryReady = envReady("CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET");
+  const onlinePayments = process.env.RAZORPAY_ENABLED === "true";
 
   const checks: Check[] = [
     { name: "Database connectivity", detail: database.ok ? "Live database query completed successfully." : "Database query failed. Check database availability and credentials.", state: database.ok ? "READY" : "ACTION_REQUIRED" },
-    { name: "Database migrations", detail: !migration.ok ? "Migration metadata could not be read. Confirm migrations using the deployment pipeline." : migration.value[0]?.failed ? migration.value[0].failed + " unfinished migration record(s); inspect migration logs before deployment." : migration.value[0]?.applied + " applied migration record(s); compare against the release migration bundle.", state: !migration.ok ? "UNKNOWN" : migration.value[0]?.failed ? "ACTION_REQUIRED" : "MANUAL", action: "Review deployment migrations" },
-    { name: "Razorpay credentials", detail: envReady("RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET") ? "Required key variables are present. A live test payment is still required." : "One or more Razorpay key variables are missing.", state: envReady("RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET") ? "MANUAL" : "ACTION_REQUIRED", action: "Verify Razorpay in test mode" },
+    { name: "Database migrations", detail: !schema.ok ? "Could not compare the database with this release." : !schema.value.ok ? "Database changes still to apply: " + schema.value.missing.join(", ") + ". Run the migrate step before starting this version." : unfinished ? unfinished + " unfinished migration record(s); inspect the migration logs." : "Every database change this release needs is applied" + (migration.ok ? " (" + migration.value[0]?.applied + " migrations)." : "."), state: !schema.ok ? "UNKNOWN" : !schema.value.ok || unfinished ? "ACTION_REQUIRED" : "READY" },
+    { name: "Razorpay credentials", detail: (envReady("RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET") ? "Key variables are present; run the connection check on Integrations to confirm Razorpay accepts them." : "One or more Razorpay key variables are missing.") + (onlinePayments ? " Online payments are ON." : " Online payments are OFF (Cash on Delivery only)."), state: envReady("RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET") ? "MANUAL" : "ACTION_REQUIRED", action: "Check connections", href: "/admin/integrations" },
     { name: "Email delivery", detail: envReady("RESEND_API_KEY", "EMAIL_FROM") ? "Resend credentials and sender are configured; verify a real inbox delivery." : "RESEND_API_KEY and EMAIL_FROM must both be configured.", state: envReady("RESEND_API_KEY", "EMAIL_FROM") ? "MANUAL" : "ACTION_REQUIRED", action: "Review email provider setup" },
     { name: "WhatsApp delivery", detail: envReady("WHATSAPP_TOKEN", "WHATSAPP_PHONE_NUMBER_ID") ? "WhatsApp credentials are present; verify template/policy and a real delivery." : "WhatsApp Cloud API token or phone number ID is missing.", state: envReady("WHATSAPP_TOKEN", "WHATSAPP_PHONE_NUMBER_ID") ? "MANUAL" : "ACTION_REQUIRED", action: "Review WhatsApp setup" },
-    { name: "Shipping integration", detail: envReady("SHIPROCKET_EMAIL", "SHIPROCKET_PASSWORD") ? "Shiprocket credential variables are present; confirm API authentication and pickup serviceability." : "Shiprocket credentials are not fully configured.", state: envReady("SHIPROCKET_EMAIL", "SHIPROCKET_PASSWORD") ? "MANUAL" : "ACTION_REQUIRED", action: "Verify courier API access" },
-    { name: "Scheduled jobs", detail: envReady("CRON_SECRET") ? "Cron authentication secret exists. Confirm the hosting scheduler calls the protected endpoint on schedule." : "CRON_SECRET is missing; scheduled notification and stock-alert processing cannot authenticate.", state: envReady("CRON_SECRET") ? "MANUAL" : "ACTION_REQUIRED", action: "Verify scheduled job configuration" },
+    { name: "Shipping integration", detail: envReady("SHIPROCKET_EMAIL", "SHIPROCKET_PASSWORD") ? "Shiprocket credential variables are present; confirm API authentication and pickup serviceability." : "Shiprocket credentials are not fully configured.", state: envReady("SHIPROCKET_EMAIL", "SHIPROCKET_PASSWORD") ? "MANUAL" : "ACTION_REQUIRED", action: "Check connections", href: "/admin/integrations" },
+    { name: "Photo uploads", detail: cloudinaryReady ? "Cloudinary is configured for product, seller and review photos; confirm with the connection check." : "Cloudinary is not configured, so product, seller and review photo uploads fail on the live site. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET.", state: cloudinaryReady ? "MANUAL" : "ACTION_REQUIRED", action: "Check connections", href: "/admin/integrations" },
+    { name: "Catalogue", detail: !activeProducts.ok ? "Could not count live products." : activeProducts.value ? activeProducts.value + " product(s) are live on the storefront." : "No product is live yet, so the storefront is empty.", state: !activeProducts.ok ? "UNKNOWN" : activeProducts.value ? "READY" : "ACTION_REQUIRED", action: "Open products", href: "/admin/products" },
+    { name: "Delivery areas and shipping", detail: !pinCodes.ok || !activeMethods.ok ? "Could not read delivery settings." : !pinCodes.value || !activeMethods.value ? [!pinCodes.value ? "no delivery PIN code is listed" : "", !activeMethods.value ? "no shipping method is active" : ""].filter(Boolean).join(" and ").replace(/^./, (c) => c.toUpperCase()) + ", so customers cannot check out." : pinCodes.value + " delivery PIN code(s) and " + activeMethods.value + " active shipping method(s).", state: !pinCodes.ok || !activeMethods.ok ? "UNKNOWN" : pinCodes.value && activeMethods.value ? "READY" : "ACTION_REQUIRED", action: "Delivery & policies", href: "/admin/store-settings" },
+    { name: "Scheduled jobs", detail: !envReady("CRON_SECRET") ? "CRON_SECRET is missing; scheduled jobs cannot authenticate." : !cronJobs.ok ? "Could not read when the scheduled jobs last ran." : cronNeverRan ? "No scheduled job has run yet. Add the cron lines on the server: " + cronJobs.value.map((job) => job.label + " " + job.every).join(", ") + "." : cronLate.length ? "Not running on time: " + cronLate.map((job) => job.label + " (" + job.every + (job.lastRunAt ? ", last " + job.lastRunAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : ", never ran") + ")").join("; ") + "." : "All " + cronJobs.value.length + " scheduled jobs ran on time.", state: !envReady("CRON_SECRET") || (cronJobs.ok && cronLate.length) ? "ACTION_REQUIRED" : !cronJobs.ok ? "UNKNOWN" : "READY" },
     { name: "Product image coverage", detail: !imageGaps.ok ? "Could not inspect product media records." : imageGaps.value + " active product(s) have no image media record.", state: !imageGaps.ok ? "UNKNOWN" : imageGaps.value ? "ACTION_REQUIRED" : "READY", href: "/admin/products", action: "Review catalogue" },
     { name: "Notification queue", detail: !failedNotifications.ok ? "Could not inspect notification delivery records." : failedNotifications.value + " notification(s) currently have FAILED status.", state: !failedNotifications.ok ? "UNKNOWN" : failedNotifications.value ? "ACTION_REQUIRED" : "READY", href: "/admin/notifications", action: "Review notifications" },
     { name: "Webhook exceptions", detail: !webhookErrors.ok ? "Could not inspect webhook event records." : webhookErrors.value + " unprocessed webhook event(s) contain an error.", state: !webhookErrors.ok ? "UNKNOWN" : webhookErrors.value ? "ACTION_REQUIRED" : "READY", href: "/admin/sla", action: "Review operations" },
-    { name: "Admin two-factor authentication", detail: "A verified admin 2FA enrollment and challenge flow is not exposed by the current admin authentication workflow. Do not treat password login as 2FA.", state: "ACTION_REQUIRED", action: "Implement admin 2FA" },
+    { name: "Owner two-factor authentication", detail: !owners.ok ? "Could not read owner accounts." : ownersWithout2fa ? ownersWithout2fa + " of " + owners.value.length + " owner account(s) have no authenticator app set up yet; they are asked to set it up at their next sign-in." : "Every owner account signs in with password plus authenticator app (" + owners.value.length + " account" + (owners.value.length === 1 ? "" : "s") + ").", state: !owners.ok ? "UNKNOWN" : ownersWithout2fa ? "ACTION_REQUIRED" : "READY", action: "Security", href: "/admin/security" },
+    { name: "Search engines", detail: process.env.ALLOW_INDEXING === "true" ? "Google and other search engines may index the storefront." : "The storefront is hidden from Google (robots.txt blocks everything). Set ALLOW_INDEXING=true in .env.production on launch day.", state: process.env.ALLOW_INDEXING === "true" ? "READY" : "MANUAL" },
     { name: "Backup and restore", detail: "This application cannot prove that an external backup exists or that a restore works. Verify a recent off-site backup and perform a restore drill.", state: "MANUAL", action: "Complete a restore drill" },
     { name: "Rate limiting and abuse controls", detail: "Configuration presence alone cannot prove route-level enforcement. Run authentication, checkout, OTP and public API abuse tests before launch.", state: "MANUAL", action: "Run security verification" },
     { name: "Checkout and payment lifecycle", detail: "Database readiness is not an end-to-end checkout test. Complete a real test-mode order, verified payment callback, refund and COD reconciliation.", state: "MANUAL", action: "Run payment and checkout tests" },

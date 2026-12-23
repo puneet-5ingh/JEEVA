@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { secretsMatch } from "@/lib/request-origin";
+import { recordCronRun } from "@/lib/cron-heartbeat";
 import { isShiprocketConfigured } from "@/lib/shiprocket";
 import { findShipmentsDueForSync, syncShipmentTracking } from "@/lib/fulfilment/tracking-sync";
 
@@ -16,6 +17,7 @@ export async function POST(request: NextRequest) {
   if (!secret || !secretsMatch(provided, secret)) {
     return NextResponse.json({ error: "Cron authentication required." }, { status: 401 });
   }
+  await recordCronRun("shipments");
   if (!isShiprocketConfigured()) {
     return NextResponse.json({ ok: false, skipped: "Shiprocket not configured." }, { status: 200 });
   }

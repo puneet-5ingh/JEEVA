@@ -14,7 +14,12 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#090909",
     lang: "en-IN",
     categories: ["shopping", "lifestyle", "fashion"],
-    icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
+    icons: [
+      { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+      { src: "/pwa-icon/192", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/pwa-icon/512", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/pwa-icon/maskable-512", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
     shortcuts: [
       { name: "Search", url: "/search" },
       { name: "My orders", url: "/account/orders" },

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { secretsMatch } from "@/lib/request-origin";
+import { recordCronRun } from "@/lib/cron-heartbeat";
 import { runSupplierAccruals } from "@/lib/finance/supplier-ledger";
 
 export const runtime = "nodejs";
@@ -16,6 +17,7 @@ export async function POST(request: NextRequest) {
   if (!secret || !secretsMatch(provided, secret)) {
     return NextResponse.json({ error: "Cron authentication required." }, { status: 401 });
   }
+  await recordCronRun("supplier-ledger");
   const result = await runSupplierAccruals();
   return NextResponse.json({ ok: true, accrued: result.accrued, skipped: result.skipped.slice(0, 50) });
 }

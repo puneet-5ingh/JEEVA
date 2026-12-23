@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { secretsMatch } from "@/lib/request-origin";
+import { recordCronRun } from "@/lib/cron-heartbeat";
 import { detectSlaBreaches } from "@/lib/sla/detect";
 import { slaDedupeKey } from "@/lib/sla/policy";
 
@@ -18,6 +19,7 @@ export async function POST(request: NextRequest) {
   if (!secret || !secretsMatch(provided, secret)) {
     return NextResponse.json({ error: "Cron authentication required." }, { status: 401 });
   }
+  await recordCronRun("sla");
 
   const now = new Date();
   const { breaches, checkedOrders, checkedReturns, checkedSellerOrders } = await detectSlaBreaches(now);

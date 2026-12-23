@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { secretsMatch } from "@/lib/request-origin";
+import { recordCronRun } from "@/lib/cron-heartbeat";
 import { releaseReservations } from "@/lib/inventory/stock-engine";
 
 export const runtime = "nodejs";
@@ -18,6 +19,7 @@ export async function POST(request: NextRequest) {
   if (!secret || !secretsMatch(provided, secret)) {
     return NextResponse.json({ error: "Cron authentication required." }, { status: 401 });
   }
+  await recordCronRun("inventory-reservations");
 
   const expired = await db.stockReservation.findMany({
     where: { status: "ACTIVE", expiresAt: { lt: new Date() } },

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { secretsMatch } from "@/lib/request-origin";
+import { recordCronRun } from "@/lib/cron-heartbeat";
 import type { Prisma } from "@prisma/client";
 import { CLAIM_LEASE_MINUTES, MAX_NOTIFICATION_ATTEMPTS, failureUpdate, readyChannels } from "@/lib/notifications/delivery-policy";
 
@@ -48,6 +49,7 @@ export async function POST(request: NextRequest) {
   const secret = process.env.CRON_SECRET?.trim();
   const provided = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") || request.headers.get("x-cron-secret");
   if (!secret || !secretsMatch(provided, secret)) return fail("Cron authentication required.", 401);
+  await recordCronRun("notifications");
   const stockAlerts = await db.stockAlert.findMany({
     where: { notifiedAt: null, variant: { stock: { gt: 0 }, isActive: true, product: { status: "ACTIVE", deletedAt: null } } },
     include: { variant: { include: { product: { select: { title: true, slug: true } } } } },

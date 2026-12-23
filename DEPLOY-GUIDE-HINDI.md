@@ -99,9 +99,11 @@ sudo systemctl restart caddy
 ```sh
 crontab -e
 ```
-Yeh teen lines jodiye (`XXXX` = aapka CRON_SECRET):
+Yeh paanch lines jodiye (`XXXX` = aapka CRON_SECRET). Admin → System health par "Scheduled jobs" batata hai ki har job time par chal raha hai ya nahi:
 ```
 */5 * * * * curl -fsS -X POST -H "Authorization: Bearer XXXX" https://aapka-domain.in/api/cron/notifications
+*/5 * * * * curl -fsS -X POST -H "Authorization: Bearer XXXX" https://aapka-domain.in/api/cron/inventory-reservations
+*/15 * * * * curl -fsS -X POST -H "Authorization: Bearer XXXX" https://aapka-domain.in/api/cron/sla
 0 */2 * * * curl -fsS -X POST -H "Authorization: Bearer XXXX" https://aapka-domain.in/api/cron/shipments
 30 2 * * * curl -fsS -X POST -H "Authorization: Bearer XXXX" https://aapka-domain.in/api/cron/supplier-ledger
 ```
