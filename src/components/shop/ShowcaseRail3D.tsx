@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
+import { sizedImage } from "@/lib/media-paths";
 
 /**
  * JEEVA 3D showcase rail.
@@ -187,7 +188,7 @@ export function ShowcaseRail3D({
                   </div>
                 ) : item.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={item.image} alt={item.title} loading={index < 3 ? "eager" : "lazy"} className="absolute inset-0 h-full w-full object-cover" />
+                  <img src={sizedImage(item.image) ?? item.image} alt={item.title} loading={index < 3 ? "eager" : "lazy"} className="absolute inset-0 h-full w-full object-cover" />
                 ) : (
                   <div className="absolute inset-0 flex items-center justify-center text-xs uppercase tracking-luxe text-onyx/40">JEEVA</div>
                 )}

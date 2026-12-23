@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getOwnerSession } from "@/lib/owner-auth";
+import { InvalidImageError, localMediaEnabled, saveLocalFile, saveLocalImage } from "@/lib/media-storage";
 
 export const runtime = "nodejs";
 
@@ -20,10 +21,6 @@ export async function POST(request: NextRequest) {
     const cloud = process.env.CLOUDINARY_CLOUD_NAME;
     const apiKey = process.env.CLOUDINARY_API_KEY;
     const apiSecret = process.env.CLOUDINARY_API_SECRET;
-    if (!cloud || !apiKey || !apiSecret) {
-      return NextResponse.json({ error: "Product media storage is not configured. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET to the server environment." }, { status: 503 });
-    }
-
     const data = await request.formData();
     const file = data.get("file");
     const mediaType = data.get("mediaType") === "VIDEO" ? "VIDEO" : "IMAGE";
@@ -34,6 +31,23 @@ export async function POST(request: NextRequest) {
     const maxBytes = mediaType === "VIDEO" ? 100 * 1024 * 1024 : 10 * 1024 * 1024;
     if (!allowedTypes.includes(file.type)) return NextResponse.json({ error: mediaType === "VIDEO" ? "Only MP4, WebM and MOV videos are allowed." : "Only JPG, PNG and WebP images are allowed." }, { status: 400 });
     if (file.size < 1 || file.size > maxBytes) return NextResponse.json({ error: mediaType === "VIDEO" ? "Video must be smaller than 100 MB." : "Image must be smaller than 10 MB." }, { status: 400 });
+
+    // No Cloudinary keys: keep the file on our own server (photos shrunk to WebP with a card-size copy).
+    if (localMediaEnabled() || !cloud || !apiKey || !apiSecret) {
+      const buffer = Buffer.from(await file.arrayBuffer());
+      try {
+        if (mediaType === "VIDEO") {
+          const extension = file.type === "video/webm" ? "webm" : file.type === "video/quicktime" ? "mov" : "mp4";
+          const saved = await saveLocalFile(buffer, "admin", "videos", extension);
+          return NextResponse.json({ url: saved.url, type: mediaType });
+        }
+        const saved = await saveLocalImage(buffer, "admin", "images");
+        return NextResponse.json({ url: saved.url, type: mediaType });
+      } catch (error) {
+        if (error instanceof InvalidImageError) return NextResponse.json({ error: "This file is not a readable image. Try another photo." }, { status: 400 });
+        throw error;
+      }
+    }
 
     const timestamp = Math.floor(Date.now() / 1000).toString();
     const folder = "jeeva/products";

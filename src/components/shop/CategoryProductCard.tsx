@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { formatINR } from "@/lib/money";
 import { discountPercent } from "@/lib/catalog";
+import { sizedImage } from "@/lib/media-paths";
 
 export type StoreProduct = {
   id: string;
@@ -58,7 +59,7 @@ export function CategoryProductCard({
           {product.image ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={product.image}
+              src={sizedImage(product.image) ?? product.image}
               alt={product.title}
               loading="lazy"
               decoding="async"

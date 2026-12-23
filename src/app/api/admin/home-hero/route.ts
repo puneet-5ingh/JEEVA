@@ -1,4 +1,5 @@
 import { revalidateTag } from "next/cache";
+import { isLocalImagePath } from "@/lib/media-paths";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
@@ -20,7 +21,7 @@ export async function PUT(req:NextRequest){
  if(!body||typeof body!=="object"||Array.isArray(body))return NextResponse.json({error:"Invalid hero settings."},{status:400});
  const hero=normalize(body); if(!hero.title||!hero.description||!hero.primaryLabel||!hero.secondaryLabel)return NextResponse.json({error:"Hero title, description and both button labels are required."},{status:400});
  if(!validHref(hero.primaryHref)||!validHref(hero.secondaryHref))return NextResponse.json({error:"Button links must be site paths starting with / or secure HTTPS URLs."},{status:400});
- if(hero.imageUrl){try{if(!["https:","http:"].includes(new URL(hero.imageUrl).protocol))throw new Error();}catch{return NextResponse.json({error:"Hero image must be a valid HTTP or HTTPS URL."},{status:400});}}
+ if(hero.imageUrl&&!isLocalImagePath(hero.imageUrl)){try{if(!["https:","http:"].includes(new URL(hero.imageUrl).protocol))throw new Error();}catch{return NextResponse.json({error:"Hero image must be a valid HTTP or HTTPS URL."},{status:400});}}
  await db.siteSetting.upsert({where:{key:KEY},create:{key:KEY,value:hero},update:{value:hero}}); revalidateTag("storefront-home",{expire:0}); // show the change on the home page now
  return NextResponse.json({success:true,...hero});
 }

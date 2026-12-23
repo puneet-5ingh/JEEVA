@@ -13,6 +13,7 @@ import {
   type MotionValue,
 } from "framer-motion";
 import type { ReactNode } from "react";
+import { sizedImage } from "@/lib/media-paths";
 
 export type RunwayProduct = {
   id: string;
@@ -142,7 +143,7 @@ function RunwayStep({
               {product.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={product.image}
+                  src={sizedImage(product.image, 1000) ?? product.image}
                   alt={product.title}
                   className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.035]"
                   loading={index === 0 ? "eager" : "lazy"}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { sizedImage } from "@/lib/media-paths";
 
 type Suggestion = {
   products: { slug: string; title: string; brand: string | null; image: string | null; price: number; compareAtPrice: number | null; badge: string | null }[];
@@ -101,7 +102,7 @@ export function SearchSuggest({ inputId, placeholder, variant }: { inputId: stri
                   className={`flex items-center gap-3 px-4 py-2.5 transition ${active === index ? "bg-[#f1ebdf]" : "hover:bg-[#f5f0e6]"}`}>
                   <span className="h-14 w-11 shrink-0 overflow-hidden bg-[#eeeae2]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {p.image ? <img src={p.image} alt="" className="h-full w-full object-cover" loading="lazy" /> : null}
+                    {p.image ? <img src={sizedImage(p.image) ?? p.image} alt="" className="h-full w-full object-cover" loading="lazy" /> : null}
                   </span>
                   <span className="min-w-0 flex-1">
                     {p.brand && <span className="block text-[9px] uppercase tracking-[0.18em] text-[#9a7b46]">{p.brand}</span>}

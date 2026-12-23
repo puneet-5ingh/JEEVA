@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { Container } from "@/components/ui/Container";
+import { sizedImage } from "@/lib/media-paths";
 
 /** Owner-managed promo banners for one placement. Renders nothing when no banner is live. */
 export default async function PromoBanners({ placement }: { placement: "HOME_PROMO" | "SALE_TOP" }) {
@@ -19,7 +20,7 @@ export default async function PromoBanners({ placement }: { placement: "HOME_PRO
         {banners.map((banner) => {
           const body = (
             <div className="group relative isolate overflow-hidden bg-onyx text-ivory">
-              <img src={banner.imageUrl} alt="" className={`w-full object-cover transition duration-700 group-hover:scale-[1.03] ${banners.length === 1 ? "h-56 sm:h-72" : "h-56"}`} />
+              <img src={sizedImage(banner.imageUrl, 1600) ?? banner.imageUrl} alt="" className={`w-full object-cover transition duration-700 group-hover:scale-[1.03] ${banners.length === 1 ? "h-56 sm:h-72" : "h-56"}`} />
               <div className="absolute inset-0 -z-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-6">
                 <p className="font-display text-2xl sm:text-3xl">{banner.title}</p>

@@ -1,4 +1,5 @@
 import { devLocalUploadEnabled, isDevLocalImagePath } from "@/lib/dev-local-upload";
+import { isLocalImagePath } from "@/lib/media-paths";
 import { z } from "zod";
 
 export const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
@@ -42,9 +43,10 @@ export const productSchema = z.object({
   variants: z.array(variantSchema).min(1, "Add at least one variant.").max(50),
 });
 
-// Only images uploaded to our Cloudinary seller folder are accepted.
+// Only images uploaded through the seller photo upload are accepted (Cloudinary seller folder or our own server).
 export function ownedImageUrl(raw: string) {
   if (devLocalUploadEnabled() && isDevLocalImagePath(raw)) return true;
+  if (isLocalImagePath(raw) && raw.startsWith("/media/seller-products/")) return true;
   const cloud = process.env.CLOUDINARY_CLOUD_NAME;
   if (!cloud) return false;
   try {

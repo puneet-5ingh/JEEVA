@@ -99,7 +99,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
     name: product.title,
     description: product.description.slice(0, 5000),
     sku: variants[0]?.sku,
-    ...(images.length ? { image: images.slice(0, 6).map((item) => item.url) } : {}),
+    ...(images.length ? { image: images.slice(0, 6).map((item) => (item.url.startsWith("/") ? absoluteUrl(item.url) : item.url)) } : {}),
     ...(brand ? { brand: { "@type": "Brand", name: brand.name } } : {}),
     offers: {
       "@type": "Offer",

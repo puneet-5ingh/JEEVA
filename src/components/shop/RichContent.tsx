@@ -1,5 +1,6 @@
 import type { RichBlock } from "@/lib/rich-content";
 import BeforeAfterSlider from "@/components/shop/BeforeAfterSlider";
+import { sizedImage } from "@/lib/media-paths";
 
 /** Premium product content below the product details. Text is plain text (never HTML). */
 export default function RichContent({ blocks, productTitle }: { blocks: RichBlock[]; productTitle: string }) {
@@ -28,7 +29,7 @@ export default function RichContent({ blocks, productTitle }: { blocks: RichBloc
               <div key={index} className={`mx-auto grid max-w-6xl items-center gap-8 md:grid-cols-2 md:gap-14 ${block.imageSide === "right" ? "md:[&>*:first-child]:order-2" : ""}`}>
                 <div className="overflow-hidden bg-[#eeeae2]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={block.imageUrl} alt={block.title} loading="lazy" className="aspect-[4/5] w-full object-cover transition duration-700 hover:scale-[1.03]" />
+                  <img src={sizedImage(block.imageUrl, 1000) ?? block.imageUrl} alt={block.title} loading="lazy" className="aspect-[4/5] w-full object-cover transition duration-700 hover:scale-[1.03]" />
                 </div>
                 <div className="md:px-6">
                   <p className="text-[10px] uppercase tracking-[0.28em] text-[#9a7b46]">{String(index + 1).padStart(2, "0")}</p>
@@ -60,7 +61,7 @@ export default function RichContent({ blocks, productTitle }: { blocks: RichBloc
               <figure key={index} className="mx-auto max-w-6xl">
                 <div className="overflow-hidden bg-[#eeeae2]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={block.imageUrl} alt={block.caption || productTitle} loading="lazy" className="max-h-[80vh] w-full object-cover" />
+                  <img src={sizedImage(block.imageUrl, 1600) ?? block.imageUrl} alt={block.caption || productTitle} loading="lazy" className="max-h-[80vh] w-full object-cover" />
                 </div>
                 {block.caption && <figcaption className="mt-4 text-center font-serif text-lg italic text-neutral-600">{block.caption}</figcaption>}
               </figure>

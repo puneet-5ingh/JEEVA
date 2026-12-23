@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useReducedMotion } from "framer-motion";
 import type { RunwayProduct } from "@/components/shop/FashionRunway";
 import { discountPercent } from "@/lib/catalog";
+import { sizedImage } from "@/lib/media-paths";
 
 export type BoutiqueRailSettings = {
   enabled: boolean;
@@ -109,7 +110,7 @@ const RailItem = memo(function RailItem({ product, index, packed }: { product: R
             >
               {product.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={product.image} alt={product.title} draggable={false} loading={index < 6 ? "eager" : "lazy"} decoding="async" className="h-full w-full object-cover" />
+                <img src={sizedImage(product.image) ?? product.image} alt={product.title} draggable={false} loading={index < 6 ? "eager" : "lazy"} decoding="async" className="h-full w-full object-cover" />
               ) : (
                 <div className="flex h-full items-center justify-center font-serif text-5xl text-[#b5a991]">J.</div>
               )}

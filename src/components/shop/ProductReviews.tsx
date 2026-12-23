@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import ReportButton from "@/components/shop/ReportButton";
 import { cachedJson } from "@/lib/client-cache";
+import { sizedImage } from "@/lib/media-paths";
 
 type Review = { id: string; rating: number; title: string | null; body: string; photos: string[]; verifiedPurchase: boolean; customerName: string; createdAt: string };
 type Summary = { count: number; average: number; distribution: Record<string, number> };
@@ -127,7 +128,7 @@ export function ProductReviews({ productId }: { productId: string }) {
                 {allPhotos.map((url) => (
                   <button key={url} type="button" onClick={() => setLightbox(url)} className="aspect-square overflow-hidden bg-neutral-100">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={url} alt="Customer photo" loading="lazy" className="h-full w-full object-cover transition hover:scale-105" />
+                    <img src={sizedImage(url) ?? url} alt="Customer photo" loading="lazy" className="h-full w-full object-cover transition hover:scale-105" />
                   </button>
                 ))}
               </div>
@@ -158,7 +159,7 @@ export function ProductReviews({ productId }: { productId: string }) {
                     {r.photos.map((url) => (
                       <button key={url} type="button" onClick={() => setLightbox(url)} className="h-20 w-20 overflow-hidden border border-neutral-200 bg-neutral-100">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={url} alt="Photo from this review" loading="lazy" className="h-full w-full object-cover" />
+                        <img src={sizedImage(url) ?? url} alt="Photo from this review" loading="lazy" className="h-full w-full object-cover" />
                       </button>
                     ))}
                   </div>
@@ -189,7 +190,7 @@ export function ProductReviews({ productId }: { productId: string }) {
               {photos.map((url) => (
                 <div key={url} className="relative h-16 w-16 border border-neutral-200">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={url} alt="Your photo" className="h-full w-full object-cover" />
+                  <img src={sizedImage(url) ?? url} alt="Your photo" className="h-full w-full object-cover" />
                   <button type="button" aria-label="Remove photo" onClick={() => setPhotos((p) => p.filter((x) => x !== url))} className="absolute -right-2 -top-2 h-5 w-5 rounded-full bg-black text-[10px] text-white">✕</button>
                 </div>
               ))}

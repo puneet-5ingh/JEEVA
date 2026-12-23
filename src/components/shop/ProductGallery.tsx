@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { sizedImage } from "@/lib/media-paths";
 
 type Img = { id: string; url: string; alt: string };
 
@@ -55,7 +56,7 @@ export default function ProductGallery({ images }: { images: Img[] }) {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={current.url}
+            src={sizedImage(current.url, 1400) ?? current.url}
             alt={current.alt}
             data-product-main-image=""
             className="aspect-[4/5] max-h-[760px] w-full object-cover transition-transform duration-300 ease-out"
@@ -78,7 +79,7 @@ export default function ProductGallery({ images }: { images: Img[] }) {
             <button key={img.id} type="button" aria-label={`Show photo ${i + 1}`} aria-current={i === index} onClick={() => setIndex(i)}
               className={`h-24 w-20 shrink-0 overflow-hidden border-2 transition ${i === index ? "border-[#9a7b46]" : "border-transparent opacity-70 hover:opacity-100"}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={img.url} alt="" loading="lazy" className="h-full w-full object-cover" />
+              <img src={sizedImage(img.url) ?? img.url} alt="" loading="lazy" className="h-full w-full object-cover" />
             </button>
           ))}
         </div>
@@ -92,7 +93,7 @@ export default function ProductGallery({ images }: { images: Img[] }) {
           </div>
           <div className="relative flex min-h-0 flex-1 items-center justify-center px-4 pb-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={current.url} alt={current.alt} className="max-h-full max-w-full object-contain" />
+            <img src={sizedImage(current.url, 2000) ?? current.url} alt={current.alt} className="max-h-full max-w-full object-contain" />
             {count > 1 && (
               <>
                 <button type="button" aria-label="Previous photo" onClick={() => go(-1)} className="absolute left-4 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 text-2xl text-white hover:bg-white/10">‹</button>
@@ -105,7 +106,7 @@ export default function ProductGallery({ images }: { images: Img[] }) {
               {images.map((img, i) => (
                 <button key={img.id} type="button" aria-label={`Show photo ${i + 1}`} onClick={() => setIndex(i)} className={`h-16 w-14 shrink-0 overflow-hidden border ${i === index ? "border-[#e7c990]" : "border-white/20 opacity-60"}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={img.url} alt="" className="h-full w-full object-cover" />
+                  <img src={sizedImage(img.url) ?? img.url} alt="" className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>

@@ -1,4 +1,5 @@
 import { parseRichContent, safeImageUrl } from "@/lib/rich-content";
+import { isLocalMediaPath } from "@/lib/media-paths";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
@@ -139,16 +140,19 @@ function parseProduct(body: Record<string, unknown>) {
 
     const url = text(item.url, 2000);
 
-    let parsed: URL;
+    // Photos and videos uploaded to our own server are stored as /media/... paths.
+    if (!isLocalMediaPath(url)) {
+      let parsed: URL;
 
-    try {
-      parsed = new URL(url);
-    } catch {
-      throw new Error("Every product image must have a valid URL.");
-    }
+      try {
+        parsed = new URL(url);
+      } catch {
+        throw new Error("Every product image must have a valid URL.");
+      }
 
-    if (!["http:", "https:"].includes(parsed.protocol)) {
-      throw new Error("Only HTTP and HTTPS image URLs are supported.");
+      if (!["http:", "https:"].includes(parsed.protocol)) {
+        throw new Error("Only HTTP and HTTPS image URLs are supported.");
+      }
     }
 
     const requestedOrder = Number(item.sortOrder);

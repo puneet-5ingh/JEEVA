@@ -4,6 +4,10 @@ import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
 import { checkSchemaReady } from "@/lib/schema-health";
 import { cronJobStatus } from "@/lib/cron-heartbeat";
+import { access, mkdir } from "node:fs/promises";
+import { constants } from "node:fs";
+import { mediaRoot } from "@/lib/media-storage";
+import { kycStorageRoot } from "@/lib/seller-kyc-storage";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 export const metadata = { title: "System health" };
@@ -25,6 +29,12 @@ const stateClass: Record<State, string> = {
   MANUAL: "border-amber-500/25 bg-amber-500/[.06] text-amber-200",
   UNKNOWN: "border-white/15 bg-white/[.03] text-[#C7C0B5]",
 };
+
+/** Whether the app can write files into a folder (creates it if missing). */
+async function writable(dir: string) {
+  try { await mkdir(dir, { recursive: true }); await access(dir, constants.W_OK); return true; }
+  catch { return false; }
+}
 
 async function safeCheck<T>(run: () => Promise<T>) {
   try { return { ok: true as const, value: await run() }; }
@@ -51,6 +61,7 @@ export default async function ProductionReadinessPage() {
     safeCheck(() => db.shippingMethod.count({ where: { isActive: true } })),
     safeCheck(() => cronJobStatus()),
   ]);
+  const [mediaWritable, kycWritable] = await Promise.all([writable(mediaRoot()), writable(kycStorageRoot())]);
 
   const unfinished = migration.ok ? migration.value[0]?.failed ?? 0 : 0;
   const ownersWithout2fa = owners.ok ? owners.value.filter((owner) => !owner.totpEnabledAt).length : 0;
@@ -66,7 +77,8 @@ export default async function ProductionReadinessPage() {
     { name: "Email delivery", detail: envReady("RESEND_API_KEY", "EMAIL_FROM") ? "Resend credentials and sender are configured; verify a real inbox delivery." : "RESEND_API_KEY and EMAIL_FROM must both be configured.", state: envReady("RESEND_API_KEY", "EMAIL_FROM") ? "MANUAL" : "ACTION_REQUIRED", action: "Review email provider setup" },
     { name: "WhatsApp delivery", detail: envReady("WHATSAPP_TOKEN", "WHATSAPP_PHONE_NUMBER_ID") ? "WhatsApp credentials are present; verify template/policy and a real delivery." : "WhatsApp Cloud API token or phone number ID is missing.", state: envReady("WHATSAPP_TOKEN", "WHATSAPP_PHONE_NUMBER_ID") ? "MANUAL" : "ACTION_REQUIRED", action: "Review WhatsApp setup" },
     { name: "Shipping integration", detail: envReady("SHIPROCKET_EMAIL", "SHIPROCKET_PASSWORD") ? "Shiprocket credential variables are present; confirm API authentication and pickup serviceability." : "Shiprocket credentials are not fully configured.", state: envReady("SHIPROCKET_EMAIL", "SHIPROCKET_PASSWORD") ? "MANUAL" : "ACTION_REQUIRED", action: "Check connections", href: "/admin/integrations" },
-    { name: "Photo uploads", detail: cloudinaryReady ? "Cloudinary is configured for product, seller and review photos; confirm with the connection check." : "Cloudinary is not configured, so product, seller and review photo uploads fail on the live site. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET.", state: cloudinaryReady ? "MANUAL" : "ACTION_REQUIRED", action: "Check connections", href: "/admin/integrations" },
+    { name: "Photo uploads", detail: cloudinaryReady ? "New photos go to Cloudinary; confirm with the connection check." : mediaWritable ? "Photos are saved on this server (" + mediaRoot() + "), shrunk to WebP with a card-size copy. Back them up daily with deploy/backup-media.sh." : "The photo folder on this server (" + mediaRoot() + ") is not writable, so photo uploads fail. Fix the folder permission (see the deploy guide).", state: cloudinaryReady ? "MANUAL" : mediaWritable ? "READY" : "ACTION_REQUIRED", action: cloudinaryReady ? "Check connections" : undefined, href: cloudinaryReady ? "/admin/integrations" : undefined },
+    { name: "Seller document storage", detail: kycWritable ? "Seller KYC documents can be saved (encrypted) on this server." : "The seller document folder (" + kycStorageRoot() + ") is not writable, so seller applications with documents fail. Fix the folder permission (see the deploy guide).", state: kycWritable ? "READY" : "ACTION_REQUIRED" },
     { name: "Catalogue", detail: !activeProducts.ok ? "Could not count live products." : activeProducts.value ? activeProducts.value + " product(s) are live on the storefront." : "No product is live yet, so the storefront is empty.", state: !activeProducts.ok ? "UNKNOWN" : activeProducts.value ? "READY" : "ACTION_REQUIRED", action: "Open products", href: "/admin/products" },
     { name: "Delivery areas and shipping", detail: !pinCodes.ok || !activeMethods.ok ? "Could not read delivery settings." : !pinCodes.value || !activeMethods.value ? [!pinCodes.value ? "no delivery PIN code is listed" : "", !activeMethods.value ? "no shipping method is active" : ""].filter(Boolean).join(" and ").replace(/^./, (c) => c.toUpperCase()) + ", so customers cannot check out." : pinCodes.value + " delivery PIN code(s) and " + activeMethods.value + " active shipping method(s).", state: !pinCodes.ok || !activeMethods.ok ? "UNKNOWN" : pinCodes.value && activeMethods.value ? "READY" : "ACTION_REQUIRED", action: "Delivery & policies", href: "/admin/store-settings" },
     { name: "Scheduled jobs", detail: !envReady("CRON_SECRET") ? "CRON_SECRET is missing; scheduled jobs cannot authenticate." : !cronJobs.ok ? "Could not read when the scheduled jobs last ran." : cronNeverRan ? "No scheduled job has run yet. Add the cron lines on the server: " + cronJobs.value.map((job) => job.label + " " + job.every).join(", ") + "." : cronLate.length ? "Not running on time: " + cronLate.map((job) => job.label + " (" + job.every + (job.lastRunAt ? ", last " + job.lastRunAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : ", never ran") + ")").join("; ") + "." : "All " + cronJobs.value.length + " scheduled jobs ran on time.", state: !envReady("CRON_SECRET") || (cronJobs.ok && cronLate.length) ? "ACTION_REQUIRED" : !cronJobs.ok ? "UNKNOWN" : "READY" },

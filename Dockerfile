@@ -36,6 +36,8 @@ ENV HOSTNAME="0.0.0.0"
 ENV TZ=Asia/Kolkata
 RUN apk add --no-cache tzdata
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
+# Persistent folders (Docker volumes) for seller KYC documents and uploaded photos; the app runs as nextjs and must be able to write there.
+RUN mkdir -p /var/lib/jeeva/seller-kyc /var/lib/jeeva/media && chown -R nextjs:nodejs /var/lib/jeeva
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static

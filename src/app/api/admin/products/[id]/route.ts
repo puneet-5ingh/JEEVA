@@ -1,4 +1,5 @@
 ﻿import { devLocalUploadEnabled, isDevLocalImagePath } from "@/lib/dev-local-upload";
+import { isLocalMediaPath } from "@/lib/media-paths";
 import { parseRichContent, safeImageUrl } from "@/lib/rich-content";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
@@ -188,10 +189,13 @@ function parseMedia(value: unknown, legacyImages: unknown, title: string):
       if (!seen.has(devType + ":" + url)) { seen.add(devType + ":" + url); const requested = Number(item.sortOrder); media.push({ type: "IMAGE", url, alt: text(item.alt, 300) || title, sortOrder: Number.isInteger(requested) && requested >= 0 ? requested : index }); }
       continue;
     }
-    try {
-      const parsed = new URL(url);
-      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return { ok: false, error: "Product media URLs must use HTTP or HTTPS." };
-    } catch { return { ok: false, error: "Every product media item must have a valid URL." }; }
+    // Photos and videos uploaded to our own server are stored as /media/... paths.
+    if (!isLocalMediaPath(url)) {
+      try {
+        const parsed = new URL(url);
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return { ok: false, error: "Product media URLs must use HTTP or HTTPS." };
+      } catch { return { ok: false, error: "Every product media item must have a valid URL." }; }
+    }
     const type = text(item.type, 10) || "IMAGE";
     if (type !== "IMAGE" && type !== "VIDEO") return { ok: false, error: "Media type must be IMAGE or VIDEO." };
     if (seen.has(type + ":" + url)) continue;

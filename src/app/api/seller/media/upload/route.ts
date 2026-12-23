@@ -1,10 +1,8 @@
-import { createHash, randomBytes } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getCustomerSession } from "@/lib/customer-auth";
 import { db } from "@/lib/db";
-import { devLocalUploadEnabled } from "@/lib/dev-local-upload";
+import { InvalidImageError, localMediaEnabled, saveLocalImage } from "@/lib/media-storage";
 import { imageDimensions, MIN_IMAGE_SIDE } from "@/lib/listing-checks";
 
 export const runtime = "nodejs";
@@ -32,9 +30,6 @@ export async function POST(request: NextRequest) {
     const cloud = process.env.CLOUDINARY_CLOUD_NAME;
     const apiKey = process.env.CLOUDINARY_API_KEY;
     const apiSecret = process.env.CLOUDINARY_API_SECRET;
-    if ((!cloud || !apiKey || !apiSecret) && !devLocalUploadEnabled()) {
-      return NextResponse.json({ error: "Product image storage is not configured yet. Please contact JEEVA." }, { status: 503 });
-    }
 
     const data = await request.formData();
     const file = data.get("file");
@@ -47,14 +42,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: `This photo is ${size.width}×${size.height} px. Use a clearer photo at least ${MIN_IMAGE_SIDE} px on each side.` }, { status: 400 });
     }
 
-    // Development only: no Cloudinary keys, so store the photo under public/uploads (never in production).
-    if (!cloud || !apiKey || !apiSecret) {
-      const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-      const dir = path.join(process.cwd(), "public", "uploads", "seller-products", seller.id);
-      await mkdir(dir, { recursive: true });
-      const name = `${Date.now()}-${randomBytes(6).toString("hex")}.${ext}`;
-      await writeFile(path.join(dir, name), Buffer.from(await file.arrayBuffer()));
-      return NextResponse.json({ url: `/uploads/seller-products/${seller.id}/${name}` });
+    // No Cloudinary keys: keep the photo on our own server (shrunk to WebP, with a card-size copy).
+    if (localMediaEnabled() || !cloud || !apiKey || !apiSecret) {
+      try {
+        const saved = await saveLocalImage(Buffer.from(await file.arrayBuffer()), "seller-products", seller.id);
+        return NextResponse.json({ url: saved.url });
+      } catch (error) {
+        if (error instanceof InvalidImageError) return NextResponse.json({ error: "This file is not a readable image. Try another photo." }, { status: 400 });
+        throw error;
+      }
     }
 
     const timestamp = Math.floor(Date.now() / 1000).toString();

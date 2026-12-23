@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isLocalImagePath } from "@/lib/media-paths";
 import { hasOffPlatformContact } from "@/lib/listing-checks";
 
 /**
@@ -41,6 +42,7 @@ export function blockText(block: RichBlock): string {
 /** Safe image source for admin content: https, or a site-relative upload path. */
 export function safeImageUrl(raw: string): boolean {
   if (/^\/uploads\/[A-Za-z0-9/_.-]+\.(jpg|jpeg|png|webp)$/.test(raw) && !raw.includes("..")) return true;
+  if (isLocalImagePath(raw)) return true;
   try { return new URL(raw).protocol === "https:"; } catch { return false; }
 }
 

@@ -1,9 +1,7 @@
-import { createHash, randomBytes } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getCustomerSession } from "@/lib/customer-auth";
-import { devLocalUploadEnabled } from "@/lib/dev-local-upload";
+import { InvalidImageError, localMediaEnabled, saveLocalImage } from "@/lib/media-storage";
 import { imageDimensions } from "@/lib/listing-checks";
 import { isSameOriginRequest } from "@/lib/request-origin";
 import { rateLimit } from "@/lib/rate-limit";
@@ -26,10 +24,6 @@ export async function POST(request: NextRequest) {
   const cloud = process.env.CLOUDINARY_CLOUD_NAME;
   const apiKey = process.env.CLOUDINARY_API_KEY;
   const apiSecret = process.env.CLOUDINARY_API_SECRET;
-  if ((!cloud || !apiKey || !apiSecret) && !devLocalUploadEnabled()) {
-    return NextResponse.json({ error: "Photo uploads are not available right now." }, { status: 503 });
-  }
-
   try {
     const data = await request.formData();
     const file = data.get("file");
@@ -40,13 +34,15 @@ export async function POST(request: NextRequest) {
     if (size && Math.min(size.width, size.height) < MIN_SIDE) return NextResponse.json({ error: `This photo is too small (${size.width}×${size.height}). Use one at least ${MIN_SIDE} px on each side.` }, { status: 400 });
     const folderId = customer.id.replace(/[^a-z0-9]/gi, "");
 
-    if (!cloud || !apiKey || !apiSecret) {
-      const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-      const dir = path.join(process.cwd(), "public", "uploads", "reviews", folderId);
-      await mkdir(dir, { recursive: true });
-      const name = `${Date.now()}-${randomBytes(6).toString("hex")}.${ext}`;
-      await writeFile(path.join(dir, name), Buffer.from(await file.arrayBuffer()));
-      return NextResponse.json({ url: `/uploads/reviews/${folderId}/${name}` });
+    // No Cloudinary keys: keep the photo on our own server (shrunk to WebP, with a card-size copy).
+    if (localMediaEnabled() || !cloud || !apiKey || !apiSecret) {
+      try {
+        const saved = await saveLocalImage(Buffer.from(await file.arrayBuffer()), "reviews", folderId);
+        return NextResponse.json({ url: saved.url });
+      } catch (error) {
+        if (error instanceof InvalidImageError) return NextResponse.json({ error: "This file is not a readable image. Try another photo." }, { status: 400 });
+        throw error;
+      }
     }
 
     const timestamp = Math.floor(Date.now() / 1000).toString();

@@ -1,4 +1,5 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
+import { isLocalImagePath } from "@/lib/media-paths";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
 
@@ -62,6 +63,7 @@ function optionalUrl(value: unknown): string | null | undefined {
   const url = text(value, 2000);
 
   if (!url) return null;
+  if (isLocalImagePath(url)) return url;
 
   try {
     const parsed = new URL(url);

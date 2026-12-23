@@ -50,6 +50,7 @@ services:
       CRON_SECRET: ${CRON_SECRET:-}
       SELLER_KYC_ENCRYPTION_KEY: ${SELLER_KYC_ENCRYPTION_KEY:?Set SELLER_KYC_ENCRYPTION_KEY in .env.production}
       SELLER_KYC_STORAGE_DIR: /var/lib/jeeva/seller-kyc
+      MEDIA_STORAGE_DIR: /var/lib/jeeva/media
       RAZORPAY_ENABLED: ${RAZORPAY_ENABLED:-false}
       RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
       RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
@@ -87,10 +88,12 @@ services:
     networks: [jeeva-private]
     volumes:
       - jeeva-seller-kyc:/var/lib/jeeva/seller-kyc
+      - jeeva-media:/var/lib/jeeva/media
 
 volumes:
   jeeva-production-db:
   jeeva-seller-kyc:
+  jeeva-media:
 
 networks:
   jeeva-private:

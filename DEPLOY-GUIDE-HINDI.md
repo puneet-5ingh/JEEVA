@@ -114,6 +114,19 @@ Yeh paanch lines jodiye (`XXXX` = aapka CRON_SECRET). Admin → System health pa
 ```
 Ek baar backup restore karke test zaroor kariye.
 
+### B7b. Photos (apne server par)
+Cloudinary ki keys na hon to product, seller, banner aur review photos isi server par `jeeva-media` volume mein save hoti hain (deploy ya restart par nahi mitti). Har photo 2000px tak chhoti hokar WebP banti hai, saath mein 600px ki card copy. Baad mein Cloudinary ki keys daalne par nayi photos Cloudinary par jaayengi; purani chalti rahengi.
+
+Photos ka roz backup (03:30 par, 14 din tak rakhta hai):
+```sh
+crontab -e
+30 3 * * * cd /opt/jeeva/app && sh deploy/backup-media.sh >> /var/log/jeeva-media-backup.log 2>&1
+```
+Agar Admin → System health par "Photo uploads" ya "Seller document storage" laal ho (folder likhne layak nahi), ek baar chalaiye:
+```sh
+docker compose --env-file .env.production -f docker-compose.production.yml exec -u 0 web chown -R 1001:1001 /var/lib/jeeva
+```
+
 ### B8. Live par pehla login
 `https://aapka-domain.in/admin/login` → password → 2FA setup → recovery codes save → PIN codes, shipping, policies, products.
 
