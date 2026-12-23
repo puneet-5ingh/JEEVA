@@ -109,9 +109,11 @@ Yeh paanch lines jodiye (`XXXX` = aapka CRON_SECRET). Admin → System health pa
 ```
 
 ### B7. Database backup (rozana)
-```sh
-0 3 * * * docker exec $(docker ps -qf name=db) pg_dump -U POSTGRES_USER -Fc POSTGRES_DB > /root/backups/jeeva-$(date +\%F).dump
+Roz 08:00 IST par database ka backup `/var/backups/jeeva` mein banta hai (14 din tak rakha jaata hai). Khaali backup bane to script fail hoti hai aur log mein "BACKUP FAILED" likhti hai.
 ```
+30 2 * * * cd /opt/jeeva/app && sh deploy/backup-db.sh >> /var/log/jeeva-db-backup.log 2>&1
+```
+Check: `tail -3 /var/log/jeeva-db-backup.log` aur `ls -lh /var/backups/jeeva | tail -3` (size 0 nahi hona chahiye).
 Ek baar backup restore karke test zaroor kariye.
 
 ### B7b. Photos (apne server par)
