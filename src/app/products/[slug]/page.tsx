@@ -25,8 +25,9 @@ import RichContent from "@/components/shop/RichContent";
 import RecentlyViewed, { TrackRecentlyViewed } from "@/components/shop/RecentlyViewed";
 import ProductGallery from "@/components/shop/ProductGallery";
 import LazySection from "@/components/ui/LazySection";
+import { cardPhotos } from "@/lib/card-colors";
 
-type ProductPageProps = { params: Promise<{ slug: string }> };
+type ProductPageProps = { params: Promise<{ slug: string }>; searchParams?: Promise<{ color?: string | string[] }> };
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -50,7 +51,9 @@ function formatINR(value: unknown) {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value ?? 0));
 }
 
-export default async function ProductPage({ params }: ProductPageProps) {
+export default async function ProductPage({ params, searchParams }: ProductPageProps) {
+  const colorParam = (await searchParams)?.color;
+  const initialColor = typeof colorParam === "string" ? colorParam.slice(0, 60) : null;
   const { slug } = await params;
   const product = await db.product.findFirst({ where: { slug, status: "ACTIVE", deletedAt: null, category: { isActive: true } } });
   if (!product) notFound();
@@ -69,7 +72,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
     db.productVariant.findMany({ where: { productId: product.id, isActive: true }, orderBy: { sku: "asc" } }),
     product.brandId ? db.brand.findUnique({ where: { id: product.brandId }, select: { id: true, name: true } }) : Promise.resolve(null),
     db.category.findUnique({ where: { id: product.categoryId }, select: { id: true, name: true, slug: true, sizeGuide: true } }),
-    db.product.findMany({ where: { status: "ACTIVE", deletedAt: null, categoryId: product.categoryId, category: { isActive: true }, id: { not: product.id } }, orderBy: [{ isBestSeller: "desc" }, { salesCount: "desc" }], take: 4, include: { media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 5 }, brand: { select: { name: true } }, variants: { where: { isActive: true, stock: { gt: 0 } }, select: { id: true }, take: 1 } } }).then(async (rows) => rows.length >= 4 ? rows : [...rows, ...(await db.product.findMany({ where: { ...publicProductWhere, id: { notIn: [product.id, ...rows.map((r) => r.id)] } }, orderBy: [{ isBestSeller: "desc" }, { salesCount: "desc" }], take: 4 - rows.length, include: { media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 5 }, brand: { select: { name: true } }, variants: { where: { isActive: true, stock: { gt: 0 } }, select: { id: true }, take: 1 } } }))]),
+    db.product.findMany({ where: { status: "ACTIVE", deletedAt: null, categoryId: product.categoryId, category: { isActive: true }, id: { not: product.id } }, orderBy: [{ isBestSeller: "desc" }, { salesCount: "desc" }], take: 4, include: { media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 12 }, brand: { select: { name: true } }, variants: { where: { isActive: true }, select: { colorName: true, colorHex: true, stock: true } } } }).then(async (rows) => rows.length >= 4 ? rows : [...rows, ...(await db.product.findMany({ where: { ...publicProductWhere, id: { notIn: [product.id, ...rows.map((r) => r.id)] } }, orderBy: [{ isBestSeller: "desc" }, { salesCount: "desc" }], take: 4 - rows.length, include: { media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 12 }, brand: { select: { name: true } }, variants: { where: { isActive: true }, select: { colorName: true, colorHex: true, stock: true } } } }))]),
   ]);
 
   const images = media.filter(item => item.type === "IMAGE" && item.url);
@@ -143,7 +146,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           {product.ratingCount>0&&<p className="mt-3 text-sm text-neutral-600">★ {Number(product.ratingAvg).toFixed(1)} <span className="ml-2 text-neutral-400">({product.ratingCount} reviews)</span></p>}
           <div className="my-7 h-px bg-neutral-200"/>
           {product.description&&<div className="mb-8"><h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.2em]">Product Description</h2><p className="whitespace-pre-line text-sm leading-7 text-neutral-600">{product.description}</p></div>}
-          {availableStock>0?<ProductPurchase variants={mappedVariants} basePrice={basePrice} imageUrl={images[0]?.url ?? null} title={product.title}/>:<BackInStockForm variants={mappedVariants} productTitle={product.title}/>}
+          {availableStock>0?<ProductPurchase variants={mappedVariants} basePrice={basePrice} imageUrl={images[0]?.url ?? null} title={product.title} initialColor={initialColor}/>:<BackInStockForm variants={mappedVariants} productTitle={product.title}/>}
           {availableStock>0&&<DeliveryCheck/>}
           <ProductCustomerActions productId={product.id} title={product.title} slug={product.slug}/>
           {category?.sizeGuide&&<details className="mt-6 border-y border-neutral-200 py-4"><summary className="cursor-pointer text-xs font-semibold uppercase tracking-[.18em]">Size guide · {category.sizeGuide.unit}</summary><div className="mt-4 overflow-x-auto"><p className="mb-3 text-sm">{category.sizeGuide.title}</p>{sizeTable?<table className="w-full min-w-[320px] border-collapse text-left text-xs"><thead><tr>{sizeTable.columns.map((col,i)=><th key={i} className="border-b border-neutral-300 px-2 py-2 font-semibold uppercase tracking-wider">{col}</th>)}</tr></thead><tbody>{sizeTable.rows.map((row,r)=><tr key={r} className="border-b border-neutral-100">{row.map((cell,i)=><td key={i} className="px-2 py-2 text-neutral-700">{cell}</td>)}</tr>)}</tbody></table>:<p className="text-xs text-neutral-500">Measurements coming soon.</p>}</div></details>}
@@ -157,7 +160,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <RichContent blocks={readRichContent(product.richContent)} productTitle={product.title}/>
       <LazySection label="Reviews" minHeight={420}><ProductReviews productId={product.id}/></LazySection>
       <LazySection label="Questions" minHeight={260}><ProductQuestions productId={product.id}/></LazySection>
-      {related.length>0&&<section className="mt-20 border-t border-neutral-200 pt-12"><p className="text-[10px] uppercase tracking-[.25em] text-[#9a7b46]">Complete the edit</p><h2 className="mt-3 font-serif text-3xl">You may also like</h2><div className="mt-9"><ProductGrid products={relatedPriced.map(item=>({id:item.id,title:item.title,slug:item.slug,price:item.price.toString(),compareAtPrice:item.compareAtPrice?.toString()??null,badge:item.badge,image:item.media[0]?.url??null,images:item.media.map((media)=>media.url),brandName:item.brand?.name??null,inStock:item.variants.length>0,isNewArrival:item.isNewArrival,ratingAvg:Number(item.ratingAvg),ratingCount:item.ratingCount}))}/></div></section>}
+      {related.length>0&&<section className="mt-20 border-t border-neutral-200 pt-12"><p className="text-[10px] uppercase tracking-[.25em] text-[#9a7b46]">Complete the edit</p><h2 className="mt-3 font-serif text-3xl">You may also like</h2><div className="mt-9"><ProductGrid products={relatedPriced.map(item=>({id:item.id,title:item.title,slug:item.slug,price:item.price.toString(),compareAtPrice:item.compareAtPrice?.toString()??null,badge:item.badge,...cardPhotos(item.media,item.variants),brandName:item.brand?.name??null,inStock:item.variants.some((variant)=>variant.stock>0),isNewArrival:item.isNewArrival,ratingAvg:Number(item.ratingAvg),ratingCount:item.ratingCount}))}/></div></section>}
       <TrackRecentlyViewed slug={product.slug}/>
       <LazySection minHeight={1}><RecentlyViewed currentSlug={product.slug}/></LazySection>
     </div>

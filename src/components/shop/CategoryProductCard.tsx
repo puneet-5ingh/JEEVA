@@ -1,8 +1,9 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { formatINR } from "@/lib/money";
 import { discountPercent } from "@/lib/catalog";
 import CardImages from "@/components/shop/CardImages";
+import { CardColorProvider, CardColorSwatches, CardLink } from "@/components/shop/CardColors";
+import type { CardColor } from "@/lib/card-colors";
 
 export type StoreProduct = {
   id: string;
@@ -14,6 +15,8 @@ export type StoreProduct = {
   image: string | null;
   /** All card photos in order (the first is `image`); several photos make the card swipeable. */
   images?: string[] | null;
+  /** Colours the product comes in (shown as swatches under the card when there are two or more). */
+  colors?: CardColor[] | null;
   brandName: string | null;
   inStock: boolean;
   isNewArrival: boolean;
@@ -56,8 +59,9 @@ export function CategoryProductCard({
         product.isNewArrival ? "is-new-arrival" : "",
       ].filter(Boolean).join(" ")}
     >
+      <CardColorProvider colors={product.colors ?? []}>
       <span className="jeeva-hanger-hook" aria-hidden="true" />
-      <Link href={`/products/${product.slug}`} className="block">
+      <CardLink href={`/products/${product.slug}`} className="block">
         <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-[#eeece7]">
           {gallery.length ? (
             <CardImages images={gallery} title={product.title} imageClassName={hanger ? "hanger-product-image" : ""} dots={product.inStock ? "center" : "right"} />
@@ -113,8 +117,10 @@ export function CategoryProductCard({
             </p>
           )}
         </div>
-      </Link>
+      </CardLink>
+      <CardColorSwatches />
       {action && <div className="jeeva-card-action absolute right-2.5 top-2.5 z-10">{action}</div>}
+      </CardColorProvider>
     </article>
   );
 }

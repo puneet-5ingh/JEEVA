@@ -20,12 +20,14 @@ export function ProductPurchase({
   basePrice,
   imageUrl = null,
   title = "",
+  initialColor = null,
 }: {
   variants: Variant[];
   basePrice: string;
   /** Main product photo, used for the add-to-bag animation. */
   imageUrl?: string | null;
   title?: string;
+  initialColor?: string | null;
 }) {
   const router = useRouter();
   // After a successful add, the photo flies into the header bag; the shopper stays on this page.
@@ -33,7 +35,9 @@ export function ProductPurchase({
   const flightDone = useCallback(() => { setCelebrate(false); router.refresh(); }, [router]);
 
   const availableVariants = variants.filter((variant) => variant.stock > 0);
-  const initial = availableVariants[0];
+  // A colour chosen on a product card (?color=…) is selected first when it is in stock.
+  const wanted = initialColor?.trim().toLowerCase();
+  const initial = (wanted && availableVariants.find((variant) => variant.colorName?.toLowerCase() === wanted)) || availableVariants[0];
 
   const [selectedSize, setSelectedSize] = useState(initial?.size ?? "");
   const [selectedColor, setSelectedColor] = useState(initial?.colorName ?? "");

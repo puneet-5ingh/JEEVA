@@ -2,6 +2,7 @@
 
 import { useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { sizedImage } from "@/lib/media-paths";
+import { useCardColor } from "@/components/shop/CardColors";
 
 /**
  * The photos inside a product card. With several photos: swipe sideways on a phone, or use the arrows
@@ -9,7 +10,16 @@ import { sizedImage } from "@/lib/media-paths";
  * the next one are loaded. The gentle zoom on hover comes from the card's CSS (.jeeva-luxury-card).
  * Lives inside the card's link: a swipe or an arrow tap changes the photo instead of opening the product.
  */
-export default function CardImages({ images, title, imageClassName = "", dots = "center" }: { images: string[]; title: string; imageClassName?: string; dots?: "center" | "right" }) {
+type GalleryProps = { images: string[]; title: string; imageClassName?: string; dots?: "center" | "right" };
+
+/** Card photos; when a colour swatch is pointed at or chosen, that colour's photos show instead. */
+export default function CardImages(props: GalleryProps) {
+  const color = useCardColor();
+  const images = color.images ?? props.images;
+  return <Gallery key={color.images ? color.name ?? "" : ""} {...props} images={images} fade={Boolean(color.images)} />;
+}
+
+function Gallery({ images, title, imageClassName = "", dots = "center", fade = false }: GalleryProps & { fade?: boolean }) {
   const count = images.length;
   const [index, setIndex] = useState(0);
   const [ready, setReady] = useState(1); // photos allowed to load: the one on screen and the next
@@ -32,7 +42,7 @@ export default function CardImages({ images, title, imageClassName = "", dots = 
       loading="lazy"
       decoding="async"
       draggable={false}
-      className={`h-full w-full object-cover ${imageClassName}`}
+      className={`h-full w-full object-cover ${fade ? "jeeva-card-fade" : ""} ${imageClassName}`}
     />
   );
 

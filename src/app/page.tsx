@@ -13,6 +13,7 @@ import PromoBanners from "@/components/store/PromoBanners";
 import HomeDeals from "@/components/store/HomeDeals";
 import RecentlyViewed from "@/components/shop/RecentlyViewed";
 import LazySection from "@/components/ui/LazySection";
+import { cardPhotos } from "@/lib/card-colors";
 
 export const dynamic = "force-dynamic";
 
@@ -29,11 +30,11 @@ async function loadHomeData() {
   try {
     const [categories, arrivals, bestSellers, featured] = await Promise.all([
       db.category.findMany({ where: { isActive: true, parentId: null }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }], take: 6, select: { id: true, name: true, slug: true, imageUrl: true, bannerUrl: true } }),
-      db.product.findMany({ where: { ...publicProductWhere, isNewArrival: true }, orderBy: { createdAt: "desc" }, take: 8, include: { media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 5 }, brand: { select: { name: true } }, variants: { where: { isActive: true }, select: { stock: true } } } }),
-      db.product.findMany({ where: { ...publicProductWhere, OR: [{ isBestSeller: true }, { salesCount: { gt: 0 } }] }, orderBy: [{ isBestSeller: "desc" }, { salesCount: "desc" }, { createdAt: "desc" }], take: 8, include: { media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 5 }, brand: { select: { name: true } }, variants: { where: { isActive: true }, select: { stock: true } } } }),
-      db.product.findMany({ where: { ...publicProductWhere, isFeatured: true }, orderBy: { createdAt: "desc" }, take: 4, include: { media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 5 }, brand: { select: { name: true } }, variants: { where: { isActive: true }, select: { stock: true } } } }),
+      db.product.findMany({ where: { ...publicProductWhere, isNewArrival: true }, orderBy: { createdAt: "desc" }, take: 8, include: { media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 12 }, brand: { select: { name: true } }, variants: { where: { isActive: true }, select: { stock: true, colorName: true, colorHex: true } } } }),
+      db.product.findMany({ where: { ...publicProductWhere, OR: [{ isBestSeller: true }, { salesCount: { gt: 0 } }] }, orderBy: [{ isBestSeller: "desc" }, { salesCount: "desc" }, { createdAt: "desc" }], take: 8, include: { media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 12 }, brand: { select: { name: true } }, variants: { where: { isActive: true }, select: { stock: true, colorName: true, colorHex: true } } } }),
+      db.product.findMany({ where: { ...publicProductWhere, isFeatured: true }, orderBy: { createdAt: "desc" }, take: 4, include: { media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 12 }, brand: { select: { name: true } }, variants: { where: { isActive: true }, select: { stock: true, colorName: true, colorHex: true } } } }),
     ]);
-    const map = (items: typeof arrivals): StoreProduct[] => items.map((item) => ({ id: item.id, title: item.title, slug: item.slug, price: item.price.toString(), compareAtPrice: item.compareAtPrice?.toString() ?? null, badge: item.badge, image: item.media[0]?.url ?? null, images: item.media.map((media) => media.url), brandName: item.brand?.name ?? null, inStock: item.variants.some((variant) => variant.stock > 0), isNewArrival: item.isNewArrival }));
+    const map = (items: typeof arrivals): StoreProduct[] => items.map((item) => ({ id: item.id, title: item.title, slug: item.slug, price: item.price.toString(), compareAtPrice: item.compareAtPrice?.toString() ?? null, badge: item.badge, ...cardPhotos(item.media, item.variants), brandName: item.brand?.name ?? null, inStock: item.variants.some((variant) => variant.stock > 0), isNewArrival: item.isNewArrival }));
     const [arrivalsPriced, bestPriced, featuredPriced] = await Promise.all([withDealPricing(arrivals), withDealPricing(bestSellers), withDealPricing(featured)]);
     return { categories, arrivals: map(arrivalsPriced), bestSellers: map(bestPriced), featured: map(featuredPriced), error: "" };
   } catch {

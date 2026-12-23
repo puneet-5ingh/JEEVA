@@ -266,3 +266,8 @@ body { @apply bg-ivory text-onyx antialiased; }
   .animate-\[jeeva-consent-in_\.8s_cubic-bezier\(0\.22\,1\,0\.36\,1\)_both\],
   .animate-\[jeeva-hint-shine_6s_ease-in-out_infinite\] { animation: none !important; }
 }
+
+/* Product card: photos of a newly chosen colour fade in. */
+@keyframes jeeva-card-fade { from { opacity: 0; } to { opacity: 1; } }
+.jeeva-card-fade { animation: jeeva-card-fade 0.45s ease both; }
+@media (prefers-reduced-motion: reduce) { .jeeva-card-fade { animation: none; } }

@@ -1,9 +1,10 @@
 import { db } from "@/lib/db";
 import { withDealPricing } from "@/lib/deals";
+import { cardPhotos, type CardColor } from "@/lib/card-colors";
 
 /** One product card on a category page (server-rendered first page and scroll-loaded pages share it). */
 export type CategoryCardData = {
-  id: string; slug: string; title: string; image: string | null; images: string[]; brandName: string | null;
+  id: string; slug: string; title: string; image: string | null; images: string[]; colors: CardColor[]; brandName: string | null;
   price: string; compareAtPrice: string | null;
   isNewArrival: boolean; isBestSeller: boolean; isFeatured: boolean; inStock: boolean;
 };
@@ -33,15 +34,15 @@ export async function loadCategoryCards(categoryIds: string[], options: { skip?:
       id: true, slug: true, title: true, price: true, compareAtPrice: true, sellerId: true,
       isNewArrival: true, isBestSeller: true, isFeatured: true,
       brand: { select: { name: true } },
-      media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 5, select: { url: true } },
-      variants: { where: { isActive: true, stock: { gt: 0 } }, select: { id: true }, take: 1 },
+      media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 12, select: { url: true, colorName: true } },
+      variants: { where: { isActive: true }, select: { colorName: true, colorHex: true, stock: true } },
     },
   });
   const priced = await withDealPricing(rows);
   return priced.map((row) => ({
-    id: row.id, slug: row.slug, title: row.title, image: row.media[0]?.url ?? null, images: row.media.map((media) => media.url), brandName: row.brand?.name ?? null,
+    id: row.id, slug: row.slug, title: row.title, ...cardPhotos(row.media, row.variants), brandName: row.brand?.name ?? null,
     price: row.price.toString(), compareAtPrice: row.compareAtPrice?.toString() ?? null,
-    isNewArrival: row.isNewArrival, isBestSeller: row.isBestSeller, isFeatured: row.isFeatured, inStock: row.variants.length > 0,
+    isNewArrival: row.isNewArrival, isBestSeller: row.isBestSeller, isFeatured: row.isFeatured, inStock: row.variants.some((variant) => variant.stock > 0),
   }));
 }
 
