@@ -96,6 +96,7 @@ sudo systemctl restart caddy
 ```
 
 ### B6. Scheduled jobs (cron)
+Server ki ghadi UTC mein chalti hai (IST se 5½ ghante peeche). Roz wale bhaari kaam raat 3–4 baje IST (sabse kam traffic) par rakhe gaye hain: `30 21` = 03:00 IST, `0 22` = 03:30 IST, `30 22` = 04:00 IST.
 ```sh
 crontab -e
 ```
@@ -105,13 +106,13 @@ Yeh paanch lines jodiye (`XXXX` = aapka CRON_SECRET). Admin → System health pa
 */5 * * * * curl -fsS -X POST -H "Authorization: Bearer XXXX" https://aapka-domain.in/api/cron/inventory-reservations
 */15 * * * * curl -fsS -X POST -H "Authorization: Bearer XXXX" https://aapka-domain.in/api/cron/sla
 0 */2 * * * curl -fsS -X POST -H "Authorization: Bearer XXXX" https://aapka-domain.in/api/cron/shipments
-30 2 * * * curl -fsS -X POST -H "Authorization: Bearer XXXX" https://aapka-domain.in/api/cron/supplier-ledger
+30 22 * * * curl -fsS -X POST -H "Authorization: Bearer XXXX" https://aapka-domain.in/api/cron/supplier-ledger
 ```
 
 ### B7. Database backup (rozana)
-Roz 08:00 IST par database ka backup `/var/backups/jeeva` mein banta hai (14 din tak rakha jaata hai). Khaali backup bane to script fail hoti hai aur log mein "BACKUP FAILED" likhti hai.
+Roz raat 03:00 IST par (sabse kam traffic ka samay) database ka backup `/var/backups/jeeva` mein banta hai (14 din tak rakha jaata hai). Khaali backup bane to script fail hoti hai aur log mein "BACKUP FAILED" likhti hai.
 ```
-30 2 * * * cd /opt/jeeva/app && sh deploy/backup-db.sh >> /var/log/jeeva-db-backup.log 2>&1
+30 21 * * * cd /opt/jeeva/app && sh deploy/backup-db.sh >> /var/log/jeeva-db-backup.log 2>&1
 ```
 Check: `tail -3 /var/log/jeeva-db-backup.log` aur `ls -lh /var/backups/jeeva | tail -3` (size 0 nahi hona chahiye).
 Ek baar backup restore karke test zaroor kariye.
@@ -119,10 +120,10 @@ Ek baar backup restore karke test zaroor kariye.
 ### B7b. Photos (apne server par)
 Cloudinary ki keys na hon to product, seller, banner aur review photos isi server par `jeeva-media` volume mein save hoti hain (deploy ya restart par nahi mitti). Har photo 2000px tak chhoti hokar WebP banti hai, saath mein 600px ki card copy. Baad mein Cloudinary ki keys daalne par nayi photos Cloudinary par jaayengi; purani chalti rahengi.
 
-Photos ka roz backup (03:30 par, 14 din tak rakhta hai):
+Photos ka roz backup (raat 03:30 IST par, 14 din tak rakhta hai):
 ```sh
 crontab -e
-30 3 * * * cd /opt/jeeva/app && sh deploy/backup-media.sh >> /var/log/jeeva-media-backup.log 2>&1
+0 22 * * * cd /opt/jeeva/app && sh deploy/backup-media.sh >> /var/log/jeeva-media-backup.log 2>&1
 ```
 Agar Admin → System health par "Photo uploads" ya "Seller document storage" laal ho (folder likhne layak nahi), ek baar chalaiye:
 ```sh
