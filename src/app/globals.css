@@ -319,3 +319,46 @@ body { @apply bg-ivory text-onyx antialiased; text-rendering: optimizeLegibility
 /* Page loading: a fine gold light travels along a short line under the wordmark. */
 .jeeva-loading-line::after { content: ""; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, #b99a68, transparent); animation: jeeva-loading-line 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
 @keyframes jeeva-loading-line { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+
+/* ---------- Home hero: premium atmosphere ---------- */
+/* Slow drifting gold light behind the headline and the card. */
+.jeeva-hero-aurora span { position: absolute; border-radius: 9999px; will-change: transform; }
+.jeeva-aurora-a { width: 52vw; height: 52vw; max-width: 720px; max-height: 720px; right: -8vw; top: -14vw; background: radial-gradient(circle, rgba(212, 175, 114, 0.26), rgba(212, 175, 114, 0) 66%); animation: jeeva-aurora-a 18s ease-in-out infinite alternate; }
+.jeeva-aurora-b { width: 40vw; height: 40vw; max-width: 560px; max-height: 560px; left: -12vw; bottom: -18vw; background: radial-gradient(circle, rgba(168, 127, 64, 0.22), rgba(168, 127, 64, 0) 66%); animation: jeeva-aurora-b 23s ease-in-out infinite alternate; }
+.jeeva-hero-aurora[data-theme="ivory"] span { opacity: 0.6; }
+@keyframes jeeva-aurora-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-9vw, 6vw, 0) scale(1.16); } }
+@keyframes jeeva-aurora-b { from { transform: translate3d(0, 0, 0) scale(1.08); } to { transform: translate3d(11vw, -6vw, 0) scale(0.94); } }
+
+/* Fine film grain: the texture of printed luxury paper. */
+.jeeva-hero-grain { background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 160px 160px; opacity: 0.07; mix-blend-mode: overlay; }
+
+/* A gold point slowly circling the large ring. */
+.jeeva-orbit { animation: jeeva-orbit 46s linear infinite; }
+@keyframes jeeva-orbit { to { transform: rotate(360deg); } }
+
+/* Gold foil light passing across the headline every few seconds. */
+.jeeva-gold-text {
+  --sheen-edge: #e2c48c; --sheen-core: #fff3da;
+  background-image: linear-gradient(105deg, currentColor 0%, currentColor 40%, var(--sheen-edge) 46%, var(--sheen-core) 50%, var(--sheen-edge) 54%, currentColor 60%, currentColor 100%);
+  background-size: 300% 100%; background-position: 100% 0;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  animation: jeeva-gold-text 8s ease-in-out 1.4s infinite;
+}
+.jeeva-gold-text-ivory { --sheen-edge: #b48a45; --sheen-core: #7a5a24; }
+@keyframes jeeva-gold-text { 0% { background-position: 100% 0; } 32%, 100% { background-position: 0% 0; } }
+
+/* Hero card: floats gently, leans toward the mouse, soft glare under the pointer. */
+.jeeva-hero-float { animation: jeeva-hero-float 7s ease-in-out infinite; }
+@keyframes jeeva-hero-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.jeeva-tilt { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.jeeva-tilt-glare { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 240, 210, 0.2), transparent 48%); opacity: 0; transition: opacity 0.5s ease; mix-blend-mode: screen; }
+.jeeva-tilt:hover .jeeva-tilt-glare { opacity: 1; }
+
+/* Scroll cue: a gold light travels down a fine line. */
+.jeeva-scroll-line::after { content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 40%; background: linear-gradient(180deg, transparent, #d4af72); animation: jeeva-scroll-line 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+@keyframes jeeva-scroll-line { from { transform: translateY(-100%); } to { transform: translateY(260%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .jeeva-aurora-a, .jeeva-aurora-b, .jeeva-orbit, .jeeva-gold-text, .jeeva-hero-float, .jeeva-scroll-line::after { animation: none; }
+  .jeeva-tilt { transition: none; }
+}
