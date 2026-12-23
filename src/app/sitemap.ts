@@ -3,8 +3,9 @@ import { db } from "@/lib/db";
 import { publicProductWhere } from "@/lib/catalog";
 import { absoluteUrl } from "@/lib/seo";
 
-// Rebuilt at most hourly; reads only public, active catalogue data.
-export const revalidate = 3600;
+// Built when requested (not at build time, which has neither the site address nor the database),
+// so every link uses the live domain and new products appear straight away. Reads only public catalogue data.
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const fixed: MetadataRoute.Sitemap = [
