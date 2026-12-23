@@ -6,7 +6,7 @@ import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
  * Home hero atmosphere: slow drifting gold light, a fine film grain and floating gold dust.
  * Pauses when the hero is off screen and stays still for people who ask for reduced motion.
  */
-export function HeroAmbience({ dark }: { dark: boolean }) {
+export function HeroAmbience({ dark, glow = true }: { dark: boolean; glow?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -83,10 +83,12 @@ export function HeroAmbience({ dark }: { dark: boolean }) {
 
   return (
     <>
-      <div aria-hidden="true" data-theme={dark ? "dark" : "ivory"} className="jeeva-hero-aurora pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <span className="jeeva-aurora-a" />
-        <span className="jeeva-aurora-b" />
-      </div>
+      {glow && (
+        <div aria-hidden="true" data-theme={dark ? "dark" : "ivory"} className="jeeva-hero-aurora pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+          <span className="jeeva-aurora-a" />
+          <span className="jeeva-aurora-b" />
+        </div>
+      )}
       <div aria-hidden="true" className="jeeva-hero-grain pointer-events-none absolute inset-0 -z-10" />
       <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 h-full w-full" />
     </>

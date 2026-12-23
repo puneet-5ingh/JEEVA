@@ -358,7 +358,12 @@ body { @apply bg-ivory text-onyx antialiased; text-rendering: optimizeLegibility
 .jeeva-scroll-line::after { content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 40%; background: linear-gradient(180deg, transparent, #d4af72); animation: jeeva-scroll-line 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
 @keyframes jeeva-scroll-line { from { transform: translateY(-100%); } to { transform: translateY(260%); } }
 
+/* Hero photo: a very slow, cinematic drift. */
+.jeeva-kenburns { transform-origin: 62% 40%; animation: jeeva-kenburns 28s ease-in-out infinite alternate; will-change: transform; }
+@keyframes jeeva-kenburns { from { transform: scale(1.04); } to { transform: scale(1.13) translate3d(-1.2%, 0.8%, 0); } }
+
 @media (prefers-reduced-motion: reduce) {
+  .jeeva-kenburns { animation: none; }
   .jeeva-aurora-a, .jeeva-aurora-b, .jeeva-orbit, .jeeva-gold-text, .jeeva-hero-float, .jeeva-scroll-line::after { animation: none; }
   .jeeva-tilt { transition: none; }
 }
