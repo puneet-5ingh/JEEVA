@@ -1,4 +1,4 @@
-import { parseRichContent, safeImageUrl } from "@/lib/rich-content";
+import { parseRichContent, safeImageUrl, safeVideoUrl } from "@/lib/rich-content";
 import { isLocalMediaPath } from "@/lib/media-paths";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
@@ -257,7 +257,7 @@ function parseProduct(body: Record<string, unknown>) {
     throw new Error("Variant SKUs must be unique within this product.");
   }
 
-  const rich = parseRichContent(body.richContent, safeImageUrl);
+  const rich = parseRichContent(body.richContent, safeImageUrl, safeVideoUrl);
   if (!rich.ok) throw new Error(rich.error);
 
   return {

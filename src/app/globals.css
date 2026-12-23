@@ -271,3 +271,8 @@ body { @apply bg-ivory text-onyx antialiased; }
 @keyframes jeeva-card-fade { from { opacity: 0; } to { opacity: 1; } }
 .jeeva-card-fade { animation: jeeva-card-fade 0.45s ease both; }
 @media (prefers-reduced-motion: reduce) { .jeeva-card-fade { animation: none; } }
+
+/* Product page: lift the chat button above the buy bar so they never overlap. */
+.jeeva-chat-lift { transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+@media (max-width: 767px) { html[data-product-bar] .jeeva-chat-lift { translate: 0 -4.75rem; } }
+@media (min-width: 768px) { html[data-product-bar="show"] .jeeva-chat-lift { translate: 0 -4.5rem; } }

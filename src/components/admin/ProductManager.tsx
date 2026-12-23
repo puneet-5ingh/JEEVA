@@ -1782,13 +1782,14 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
             </div>
 
             <div className="border-t border-[#B99A68]/20 pt-5">
-              <SectionHeading eyebrow="Premium page" title="Premium content (before/after, features, story)" className="mb-2" />
+              <SectionHeading eyebrow="Premium page" title="Premium product page (badges, icons, comparison, FAQ, videos…)" className="mb-2" />
               <p className="mb-4 text-xs leading-5 text-[#8F887E]">Shown below the product details on the product page, like brand pages on large marketplaces. Optional, but it makes the product look premium.</p>
               <RichContentEditor
                 value={form.richContent ?? []}
                 onChange={(next) => update("richContent", next)}
                 uploadUrl={sellerMode ? "/api/seller/media/upload" : "/api/admin/media/upload"}
                 allowUrlInput={!sellerMode}
+                allowVideos={!sellerMode}
                 disabled={saving}
               />
             </div>

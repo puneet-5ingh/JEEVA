@@ -336,7 +336,7 @@ export function SupportChatbot() {
           role="dialog"
           aria-modal="false"
           aria-label="JEEVA chat"
-          className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-[60] flex max-h-[min(72vh,560px)] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden border border-gold/50 bg-[#0b0a09] text-ivory shadow-[0_40px_90px_-24px_rgba(0,0,0,.9)] sm:bottom-24 sm:right-6"
+          className="jeeva-chat-lift fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-[60] flex max-h-[min(72vh,560px)] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden border border-gold/50 bg-[#0b0a09] text-ivory shadow-[0_40px_90px_-24px_rgba(0,0,0,.9)] sm:bottom-24 sm:right-6"
         >
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent" />
           <header className="flex items-center justify-between gap-3 border-b border-gold/15 bg-gradient-to-b from-[#1a1712] to-[#0e0d0b] px-5 py-4">
@@ -433,7 +433,7 @@ export function SupportChatbot() {
       )}
 
       {!open && hint && (
-        <div role="tooltip" className="pointer-events-none fixed bottom-[calc(1.75rem+env(safe-area-inset-bottom))] right-[calc(5.5rem)] z-[60] w-[clamp(190px,19vw,300px)] max-w-[calc(100vw-7.5rem)] sm:right-28 animate-[jeeva-hint-in_.6s_cubic-bezier(0.22,1,0.36,1)_both] sm:bottom-9 sm:right-28">
+        <div role="tooltip" className="jeeva-chat-lift pointer-events-none fixed bottom-[calc(1.75rem+env(safe-area-inset-bottom))] right-[calc(5.5rem)] z-[60] w-[clamp(190px,19vw,300px)] max-w-[calc(100vw-7.5rem)] sm:right-28 animate-[jeeva-hint-in_.6s_cubic-bezier(0.22,1,0.36,1)_both] sm:bottom-9 sm:right-28">
           <div className="relative overflow-hidden border border-gold/50 bg-gradient-to-br from-[#16130e] via-[#0b0a09] to-[#16130e] px-[clamp(0.75rem,1.2vw,1.25rem)] py-[clamp(0.5rem,0.9vw,0.9rem)] shadow-[0_24px_60px_-18px_rgba(0,0,0,.9),0_0_0_1px_rgba(212,175,114,.08)]">
             <div aria-hidden="true" className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent" />
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-gold/10 to-transparent animate-[jeeva-hint-shine_3.2s_ease-in-out_infinite]" />
@@ -444,7 +444,7 @@ export function SupportChatbot() {
         </div>
       )}
 
-      <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-[60] sm:bottom-6 sm:right-6">
+      <div className="jeeva-chat-lift fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-[60] sm:bottom-6 sm:right-6">
         {!open && <span aria-hidden="true" className="pointer-events-none absolute inset-0 animate-[jeeva-launch-ring_2.8s_ease-out_infinite] border border-gold/60" />}
         <button
           type="button"

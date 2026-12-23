@@ -1,6 +1,6 @@
 ﻿import { devLocalUploadEnabled, isDevLocalImagePath } from "@/lib/dev-local-upload";
 import { isLocalMediaPath } from "@/lib/media-paths";
-import { parseRichContent, safeImageUrl } from "@/lib/rich-content";
+import { parseRichContent, safeImageUrl, safeVideoUrl } from "@/lib/rich-content";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
@@ -325,7 +325,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     const specs = Object.fromEntries(Object.entries(rawSpecs).filter(([key, value]) => typeof value === "string" && key.trim() && key.length <= 80 && value.trim()).slice(0, 30).map(([key, value]) => [key.trim(), String(value).trim().slice(0, 500)]));
     const mediaResult = parseMedia(body.media, body.images, title);
     // Premium content: left unchanged when an older form does not send it.
-    const rich = body.richContent === undefined ? null : parseRichContent(body.richContent, safeImageUrl);
+    const rich = body.richContent === undefined ? null : parseRichContent(body.richContent, safeImageUrl, safeVideoUrl);
     if (rich && !rich.ok) return errorResponse(rich.error);
 
     if (!mediaResult.ok) {

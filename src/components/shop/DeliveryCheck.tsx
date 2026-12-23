@@ -10,8 +10,13 @@ const STORAGE_KEY = "jeeva-delivery-pin";
 const day = (iso: string) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short" }).format(new Date(iso));
 const inr = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value);
 
-/** Product page: check delivery date and Cash on Delivery for a PIN code before adding to the bag. */
-export default function DeliveryCheck() {
+export type DeliveryEstimate = { earliest: string; latest: string; shippingPrice: number; freeAbove: number | null };
+
+/**
+ * Product page delivery box. Before a PIN code is entered it shows the usual delivery charge and an
+ * estimated delivery window (default delivery option); the PIN check then confirms the exact area.
+ */
+export default function DeliveryCheck({ estimate = null, itemPrice = null }: { estimate?: DeliveryEstimate | null; itemPrice?: number | null }) {
   const [pin, setPin] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -45,6 +50,26 @@ export default function DeliveryCheck() {
   return (
     <section aria-label="Check delivery" className="mt-6 border border-neutral-200 bg-white p-4">
       <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-900">Delivery</p>
+      {estimate && !result && (
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="flex items-center gap-2.5 rounded-lg bg-[#faf7f1] px-3 py-2.5">
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 shrink-0 text-[#8a6b34]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h11v9H3V6Zm11 3h4l3 3v3h-7V9ZM7 18a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" /></svg>
+            <span className="min-w-0">
+              <span className="block text-[9px] uppercase tracking-[0.16em] text-neutral-500">Delivery</span>
+              <span className="block truncate text-xs font-medium text-neutral-900">
+                {estimate.shippingPrice === 0 || (estimate.freeAbove !== null && itemPrice !== null && itemPrice >= estimate.freeAbove) ? "Free delivery" : estimate.freeAbove !== null ? `Free over ${inr(estimate.freeAbove)}` : inr(estimate.shippingPrice)}
+              </span>
+            </span>
+          </div>
+          <div className="flex items-center gap-2.5 rounded-lg bg-[#faf7f1] px-3 py-2.5">
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 shrink-0 text-[#8a6b34]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 6h16v14H4V6Zm0 4h16M8 3v4m8-4v4" /></svg>
+            <span className="min-w-0">
+              <span className="block text-[9px] uppercase tracking-[0.16em] text-neutral-500">Expected delivery</span>
+              <span className="block truncate text-xs font-medium text-neutral-900">{day(estimate.earliest)}{estimate.latest !== estimate.earliest ? ` – ${day(estimate.latest)}` : ""}</span>
+            </span>
+          </div>
+        </div>
+      )}
       <form onSubmit={(event) => { event.preventDefault(); void check(pin); }} className="mt-3 flex items-stretch border border-neutral-300 focus-within:border-[#9a7b46]">
         <label htmlFor="delivery-pin" className="sr-only">PIN code</label>
         <input id="delivery-pin" inputMode="numeric" autoComplete="postal-code" maxLength={6} value={pin} onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="Enter PIN code" className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm tracking-[0.12em] outline-none" />
@@ -57,7 +82,7 @@ export default function DeliveryCheck() {
             <>
               <p className="text-neutral-900"><span className="text-emerald-700">✓</span> Delivery by <strong>{day(result.earliest)}{result.latest !== result.earliest ? ` – ${day(result.latest)}` : ""}</strong>{result.place ? ` to ${result.place}` : ""}</p>
               <p className={result.codAvailable ? "text-neutral-700" : "text-amber-800"}>{result.codAvailable ? "✓ Cash on Delivery available" : "Cash on Delivery not available here; pay online"}</p>
-              <p className="text-neutral-500">{result.freeAbove !== null ? `Free delivery on orders over ${inr(result.freeAbove)}, otherwise ${inr(result.shippingPrice)}` : `Delivery ${inr(result.shippingPrice)}`}</p>
+              <p className="text-neutral-500">{result.shippingPrice === 0 ? "Free delivery" : result.freeAbove !== null ? `Free delivery on orders over ${inr(result.freeAbove)}, otherwise ${inr(result.shippingPrice)}` : `Delivery ${inr(result.shippingPrice)}`}</p>
             </>
           ) : (
             <p className="text-amber-800">{result.message} Try a nearby PIN code, or contact JEEVA support.</p>
