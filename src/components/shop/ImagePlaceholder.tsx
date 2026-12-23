@@ -1,0 +1,12 @@
+/** Shown where a product has no photo yet: a quiet ivory panel with the JEEVA monogram instead of an empty grey box. */
+export default function ImagePlaceholder({ label = "Photo coming soon", size = "card" }: { label?: string; size?: "card" | "large" }) {
+  const large = size === "large";
+  return (
+    <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_30%_20%,#fbf8f1_0%,#efe9dd_55%,#e6dfd0_100%)]">
+      <span aria-hidden="true" className={`pointer-events-none absolute border border-[#b99a68]/25 ${large ? "inset-6" : "inset-3"}`} />
+      <span aria-hidden="true" className={`font-display leading-none text-[#b99a68]/70 ${large ? "text-8xl" : "text-5xl"}`}>J</span>
+      <span aria-hidden="true" className={`mt-3 h-px bg-[#b99a68]/45 ${large ? "w-16" : "w-10"}`} />
+      <span className={`mt-3 uppercase text-[#8f7a55] ${large ? "text-[11px] tracking-[0.3em]" : "text-[9px] tracking-[0.26em]"}`}>{label}</span>
+    </div>
+  );
+}

@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import AddToBagAnimation, { type FlightStart } from "@/components/shop/AddToBagAnimation";
 import { useRouter } from "next/navigation";
-import { formatINR as formatMoney } from "@/lib/money";
+import { formatPrice as formatINR } from "@/lib/money";
 
 type Variant = {
   id: string;
@@ -79,6 +80,10 @@ export function ProductPurchase({
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
+  // The floating bars are rendered straight into <body>: inside the page they would sit in the buy box's
+  // layer (sticky, animated) and slide under the product cards and the footer further down.
+  const [canPortal, setCanPortal] = useState(false);
+  useEffect(() => { setCanPortal(true); }, []);
   const showBar = mainButtonState.above;
   const showMobileBar = !mainButtonState.visible;
   // The chat button sits bottom-right; it moves up while a floating bar is on screen (see globals.css).
@@ -311,8 +316,9 @@ export function ProductPurchase({
         <p aria-live="polite" className="text-sm text-[#80602D]">{message}</p>
       )}
     </div>
+    {canPortal && createPortal(<>
     {/* Desktop: floating capsule, centred above the page. */}
-    <div aria-hidden={!showBar} className="pointer-events-none fixed inset-x-0 bottom-5 z-40 hidden justify-center px-6 md:flex">
+    <div aria-hidden={!showBar} className="pointer-events-none fixed inset-x-0 bottom-5 z-[45] hidden justify-center px-6 md:flex">
       <div className={`jeeva-buybar pointer-events-auto relative flex w-full max-w-3xl items-center gap-4 overflow-hidden rounded-full border border-[#d9bd8d]/35 bg-[#0d0c0a]/90 p-2 text-[#f5f0e7] shadow-[0_32px_64px_-24px_rgba(0,0,0,.7),inset_0_1px_0_rgba(255,255,255,.06)] backdrop-blur-xl transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${showBar ? "translate-y-0 opacity-100" : "translate-y-[160%] opacity-0"}`}>
         <span aria-hidden="true" className="jeeva-buybar-shine" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -338,7 +344,7 @@ export function ProductPurchase({
       </div>
     </div>
     {/* Phone: floating card above the bottom edge. */}
-    <div aria-hidden={!showMobileBar} className="pointer-events-none fixed inset-x-3 z-40 md:hidden" style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
+    <div aria-hidden={!showMobileBar} className="pointer-events-none fixed inset-x-3 z-[45] md:hidden" style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
       <div className={`jeeva-buybar pointer-events-auto relative flex items-center gap-3 overflow-hidden rounded-2xl border border-[#d9bd8d]/35 bg-[#0d0c0a]/92 p-2 pl-4 text-[#f5f0e7] shadow-[0_24px_50px_-18px_rgba(0,0,0,.75),inset_0_1px_0_rgba(255,255,255,.06)] backdrop-blur-xl transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${showMobileBar ? "translate-y-0 opacity-100" : "translate-y-[150%] opacity-0"}`}>
         <span aria-hidden="true" className="jeeva-buybar-shine" />
         <div className="min-w-0 shrink-0 leading-tight">
@@ -357,6 +363,7 @@ export function ProductPurchase({
         </button>
       </div>
     </div>
+    </>, document.body)}
     {celebrate !== false && <AddToBagAnimation imageUrl={imageUrl} start={celebrate.start} quantity={celebrate.quantity} onDone={flightDone} />}
     </>
   );
@@ -383,9 +390,4 @@ function BagIcon({ className = "h-4 w-4" }: { className?: string }) {
       <path d="M9 9V6a3 3 0 0 1 6 0v3" />
     </svg>
   );
-}
-
-/** ₹3,499 for whole rupees, ₹3,499.50 otherwise. */
-function formatINR(value: number) {
-  return Number.isInteger(value) ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value) : formatMoney(value);
 }

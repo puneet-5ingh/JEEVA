@@ -15,6 +15,12 @@ export const formatINR = (v: Prisma.Decimal.Value): string =>
     D(v).toNumber(),
   );
 
+/** Shopper-facing price: ₹3,499 for whole rupees, ₹3,499.50 when there are paise. */
+export const formatPrice = (v: Prisma.Decimal.Value): string => {
+  const value = round2(D(v)).toNumber();
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 }).format(value);
+};
+
 /** GST-inclusive price → tax portion. rate is a percentage, e.g. 18. */
 export const taxFromInclusive = (inclusive: Prisma.Decimal.Value, rate: Prisma.Decimal.Value): Money => {
   const total = D(inclusive);

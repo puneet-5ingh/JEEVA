@@ -4,12 +4,28 @@
 
 :root {
   color-scheme: light;
-  --font-display: "Iowan Old Style", "Baskerville", "Times New Roman", serif;
-  --font-sans: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  --font-display: var(--font-display-web), "Iowan Old Style", "Baskerville", Georgia, serif;
+  --font-sans: var(--font-sans-web), "Avenir Next", "Segoe UI", Arial, sans-serif;
+}
+@layer base {
+  /* Display serif: medium weight reads richer than regular; prices and numbers keep even, lining figures. */
+  .font-serif, .font-display { font-weight: 500; font-variant-numeric: lining-nums proportional-nums; letter-spacing: -0.005em; }
 }
 html { scroll-behavior: smooth; }
-body { @apply bg-ivory text-onyx antialiased; }
+body { @apply bg-ivory text-onyx antialiased; text-rendering: optimizeLegibility; font-kerning: normal; }
 ::selection { background: #D4AF72; color: #090909; }
+
+/* Keyboard focus: a fine gold outline (zero specificity, so components with their own focus style keep it). */
+:where(a, button, input, select, textarea, summary, [role="button"], [tabindex]):focus-visible { outline: 1.5px solid rgba(185, 154, 104, 0.9); outline-offset: 3px; }
+
+/* Desktop scrollbars: slim, with a brushed-gold thumb. */
+@media (pointer: fine) {
+  html { scrollbar-width: thin; scrollbar-color: #b99a68 transparent; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #d4b984, #a98547); border-radius: 999px; border: 3px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #e2cb9b, #b38f4f); border: 3px solid transparent; background-clip: padding-box; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -299,3 +315,7 @@ body { @apply bg-ivory text-onyx antialiased; }
   .jeeva-buybar-shine { animation: none; display: none; }
   .jeeva-gold-button, .jeeva-gold-sweep::after { transition: none; }
 }
+
+/* Page loading: a fine gold light travels along a short line under the wordmark. */
+.jeeva-loading-line::after { content: ""; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, #b99a68, transparent); animation: jeeva-loading-line 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+@keyframes jeeva-loading-line { from { transform: translateX(-100%); } to { transform: translateX(250%); } }

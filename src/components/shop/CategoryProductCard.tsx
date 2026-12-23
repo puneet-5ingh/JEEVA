@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
-import { formatINR } from "@/lib/money";
+import { formatPrice as formatINR } from "@/lib/money";
 import { discountPercent } from "@/lib/catalog";
 import CardImages from "@/components/shop/CardImages";
+import ImagePlaceholder from "@/components/shop/ImagePlaceholder";
 import { CardColorProvider, CardColorSwatches, CardLink } from "@/components/shop/CardColors";
 import type { CardColor } from "@/lib/card-colors";
 
@@ -66,9 +67,7 @@ export function CategoryProductCard({
           {gallery.length ? (
             <CardImages images={gallery} title={product.title} imageClassName={hanger ? "hanger-product-image" : ""} dots={product.inStock ? "center" : "right"} />
           ) : (
-            <div className="flex h-full items-center justify-center">
-              <span className="text-xs text-neutral-400">Image coming soon</span>
-            </div>
+            <ImagePlaceholder />
           )}
 
           <div className={`absolute left-3 top-3 flex flex-wrap gap-2 ${action ? "pr-10" : ""}`}>

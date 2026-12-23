@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sizedImage } from "@/lib/media-paths";
+import ImagePlaceholder from "@/components/shop/ImagePlaceholder";
 
 type Img = { id: string; url: string; alt: string };
 
@@ -30,7 +31,7 @@ export default function ProductGallery({ images }: { images: Img[] }) {
     return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = overflow; };
   }, [full, go]);
 
-  if (!count) return <div className="flex aspect-[4/5] items-center justify-center bg-[#f0eee9] text-sm text-neutral-500">Product image coming soon</div>;
+  if (!count) return <div className="aspect-[4/5]"><ImagePlaceholder size="large" label="Product photos coming soon" /></div>;
   const current = images[index]!;
   const swipe = {
     onTouchStart: (e: React.TouchEvent) => { touchX.current = e.touches[0]?.clientX ?? null; },
