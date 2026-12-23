@@ -1,6 +1,10 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/seo";
 
+// Read ALLOW_INDEXING when robots.txt is requested, not when the site is built: the build has no
+// .env.production, so a built-in robots.txt would keep blocking Google even after the switch is turned on.
+export const dynamic = "force-dynamic";
+
 export default function robots(): MetadataRoute.Robots {
   // Indexing is opt-in: only the real production site sets ALLOW_INDEXING=true,
   // so staging/preview/local never appear in search results.
