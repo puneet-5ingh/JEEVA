@@ -17,7 +17,7 @@ type Order = Prisma.ProductOrderByWithRelationInput[];
 const stable = (order: Order): Order => [...order, { id: "asc" }];
 
 const cardInclude = {
-  media: { where: { type: "IMAGE" as const }, orderBy: { sortOrder: "asc" as const }, take: 1, select: { url: true } },
+  media: { where: { type: "IMAGE" as const }, orderBy: { sortOrder: "asc" as const }, take: 5, select: { url: true } },
   brand: { select: { name: true } },
   variants: { where: { isActive: true, stock: { gt: 0 } }, select: { id: true }, take: 1 },
 } satisfies Prisma.ProductInclude;
@@ -29,7 +29,7 @@ async function toCards(rows: Prisma.ProductGetPayload<{ include: typeof cardIncl
   return priced.map((row) => ({
     id: row.id, title: row.title, slug: row.slug,
     price: row.price.toString(), compareAtPrice: row.compareAtPrice?.toString() ?? null,
-    badge: row.badge, image: row.media[0]?.url ?? null, brandName: row.brand?.name ?? null,
+    badge: row.badge, image: row.media[0]?.url ?? null, images: row.media.map((media) => media.url), brandName: row.brand?.name ?? null,
     inStock: row.variants.length > 0, isNewArrival: row.isNewArrival,
     ratingAvg: Number(row.ratingAvg), ratingCount: row.ratingCount,
   }));

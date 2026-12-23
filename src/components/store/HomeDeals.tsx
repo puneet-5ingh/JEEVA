@@ -17,12 +17,12 @@ export default async function HomeDeals() {
     where: { ...publicProductWhere, flashSales: { some: { flashSale: { isActive: true, startsAt: { lte: now }, endsAt: { gt: now } } } } },
     take: 8,
     orderBy: [{ salesCount: "desc" }, { createdAt: "desc" }],
-    include: { media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 1 }, brand: { select: { name: true } }, variants: { where: { isActive: true }, select: { stock: true } } },
+    include: { media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 5 }, brand: { select: { name: true } }, variants: { where: { isActive: true }, select: { stock: true } } },
   });
   if (!rows.length) return null;
   const products = (await withDealPricing(rows)).map((item) => ({
     id: item.id, title: item.title, slug: item.slug, price: item.price.toString(), compareAtPrice: item.compareAtPrice?.toString() ?? null,
-    badge: item.badge, image: item.media[0]?.url ?? null, brandName: item.brand?.name ?? null, inStock: item.variants.some((v) => v.stock > 0), isNewArrival: item.isNewArrival,
+    badge: item.badge, image: item.media[0]?.url ?? null, images: item.media.map((media) => media.url), brandName: item.brand?.name ?? null, inStock: item.variants.some((v) => v.stock > 0), isNewArrival: item.isNewArrival,
   }));
   return (
     <section className="bg-white py-14 sm:py-20">

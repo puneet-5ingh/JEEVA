@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { formatINR } from "@/lib/money";
 import { discountPercent } from "@/lib/catalog";
-import { sizedImage } from "@/lib/media-paths";
+import CardImages from "@/components/shop/CardImages";
 
 export type StoreProduct = {
   id: string;
@@ -12,6 +12,8 @@ export type StoreProduct = {
   compareAtPrice: string | null;
   badge: string | null;
   image: string | null;
+  /** All card photos in order (the first is `image`); several photos make the card swipeable. */
+  images?: string[] | null;
   brandName: string | null;
   inStock: boolean;
   isNewArrival: boolean;
@@ -42,6 +44,7 @@ export function CategoryProductCard({
   const rated = (product.ratingCount ?? 0) > 0 && Number(product.ratingAvg) > 0;
 
   const hanger = displayType === "HANGER";
+  const gallery = (product.images?.length ? product.images : product.image ? [product.image] : []).slice(0, 5);
 
   return (
     <article
@@ -56,15 +59,8 @@ export function CategoryProductCard({
       <span className="jeeva-hanger-hook" aria-hidden="true" />
       <Link href={`/products/${product.slug}`} className="block">
         <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-[#eeece7]">
-          {product.image ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={sizedImage(product.image) ?? product.image}
-              alt={product.title}
-              loading="lazy"
-              decoding="async"
-              className={`h-full w-full object-cover transition duration-700 group-hover:scale-105 ${hanger ? "hanger-product-image" : ""}`}
-            />
+          {gallery.length ? (
+            <CardImages images={gallery} title={product.title} imageClassName={hanger ? "hanger-product-image" : ""} dots={product.inStock ? "center" : "right"} />
           ) : (
             <div className="flex h-full items-center justify-center">
               <span className="text-xs text-neutral-400">Image coming soon</span>

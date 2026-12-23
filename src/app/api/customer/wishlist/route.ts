@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
       orderBy: [{ createdAt: "desc" }, { id: "asc" }],
       skip: offset,
       take: PAGE,
-      include: { product: { include: { media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 1 }, brand: { select: { name: true } }, variants: { where: { isActive: true, stock: { gt: 0 } }, select: { id: true }, take: 1 } } } },
+      include: { product: { include: { media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 5 }, brand: { select: { name: true } }, variants: { where: { isActive: true, stock: { gt: 0 } }, select: { id: true }, take: 1 } } } },
     }),
     db.wishlistItem.count({ where }),
   ]);
@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
       return {
         id, productId: product.id, title: product.title, slug: product.slug,
         price: product.price.toString(), compareAtPrice: product.compareAtPrice?.toString() ?? null,
-        image: product.media[0]?.url ?? null, inStock: product.variants.length > 0,
+        image: product.media[0]?.url ?? null, images: product.media.map((media) => media.url), inStock: product.variants.length > 0,
         badge: product.badge, brandName: product.brand?.name ?? null, isNewArrival: product.isNewArrival,
         ratingAvg: Number(product.ratingAvg), ratingCount: product.ratingCount,
         createdAt,
