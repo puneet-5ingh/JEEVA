@@ -34,6 +34,8 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
   const sky = useRef<HTMLDivElement>(null);
   const lastStar = useRef(0);
   const starBudget = useRef(0);
+  const blurEl = useRef<SVGFEGaussianBlurElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
 
   // Twinkling silver stars that fly out from the finger while the infinity is being spun.
   const sparkle = (clientX: number, clientY: number, count: number, force: number) => {
@@ -89,8 +91,9 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
       // Stars keep coming off the ribbon for as long as it spins faster than its own pace, and how many
       // depends on how fast: a gentle turn gives a few, a hard flick a shower (up to about 60 a second).
       const excess = Math.abs(st.velocity - base) + Math.abs(st.pitchVelocity);
-      if (!reduced && excess > 40 && wrap.current) {
-        starBudget.current += dt * Math.min(60, (excess - 40) / 12);
+      if (!reduced && wrap.current) {
+        // About 3 a second while it turns on its own, more the faster it is spun.
+        starBudget.current += dt * (3 + Math.min(60, Math.max(0, excess - 40) / 12));
         const box = wrap.current.getBoundingClientRect();
         while (starBudget.current >= 1) {
           starBudget.current -= 1;
@@ -100,7 +103,17 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
           const py = 50 + (86 * Math.sin(u) * Math.cos(u)) / k;
           sparkle(box.left + (px / 200) * box.width, box.top + (py / 100) * (box.width / 2), 1, 0.6 + Math.min(1.2, excess / 800));
         }
-      } else starBudget.current = 0;
+      }
+      // Motion blur along the direction of movement, stronger with speed (sideways for a spin, up/down for a tip).
+      if (blurEl.current && stage.current) {
+        const bx = Math.min(4, Math.max(0, Math.abs(st.velocity) - 60) / 220);
+        const by = Math.min(4, Math.max(0, Math.abs(st.pitchVelocity) - 60) / 220);
+        if (reduced || bx + by < 0.12) stage.current.style.filter = "none";
+        else {
+          blurEl.current.setAttribute("stdDeviation", `${bx.toFixed(2)} ${by.toFixed(2)}`);
+          stage.current.style.filter = "url(#hero-inf-blur)";
+        }
+      }
       if (body.current) body.current.style.transform = `rotateZ(${lean}deg) rotateX(${swing + st.pitch}deg) rotateY(${st.angle}deg)`;
       if (floatEl.current && !reduced) floatEl.current.style.transform = `translate(${FLOAT_X * Math.sin(t * 0.7)}px, ${FLOAT_Y * Math.sin(t * 1.1)}px)`;
       if (running) frame = requestAnimationFrame(tick);
@@ -173,11 +186,13 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
             <linearGradient id="hero-inf-edge" x1="0" y1="18" x2="0" y2="82" gradientUnits="userSpaceOnUse">
               <stop offset="0" stopColor="#D9D9D9" /><stop offset="0.45" stopColor="#7A7A7A" /><stop offset="0.55" stopColor="#B5B5B5" /><stop offset="1" stopColor="#5A5A5A" />
             </linearGradient>
+            <filter id="hero-inf-blur" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur ref={blurEl} stdDeviation="0 0" /></filter>
             <path id="hero-inf-front" d={FRONT} />
             <path id="hero-inf-back" d={BACK} />
           </defs>
         </svg>
-        <div ref={floatEl} className="absolute inset-0">
+        <div ref={stage} className="absolute inset-0">
+        <div ref={floatEl} className="absolute inset-0" style={{ perspective: "1200px" }}>
           <div className="absolute -bottom-5 left-1/2 h-5 w-2/3 -translate-x-1/2 rounded-[50%] blur-xl" style={{ background: dark ? "rgba(0,0,0,0.7)" : "rgba(0,0,0,0.25)" }} />
           <div ref={body} className="absolute inset-0" style={{ transformStyle: "preserve-3d" }}>
             {/* thickness: the same ribbon repeated in depth, darker in the middle like a chrome edge */}
@@ -196,6 +211,7 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
             <Face z={depth / 2 + 0.5} />
             <Face z={depth / 2 + 0.5} back />
           </div>
+        </div>
         </div>
       </div>
       <div ref={sky} aria-hidden="true" className="pointer-events-none absolute -inset-16 overflow-visible" />
