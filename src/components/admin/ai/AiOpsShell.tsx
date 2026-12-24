@@ -60,8 +60,12 @@ export function istTime(date: Date | null | undefined): string {
   return date.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
-/** True when the Ai* tables exist (migration applied). */
+/**
+ * True when AI Ops is not set up yet: the migration has not run (P2021/P2022), or
+ * the Prisma client was generated before the Ai* models existed (delegate missing).
+ */
 export function isMissingTableError(error: unknown): boolean {
   const code = (error as { code?: unknown } | null)?.code;
-  return code === "P2021" || code === "P2022";
+  if (code === "P2021" || code === "P2022") return true;
+  return error instanceof TypeError && /Cannot read properties of undefined \(reading '(groupBy|findMany|findFirst|findUnique|count|updateMany)'\)/.test(error.message);
 }
