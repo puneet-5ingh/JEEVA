@@ -6,6 +6,7 @@ import { brand } from "@/config/brand";
 import { CONSENT_OPEN_EVENT } from "@/lib/cookie-consent";
 import SpinningBag from "@/components/store/SpinningBag";
 import OpenChatButton from "@/components/store/OpenChatButton";
+import JeevaLogo from "@/components/store/JeevaLogo";
 
 type FooterLink = { label: string; href: string };
 type NavCategory = { id: string; name: string; slug: string; children: { id: string; name: string; slug: string }[] };
@@ -102,7 +103,7 @@ export function AtelierFooter(props: {
           </nav>
           <div className="relative col-span-2 flex min-h-[220px] flex-col items-center justify-end border-t border-[#E3E3E3] pt-6 md:col-span-3 md:items-end lg:col-span-1 lg:border-t-0 lg:pt-0">
             <div className="flex w-full items-center justify-center gap-4 md:justify-end">
-              <p aria-hidden="true" className="jeeva-wordmark bg-gradient-to-b from-[#1A1A1A] via-[#4A4A4A] to-[#9A9A9A] bg-clip-text text-[clamp(40px,5vw,64px)] leading-none text-transparent">JEEVA</p>
+              <JeevaLogo className="text-[clamp(40px,5vw,64px)] text-[#1A1A1A]" />
               <div className="relative">
                 <SpinningBag />
                 <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-1/2 h-3 w-24 -translate-x-1/2 rounded-full bg-black/20 blur-md" />

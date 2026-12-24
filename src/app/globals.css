@@ -624,3 +624,10 @@ span[class*="border-alert"][class*="text-alert"]::before { animation: jeeva-aler
 }
 @keyframes jeeva-off-shine { 0% { left: -60%; } 30%, 100% { left: 130%; } }
 @media (prefers-reduced-motion: reduce) { .jeeva-off-tag::after { animation: none; display: none; } }
+
+/* Hero medallion: a slow float, and its floor shadow breathing with it. */
+.jeeva-medallion-float { animation: jeeva-medallion-float 6s ease-in-out infinite; }
+.jeeva-medallion-shadow { animation: jeeva-medallion-shadow 6s ease-in-out infinite; }
+@keyframes jeeva-medallion-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes jeeva-medallion-shadow { 0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); } 50% { opacity: 0.6; transform: translateX(-50%) scale(0.86); } }
+@media (prefers-reduced-motion: reduce) { .jeeva-medallion-float, .jeeva-medallion-shadow { animation: none; } }
