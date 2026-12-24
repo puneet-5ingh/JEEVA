@@ -154,7 +154,7 @@ export default function ShipAutomationPanel() {
               max={500}
               value={cap}
               onChange={(event) => setCap(event.target.value)}
-              className="w-28 border border-black/15 bg-[#F5F5F5] px-3 py-2 text-sm text-white outline-none focus:border-[#0A0A0A]"
+              className="w-28 border border-black/15 bg-[#F5F5F5] px-3 py-2 text-sm text-[#333333] outline-none focus:border-[#0A0A0A]"
             />
             <button
               type="button"

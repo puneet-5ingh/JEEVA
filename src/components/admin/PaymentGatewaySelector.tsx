@@ -252,7 +252,7 @@ export default function PaymentGatewaySelector({ initial, canSwitch }: { initial
               <li>• Cash on Delivery is not affected. This change is recorded in the audit log.</li>
             </ul>
             <label className="mt-5 block text-[10px] uppercase tracking-[0.2em] text-[#8A8A8A]">Reason (optional)
-              <input value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} className="mt-2 w-full border border-[#0A0A0A]/25 bg-[#EFEFEF] px-3 py-2.5 text-sm normal-case tracking-normal text-white" placeholder="e.g. Scheduled maintenance" />
+              <input value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} className="mt-2 w-full border border-[#0A0A0A]/25 bg-[#EFEFEF] px-3 py-2.5 text-sm normal-case tracking-normal text-[#333333]" placeholder="e.g. Scheduled maintenance" />
             </label>
             <div className="mt-6 flex justify-end gap-3">
               <button type="button" onClick={() => setConfirming(false)} disabled={busy} className="border border-black/15 px-5 py-3 text-[11px] uppercase tracking-[0.2em] text-[#0A0A0A]">Cancel</button>

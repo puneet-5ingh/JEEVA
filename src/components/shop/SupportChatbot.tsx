@@ -355,7 +355,7 @@ export function SupportChatbot() {
           role="dialog"
           aria-modal="false"
           aria-label="JEEVA chat"
-          className="jeeva-chat-lift jeeva-liquid-panel fixed inset-0 z-[90] flex flex-col overflow-hidden text-[#0A0A0A] sm:inset-auto sm:bottom-[88px] sm:right-6 sm:max-h-[min(620px,calc(100vh-120px))] sm:w-[380px] sm:rounded-[24px]"
+          className="jeeva-chat-lift jeeva-liquid-panel fixed inset-0 z-[90] flex flex-col overflow-hidden text-[#0A0A0A] sm:inset-auto sm:bottom-[18px] sm:right-4 sm:max-h-[min(620px,calc(100vh-110px))] sm:w-[380px] sm:rounded-[24px]"
         >
           <header className="flex items-center justify-between gap-3 px-5 pb-3 pt-4">
             <div className="flex items-center gap-3">

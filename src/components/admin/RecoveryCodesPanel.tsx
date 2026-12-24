@@ -42,7 +42,7 @@ export default function RecoveryCodesPanel() {
         <form onSubmit={regenerate} className="mt-3 flex flex-wrap items-end gap-2">
           <label className="text-[10px] uppercase tracking-wider text-[#5C5C5C]">
             Current authenticator code
-            <input className="block w-40 border border-black/15 bg-[#EFEFEF] px-3 py-2 text-center tracking-[0.3em] text-white" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} />
+            <input className="block w-40 border border-black/15 bg-[#EFEFEF] px-3 py-2 text-center tracking-[0.3em] text-[#333333]" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} />
           </label>
           <button type="submit" disabled={busy || code.length !== 6} className="border border-[#0A0A0A]/50 px-3 py-2 text-[11px] uppercase tracking-[0.12em] text-[#0A0A0A] disabled:opacity-40">{busy ? "Working…" : "Regenerate codes"}</button>
           {error && <p role="alert" className="w-full text-xs text-alert">{error}</p>}

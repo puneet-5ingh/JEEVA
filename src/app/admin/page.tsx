@@ -22,6 +22,12 @@ const money = (value: { toString(): string } | number | null | undefined) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value?.toString() ?? 0));
 const count = (value: number) => value.toLocaleString("en-IN");
 const plural = (value: number, one: string, many = `${one}s`) => `${value.toLocaleString("en-IN")} ${value === 1 ? one : many}`;
+/** Order status → signal colour: green done, amber waiting, red problem, ink for in-progress. */
+const statusTone = (status: string) =>
+  /CANCEL|FAIL|EXCEPTION|RETURN|REFUND|RTO|LOST/.test(status) ? "border-alert/40 text-alert"
+    : /PENDING|HOLD|AWAIT/.test(status) ? "border-warn/40 text-warn"
+    : /DELIVERED|COMPLETED|PAID/.test(status) ? "border-ok/40 text-ok"
+    : "border-[#0A0A0A]/25 text-[#333333]";
 const label = (value: string) => value.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
 function dateKey(date: Date) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
@@ -43,18 +49,38 @@ function rangeFor(key: RangeKey, now = new Date()) {
   const previousMonthStart = localBoundary(new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 2, 1)).toISOString().slice(0, 10));
   return { from: previousMonthStart, to: previousMonthEnd };
 }
-function Stat({ title, value, hint, href, accent = false }: { title: string; value: string | number; hint: string; href: string; accent?: boolean }) {
-  return <Link href={href} className="group border border-[#0A0A0A]/20 bg-[#FFFFFF] p-4 transition hover:border-[#0A0A0A]/60">
-    <p className="text-[10px] uppercase tracking-[0.16em] text-[#5C5C5C]">{title}</p>
-    <p className={`mt-2 break-words font-display text-2xl ${accent ? "text-[#0A0A0A]" : "text-[#0A0A0A]"}`}>{value}</p>
+type Tone = "ok" | "warn" | "alert";
+const TONE_STYLE: Record<Tone, { bar: string; text: string; chip: string; label: string }> = {
+  ok: { bar: "bg-ok", text: "text-ok", chip: "bg-ok-soft text-ok", label: "Healthy" },
+  warn: { bar: "bg-warn", text: "text-warn", chip: "bg-warn-soft text-warn", label: "Watch" },
+  alert: { bar: "bg-alert", text: "text-alert", chip: "bg-alert-soft text-alert", label: "Action needed" },
+};
+function Stat({ title, value, hint, href, tone }: { title: string; value: string | number; hint: string; href: string; accent?: boolean; tone?: Tone }) {
+  const style = tone ? TONE_STYLE[tone] : null;
+  return <Link href={href} className="group relative overflow-hidden rounded-[14px] border border-[#0A0A0A]/10 bg-[#FFFFFF] p-4 pl-5 shadow-[0_1px_0_rgba(0,0,0,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-[#0A0A0A]/30 hover:shadow-[0_14px_30px_-18px_rgba(0,0,0,0.35)]">
+    <span aria-hidden="true" className={`absolute inset-y-3 left-0 w-[3px] rounded-r-full ${style ? style.bar : "bg-[#0A0A0A]/10"}`} />
+    <div className="flex items-start justify-between gap-2">
+      <p className="text-[10px] uppercase tracking-[0.16em] text-[#5C5C5C]">{title}</p>
+      {style && <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] ${style.chip}`}><span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${style.bar} ${tone === "alert" ? "animate-pulse" : ""}`} />{style.label}</span>}
+    </div>
+    <p className={`mt-2 break-words font-display text-2xl tabular-nums ${style && tone !== "ok" ? style.text : "text-[#0A0A0A]"}`}>{value}</p>
     <p className="mt-2 text-[11px] text-[#8A8A8A]">{hint}</p>
   </Link>;
 }
-function BarList({ rows, total }: { rows: { name: string; value: number }[]; total: number }) {
+const trendTone = (now: number, before: number): Tone | undefined => (before > 0 ? (now >= before ? "ok" : "alert") : undefined);
+function barColor(name: string, signal: boolean) {
+  if (!signal) return "bg-[#0A0A0A]";
+  const n = name.toLowerCase();
+  if (/cancel|fail|exception|return|refund|rto|lost/.test(n)) return "bg-alert";
+  if (/pending|hold|await/.test(n)) return "bg-warn";
+  if (/deliver|complete|paid/.test(n)) return "bg-ok";
+  return "bg-[#0A0A0A]";
+}
+function BarList({ rows, total, signal = false }: { rows: { name: string; value: number }[]; total: number; signal?: boolean }) {
   if (!rows.length) return <p className="py-5 text-sm text-[#8A8A8A]">No records in this period.</p>;
   return <div className="space-y-4">{rows.map((row) => <div key={row.name}>
     <div className="mb-1 flex justify-between gap-3 text-xs"><span className="text-[#333333]">{row.name}</span><span className="tabular-nums text-[#0A0A0A]">{count(row.value)}</span></div>
-    <div className="h-1.5 overflow-hidden bg-black/10"><div className="h-full bg-[#0A0A0A]" style={{ width: `${Math.max(2, total ? (row.value / total) * 100 : 0)}%` }} /></div>
+    <div className="h-1.5 overflow-hidden rounded-full bg-black/[0.07]"><div className={`h-full rounded-full ${barColor(row.name, signal)}`} style={{ width: `${Math.max(2, total ? (row.value / total) * 100 : 0)}%` }} /></div>
   </div>)}</div>;
 }
 function Panel({ title, eyebrow, children, href }: { title: string; eyebrow?: string; children: React.ReactNode; href?: string }) {
@@ -64,7 +90,7 @@ function Panel({ title, eyebrow, children, href }: { title: string; eyebrow?: st
   </section>;
 }
 
-const DONUT_COLORS = ["#B99A68", "#E7C990", "#8C7A5B", "#D9BD8D", "#5E5340", "#A7A198"];
+const DONUT_COLORS = ["#0A0A0A", "#1E7B4F", "#8A8A8A", "#B7791F", "#333333", "#C9C9C9"];
 
 /** Pure SVG donut (server-rendered, no chart library). Shares of the verified total. */
 function PaymentMethodDonut({ rows, total }: { rows: { name: string; value: number }[]; total: number }) {
@@ -76,15 +102,15 @@ function PaymentMethodDonut({ rows, total }: { rows: { name: string; value: numb
   let offset = 0;
   return <div className="mb-5 flex flex-wrap items-center gap-6">
     <svg viewBox={`0 0 ${size} ${size}`} className="h-40 w-40 shrink-0" role="img" aria-label={`Payment method share of ${money(total)}`}>
-      <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#2A2722" strokeWidth={stroke} />
+      <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#F0F0F0" strokeWidth={stroke} />
       {total > 0 && slices.map((row, index) => {
         const length = (row.value / total) * circumference;
         const segment = <circle key={row.name} cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={DONUT_COLORS[index % DONUT_COLORS.length]} strokeWidth={stroke} strokeDasharray={`${length} ${circumference - length}`} strokeDashoffset={-offset} transform={`rotate(-90 ${size / 2} ${size / 2})`}><title>{`${row.name}: ${money(row.value)}`}</title></circle>;
         offset += length;
         return segment;
       })}
-      <text x="50%" y="50%" textAnchor="middle" fill="#F5F0E7" fontSize="15">{total > 0 ? money(total) : "No data"}</text>
-      <text x="50%" y="64%" textAnchor="middle" fill="#777168" fontSize="9">Verified total</text>
+      <text x="50%" y="50%" textAnchor="middle" fill="#0A0A0A" fontSize="15" fontWeight="600">{total > 0 ? money(total) : "No data"}</text>
+      <text x="50%" y="64%" textAnchor="middle" fill="#8A8A8A" fontSize="9">Verified total</text>
     </svg>
     <ul className="min-w-0 flex-1 space-y-2 text-xs">{slices.map((row, index) => <li key={row.name} className="flex items-center justify-between gap-3"><span className="flex min-w-0 items-center gap-2 text-[#333333]"><span className="inline-block h-2.5 w-2.5 shrink-0" style={{ background: DONUT_COLORS[index % DONUT_COLORS.length] }} /><span className="truncate">{row.name}</span></span><span className="shrink-0 tabular-nums text-[#0A0A0A]">{total ? ((row.value / total) * 100).toFixed(1) : "0.0"}%</span></li>)}</ul>
   </div>;
@@ -460,14 +486,15 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
 
       <section className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">Reporting period</p><p className="mt-1 text-sm text-[#5C5C5C]">{from ? formatDate(from) : "All recorded history"}{to ? ` — ${formatDate(new Date(to.getTime() - 1))}` : ""}</p></div><div className="flex flex-wrap gap-1">{(Object.keys(rangeLabels) as RangeKey[]).map((key) => <Link key={key} href={rangeUrl(key)} className={`border px-3 py-2 text-[11px] ${range === key ? "border-[#0A0A0A] bg-[#0A0A0A]/15 text-[#0A0A0A]" : "border-black/10 text-[#5C5C5C] hover:border-[#0A0A0A]/50"}`}>{rangeLabels[key]}</Link>)}</div></div>
-        <form action="/admin" className="flex flex-wrap items-end gap-2"><input type="hidden" name="range" value="all"/><label className="text-[10px] text-[#5C5C5C]">From<input aria-label="From date" type="date" name="from" className="mt-1 block border border-black/15 bg-[#EFEFEF] px-3 py-2 text-xs text-white" defaultValue={params.from}/></label><label className="text-[10px] text-[#5C5C5C]">To<input aria-label="To date" type="date" name="to" className="mt-1 block border border-black/15 bg-[#EFEFEF] px-3 py-2 text-xs text-white" defaultValue={params.to}/></label><button className="bg-[#0A0A0A] px-4 py-2.5 text-xs font-semibold text-white">Apply custom range</button></form>
+        <form action="/admin" className="flex flex-wrap items-end gap-2"><input type="hidden" name="range" value="all"/><label className="text-[10px] text-[#5C5C5C]">From<input aria-label="From date" type="date" name="from" className="mt-1 block border border-black/15 bg-[#EFEFEF] px-3 py-2 text-xs text-[#333333]" defaultValue={params.from}/></label><label className="text-[10px] text-[#5C5C5C]">To<input aria-label="To date" type="date" name="to" className="mt-1 block border border-black/15 bg-[#EFEFEF] px-3 py-2 text-xs text-[#333333]" defaultValue={params.to}/></label><button className="bg-[#0A0A0A] px-4 py-2.5 text-xs font-semibold text-white">Apply custom range</button></form>
       </section>
 
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${attentionTotal ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 rounded-[14px] border px-4 py-3 text-sm ${attentionTotal ? "border-alert/30 bg-alert-soft text-alert" : "border-ok/30 bg-ok-soft text-ok"}`}>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <span>{attentionTotal ? `${plural(attentionTotal, "item")} need${attentionTotal === 1 ? "s" : ""} your attention across ${plural(attentionAreas, "area")}` : "Nothing needs your attention right now"}</span>
+          <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${attentionTotal ? "animate-pulse bg-alert" : "bg-ok"}`} />
+          <span className="font-semibold">{attentionTotal ? `${plural(attentionTotal, "item")} need${attentionTotal === 1 ? "s" : ""} your attention across ${plural(attentionAreas, "area")}` : "Nothing needs your attention right now"}</span>
           {[...alerts].filter((alert) => alert.value > 0).sort((a, b) => b.value - a.value).slice(0, 4).map((alert) => (
-            <Link key={alert.title} href={alert.href} className="border border-[#0A0A0A]/40 px-2.5 py-1 text-[11px] text-[#0A0A0A] hover:bg-[#0A0A0A]/10">{alert.title} · {count(alert.value)}</Link>
+            <Link key={alert.title} href={alert.href} className="rounded-full border border-alert/30 bg-white px-2.5 py-1 text-[11px] text-alert transition hover:bg-alert hover:text-white">{alert.title} · {count(alert.value)}</Link>
           ))}
         </div>
         <DashboardRefresh />
@@ -483,26 +510,26 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
         <div>
           <div className="mb-3 flex flex-wrap items-end justify-between gap-2"><h2 className="font-display text-2xl">Key metrics</h2><span className="text-[10px] uppercase tracking-widest text-[#8A8A8A]">{period} · changes with the period tabs</span></div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <Stat title="Order value (GMV)" value={money(periodGmv)} hint={`${plural(nonCancelledOrderCount, "non-cancelled order")}${delta(periodGmv, previousGmv)}`} href={orderHref} accent/>
-            <Stat title="Money collected" value={money(grossCollected)} hint={`Online captured + COD collected${delta(grossCollected, previousCollected)}`} href="/admin/finance" accent/>
+            <Stat title="Order value (GMV)" value={money(periodGmv)} hint={`${plural(nonCancelledOrderCount, "non-cancelled order")}${delta(periodGmv, previousGmv)}`} href={orderHref} tone={trendTone(Number(periodGmv), Number(previousGmv))}/>
+            <Stat title="Money collected" value={money(grossCollected)} hint={`Online captured + COD collected${delta(grossCollected, previousCollected)}`} href="/admin/finance" tone={trendTone(Number(grossCollected), Number(previousCollected))}/>
             <Stat title="Orders" value={count(nonCancelledOrderCount)} hint={`${count(periodOrders)} placed, ${count(cancelledInPeriod)} cancelled${delta(nonCancelledOrderCount, previousOrders)}`} href={orderHref}/>
             <Stat title="Average order value" value={nonCancelledOrderCount ? money(averageOrderValue) : "No orders"} hint="Order value ÷ non-cancelled orders" href={orderHref}/>
-            <Stat title="Cancellation rate" value={cancellationRate === null ? "No orders" : `${cancellationRate.toFixed(1)}%`} hint={`${count(cancelledInPeriod)} of ${count(periodOrders)} orders placed`} href={`${orderHref}?status=CANCELLED`}/>
-            <Stat title="Refunds processed" value={money(refundsProcessed._sum.amount)} hint={`${plural(refundsProcessed._count._all, "refund")} confirmed in the period`} href="/admin/returns"/>
+            <Stat title="Cancellation rate" value={cancellationRate === null ? "No orders" : `${cancellationRate.toFixed(1)}%`} hint={`${count(cancelledInPeriod)} of ${count(periodOrders)} orders placed`} href={`${orderHref}?status=CANCELLED`} tone={cancellationRate === null ? undefined : cancellationRate > 20 ? "alert" : cancellationRate > 8 ? "warn" : "ok"}/>
+            <Stat title="Refunds processed" value={money(refundsProcessed._sum.amount)} hint={`${plural(refundsProcessed._count._all, "refund")} confirmed in the period`} href="/admin/returns" tone={refundsProcessed._count._all > 0 ? "warn" : undefined}/>
             <Stat title="New customers" value={count(newCustomers)} hint={`${count(customers)} active customer accounts in total`} href="/admin/customers"/>
-            <Stat title="Online payment success" value={gatewaySuccessRate === null ? "No attempts" : `${gatewaySuccessRate.toFixed(1)}%`} hint="Captured ÷ (captured + failed) Razorpay attempts" href="/admin/payments"/>
+            <Stat title="Online payment success" value={gatewaySuccessRate === null ? "No attempts" : `${gatewaySuccessRate.toFixed(1)}%`} hint="Captured ÷ (captured + failed) Razorpay attempts" href="/admin/payments" tone={gatewaySuccessRate === null ? undefined : gatewaySuccessRate < 85 ? "alert" : gatewaySuccessRate < 95 ? "warn" : "ok"}/>
           </div>
         </div>
         <div>
           <div className="mb-3 flex flex-wrap items-end justify-between gap-2"><h2 className="font-display text-2xl">Right now</h2><span className="text-[10px] uppercase tracking-widest text-[#8A8A8A]">Live position · not affected by the period</span></div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <Stat title="To confirm" value={count(awaitingConfirmationNow)} hint={awaitingConfirm ? `${count(awaitingConfirm)} waiting more than 24 hours` : "Placed, awaiting confirmation"} href={`${orderHref}?status=PENDING_CONFIRMATION`} accent={awaitingConfirmationNow > 0}/>
-            <Stat title="To dispatch" value={count(toDispatchNow)} hint={blockedNow ? `${count(blockedNow)} more on hold or with an exception` : "Confirmed, processing or packing"} href={`${orderHref}?status=CONFIRMED`}/>
+            <Stat title="To confirm" value={count(awaitingConfirmationNow)} hint={awaitingConfirm ? `${count(awaitingConfirm)} waiting more than 24 hours` : "Placed, awaiting confirmation"} href={`${orderHref}?status=PENDING_CONFIRMATION`} tone={awaitingConfirm ? "alert" : awaitingConfirmationNow > 0 ? "warn" : "ok"}/>
+            <Stat title="To dispatch" value={count(toDispatchNow)} hint={blockedNow ? `${count(blockedNow)} more on hold or with an exception` : "Confirmed, processing or packing"} href={`${orderHref}?status=CONFIRMED`} tone={blockedNow ? "alert" : toDispatchNow > 0 ? "warn" : "ok"}/>
             <Stat title="In transit" value={count(inTransitNow)} hint="Shipped or out for delivery" href="/admin/shipping"/>
             <Stat title="Visitors today" value={count(visitorsToday)} hint="Visits started today (cookies accepted)" href="/admin/analytics"/>
-            <Stat title="Unpaid online checkouts" value={money(pendingPayments._sum.amount)} hint={`${plural(pendingPayments._count._all, "Razorpay attempt")} not completed on open orders`} href="/admin/payments?status=pending"/>
-            <Stat title="COD to be collected" value={money(codAwaitingCollection._sum.amount)} hint={`${plural(codAwaitingCollection._count._all, "open COD order")} · ${plural(codParcelsAwaitingRemittance, "delivered parcel")} awaiting remittance`} href="/admin/finance/cod-remittances"/>
-            <Stat title="Stock alerts" value={count(lowVariants.length + outVariants.length)} hint={`${count(outVariants.length)} out of stock · ${count(lowVariants.length)} low`} href="/admin/inventory" accent={outVariants.length > 0}/>
+            <Stat title="Unpaid online checkouts" value={money(pendingPayments._sum.amount)} hint={`${plural(pendingPayments._count._all, "Razorpay attempt")} not completed on open orders`} href="/admin/payments?status=pending" tone={pendingPayments._count._all > 0 ? "warn" : undefined}/>
+            <Stat title="COD to be collected" value={money(codAwaitingCollection._sum.amount)} hint={`${plural(codAwaitingCollection._count._all, "open COD order")} · ${plural(codParcelsAwaitingRemittance, "delivered parcel")} awaiting remittance`} href="/admin/finance/cod-remittances" tone={codParcelsAwaitingRemittance > 0 ? "warn" : undefined}/>
+            <Stat title="Stock alerts" value={count(lowVariants.length + outVariants.length)} hint={`${count(outVariants.length)} out of stock · ${count(lowVariants.length)} low`} href="/admin/inventory" tone={outVariants.length > 0 ? "alert" : lowVariants.length > 0 ? "warn" : "ok"}/>
             <Stat title="Live catalogue" value={count(activeProducts)} hint={`${count(totalProducts)} products in total · ${count(abandonedCarts)} carts idle 24h+`} href="/admin/products"/>
           </div>
         </div>
@@ -577,7 +604,7 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
 
       <DashboardWidget id="sales"><section className="grid gap-5 xl:grid-cols-3">
         <Panel title="Money collected" eyebrow={`Online captured + COD collected · ${period} · per ${bucketWord}`}><div className="min-w-0"><TrendChart caption={`Money collected, ${period}, per ${bucketWord}`} metrics={["revenue"]} defaultMetric="revenue" rows={trendRows.map((row) => ({ label: row.label, visitors: 0, orders: 0, revenue: row.collected }))} /></div></Panel>
-        <Panel title="Order status" eyebrow={`Orders placed · ${period}`}><BarList rows={statusRows} total={maxStatus}/></Panel>
+        <Panel title="Order status" eyebrow={`Orders placed · ${period}`}><BarList rows={statusRows} total={maxStatus} signal/></Panel>
         <Panel title="Payment methods" eyebrow={`Verified collected amount · ${period}`}><PaymentMethodDonut rows={methodRows} total={methodTotal}/><div className="space-y-3">{methodRows.length ? methodRows.map((row) => <div key={row.name} className="flex items-center justify-between border-b border-black/10 pb-2 text-sm"><span className="text-[#333333]">{row.name}</span><span className="tabular-nums text-[#0A0A0A]">{money(row.value)}</span></div>) : <p className="text-sm text-[#8A8A8A]">No verified payment records in this period.</p>}<p className="text-xs text-[#8A8A8A]">Total {money(methodTotal)}</p></div></Panel>
       </section></DashboardWidget>
 
@@ -600,12 +627,12 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
       </section></DashboardWidget>
 
       <DashboardWidget id="orders"><section className="grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
-        <Panel title="Recent orders" eyebrow={`Latest orders · ${period}`} href={orderHref}><div className="overflow-x-auto"><table className="w-full min-w-[640px] text-left text-xs"><thead className="text-[9px] uppercase tracking-wider text-[#0A0A0A]"><tr><th className="pb-3">Order</th><th className="pb-3">Customer</th><th className="pb-3">Date</th><th className="pb-3">Status</th><th className="pb-3 text-right">Total</th></tr></thead><tbody>{recentOrders.map((order) => <tr key={order.id} className="border-t border-black/10"><td className="py-3"><Link className="text-[#0A0A0A] underline-offset-4 hover:underline" href={`/admin/orders/${order.id}`}>{order.orderNumber}</Link></td><td className="py-3 text-[#333333]">{order.email}</td><td className="py-3 text-[#5C5C5C]">{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(order.placedAt)}</td><td className="py-3 text-[#0A0A0A]">{label(order.status)}</td><td className="py-3 text-right tabular-nums">{money(order.grandTotal)}</td></tr>)}{!recentOrders.length && <tr><td colSpan={5} className="py-8 text-center text-[#8A8A8A]">No orders in this period.</td></tr>}</tbody></table></div></Panel>
+        <Panel title="Recent orders" eyebrow={`Latest orders · ${period}`} href={orderHref}><div className="overflow-x-auto"><table className="w-full min-w-[640px] text-left text-xs"><thead className="text-[9px] uppercase tracking-wider text-[#0A0A0A]"><tr><th className="pb-3">Order</th><th className="pb-3">Customer</th><th className="pb-3">Date</th><th className="pb-3">Status</th><th className="pb-3 text-right">Total</th></tr></thead><tbody>{recentOrders.map((order) => <tr key={order.id} className="border-t border-black/10"><td className="py-3"><Link className="text-[#0A0A0A] underline-offset-4 hover:underline" href={`/admin/orders/${order.id}`}>{order.orderNumber}</Link></td><td className="py-3 text-[#333333]">{order.email}</td><td className="py-3 text-[#5C5C5C]">{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(order.placedAt)}</td><td className="py-3"><span className={`border px-2 py-0.5 text-[10px] uppercase tracking-wider ${statusTone(order.status)}`}>{label(order.status)}</span></td><td className="py-3 text-right tabular-nums">{money(order.grandTotal)}</td></tr>)}{!recentOrders.length && <tr><td colSpan={5} className="py-8 text-center text-[#8A8A8A]">No orders in this period.</td></tr>}</tbody></table></div></Panel>
         <Panel title="Action centre" eyebrow="Live · not affected by the period">
           {alerts.some((alert) => alert.value > 0) ? <div className="space-y-1">{[...alerts].filter((alert) => alert.value > 0).sort((a, b) => b.value - a.value).map((alert) => (
             <Link key={alert.title} href={alert.href} className="flex items-center justify-between gap-3 border-b border-black/10 py-2.5 hover:bg-black/[0.03]">
               <div className="min-w-0"><p className="text-sm text-[#0A0A0A]">{alert.title}</p><p className="text-[10px] text-[#8A8A8A]">{alert.detail}</p></div>
-              <span className="shrink-0 border border-[#0A0A0A]/40 px-2.5 py-1 text-sm tabular-nums text-[#0A0A0A]">{count(alert.value)}</span>
+              <span className="shrink-0 rounded-full bg-alert px-2.5 py-0.5 text-sm font-semibold tabular-nums text-white">{count(alert.value)}</span>
             </Link>
           ))}</div> : <p className="text-sm text-ok">Everything is handled.</p>}
           {alerts.some((alert) => alert.value === 0) && (

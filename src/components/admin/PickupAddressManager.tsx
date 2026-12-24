@@ -175,7 +175,7 @@ export default function PickupAddressManager() {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Name, phone, email, city, pincode, GSTIN"
-                  className="mt-1 w-full border border-[#0A0A0A]/25 bg-[#EFEFEF] px-3 py-2 text-sm text-white outline-none focus:border-[#0A0A0A]"
+                  className="mt-1 w-full border border-[#0A0A0A]/25 bg-[#EFEFEF] px-3 py-2 text-sm text-[#333333] outline-none focus:border-[#0A0A0A]"
                 />
               </label>
               {([["ALL", "All"], ["ACTIVE", "Active"], ["INACTIVE", "Inactive"], ["NOT_LINKED", "Not linked"]] as const).map(([key, label]) => (

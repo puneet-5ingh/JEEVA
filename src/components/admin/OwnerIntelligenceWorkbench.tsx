@@ -81,7 +81,7 @@ export default function OwnerIntelligenceWorkbench({ forecast, categories, repor
         <p className="mt-2 text-xs text-[#5C5C5C]">Categories ranked by paid units in the last 30 days. High sales volume is a demand signal, not proof of unmet demand or margin.</p>
         <div className="mt-4 space-y-3">{categories.length ? categories.map((item, index) => <div key={item.category} className="flex items-center justify-between border-b border-black/10 pb-2"><span className="flex min-w-0 items-center gap-3"><span className="tabular-nums text-xs text-[#8A8A8A]">{index + 1}</span><span className="text-sm text-[#333333]">{item.category}</span></span><span className="text-sm tabular-nums text-[#0A0A0A]">{item.units} units</span></div>) : <p className="text-xs text-[#8A8A8A]">No paid category sales recorded in this period.</p>}</div>
       </div>
-      <div className="border border-[#0A0A0A]/25 bg-[#FFFFFF] p-5 print:border-black print:bg-white print:text-white">
+      <div className="border border-[#0A0A0A]/25 bg-[#FFFFFF] p-5 print:border-black print:bg-white print:text-black">
         <p className="text-[9px] uppercase tracking-[0.22em] text-[#0A0A0A] print:text-white">Daily owner report · India time</p>
         <h2 className="mt-1 font-display text-2xl">Yesterday&apos;s operations</h2>
         <p className="mt-2 text-xs text-[#5C5C5C] print:text-white">Generated from recorded database events. Online revenue includes CAPTURED payments only.</p>
