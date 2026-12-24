@@ -6,6 +6,7 @@ import { StoreChrome } from "@/components/store/StoreChrome";
 import { getOwnerSession } from "@/lib/owner-auth";
 import { absoluteUrl, jsonLd } from "@/lib/seo";
 import { Cormorant_Garamond, Instrument_Sans, Syne } from "next/font/google";
+import LiquidLens from "@/components/store/LiquidLens";
 import "./globals.css";
 
 // Brand typefaces, bundled with the site at build time (no font requests to other sites from shoppers' browsers).
@@ -51,5 +52,5 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       },
     ],
   });
-  return <html lang="en" className={`${displayFont.variable} ${sansFont.variable} ${wordmarkFont.variable} jeeva-fonts`}><body className="font-sans"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} /><StoreChrome isOwner={Boolean(owner)}>{children}</StoreChrome></body></html>;
+  return <html lang="en" className={`${displayFont.variable} ${sansFont.variable} ${wordmarkFont.variable} jeeva-fonts`}><body className="font-sans"><LiquidLens /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} /><StoreChrome isOwner={Boolean(owner)}>{children}</StoreChrome></body></html>;
 }
