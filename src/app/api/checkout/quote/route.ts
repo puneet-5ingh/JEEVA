@@ -1,4 +1,5 @@
 ﻿import { cookies } from "next/headers";
+import { pickupPincodeFor } from "@/lib/delivery-live";
 import { NextRequest, NextResponse } from "next/server";
 import { getCustomerSession } from "@/lib/customer-auth";
 import { resolveCoupon } from "@/lib/coupon-service";
@@ -103,16 +104,11 @@ export async function POST(request: NextRequest) {
 
     if (isLiveServiceabilityEnabled()) {
       // Group the bag by pickup origin; check every origin → destination route.
-      const defaultPickup = await db.pickupAddress.findFirst({
-        where: { isActive: true, isDefault: true },
-        select: { pincode: true },
-      });
       const groups = new Map<string, { weightKg: number; declaredValue: number }>();
       for (const item of cart.items) {
         const product = item.variant.product;
-        const pickupPincode = product.pickupAddress?.isActive
-          ? product.pickupAddress.pincode
-          : defaultPickup?.pincode;
+        // Seller's own pickup first; the store's main pickup only as the last resort.
+        const pickupPincode = await pickupPincodeFor(product);
         if (!pickupPincode) {
           return NextResponse.json(
             { error: "One item in your bag cannot be shipped right now. Remove it from your bag, or contact JEEVA support for help.", serviceable: false },

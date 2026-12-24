@@ -73,16 +73,13 @@ export default function DeliveryCoverage({ coverage, act, busy }: { coverage: Co
         </div>
       )}
 
-      {!coverage.defaultPickup && (
-        <p className="border border-warn/30 bg-warn-soft p-3 text-xs text-[#333]">
-          <span className="font-semibold text-warn">No main pickup address.</span> Products without their own pickup use the main one for live checks.{" "}
-          <a href="/admin/shipping/pickup-addresses" className="underline underline-offset-2">Set a default pickup address</a>
-        </p>
-      )}
+      <p className="text-xs text-[#5C5C5C]">
+        Every PIN check runs from the seller&apos;s own pickup address. The store&apos;s main pickup is used only for JEEVA&apos;s own products, or a product whose seller has no active pickup address.
+      </p>
 
       <dl className="grid grid-cols-2 gap-px border border-black/10 bg-black/10 text-sm sm:grid-cols-4">
         {[
-          { label: "Pickup addresses", value: coverage.pickupCount, note: coverage.defaultPickup ? `Main: ${coverage.defaultPickup}` : "No main pickup set", tone: coverage.pickupCount ? "" : "text-alert" },
+          { label: "Pickup addresses", value: coverage.pickupCount, note: coverage.defaultPickup ? `Store main: ${coverage.defaultPickup}` : "Sellers\u2019 addresses", tone: coverage.pickupCount ? "" : "text-alert" },
           { label: "PINs Shiprocket serves", value: coverage.liveServed, note: "Checked by customers", tone: "text-ok" },
           { label: "PINs not served", value: coverage.liveNotServed, note: "No courier reaches", tone: coverage.liveNotServed ? "text-alert" : "" },
           { label: "Asked, not served", value: coverage.demandCount, note: "Customer demand", tone: coverage.demandCount ? "text-warn" : "" },

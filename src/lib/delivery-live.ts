@@ -40,6 +40,19 @@ export async function defaultPickupPincode() {
 }
 
 /**
+ * Where a product ships from: its own pickup address; else its seller's active pickup address (the seller's
+ * default first); else the store's main pickup. Marketplace parcels always leave from the seller.
+ */
+export async function pickupPincodeFor(product: { sellerId?: string | null; pickupAddress?: { pincode: string; isActive: boolean } | null } | null) {
+  if (product?.pickupAddress?.isActive) return product.pickupAddress.pincode;
+  if (product?.sellerId) {
+    const sellerPickup = await db.pickupAddress.findFirst({ where: { sellerId: product.sellerId, isActive: true }, orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }], select: { pincode: true } });
+    if (sellerPickup) return sellerPickup.pincode;
+  }
+  return defaultPickupPincode();
+}
+
+/**
  * Product page answer for "will this reach my PIN?". With live checks on it asks Shiprocket for this
  * product's own pickup address; otherwise (or if Shiprocket fails) it reads the saved list. The owner's
  * overrides always win: a blocked PIN is never served, a no-COD PIN is prepaid only.
@@ -52,9 +65,9 @@ export async function productDelivery(productId: string | null, pincode: string,
 
   if (isLiveServiceabilityEnabled()) {
     const product = productId
-      ? await db.product.findUnique({ where: { id: productId }, select: { price: true, weightGrams: true, pickupAddress: { select: { pincode: true, isActive: true } } } })
+      ? await db.product.findUnique({ where: { id: productId }, select: { price: true, weightGrams: true, sellerId: true, pickupAddress: { select: { pincode: true, isActive: true } } } })
       : null;
-    const pickup = (product?.pickupAddress?.isActive ? product.pickupAddress.pincode : null) ?? (await defaultPickupPincode());
+    const pickup = await pickupPincodeFor(product);
     if (pickup) {
       try {
         const live = await liveRoute(pickup, pincode, (product?.weightGrams || 400) / 1000, Number(product?.price ?? 1000));
