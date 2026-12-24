@@ -11,6 +11,7 @@ import { brand } from "@/config/brand";
 import { Container } from "@/components/ui/Container";
 import { Logo } from "@/components/ui/Logo";
 import { GlassHeader } from "@/components/store/GlassHeader";
+import { AtelierFooter } from "@/components/store/AtelierFooter";
 import { DEFAULT_ANNOUNCEMENT_SETTINGS, parseAnnouncementSettings, type AnnouncementSettings } from "@/lib/store-announcement";
 import type { PublicFestivalAnimation } from "@/lib/festival-animation";
 
@@ -342,81 +343,19 @@ ${activeFestivalAnimation.css}
         @keyframes jeeva-marquee { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--announcement-shift, -1000px), 0, 0); } }
         @media (prefers-reduced-motion: reduce) { .jeeva-announcement-track { animation: none !important; transform: none; } }
       `}</style>
-      <footer className="relative overflow-hidden bg-onyx text-ivory">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent" />
-        <div className="border-b border-white/10 bg-[#050505]">
-          <Container className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[9px] uppercase tracking-[0.24em] text-ivory/55"><span className="text-gold">JEEVA</span><span className="mx-3 text-gold/50">✦</span>{storeSettings.footer.topline}</p>
-            <Link href={storeSettings.footer.toplineLinkHref} className="w-fit text-[9px] font-semibold uppercase tracking-[0.2em] text-gold transition hover:text-white">{storeSettings.footer.toplineLinkLabel} <span aria-hidden="true">↗</span></Link>
-          </Container>
-        </div>
-        <Container className="grid gap-10 py-12 sm:grid-cols-2 md:grid-cols-[1.5fr_1fr_1fr_1fr] md:gap-8 md:py-14">
-          <div className="max-w-sm">
-            <Logo className="text-3xl" animation={storeSettings.header.logoAnimation} />
-            <p className="mt-5 text-sm leading-7 text-ivory/60">{storeSettings.footer.brandDescription}</p>
-            <p className="mt-5 border-l border-gold/70 pl-3 text-[9px] uppercase leading-5 tracking-[0.24em] text-gold">Considered style.<br />Lasting impression.</p>
-            <div className="group/contact relative mt-8 overflow-hidden border border-gold/30 bg-gradient-to-br from-white/[0.06] via-white/[0.02] to-transparent p-5 transition duration-700 hover:border-gold/70 hover:shadow-[0_24px_50px_-24px_rgba(217,217,217,.45)]">
-              <div aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-gold/80 to-transparent" />
-              <p className="text-[9px] uppercase tracking-[0.28em] text-gold">Concierge</p>
-              <p className="mt-1 font-serif text-lg font-light text-ivory">Contact JEEVA</p>
-              <ul className="mt-4 space-y-3 text-sm">
-                <li>
-                  <a href="tel:+911324061426" className="group/item flex items-center gap-3 text-ivory/75 transition hover:text-gold">
-                    <span className="flex h-8 w-8 items-center justify-center border border-gold/40 text-gold transition group-hover/item:bg-gold group-hover/item:text-onyx" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" strokeLinejoin="round"/></svg>
-                    </span>
-                    <span className="tracking-wide">+91 1324061426</span>
-                  </a>
-                </li>
-                <li>
-                  <a href="mailto:the.jeeva.store@gmail.com" className="group/item flex items-center gap-3 text-ivory/75 transition hover:text-gold">
-                    <span className="flex h-8 w-8 items-center justify-center border border-gold/40 text-gold transition group-hover/item:bg-gold group-hover/item:text-onyx" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m3.5 6.5 8.5 6 8.5-6" strokeLinejoin="round"/></svg>
-                    </span>
-                    <span className="break-all tracking-wide">the.jeeva.store@gmail.com</span>
-                  </a>
-                </li>
-              </ul>
-              <Link href="/contact" className="mt-5 inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.22em] text-ivory/60 transition hover:text-gold">Write to us <span aria-hidden="true">→</span></Link>
-            </div>
-          </div>
-          <div className="col-span-full grid grid-cols-3 gap-x-5 md:contents">
-          <nav aria-label="Discover links" className="min-w-0">
-            <h2 className="text-[10px] font-medium uppercase tracking-[0.24em] text-gold">{storeSettings.footer.discoverHeading}</h2>
-            <ul className="mt-4 space-y-3 text-xs text-ivory/60 sm:text-sm md:mt-5 md:space-y-3.5">
-              {storeSettings.footer.discoverLinks.map((item,index)=><li key={index}><Link className="transition hover:translate-x-1 hover:text-gold" href={item.href}>{item.label}</Link></li>)}
-            </ul>
-          </nav>
-          <nav aria-label="Customer care links" className="min-w-0">
-            <h2 className="text-[10px] font-medium uppercase tracking-[0.24em] text-gold">{storeSettings.footer.customerHeading}</h2>
-            <ul className="mt-4 space-y-3 text-xs text-ivory/60 sm:text-sm md:mt-5 md:space-y-3.5">
-              {storeSettings.footer.customerLinks.map((item,index)=><li key={index}><Link className="transition hover:translate-x-1 hover:text-gold" href={item.href}>{item.label}</Link></li>)}
-            </ul>
-          </nav>
-          <nav aria-label="About JEEVA links" className="min-w-0">
-            <h2 className="text-[10px] font-medium uppercase tracking-[0.24em] text-gold">{storeSettings.footer.houseHeading}</h2>
-            <ul className="mt-4 space-y-3 text-xs text-ivory/60 sm:text-sm md:mt-5 md:space-y-3.5">
-              {storeSettings.footer.houseLinks.map((item,index)=><li key={index}><Link className="transition hover:translate-x-1 hover:text-gold" href={item.href}>{item.label}</Link></li>)}
-            </ul>
-          </nav>
-          </div>
-        </Container>
-        <div className="border-t border-white/10">
-          <Container className="flex flex-col gap-3 py-5 text-[9px] uppercase tracking-[0.16em] text-ivory/40 sm:flex-row sm:items-center sm:justify-between">
-            <span>© {new Date().getFullYear()} {brand.name}. All rights reserved.</span>
-            <span className="text-gold/70">{storeSettings.footer.bottomNote}</span>
-            <Link href={isSeller ? "/seller" : "/sell"} className="transition hover:text-gold">{isSeller ? "Seller panel" : "Sell on JEEVA"}</Link>
-            <button type="button" onClick={() => window.dispatchEvent(new Event(CONSENT_OPEN_EVENT))} className="transition hover:text-gold">Cookie settings</button>
-            <nav aria-label="Policies" className="flex flex-wrap gap-x-4 gap-y-2">
-              <Link href="/policies/privacy-policy" className="transition hover:text-gold">Privacy</Link>
-              <Link href="/policies/terms" className="transition hover:text-gold">Terms</Link>
-              <Link href="/policies/shipping-policy" className="transition hover:text-gold">Shipping</Link>
-              <Link href="/policies/return-refund-policy" className="transition hover:text-gold">Returns &amp; refunds</Link>
-            </nav>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2"><Link href="/categories" className="w-fit transition hover:text-gold">Back to discovering <span aria-hidden="true">↑</span></Link>{isOwner && <Link href="/admin/login" className="w-fit border-l border-white/15 pl-5 text-ivory/45 transition hover:text-gold">Admin Portal <span aria-hidden="true">↗</span></Link>}</div>
-          </Container>
-        </div>
-      </footer>
+      <AtelierFooter
+        description={storeSettings.footer.brandDescription}
+        discoverHeading={storeSettings.footer.discoverHeading}
+        customerHeading={storeSettings.footer.customerHeading}
+        houseHeading={storeSettings.footer.houseHeading}
+        discoverLinks={storeSettings.footer.discoverLinks}
+        customerLinks={storeSettings.footer.customerLinks}
+        houseLinks={storeSettings.footer.houseLinks}
+        bottomNote={storeSettings.footer.bottomNote}
+        categories={categories}
+        isSeller={isSeller}
+        isOwner={isOwner}
+      />
       <SupportChatbot />
       <VisitorTracker />
       <CookieConsent />
