@@ -659,23 +659,26 @@ span[class*="border-alert"][class*="text-alert"]::before { animation: jeeva-aler
 @keyframes coin-trail { 0%, 22% { opacity: .9; transform: scaleX(0); } 58% { opacity: .9; transform: scaleX(1); } 70%, 100% { opacity: 0; transform: scaleX(1); } }
 @keyframes coin-tap { 0%, 16% { opacity: 0; transform: scale(.3); } 22% { opacity: 1; } 36%, 100% { opacity: 0; transform: scale(1.3); } }
 
-/* Stars that fly out while the infinity is spun: one smooth flight outward that slows as it goes,
-   with the pop, the fade and the twinkle as separate layers so nothing interrupts the motion. */
+/* Stars that fly out while the infinity is spun. The outer box only travels: one straight line outward,
+   slowing as it goes, never coming back. The inner mark does the pop, the turn, the twinkle and the glow. */
 .jeeva-star {
   position: absolute; z-index: 5; pointer-events: none; color: #FFFFFF;
-  translate: -50% -50%;
-  animation:
-    jeeva-star-fly var(--d, 1800ms) cubic-bezier(0.12, 0.7, 0.3, 1) forwards,
-    jeeva-star-life var(--d, 1800ms) linear forwards,
-    jeeva-star-glow var(--d, 1800ms) ease-out forwards;
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  width: var(--s); height: var(--s);
+  animation: jeeva-star-fly var(--d, 1800ms) cubic-bezier(0.15, 0.6, 0.35, 1) forwards, jeeva-star-fade var(--d, 1800ms) linear forwards;
 }
-.jeeva-star svg { display: block; width: 100%; height: 100%; animation: jeeva-star-twinkle 0.45s ease-in-out infinite alternate; }
-@keyframes jeeva-star-fly { from { transform: translate(0, 0) rotate(0deg); } to { transform: translate(var(--tx), var(--ty)) rotate(var(--r)); } }
-@keyframes jeeva-star-life { 0% { opacity: 0; scale: 0.3; } 10% { opacity: 1; scale: 1; } 65% { opacity: 0.95; scale: 0.85; } 100% { opacity: 0; scale: 0.2; } }
+.jeeva-star > * {
+  display: block; width: 100%; height: 100%;
+  animation: jeeva-star-pop var(--d, 1800ms) linear forwards, jeeva-star-glow var(--d, 1800ms) ease-out forwards;
+}
+.jeeva-star > svg { animation: jeeva-star-pop var(--d, 1800ms) linear forwards, jeeva-star-glow var(--d, 1800ms) ease-out forwards, jeeva-star-twinkle 0.45s ease-in-out infinite alternate; }
+.jeeva-glitter > * { border-radius: 999px; background: currentColor; }
+@keyframes jeeva-star-fly { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--tx), var(--ty), 0); } }
+@keyframes jeeva-star-fade { 0% { opacity: 0; } 8% { opacity: 1; } 65% { opacity: 0.95; } 100% { opacity: 0; } }
+@keyframes jeeva-star-pop { 0% { transform: scale(0.3) rotate(0deg); } 10% { transform: scale(1) rotate(calc(var(--r) * 0.1)); } 100% { transform: scale(0.35) rotate(var(--r)); } }
 @keyframes jeeva-star-twinkle { from { opacity: 0.5; } to { opacity: 1; } }
 /* The glow is strongest at the start and dies away as the star travels out. */
 @keyframes jeeva-star-glow {
   0% { filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 16px rgba(255, 255, 255, 0.85)); }
   100% { filter: drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent); }
 }
-.jeeva-glitter { border-radius: 999px; background: currentColor; }

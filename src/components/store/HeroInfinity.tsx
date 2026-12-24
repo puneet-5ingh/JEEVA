@@ -268,13 +268,12 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
         star.style.color = Math.random() < 0.5 ? "#F3D27A" : "#FFFFFF";
         star.style.left = `${clientX - box.left}px`;
         star.style.top = `${clientY - box.top}px`;
-        star.style.width = `${size}px`;
-        star.style.height = `${size}px`;
+        star.style.setProperty("--s", `${size}px`);
         star.style.setProperty("--tx", `${Math.cos(a) * dist}px`);
-        star.style.setProperty("--ty", `${Math.sin(a) * dist - 30}px`);
+        star.style.setProperty("--ty", `${Math.sin(a) * dist}px`);
         star.style.setProperty("--r", `${(Math.random() - 0.5) * 220}deg`);
         star.style.setProperty("--d", `${1800 + Math.random() * 1400}ms`);
-        if (!glitter) star.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 0C12.8 7.6 16.4 11.2 24 12C16.4 12.8 12.8 16.4 12 24C11.2 16.4 7.6 12.8 0 12C7.6 11.2 11.2 7.6 12 0Z" fill="currentColor"/></svg>';
+        star.innerHTML = glitter ? "<i></i>" : '<svg viewBox="0 0 24 24"><path d="M12 0C12.8 7.6 16.4 11.2 24 12C16.4 12.8 12.8 16.4 12 24C11.2 16.4 7.6 12.8 0 12C7.6 11.2 11.2 7.6 12 0Z" fill="currentColor"/></svg>';
         star.addEventListener("animationend", () => star.remove(), { once: true });
         skyEl.appendChild(star);
       }
