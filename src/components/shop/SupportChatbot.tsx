@@ -201,6 +201,12 @@ export function SupportChatbot() {
   const nextId = useRef(1);
   const listRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLElement>(null);
+  // Other parts of the store (e.g. the Contact page) can open the chat with: window.dispatchEvent(new Event("jeeva:open-chat"))
+  useEffect(() => {
+    const openChat = () => setOpen(true);
+    window.addEventListener("jeeva:open-chat", openChat);
+    return () => window.removeEventListener("jeeva:open-chat", openChat);
+  }, []);
   // Tap or click anywhere outside the open chat box closes it.
   useEffect(() => {
     if (!open) return;
