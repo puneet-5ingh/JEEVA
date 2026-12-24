@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { formatPrice as formatINR } from "@/lib/money";
 import { discountPercent } from "@/lib/catalog";
-import CardImages from "@/components/shop/CardImages";
+import CardPhoto from "@/components/shop/CardPhoto";
+import CardQuickAdd from "@/components/shop/CardQuickAdd";
 import ImagePlaceholder from "@/components/shop/ImagePlaceholder";
 import { CardColorProvider, CardColorSwatches, CardLink } from "@/components/shop/CardColors";
 import type { CardColor } from "@/lib/card-colors";
@@ -25,17 +26,16 @@ export type StoreProduct = {
   ratingCount?: number | null;
 };
 
-/** Grid for product cards. The hanger wrapper gives every card the New Arrivals look and hover. */
-export const PRODUCT_GRID_CLASS = "category-experience experience-hanger grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4 lg:gap-y-12";
+/** Grid for product cards: 4 per row on a computer, 2 on a phone; 4px side gaps and 28px row gaps (magazine look). */
+export const PRODUCT_GRID_CLASS = "grid grid-cols-2 gap-x-1 gap-y-7 lg:grid-cols-4";
 
 /**
- * The one JEEVA product card, used on every store page (the New Arrivals look): hanger hook, soft
- * frame, and the luxury hover (frame lifts, gold hairline, title warms to gold).
- * `action` adds a small button in the photo's top-right corner, e.g. remove.
+ * The one JEEVA product card: upright photo (14px corners, no border or shadow), "New in" tag, round
+ * bag button, then name, price and colour dots. `action` adds a small button in the photo's top-right
+ * corner (e.g. remove from wishlist). `displayType` is kept for older callers.
  */
 export function CategoryProductCard({
   product,
-  displayType = "GRID",
   action,
 }: {
   product: StoreProduct;
@@ -45,80 +45,35 @@ export function CategoryProductCard({
   const price = Number(product.price);
   const compareAt = product.compareAtPrice ? Number(product.compareAtPrice) : null;
   const discount = discountPercent(price, compareAt);
-  const rated = (product.ratingCount ?? 0) > 0 && Number(product.ratingAvg) > 0;
-
-  const hanger = displayType === "HANGER";
   const gallery = (product.images?.length ? product.images : product.image ? [product.image] : []).slice(0, 5);
+  const href = `/products/${product.slug}`;
 
   return (
-    <article
-      className={[
-        "group relative min-w-0 jeeva-luxury-card hanger-card",
-        displayType === "FLOATING" ? "floating-item" : "",
-        displayType === "ROOM" ? "room-item" : "",
-        displayType === "SHELF" ? "shelf-product" : "",
-        product.isNewArrival ? "is-new-arrival" : "",
-      ].filter(Boolean).join(" ")}
-    >
+    <article className="group relative min-w-0">
       <CardColorProvider colors={product.colors ?? []}>
-      <span className="jeeva-hanger-hook" aria-hidden="true" />
-      <CardLink href={`/products/${product.slug}`} className="block">
-        <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-white shadow-[0_18px_40px_-30px_rgba(10,10,10,.5)]">
-          {gallery.length ? (
-            <CardImages images={gallery} title={product.title} imageClassName={hanger ? "hanger-product-image" : ""} dots={product.inStock ? "center" : "right"} />
-          ) : (
-            <ImagePlaceholder />
-          )}
-
-          <div className={`absolute left-3 top-3 flex flex-wrap gap-2 ${action ? "pr-10" : ""}`}>
-            {product.isNewArrival && (
-              <span className="rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-medium text-onyx shadow-[0_4px_12px_-6px_rgba(10,10,10,.35)]">
-                New arrival
-              </span>
-            )}
-            {discount > 0 && (
-              <span className="rounded-full bg-emerald px-2.5 py-1 text-[10px] font-semibold text-white">
-                {discount}% off
-              </span>
-            )}
-            {product.badge && (
-              <span className="rounded-full bg-gold-soft/95 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-onyx">
-                {product.badge}
-              </span>
-            )}
-          </div>
-
-          {!product.inStock && (
-            <span className="absolute bottom-3 left-3 rounded-full bg-onyx/85 px-3 py-1.5 text-[10px] uppercase tracking-wider text-white">
-              Out of stock
-            </span>
-          )}
+        <div className="relative">
+          <CardLink href={href} className="block">
+            <div className="relative aspect-[3/4] overflow-hidden rounded-[14px] bg-[#F5F5F5]">
+              {gallery.length ? <CardPhoto images={gallery} title={product.title} /> : <ImagePlaceholder />}
+              <div className={`absolute left-2.5 top-2.5 z-[2] flex flex-wrap gap-1.5 ${action ? "pr-10" : ""}`}>
+                {product.isNewArrival && <span className="rounded-full bg-white/90 px-2.5 py-[3px] text-[12px] text-[#0A0A0A]">New in</span>}
+                {discount > 0 && <span className="rounded-full bg-[#0A0A0A] px-2.5 py-[3px] text-[12px] text-white">{discount}% off</span>}
+                {product.badge && <span className="rounded-full bg-white/90 px-2.5 py-[3px] text-[12px] text-[#0A0A0A]">{product.badge}</span>}
+              </div>
+              {!product.inStock && <span className="absolute bottom-2.5 left-2.5 z-[2] rounded-full bg-white/90 px-2.5 py-[3px] text-[12px] text-[#5C5C5C]">Sold out</span>}
+            </div>
+          </CardLink>
+          {product.inStock && <CardQuickAdd productId={product.id} title={product.title} href={href} />}
+          {action && <div className="jeeva-card-action absolute right-2.5 top-2.5 z-10">{action}</div>}
         </div>
-
-        <div className="pt-4">
-          <p className="text-[10px] uppercase tracking-[0.18em] text-[#828282]">
-            {product.brandName ?? "JEEVA"}
+        <CardLink href={href} className="block pt-2.5">
+          <h3 className="line-clamp-1 text-[14px] font-semibold leading-5 text-[#0A0A0A]">{product.title}</h3>
+          <p className="mt-0.5 flex flex-wrap items-baseline gap-2 text-[14px] font-normal leading-5 text-[#0A0A0A]">
+            <span>{formatINR(price)}</span>
+            {compareAt && compareAt > price && <span className="text-[12px] text-[#8A8A8A] line-through">{formatINR(compareAt)}</span>}
           </p>
-          <h3 className="mt-1 line-clamp-2 text-sm font-medium text-onyx transition group-hover:text-gold-deep">
-            {product.title}
-          </h3>
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-            <span className="font-medium">{formatINR(price)}</span>
-            {compareAt && compareAt > price && (
-              <span className="text-xs text-[#999] line-through">
-                {formatINR(compareAt)}
-              </span>
-            )}
-          </div>
-          {rated && (
-            <p className="mt-1 text-[11px] text-[#828282]">
-              <span className="text-[#7E7E7E]">★</span> {Number(product.ratingAvg).toFixed(1)} <span className="text-[#A4A4A4]">({product.ratingCount})</span>
-            </p>
-          )}
-        </div>
-      </CardLink>
-      <CardColorSwatches />
-      {action && <div className="jeeva-card-action absolute right-2.5 top-2.5 z-10">{action}</div>}
+        </CardLink>
+        <CardColorSwatches />
       </CardColorProvider>
     </article>
   );

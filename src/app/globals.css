@@ -433,3 +433,8 @@ html { scrollbar-color: #8A8A8A transparent; }
 .jeeva-kenburns { filter: grayscale(1) contrast(1.08) brightness(0.92); }
 /* On dark sections the ink button inverts to porcelain white, so it never disappears into the background. */
 .bg-onyx .jeeva-gold-button, .bg-black .jeeva-gold-button { background: linear-gradient(120deg, #FFFFFF 0%, #EDEDED 45%, #FFFFFF 70%, #F5F5F5 100%); background-size: 200% 100%; color: #0A0A0A; box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.7); }
+
+/* Card bag button: the tick draws itself in when a product reaches the bag. */
+@keyframes jeeva-tick-draw { from { stroke-dasharray: 16; stroke-dashoffset: 16; } to { stroke-dasharray: 16; stroke-dashoffset: 0; } }
+.jeeva-tick path { animation: jeeva-tick-draw 0.35s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .jeeva-tick path { animation: none; } }

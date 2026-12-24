@@ -39,7 +39,7 @@ const MAX_SHOWN = 5;
 export function CardColorSwatches() {
   const ctx = useContext(CardColorContext);
   const [expanded, setExpanded] = useState(false);
-  if (!ctx || ctx.colors.length < 2) return null;
+  if (!ctx || ctx.colors.length < 1) return null;
   const { colors, selected, preview, select, setPreview } = ctx;
   const shown = expanded ? colors : colors.slice(0, MAX_SHOWN);
   const hidden = colors.length - shown.length;
@@ -47,8 +47,8 @@ export function CardColorSwatches() {
   const activeColor = colors.find((color) => color.name === active);
 
   return (
-    <div className="mt-3" onMouseLeave={() => setPreview(null)}>
-      <div role="radiogroup" aria-label="Colours" className="flex flex-wrap items-center gap-1.5">
+    <div className="mt-2" onMouseLeave={() => setPreview(null)}>
+      <div role="radiogroup" aria-label="Colours" className="flex flex-wrap items-center gap-2">
         {shown.map((color) => {
           const shade = colorShade(color.name, color.hex);
           const isSelected = selected === color.name;
@@ -64,25 +64,25 @@ export function CardColorSwatches() {
               onFocus={() => setPreview(color.name)}
               onBlur={() => setPreview(null)}
               onClick={() => select(isSelected ? null : color.name)}
-              className={`relative grid h-6 w-6 place-items-center rounded-full transition duration-300 hover:scale-110 focus-visible:outline-none ${isSelected ? "ring-[1.5px] ring-[#0A0A0A] ring-offset-2 ring-offset-transparent" : "ring-1 ring-black/10 hover:ring-[#0A0A0A]/60"} ${color.inStock ? "" : "opacity-55"}`}
+              className={`relative grid h-[14px] w-[14px] place-items-center rounded-full transition duration-200 focus-visible:outline-none ${isSelected ? "ring-1 ring-[#0A0A0A] ring-offset-2 ring-offset-white" : "hover:ring-1 hover:ring-[#0A0A0A]/50 hover:ring-offset-2 hover:ring-offset-white"} ${color.inStock ? "" : "opacity-50"}`}
             >
               <span
                 aria-hidden="true"
-                className="h-[18px] w-[18px] rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,.08),inset_0_-3px_6px_rgba(0,0,0,.12)]"
+                className="h-[14px] w-[14px] rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,.1)]"
                 style={{ background: shade ?? "conic-gradient(#e74c3c, #f1c40f, #2ecc71, #3498db, #9b59b6, #e74c3c)" }}
               />
-              {!color.inStock && <span aria-hidden="true" className="pointer-events-none absolute h-px w-[22px] rotate-45 bg-charcoal/70" />}
+              {!color.inStock && <span aria-hidden="true" className="pointer-events-none absolute h-px w-[16px] rotate-45 bg-charcoal/70" />}
             </button>
           );
         })}
         {hidden > 0 && (
-          <button type="button" onClick={() => setExpanded(true)} className="h-6 rounded-full px-1.5 text-[11px] text-[#8A8A8A] transition hover:text-[#0A0A0A]" aria-label={`Show ${hidden} more colours`}>
+          <button type="button" onClick={() => setExpanded(true)} className="h-[14px] rounded-full px-1 text-[11px] leading-[14px] text-[#8A8A8A] transition hover:text-[#0A0A0A]" aria-label={`Show ${hidden} more colours`}>
             +{hidden}
           </button>
         )}
       </div>
-      <p className="mt-1.5 h-4 truncate text-[11px] text-[#8A8A8A]" aria-live="polite">
-        {activeColor ? `${activeColor.name}${activeColor.inStock ? "" : " · out of stock"}` : `${colors.length} colours`}
+      <p className="sr-only" aria-live="polite">
+        {activeColor ? `${activeColor.name}${activeColor.inStock ? "" : ", out of stock"}` : `${colors.length} colours`}
       </p>
     </div>
   );
