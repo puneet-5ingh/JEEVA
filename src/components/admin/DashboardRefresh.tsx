@@ -1,6 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { refreshDashboardData } from "@/app/admin/dashboard-actions";
+import { DASHBOARD_REFRESHED } from "@/components/admin/DashboardLazySection";
+
+export const DASHBOARD_REFRESH = "jeeva:dashboard-refresh";
 import { useEffect, useState } from "react";
 
 const AUTO_MS = 60000;
@@ -16,19 +20,37 @@ export default function DashboardRefresh() {
   const [updated, setUpdated] = useState("");
   const [auto, setAuto] = useState(false);
 
-  function refresh() {
+  const searchParams = useSearchParams();
+
+  /** Refresh only what is on screen: the top figures if visible, and any lower section that is visible. */
+  async function refresh() {
     setBusy(true);
-    router.refresh();
+    const query = { range: searchParams.get("range") ?? undefined, from: searchParams.get("from") ?? undefined, to: searchParams.get("to") ?? undefined };
+    await refreshDashboardData(query).catch(() => false);
+    const onScreen = (id: string) => {
+      const rect = document.getElementById(id)?.getBoundingClientRect();
+      return Boolean(rect && rect.bottom > 0 && rect.top < window.innerHeight);
+    };
+    if (onScreen("dashboard-top") || onScreen("dashboard-metrics")) router.refresh();
+    window.dispatchEvent(new Event(DASHBOARD_REFRESHED));
     window.setTimeout(() => {
       setBusy(false);
       setUpdated(clock());
-    }, 900);
+    }, 700);
   }
+
+  // The admin-wide one-minute auto refresh asks the dashboard to refresh this way instead of reloading it all.
+  useEffect(() => {
+    const onAsk = () => void refresh();
+    window.addEventListener(DASHBOARD_REFRESH, onAsk);
+    return () => window.removeEventListener(DASHBOARD_REFRESH, onAsk);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   useEffect(() => {
     if (!auto) return;
     const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") refresh();
+      if (document.visibilityState === "visible") void refresh();
     }, AUTO_MS);
     return () => window.clearInterval(timer);
     // refresh is recreated each render but only needs the router, which is stable.

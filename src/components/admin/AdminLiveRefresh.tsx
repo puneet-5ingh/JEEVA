@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ADMIN_LIVE_EVENT } from "@/lib/admin-live";
 
 // Every 60 seconds the server data of the open admin page is refreshed in place (no browser reload,
@@ -26,15 +26,18 @@ function ownerIsWorking(): boolean {
 
 export default function AdminLiveRefresh({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     const timer = window.setInterval(() => {
       if (ownerIsWorking()) return;
-      router.refresh();
+      // The dashboard refreshes only the sections on screen (see DashboardRefresh).
+      if (pathname === "/admin") window.dispatchEvent(new Event("jeeva:dashboard-refresh"));
+      else router.refresh();
       window.dispatchEvent(new Event(ADMIN_LIVE_EVENT));
     }, INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [router]);
+  }, [router, pathname]);
 
   return <>{children}</>;
 }
