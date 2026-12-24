@@ -592,3 +592,35 @@ span[class*="border-alert"][class*="text-alert"]::before { animation: jeeva-aler
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 45%, rgba(255, 255, 255, 0) 60%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
 }
+
+/* ---------- Offer tag: deep ruby with a soft inner light and a slow shine, the one warm accent on a product ---------- */
+.jeeva-off-tag {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #D8483B 0%, #B3261E 55%, #8A1A14 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 4px 12px -4px rgba(179, 38, 30, 0.55);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+}
+.jeeva-off-tag::before {
+  /* tiny price-tag dot */
+  content: ""; width: 0.42em; height: 0.42em; flex: none; border-radius: 999px;
+  background: #FFFFFF; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35);
+}
+.jeeva-off-tag::after {
+  content: ""; position: absolute; inset: -20% auto -20% -60%; width: 45%; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-18deg);
+  animation: jeeva-off-shine 4.5s ease-in-out 1s infinite;
+}
+@keyframes jeeva-off-shine { 0% { left: -60%; } 30%, 100% { left: 130%; } }
+@media (prefers-reduced-motion: reduce) { .jeeva-off-tag::after { animation: none; display: none; } }

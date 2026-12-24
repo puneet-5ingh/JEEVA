@@ -138,7 +138,7 @@ export default function ProductPreviewClient({ estimate }: { estimate: DeliveryE
             <h1 className="font-serif text-3xl leading-tight tracking-tight sm:text-4xl lg:text-5xl">{title}</h1>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <span className="text-2xl font-medium">{view.price > 0 ? inr(view.price) : "₹—"}</span>
-              {view.savePercent > 0 && <><span className="text-base text-neutral-400 line-through">{inr(view.compareAt)}</span><span className="rounded-full bg-[#E4E4E4] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#565656]">Save {view.savePercent}%</span></>}
+              {view.savePercent > 0 && <><span className="text-base text-neutral-400 line-through">{inr(view.compareAt)}</span><span className="jeeva-off-tag rounded-full px-3 py-1 text-[11px] uppercase tracking-[0.12em]">Save {view.savePercent}%</span></>}
             </div>
             {rich.icons && <BuyBoxIcons items={rich.icons.items} />}
             {rich.checklist && <BuyBoxChecklist title={rich.checklist.title} items={rich.checklist.items} />}

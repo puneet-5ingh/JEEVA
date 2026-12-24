@@ -157,7 +157,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
           {brand&&<p className="mb-2 text-xs font-semibold uppercase tracking-[0.24em] text-[#7E7E7E]">{brand.name}</p>}
           <h1 className="font-serif text-3xl leading-tight tracking-tight sm:text-4xl lg:text-5xl">{product.title}</h1>{soldBy && <p className="mt-2 text-sm text-neutral-600">Sold by <Link href={`/sellers/${soldBy.id}`} className="underline underline-offset-4 hover:text-[#7E7E7E]">{soldBy.businessName}</Link>{soldByTrusted && <TrustedSellerBadge className="ml-2 align-middle" />}</p>}
           <div className="mt-5 flex flex-wrap items-center gap-3"><span className="text-2xl font-medium">{formatINR(basePrice)}</span>
-            {savePercent>0&&compareAtPrice!==null&&<><span className="text-base text-neutral-400 line-through">{formatINR(compareAtPrice)}</span><span className="rounded-full bg-[#E4E4E4] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#565656]">Save {savePercent}%</span></>}
+            {savePercent>0&&compareAtPrice!==null&&<><span className="text-base text-neutral-400 line-through">{formatINR(compareAtPrice)}</span><span className="jeeva-off-tag rounded-full px-3 py-1 text-[11px] uppercase tracking-[0.12em]">Save {savePercent}%</span></>}
           </div>
           {deal&&<DealCountdown endsAt={deal.endsAt.toISOString()} label={`${deal.name} · ${Math.round(deal.bps/100)}% off`}/>}
           {appliedOffer&&<p className="mt-3 inline-flex items-center gap-2 border border-[#9D9D9D]/50 bg-[#F6F6F6] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6E6E6E]">Seller offer · {offerLabel(appliedOffer)}</p>}

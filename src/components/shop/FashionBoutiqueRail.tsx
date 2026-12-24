@@ -92,7 +92,7 @@ const RailItem = memo(function RailItem({ product, index, packed }: { product: R
           <span className="relative -mt-px min-w-[44px] rounded-[2px] border border-[#D7D7D7] bg-white px-1.5 pb-1 pt-2.5 text-center shadow-[0_6px_10px_-6px_rgba(0,0,0,.45)]">
             <span className="absolute left-1/2 top-[3px] h-1 w-1 -translate-x-1/2 rounded-full bg-[#B2B2B2]" />
             <span className="block whitespace-nowrap text-[9px] font-medium leading-tight text-[#161614]">{inr(product.price)}</span>
-            {discount > 0 && <span className="block text-[8px] font-semibold leading-tight text-[#a2552f]">-{discount}%</span>}
+            {discount > 0 && <span className="block text-[8px] font-semibold leading-tight text-alert">-{discount}%</span>}
           </span>
         </div>
 
@@ -117,7 +117,7 @@ const RailItem = memo(function RailItem({ product, index, packed }: { product: R
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/15" />
               {/* Light sliding over the fabric as it turns */}
               <div data-part="sheen" aria-hidden="true" className="pointer-events-none absolute inset-y-0 -left-1/2 w-[200%] bg-[linear-gradient(105deg,transparent_38%,rgba(255,255,255,.22)_48%,rgba(255,255,255,.06)_55%,transparent_64%)] will-change-transform" />
-              {discount > 0 && <span className="absolute right-3 top-4 bg-[#161614] px-2 py-1 text-[9px] font-semibold tracking-[.1em] text-white">-{discount}% OFF</span>}
+              {discount > 0 && <span className="jeeva-off-tag absolute right-3 top-4 rounded-full px-2 py-1 text-[9px] tracking-[.1em]">-{discount}% OFF</span>}
             </Link>
           </div>
         </div>
@@ -512,7 +512,7 @@ export function FashionBoutiqueRail({
                 {piece.title}
                 <span className="ml-3 align-middle font-sans text-sm text-[#7A7A7A]">{inr(piece.price)}</span>
                 {pieceWas && <span className="ml-2 align-middle font-sans text-xs text-[#7A7A7A]/70 line-through">{inr(pieceWas)}</span>}
-                {pieceOff > 0 && <span className="ml-2 align-middle bg-[#161614] px-1.5 py-0.5 font-sans text-[9px] font-semibold tracking-[.1em] text-white">-{pieceOff}% OFF</span>}
+                {pieceOff > 0 && <span className="jeeva-off-tag ml-2 rounded-full px-2 py-0.5 align-middle font-sans text-[9px] tracking-[.1em]">-{pieceOff}% OFF</span>}
               </p>
               <p className="mt-2 text-[9px] uppercase tracking-[.26em] text-[#7C7C7C]">{piece.brandName || "JEEVA"} · {piece.inStock ? "Available now" : "Currently unavailable"}</p>
             </div>

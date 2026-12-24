@@ -60,7 +60,7 @@ export function CategoryProductCard({
               {gallery.length ? <CardPhoto images={gallery} title={product.title} /> : <ImagePlaceholder />}
               <div className={`jeeva-card-tags absolute left-2.5 top-2.5 z-[2] flex flex-wrap gap-1.5 ${action ? "pr-10" : ""}`}>
                 {product.isNewArrival && <span className="rounded-full bg-white/90 px-2.5 py-[3px] text-[12px] text-[#0A0A0A]">New in</span>}
-                {discount > 0 && <span className="rounded-full bg-[#0A0A0A] px-2.5 py-[3px] text-[12px] text-white">{discount}% off</span>}
+                {discount > 0 && <span className="jeeva-off-tag rounded-full px-2.5 py-[3px] text-[12px]">{discount}% off</span>}
                 {product.badge && <span className="rounded-full bg-white/90 px-2.5 py-[3px] text-[12px] text-[#0A0A0A]">{product.badge}</span>}
               </div>
               {!product.inStock && <span className="absolute bottom-2.5 left-2.5 z-[2] rounded-full bg-white/90 px-2.5 py-[3px] text-[12px] text-[#5C5C5C]">Sold out</span>}
