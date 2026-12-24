@@ -251,6 +251,7 @@ export function SupportChatbot() {
   const [hint, setHint] = useState(false);
   const [orderFlow, setOrderFlow] = useState<{ step: "order" | "email"; orderNumber?: string } | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const [focused, setFocused] = useState(false);
   // Phones: keep the chat above the on-screen keyboard, sized to the space that is left.
   const [keyboard, setKeyboard] = useState<{ bottom: number; height: number } | null>(null);
   useEffect(() => {
@@ -606,10 +607,11 @@ export function SupportChatbot() {
             )}
           </div>
 
-          {showSuggestions && !orderFlow && (
-            <div className="flex flex-wrap justify-end gap-2 px-4 pb-2 pt-1">
+          {showSuggestions && !orderFlow && !focused && !draft.trim() && !keyboard && (
+            // Full set at the start; after the first question, one slim row that scrolls sideways.
+            <div className={messages.some((m) => m.from === "user") ? "jeeva-chip-row flex gap-2 overflow-x-auto px-4 pb-2 pt-1" : "flex flex-wrap justify-end gap-2 px-4 pb-2 pt-1"}>
               {actions.map((action) => (
-                <button key={action.label} type="button" onClick={() => ask(action.q)} className="inline-flex h-9 items-center gap-2 rounded-full border border-white/70 bg-white/65 px-3.5 text-[13px] text-[#0A0A0A] shadow-[0_1px_2px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] transition hover:border-[#0A0A0A]">
+                <button key={action.label} type="button" onClick={() => ask(action.q)} className="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/70 bg-white/65 px-3.5 text-[13px] text-[#0A0A0A] shadow-[0_1px_2px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] transition hover:border-[#0A0A0A]">
                   <ActionIcon name={action.icon} />{action.label}
                 </button>
               ))}
@@ -629,6 +631,8 @@ export function SupportChatbot() {
                 maxLength={200}
                 placeholder={t.placeholder}
                 enterKeyHint="send"
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
                 className="block max-h-24 w-full resize-none border-0 bg-transparent p-0 text-[15px] leading-6 text-[#0A0A0A] outline-none placeholder:text-[#8A8A8A]"
               />
               <div className="mt-1 flex items-center justify-between">
