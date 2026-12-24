@@ -1827,3 +1827,369 @@ model ContentReport {
   @@index([status, createdAt])
   @@index([targetType, targetId])
 }
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// AI Corporate OS (Phase 1). Additive only. Agents never get write access to
+// marketplace tables; these Ai* tables are the AI system's own records.
+// Money movement (refund, payout, transfer) is never modelled here.
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum AiTaskStatus {
+  QUEUED
+  BLOCKED
+  RUNNING
+  WAITING_APPROVAL
+  REVIEW
+  VERIFIED
+  DONE
+  FAILED
+  ESCALATED
+  CANCELLED
+}
+
+enum AiApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CHANGES_REQUESTED
+  EXPIRED
+  USED
+}
+
+enum AiMemoryStatus {
+  PROPOSED
+  VERIFIED
+  APPROVED
+  SUPERSEDED
+}
+
+// 16 departments + the executive office (CEO). Synced from src/lib/ai-ops/registry.
+model AiDepartment {
+  id              String    @id
+  code            String    @unique
+  name            String
+  directorAgentId String?
+  maxLevel        String    @default("L1")
+  phase           Int       @default(1)
+  enabled         Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  agents          AiAgent[]
+}
+
+// AI employee registry. Source of truth is code (reviewed by PR); this is the synced copy.
+model AiAgent {
+  id           String       @id
+  departmentId String
+  name         String
+  // CEO, DIRECTOR or SPECIALIST
+  kind         String
+  reportsTo    String?
+  model        String
+  focus        String
+  instructions String
+  tools        String[]     @default([])
+  dataScopes   String[]     @default([])
+  memoryRead   String[]     @default([])
+  memoryWrite  String[]     @default([])
+  maxLevel     String       @default("L1")
+  maxTokens    Int          @default(30000)
+  maxToolCalls Int          @default(15)
+  schedule     String       @default("on_demand")
+  enabled      Boolean      @default(false)
+  configHash   String
+  syncedAt     DateTime     @default(now())
+  department   AiDepartment @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  tasks        AiTask[]
+
+  @@index([departmentId])
+}
+
+// One owner objective, split into tasks.
+model AiProject {
+  id          String   @id @default(cuid())
+  title       String
+  objective   String
+  requestedBy String
+  // OPEN, DONE or CANCELLED
+  status      String   @default("OPEN")
+  departments String[] @default([])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  tasks       AiTask[]
+
+  @@index([status, createdAt])
+}
+
+model AiTask {
+  id            String             @id @default(cuid())
+  number        Int                @unique @default(autoincrement())
+  projectId     String?
+  departmentId  String
+  agentId       String
+  objective     String
+  instructions  String
+  // 0 = P0 (most urgent) … 3 = P3
+  priority      Int                @default(2)
+  deadline      DateTime?
+  approvalLevel String             @default("L1")
+  status        AiTaskStatus       @default(QUEUED)
+  dedupeKey     String?            @unique
+  attempts      Int                @default(0)
+  maxAttempts   Int                @default(3)
+  lastError     String?
+  nextAttemptAt DateTime?
+  lockedBy      String?
+  leaseUntil    DateTime?
+  finalReport   String?
+  createdBy     String             @default("owner")
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  startedAt     DateTime?
+  finishedAt    DateTime?
+  project       AiProject?         @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  agent         AiAgent            @relation(fields: [agentId], references: [id], onDelete: Restrict)
+  dependsOn     AiTaskDependency[] @relation("AiTaskDependsOn")
+  dependents    AiTaskDependency[] @relation("AiTaskDependent")
+  messages      AiTaskMessage[]
+  toolCalls     AiToolCall[]
+  evidence      AiEvidence[]
+  verifications AiVerification[]
+  approvals     AiApprovalRequest[]
+
+  @@index([status, priority, deadline])
+  @@index([agentId, status])
+  @@index([projectId])
+}
+
+model AiTaskDependency {
+  taskId      String
+  dependsOnId String
+  task        AiTask @relation("AiTaskDependsOn", fields: [taskId], references: [id], onDelete: Cascade)
+  dependsOn   AiTask @relation("AiTaskDependent", fields: [dependsOnId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, dependsOnId])
+  @@index([dependsOnId])
+}
+
+// Agents never talk directly: every handoff, question, finding or escalation is a message on a task.
+model AiTaskMessage {
+  id          String   @id @default(cuid())
+  taskId      String
+  fromAgentId String
+  toAgentId   String?
+  // HANDOFF, QUESTION, ANSWER, FINDING or ESCALATION
+  type        String
+  body        String
+  evidenceIds String[] @default([])
+  createdAt   DateTime @default(now())
+  task        AiTask   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, createdAt])
+}
+
+model AiToolCall {
+  id         String   @id @default(cuid())
+  taskId     String?
+  agentId    String
+  tool       String
+  // Redacted input: never secrets or unmasked personal data
+  input      Json?
+  outputHash String?
+  durationMs Int?
+  ok         Boolean
+  error      String?
+  createdAt  DateTime @default(now())
+  task       AiTask?  @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  @@index([taskId])
+  @@index([agentId, createdAt])
+}
+
+model AiEvidence {
+  id        String   @id @default(cuid())
+  taskId    String
+  // QUERY, API, TEST, SCREENSHOT, FILE or NOTE
+  kind      String
+  ref       String
+  summary   String
+  createdAt DateTime @default(now())
+  task      AiTask   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+}
+
+model AiVerification {
+  id              String   @id @default(cuid())
+  taskId          String
+  verifierAgentId String
+  // PASS or FAIL
+  result          String
+  notes           String?
+  createdAt       DateTime @default(now())
+  task            AiTask   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, createdAt])
+}
+
+// Approval Center. One request = one exact action + payload; the hash binds the owner's approval to it.
+model AiApprovalRequest {
+  id                 String               @id @default(cuid())
+  taskId             String?
+  requestedByAgentId String
+  departmentId       String
+  action             String
+  payload            Json
+  payloadHash        String
+  level              String               @default("L3")
+  reason             String
+  expectedOutcome    String?
+  risk               String
+  financialImpactInr Int?
+  evidenceIds        String[]             @default([])
+  status             AiApprovalStatus     @default(PENDING)
+  expiresAt          DateTime
+  usedAt             DateTime?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  task               AiTask?              @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  decisions          AiApprovalDecision[]
+
+  @@index([status, createdAt])
+}
+
+model AiApprovalDecision {
+  id           String            @id @default(cuid())
+  requestId    String
+  // APPROVED, REJECTED or CHANGES_REQUESTED
+  decision     String
+  decidedById  String
+  totpVerified Boolean
+  note         String?
+  decidedAt    DateTime          @default(now())
+  request      AiApprovalRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+
+  @@index([requestId])
+}
+
+// L2 boundaries the owner has approved in advance. Off until the owner enables one.
+model AiPolicy {
+  id           String    @id @default(cuid())
+  name         String    @unique
+  actionType   String
+  limits       Json
+  approvedById String?
+  approvedAt   DateTime?
+  validUntil   DateTime?
+  enabled      Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+// Company memory. Nothing becomes a permanent fact without a source and a status.
+model AiMemoryFact {
+  id             String         @id @default(cuid())
+  // COMPANY, TECHNICAL, FINANCIAL, OPERATIONAL or WORKFORCE
+  domain         String
+  key            String
+  value          String
+  status         AiMemoryStatus @default(PROPOSED)
+  source         String
+  ownerId        String?
+  tags           String[]       @default([])
+  validFrom      DateTime       @default(now())
+  supersededById String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([domain, status])
+  @@index([key])
+}
+
+model AiReport {
+  id        String   @id @default(cuid())
+  // DAILY, WEEKLY, MONTHLY or PROJECT
+  kind      String
+  period    String
+  title     String
+  body      String
+  metrics   Json?
+  createdBy String
+  createdAt DateTime @default(now())
+
+  @@unique([kind, period])
+  @@index([createdAt])
+}
+
+// One row per IST day (YYYY-MM-DD). Blank = not measured, never guessed.
+model AiMetricDaily {
+  day               String   @id
+  orders            Int?
+  gmvInr            Int?
+  revenueInr        Int?
+  refundsInr        Int?
+  paymentSuccessPct Float?
+  uptimePct         Float?
+  liveProducts      Int?
+  activeSellers     Int?
+  openTickets       Int?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model AiAlertRule {
+  id         String    @id @default(cuid())
+  metric     String
+  // GT, LT or EQ
+  comparator String
+  threshold  Float
+  // INFO, WARNING or CRITICAL
+  severity   String
+  // IN_APP, EMAIL or WHATSAPP (owner only)
+  channel    String
+  enabled    Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  alerts     AiAlert[]
+}
+
+model AiAlert {
+  id         String       @id @default(cuid())
+  ruleId     String?
+  severity   String
+  title      String
+  detail     String
+  // OPEN, ACKNOWLEDGED or RESOLVED
+  status     String       @default("OPEN")
+  createdAt  DateTime     @default(now())
+  resolvedAt DateTime?
+  rule       AiAlertRule? @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+}
+
+model AiUsage {
+  id           String @id @default(cuid())
+  day          String
+  agentId      String
+  model        String
+  inputTokens  Int    @default(0)
+  outputTokens Int    @default(0)
+  costUsd      Float  @default(0)
+
+  @@unique([day, agentId, model])
+}
+
+// Append-only, hash-chained audit trail of everything the AI system does.
+model AiAuditEvent {
+  seq      Int      @id
+  at       DateTime @default(now())
+  actor    String
+  event    String
+  entity   String?
+  entityId String?
+  data     Json?
+  prevHash String
+  hash     String   @unique
+}
