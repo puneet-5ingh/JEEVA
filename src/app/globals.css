@@ -49,6 +49,11 @@ body { @apply bg-ivory text-onyx antialiased; text-rendering: optimizeLegibility
   ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #CCCCCC, #929292); border: 3px solid transparent; background-clip: padding-box; }
 }
 
+/* Phones zoom into any field whose text is under 16px and stay zoomed after typing: keep fields at 16px on touch screens. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select { font-size: max(16px, 1em) !important; }
+}
+
 /* ---------- Smooth, premium motion: one easing everywhere ---------- */
 :root { --jeeva-ease: cubic-bezier(0.22, 1, 0.36, 1); --jeeva-ease-soft: cubic-bezier(0.4, 0, 0.2, 1); }
 :where(a, button, [role="button"], summary, input, select, textarea) {
