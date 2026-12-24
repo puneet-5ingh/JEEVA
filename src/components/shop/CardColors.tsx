@@ -12,8 +12,12 @@ import { colorShade, type CardColor } from "@/lib/card-colors";
 type Ctx = { colors: CardColor[]; selected: string | null; preview: string | null; select: (name: string | null) => void; setPreview: (name: string | null) => void };
 const CardColorContext = createContext<Ctx | null>(null);
 
-export function CardColorProvider({ colors, children }: { colors: CardColor[]; children: ReactNode }) {
-  const [selected, setSelected] = useState<string | null>(null);
+export function CardColorProvider({ colors, initial = null, children }: { colors: CardColor[]; initial?: string | null; children: ReactNode }) {
+  const match = (name: string | null) => (name ? colors.find((c) => c.name.toLowerCase() === name.toLowerCase())?.name ?? null : null);
+  const [selected, setSelected] = useState<string | null>(() => match(initial));
+  // A colour chosen in the Shop all filters shows that colour's photos on the card.
+  const [seenInitial, setSeenInitial] = useState(initial);
+  if (seenInitial !== initial) { setSeenInitial(initial); setSelected(match(initial)); }
   const [preview, setPreview] = useState<string | null>(null);
   const value = useMemo(() => ({ colors, selected, preview, select: setSelected, setPreview }), [colors, selected, preview]);
   return <CardColorContext.Provider value={value}>{children}</CardColorContext.Provider>;

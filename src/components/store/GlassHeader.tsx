@@ -121,10 +121,10 @@ export function GlassHeader(props: {
       )}
 
       {/* Dimmed page behind the open menu (click to close) */}
-      {open && <button type="button" aria-label="Close menu" tabIndex={-1} onClick={close} className="jeeva-menu-scrim fixed inset-0 z-0 hidden cursor-default bg-black/20 lg:block" />}
+      {open && <button type="button" aria-label="Close menu" tabIndex={-1} onClick={close} className="jeeva-menu-scrim fixed inset-0 z-[45] cursor-default bg-black/25 lg:z-0 lg:bg-black/20" />}
 
       {open && (
-        <div id="jeeva-glass-menu" ref={panelRef} role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-50 lg:absolute lg:inset-auto lg:left-4 lg:top-full lg:mt-2">
+        <div id="jeeva-glass-menu" ref={panelRef} role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-y-2 left-2 z-50 w-[min(340px,calc(100vw-56px))] lg:absolute lg:inset-auto lg:left-4 lg:top-full lg:mt-2 lg:w-auto">
           {/* Computer: glass box under the header */}
           <div className="jeeva-liquid-panel jeeva-menu-drop hidden w-[min(720px,calc(100vw-32px))] rounded-[24px] p-7 lg:block">
             <nav aria-label="Main" className="flex flex-wrap gap-x-7 gap-y-2">
@@ -144,7 +144,7 @@ export function GlassHeader(props: {
           </div>
 
           {/* Phone and tablet: full-screen sheet */}
-          <div className="jeeva-menu-fade flex h-full flex-col overflow-y-auto overscroll-contain jeeva-liquid-sheet px-5 pb-6 pt-4 lg:hidden">
+          <div className="jeeva-drawer-slide jeeva-liquid-sheet flex h-full flex-col overflow-y-auto overscroll-contain rounded-[24px] px-5 pb-6 pt-4 lg:hidden">
             <div className="flex items-center justify-between">
               <span className="jeeva-wordmark text-[15px] text-[#0A0A0A]">JEEVA</span>
               <button type="button" onClick={close} aria-label="Close menu" className="grid h-8 w-8 place-items-center rounded-full bg-white/80 text-[#0A0A0A]">

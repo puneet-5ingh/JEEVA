@@ -37,10 +37,13 @@ export const PRODUCT_GRID_CLASS = "grid grid-cols-2 gap-x-1 gap-y-7 lg:grid-cols
 export function CategoryProductCard({
   product,
   action,
+  colorHint = null,
 }: {
   product: StoreProduct;
   displayType?: string;
   action?: ReactNode;
+  /** A colour to show first (from the Shop all colour filter). */
+  colorHint?: string | null;
 }) {
   const price = Number(product.price);
   const compareAt = product.compareAtPrice ? Number(product.compareAtPrice) : null;
@@ -50,7 +53,7 @@ export function CategoryProductCard({
 
   return (
     <article className="group relative min-w-0">
-      <CardColorProvider colors={product.colors ?? []}>
+      <CardColorProvider colors={product.colors ?? []} initial={colorHint}>
         <div className="relative">
           <CardLink href={href} className="block">
             <div className="relative aspect-[3/4] overflow-hidden rounded-[14px] bg-[#F5F5F5]">

@@ -467,7 +467,8 @@ html { scrollbar-color: #8A8A8A transparent; }
    Clear glass with a lens: the backdrop is bent near the edges (SVG displacement, Chromium),
    strongly saturated and lightly blurred, with a bright specular rim (top-left) and a soft
    counter-rim (bottom-right). Browsers without url() backdrop filters keep the frosted line. */
-.jeeva-liquid, .jeeva-liquid-panel, .jeeva-liquid-sheet, .jeeva-liquid-pill, .jeeva-liquid-dark { position: relative; isolation: isolate; }
+/* Zero specificity so a utility like `absolute` or `fixed` on the same element always wins. */
+:where(.jeeva-liquid, .jeeva-liquid-panel, .jeeva-liquid-sheet, .jeeva-liquid-pill, .jeeva-liquid-dark) { position: relative; isolation: isolate; }
 .jeeva-liquid {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.18) 45%, rgba(255, 255, 255, 0.30) 100%);
   -webkit-backdrop-filter: blur(6px) saturate(1.9) brightness(1.06);
@@ -526,3 +527,17 @@ html { scrollbar-color: #8A8A8A transparent; }
   .jeeva-liquid, .jeeva-liquid-panel, .jeeva-liquid-sheet { background: rgba(255, 255, 255, 0.96); backdrop-filter: none; -webkit-backdrop-filter: none; }
   .jeeva-liquid-dark { background: rgba(10, 10, 10, 0.96); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
+
+/* Shop all filter panel: slides 40px in from the right; twin-thumb price range. */
+@keyframes jeeva-filter-in { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+.jeeva-filter-slide { animation: jeeva-filter-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) { .jeeva-filter-slide { animation: none; } }
+.jeeva-range input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; pointer-events: none; margin: 0; }
+.jeeva-range input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 22px; height: 22px; border-radius: 9999px; background: #FFFFFF; border: 1px solid rgba(0, 0, 0, 0.12); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); cursor: grab; }
+.jeeva-range input[type="range"]::-moz-range-thumb { pointer-events: auto; width: 22px; height: 22px; border-radius: 9999px; background: #FFFFFF; border: 1px solid rgba(0, 0, 0, 0.12); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); cursor: grab; }
+.jeeva-range input[type="range"]::-webkit-slider-runnable-track { background: transparent; }
+
+/* Phone menu: a glass drawer from the left, not a full page. */
+@keyframes jeeva-drawer-in { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: translateX(0); } }
+.jeeva-drawer-slide { animation: jeeva-drawer-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) { .jeeva-drawer-slide { animation: none; } }
