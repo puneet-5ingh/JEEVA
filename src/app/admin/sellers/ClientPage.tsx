@@ -33,9 +33,9 @@ type Seller = {
   pickupAddresses: Address[];
 };
 
-const inputClass = "w-full rounded-xl border border-white/15 bg-[#111110] px-3 py-2.5 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68]";
-const labelClass = "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#A7A198]";
-const buttonClass = "rounded-xl bg-[#B99A68] px-4 py-2.5 text-sm font-semibold text-[#111110] hover:bg-[#D9BD8D] disabled:opacity-50";
+const inputClass = "w-full rounded-xl border border-black/15 bg-[#FFFFFF] px-3 py-2.5 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A]";
+const labelClass = "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#5C5C5C]";
+const buttonClass = "rounded-xl bg-[#0A0A0A] px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] hover:bg-[#0A0A0A] disabled:opacity-50";
 
 const emptySeller = {
   name: "",
@@ -178,23 +178,23 @@ export default function AdminSellersPage() {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-[1600px] space-y-8 bg-transparent px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+    <main className="mx-auto min-h-screen max-w-[1600px] space-y-8 bg-transparent px-4 py-7 text-[#0A0A0A] sm:px-6 lg:px-8">
       <div className="space-y-8">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-amber-300">JEEVA / ADMIN</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-amber-800">JEEVA / ADMIN</p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight">Seller profiles, commission & pickup</h1>
-            <p className="mt-2 text-sm text-[#8F887E]">Manage seller profiles, commissions and private pickup locations.</p>
+            <p className="mt-2 text-sm text-[#5C5C5C]">Manage seller profiles, commissions and private pickup locations.</p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-[#111110] px-5 py-3">
-            <p className="text-xs text-[#8F887E]">Total sellers</p>
+          <div className="rounded-2xl border border-black/10 bg-[#FFFFFF] px-5 py-3">
+            <p className="text-xs text-[#5C5C5C]">Total sellers</p>
             <p className="text-2xl font-semibold">{sellers.length}</p>
           </div>
         </header>
 
-        {message && <div className="rounded-xl border border-white/10 bg-[#111110] px-4 py-3 text-sm">{message}</div>}
+        {message && <div className="rounded-xl border border-black/10 bg-[#FFFFFF] px-4 py-3 text-sm">{message}</div>}
 
-        <section className="rounded-2xl border border-white/10 bg-[#111110] p-5 shadow-sm md:p-6">
+        <section className="rounded-2xl border border-black/10 bg-[#FFFFFF] p-5 shadow-sm md:p-6">
           <div className="mb-5 flex items-center justify-between gap-3">
             <h2 className="text-lg font-semibold">{editingId ? "Edit seller" : "Add new seller"}</h2>
             {editingId && <button type="button" className="text-sm underline" onClick={() => { setEditingId(null); setForm(emptySeller); }}>Cancel edit</button>}
@@ -207,14 +207,14 @@ export default function AdminSellersPage() {
             <div><label className={labelClass}>GSTIN</label><input className={inputClass} value={form.gstin} onChange={(e) => setForm({ ...form, gstin: e.target.value.toUpperCase() })} /></div>
             <div><label className={labelClass}>Commission type</label><select className={inputClass} value={form.commissionType} onChange={(e) => setForm({ ...form, commissionType: e.target.value as "PERCENTAGE" | "FIXED" })}><option value="PERCENTAGE">Percentage (%)</option><option value="FIXED">Fixed amount (₹ per unit)</option></select></div>
             <div><label className={labelClass}>Commission value *</label><input type="number" min="0" step="0.01" className={inputClass} required value={form.commissionValue} onChange={(e) => setForm({ ...form, commissionValue: e.target.value })} /></div>
-            <div className="md:col-span-2"><label className={labelClass}>Supplier settlement policy *</label><select className={inputClass} required value={form.settlementMode} onChange={(e) => setForm({ ...form, settlementMode: e.target.value as typeof form.settlementMode })}><option value="">Choose settlement policy</option><option value="FULL_ACTUAL_COST">Pay full actual product cost (no shipping/commission deduction)</option><option value="DEDUCT_SHIPPING_AND_COMMISSION">Deduct shipping and JEEVA commission from actual cost</option></select><p className="mt-1 text-xs text-[#8F887E]">Applies to this supplier only. Existing order settlements must retain their recorded terms.</p></div>
+            <div className="md:col-span-2"><label className={labelClass}>Supplier settlement policy *</label><select className={inputClass} required value={form.settlementMode} onChange={(e) => setForm({ ...form, settlementMode: e.target.value as typeof form.settlementMode })}><option value="">Choose settlement policy</option><option value="FULL_ACTUAL_COST">Pay full actual product cost (no shipping/commission deduction)</option><option value="DEDUCT_SHIPPING_AND_COMMISSION">Deduct shipping and JEEVA commission from actual cost</option></select><p className="mt-1 text-xs text-[#5C5C5C]">Applies to this supplier only. Existing order settlements must retain their recorded terms.</p></div>
             <div className="md:col-span-2"><label className={labelClass}>Internal notes</label><input className={inputClass} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
             <div className="flex items-end"><button className={buttonClass} disabled={saving}>{saving ? "Saving..." : editingId ? "Update seller" : "Create seller"}</button></div>
           </form>
         </section>
 
         {addressSellerId && (
-          <section className="rounded-2xl border border-amber-400/30 bg-[#111110] p-5 shadow-sm md:p-6">
+          <section className="rounded-2xl border border-amber-400/30 bg-[#FFFFFF] p-5 shadow-sm md:p-6">
             <div className="mb-5 flex items-center justify-between gap-3">
               <h2 className="text-lg font-semibold">Add seller pickup address</h2>
               <button type="button" className="text-sm underline" onClick={() => setAddressSellerId(null)}>Close</button>
@@ -234,43 +234,43 @@ export default function AdminSellersPage() {
               <label className="flex items-center gap-2 self-end pb-3 text-sm"><input type="checkbox" checked={addressForm.isDefault} onChange={(e) => setAddressForm({ ...addressForm, isDefault: e.target.checked })} /> Make default pickup address</label>
               <div className="flex items-end"><button className={buttonClass} disabled={saving}>{saving ? "Saving..." : "Save pickup address"}</button></div>
             </form>
-            <p className="mt-4 text-xs text-[#8F887E]">Pickup contact and address are private operational details. They are not shown to customers.</p>
+            <p className="mt-4 text-xs text-[#5C5C5C]">Pickup contact and address are private operational details. They are not shown to customers.</p>
           </section>
         )}
 
         <section className="space-y-4">
           <h2 className="text-lg font-semibold">Registered sellers</h2>
-          {loading ? <div className="rounded-2xl bg-[#111110] p-8 text-sm text-[#8F887E]">Loading sellers...</div> : sellers.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-white/15 bg-[#111110] p-10 text-center text-sm text-[#8F887E]">No sellers added yet. Create your first seller above.</div>
+          {loading ? <div className="rounded-2xl bg-[#FFFFFF] p-8 text-sm text-[#5C5C5C]">Loading sellers...</div> : sellers.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-black/15 bg-[#FFFFFF] p-10 text-center text-sm text-[#5C5C5C]">No sellers added yet. Create your first seller above.</div>
           ) : sellers.map((seller) => (
-            <article key={seller.id} className="rounded-2xl border border-white/10 bg-[#111110] p-5 shadow-sm">
+            <article key={seller.id} className="rounded-2xl border border-black/10 bg-[#FFFFFF] p-5 shadow-sm">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-lg font-semibold">{seller.name}</h3>
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${seller.status === "ACTIVE" ? "bg-emerald-400/10 text-emerald-300" : "bg-white/10 text-[#8F887E]"}`}>{seller.status}</span>
+                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${seller.status === "ACTIVE" ? "bg-emerald-400/10 text-emerald-800" : "bg-black/10 text-[#5C5C5C]"}`}>{seller.status}</span>
                   </div>
-                  <p className="mt-1 text-sm text-[#8F887E]">{seller.businessName || "Business name not set"}</p>
-                  <p className="mt-2 text-sm text-[#A7A198]">{seller.phone || "No phone"} {seller.email ? ` · ${seller.email}` : ""}</p>
+                  <p className="mt-1 text-sm text-[#5C5C5C]">{seller.businessName || "Business name not set"}</p>
+                  <p className="mt-2 text-sm text-[#5C5C5C]">{seller.phone || "No phone"} {seller.email ? ` · ${seller.email}` : ""}</p>
                   <p className="mt-2 text-sm font-medium">Commission: {seller.commissionValue === null || seller.commissionValue === undefined || seller.commissionValue === "" ? "Not set" : seller.commissionType === "PERCENTAGE" ? `${seller.commissionValue}%` : `₹${seller.commissionValue} per unit`}</p>
-                  <p className="mt-1 text-sm text-[#A7A198]">Settlement: {seller.settlementMode === "FULL_ACTUAL_COST" ? "Full actual product cost" : seller.settlementMode === "DEDUCT_SHIPPING_AND_COMMISSION" ? "Shipping + commission deducted" : "Not configured — choose before settlement"}</p>
+                  <p className="mt-1 text-sm text-[#5C5C5C]">Settlement: {seller.settlementMode === "FULL_ACTUAL_COST" ? "Full actual product cost" : seller.settlementMode === "DEDUCT_SHIPPING_AND_COMMISSION" ? "Shipping + commission deducted" : "Not configured — choose before settlement"}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" className="rounded-xl border border-white/15 px-3 py-2 text-sm" onClick={() => editSeller(seller)}>Edit</button>
-                  <button type="button" className="rounded-xl border border-white/15 px-3 py-2 text-sm" onClick={() => { setAddressSellerId(seller.id); setAddressForm(emptyAddress); }}>{seller.status === "ACTIVE" ? "Add pickup address" : "Activate to add address"}</button>
-                  <button type="button" className="rounded-xl border border-white/15 px-3 py-2 text-sm" onClick={() => toggleSeller(seller)}>{seller.status === "ACTIVE" ? "Deactivate" : "Activate"}</button>
+                  <button type="button" className="rounded-xl border border-black/15 px-3 py-2 text-sm" onClick={() => editSeller(seller)}>Edit</button>
+                  <button type="button" className="rounded-xl border border-black/15 px-3 py-2 text-sm" onClick={() => { setAddressSellerId(seller.id); setAddressForm(emptyAddress); }}>{seller.status === "ACTIVE" ? "Add pickup address" : "Activate to add address"}</button>
+                  <button type="button" className="rounded-xl border border-black/15 px-3 py-2 text-sm" onClick={() => toggleSeller(seller)}>{seller.status === "ACTIVE" ? "Deactivate" : "Activate"}</button>
                 </div>
               </div>
-              <div className="mt-5 border-t border-white/10 pt-4">
-                <div className="mb-3 flex items-center justify-between"><h4 className="text-sm font-semibold">Pickup addresses</h4><span className="text-xs text-[#8F887E]">{seller.pickupAddresses.length} saved</span></div>
-                {seller.pickupAddresses.length === 0 ? <p className="text-sm text-[#777168]">No pickup address saved.</p> : (
+              <div className="mt-5 border-t border-black/10 pt-4">
+                <div className="mb-3 flex items-center justify-between"><h4 className="text-sm font-semibold">Pickup addresses</h4><span className="text-xs text-[#5C5C5C]">{seller.pickupAddresses.length} saved</span></div>
+                {seller.pickupAddresses.length === 0 ? <p className="text-sm text-[#8A8A8A]">No pickup address saved.</p> : (
                   <div className="grid gap-3 md:grid-cols-2">
                     {seller.pickupAddresses.map((address) => (
-                      <div key={address.id} className="rounded-xl bg-white/5 p-3 text-sm">
-                        <div className="flex flex-wrap items-center gap-2 font-semibold">{address.label}{address.isDefault && <span className="rounded-full bg-amber-400/10 px-2 py-0.5 text-[10px] text-amber-300">DEFAULT</span>}</div>
-                        <p className="mt-1 text-[#A7A198]">{address.contactName} · {address.phone}</p>
-                        <p className="mt-1 text-[#A7A198]">{address.line1}{address.line2 ? `, ${address.line2}` : ""}{address.landmark ? `, ${address.landmark}` : ""}</p>
-                        <p className="text-[#A7A198]">{address.city}, {address.state} - {address.pincode}</p>
+                      <div key={address.id} className="rounded-xl bg-black/5 p-3 text-sm">
+                        <div className="flex flex-wrap items-center gap-2 font-semibold">{address.label}{address.isDefault && <span className="rounded-full bg-amber-400/10 px-2 py-0.5 text-[10px] text-amber-800">DEFAULT</span>}</div>
+                        <p className="mt-1 text-[#5C5C5C]">{address.contactName} · {address.phone}</p>
+                        <p className="mt-1 text-[#5C5C5C]">{address.line1}{address.line2 ? `, ${address.line2}` : ""}{address.landmark ? `, ${address.landmark}` : ""}</p>
+                        <p className="text-[#5C5C5C]">{address.city}, {address.state} - {address.pincode}</p>
                       </div>
                     ))}
                   </div>

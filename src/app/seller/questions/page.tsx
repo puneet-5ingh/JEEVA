@@ -19,7 +19,7 @@ export default async function QuestionsPage() {
   });
 
   return (
-    <main className="mx-auto max-w-[1600px] px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-[1600px] px-4 py-7 text-[#0A0A0A] sm:px-6 lg:px-8">
       <div className="space-y-8">
         <PageHeader title="Customer questions" description="Questions customers asked about your products. Answer them here." />
         <SellerQuestionsClient questions={rows.map((r) => ({ id: r.id, product: r.product.title, question: r.question, answer: r.answer, status: r.status, askedOn: dayLabel(r.createdAt) }))} />

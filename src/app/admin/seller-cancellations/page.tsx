@@ -9,7 +9,7 @@ export const metadata = { title: "Seller cancellations", robots: { index: false,
 export default async function SellerCancellationsPage() {
   if (!(await getOwnerSession())) redirect("/admin/login?next=%2Fadmin%2Fseller-cancellations");
   return (
-    <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#0A0A0A] sm:px-6 lg:px-8">
       <AdminPageHeader
         eyebrow="Orders"
         title="Seller cancellation requests"

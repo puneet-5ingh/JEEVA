@@ -67,16 +67,16 @@ const PATTERNS = {
 };
 
 const inputClass =
-  "w-full border border-[#B99A68]/25 bg-[#090909] px-3 py-2 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68]";
+  "w-full border border-[#0A0A0A]/25 bg-[#EFEFEF] px-3 py-2 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A]";
 const buttonClass =
-  "border border-[#B99A68]/40 px-3 py-2 text-xs uppercase tracking-wider text-[#D9BD8D] transition hover:border-[#D9BD8D] disabled:cursor-not-allowed disabled:opacity-50";
+  "border border-[#0A0A0A]/40 px-3 py-2 text-xs uppercase tracking-wider text-[#0A0A0A] transition hover:border-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-50";
 const primaryButton =
-  "bg-[#B99A68] px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#090909] transition hover:bg-[#D9BD8D] disabled:cursor-not-allowed disabled:opacity-50";
+  "bg-[#0A0A0A] px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#FFFFFF] transition hover:bg-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-50";
 
 const STATUS_STYLE: Record<StatusTab, string> = {
-  PENDING: "border-amber-400/40 text-amber-200",
-  APPROVED: "border-emerald-500/40 text-emerald-300",
-  REJECTED: "border-red-500/40 text-red-300",
+  PENDING: "border-amber-400/40 text-amber-800",
+  APPROVED: "border-emerald-500/40 text-emerald-800",
+  REJECTED: "border-red-500/40 text-red-800",
 };
 
 const ACTION_LABEL: Record<string, string> = {
@@ -120,7 +120,7 @@ export default function SellerApplicationsManager() {
       type="checkbox"
       aria-label={`${name} checked`}
       title={`Mark ${name} as checked`}
-      className="h-4 w-4 shrink-0 cursor-pointer accent-[#B99A68]"
+      className="h-4 w-4 shrink-0 cursor-pointer accent-[#0A0A0A]"
       checked={Boolean(reviewed[key])}
       onChange={(event) => setReviewed((current) => ({ ...current, [key]: event.target.checked }))}
     />
@@ -301,14 +301,14 @@ export default function SellerApplicationsManager() {
 
   return (
     <div className="space-y-8">
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${counts.PENDING ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${counts.PENDING ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
         <span>{counts.PENDING ? `${counts.PENDING} seller applications are waiting for review` : "No seller application is waiting for review"}</span>
-        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · applications</span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · applications</span>
       </section>
 
-      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111111] to-[#111111] px-5 py-4">
-        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Applications brief · live</p>
-        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">{counts.PENDING} pending · {counts.APPROVED} approved · {counts.REJECTED} rejected.</p>
+      <section className="border border-[#0A0A0A]/25 bg-gradient-to-r from-[#FFFFFF] via-[#FFFFFF] to-[#FFFFFF] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#0A0A0A]">Applications brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#0A0A0A]">{counts.PENDING} pending · {counts.APPROVED} approved · {counts.REJECTED} rejected.</p>
       </section>
 
       <section className="grid gap-3 sm:grid-cols-3">
@@ -320,10 +320,10 @@ export default function SellerApplicationsManager() {
               setTab(item);
               setSelectedId(null);
             }}
-            className={`border p-4 text-left transition ${tab === item ? "border-[#D9BD8D] bg-[#1a160f]" : "border-[#B99A68]/25 bg-[#111111] hover:border-[#D9BD8D]/70"}`}
+            className={`border p-4 text-left transition ${tab === item ? "border-[#0A0A0A] bg-[#F5F5F5]" : "border-[#0A0A0A]/25 bg-[#FFFFFF] hover:border-[#0A0A0A]/70"}`}
           >
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#A7A198]">{item.charAt(0) + item.slice(1).toLowerCase()}</p>
-            <p className="mt-2 font-display text-3xl text-[#D9BD8D]">{counts[item].toLocaleString("en-IN")}</p>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#5C5C5C]">{item.charAt(0) + item.slice(1).toLowerCase()}</p>
+            <p className="mt-2 font-display text-3xl text-[#0A0A0A]">{counts[item].toLocaleString("en-IN")}</p>
           </button>
         ))}
       </section>
@@ -336,33 +336,33 @@ export default function SellerApplicationsManager() {
           placeholder="Search business, email, phone, GSTIN or PAN"
           aria-label="Search applications"
         />
-        <div className="ml-auto flex items-center gap-3 text-xs text-[#A7A198]">
+        <div className="ml-auto flex items-center gap-3 text-xs text-[#5C5C5C]">
           <span className="inline-flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
             Live{lastUpdated ? ` · ${lastUpdated.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}` : ""}
           </span>
-          <button type="button" onClick={() => void fetchList(false)} className="border border-[#B99A68]/40 px-3 py-1.5 uppercase tracking-[0.14em] text-[#B99A68] hover:bg-[#B99A68]/10">
+          <button type="button" onClick={() => void fetchList(false)} className="border border-[#0A0A0A]/40 px-3 py-1.5 uppercase tracking-[0.14em] text-[#0A0A0A] hover:bg-[#0A0A0A]/10">
             Refresh
           </button>
         </div>
         {tab === "PENDING" && counts.PENDING > 0 && (
-          <p className="text-xs text-[#A7A198]">Oldest first. Applications waiting more than 2 days are marked in amber.</p>
+          <p className="text-xs text-[#5C5C5C]">Oldest first. Applications waiting more than 2 days are marked in amber.</p>
         )}
       </section>
 
-      {error && <p role="alert" className="border border-red-500/30 bg-red-950/20 p-3 text-sm text-red-300">{error}</p>}
-      {notice && <p role="status" className="border border-emerald-700/30 bg-emerald-950/20 p-3 text-sm text-emerald-300">{notice}</p>}
+      {error && <p role="alert" className="border border-red-500/30 bg-red-50/20 p-3 text-sm text-red-800">{error}</p>}
+      {notice && <p role="status" className="border border-emerald-700/30 bg-emerald-50/20 p-3 text-sm text-emerald-800">{notice}</p>}
 
       <div className="grid grid-cols-1 gap-6">
-        <section className="overflow-x-auto border border-[#B99A68]/25 bg-[#111111] p-4">
+        <section className="overflow-x-auto border border-[#0A0A0A]/25 bg-[#FFFFFF] p-4">
           {loading ? (
-            <p className="p-4 text-sm text-[#A7A198]">Loading applications…</p>
+            <p className="p-4 text-sm text-[#5C5C5C]">Loading applications…</p>
           ) : applications.length === 0 ? (
-            <p className="p-4 text-sm text-[#A7A198]">No {tab.toLowerCase()} applications{debouncedQuery ? " match this search" : ""}.</p>
+            <p className="p-4 text-sm text-[#5C5C5C]">No {tab.toLowerCase()} applications{debouncedQuery ? " match this search" : ""}.</p>
           ) : (
             <table className="w-full min-w-[680px] text-left text-sm">
-              <thead className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">
-                <tr className="border-b border-[#B99A68]/20">
+              <thead className="text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]">
+                <tr className="border-b border-[#0A0A0A]/20">
                   <th className="py-3 pr-4 font-normal">Sr. No.</th>
                   <th className="py-3 pr-4 font-normal">Business</th>
                   <th className="py-3 pr-4 font-normal">Contact</th>
@@ -378,24 +378,24 @@ export default function SellerApplicationsManager() {
                     <tr
                       key={application.id}
                       onClick={() => selectApplication(application)}
-                      className={`cursor-pointer border-b border-[#B99A68]/10 transition hover:bg-[#1a160f] ${selectedId === application.id ? "bg-[#1a160f]" : ""}`}
+                      className={`cursor-pointer border-b border-[#0A0A0A]/10 transition hover:bg-[#F5F5F5] ${selectedId === application.id ? "bg-[#F5F5F5]" : ""}`}
                     >
-                      <td className="py-3 pr-4 tabular-nums text-[#A7A198]">{index + 1}</td>
+                      <td className="py-3 pr-4 tabular-nums text-[#5C5C5C]">{index + 1}</td>
                       <td className="py-3 pr-4">
-                        <p className="text-[#F5F0E7]">{application.businessName}</p>
-                        <p className="text-xs text-[#8F887E]">{application.city}, {application.state}</p>
+                        <p className="text-[#0A0A0A]">{application.businessName}</p>
+                        <p className="text-xs text-[#5C5C5C]">{application.city}, {application.state}</p>
                       </td>
-                      <td className="py-3 pr-4 text-xs text-[#A7A198]">
+                      <td className="py-3 pr-4 text-xs text-[#5C5C5C]">
                         {application.contactName}
                         <p>{application.user.email}</p>
                       </td>
-                      <td className="py-3 pr-4 text-xs text-[#A7A198]">
+                      <td className="py-3 pr-4 text-xs text-[#5C5C5C]">
                         GST: {application.gstin || "—"}
                         <p>PAN: {application.pan}</p>
                       </td>
-                      <td className="py-3 pr-4 text-xs text-[#A7A198]">
+                      <td className="py-3 pr-4 text-xs text-[#5C5C5C]">
                         {formatDate(application.createdAt)}
-                        {waiting !== null && waiting >= 2 && <p className="text-amber-300">Waiting {waiting} days</p>}
+                        {waiting !== null && waiting >= 2 && <p className="text-amber-800">Waiting {waiting} days</p>}
                       </td>
                       <td className="py-3">
                         <span className={`border px-2 py-1 text-[10px] uppercase tracking-wider ${STATUS_STYLE[application.status]}`}>{application.status}</span>
@@ -416,19 +416,19 @@ export default function SellerApplicationsManager() {
             aria-label="Seller application review"
             onClick={() => setSelectedId(null)}
           >
-          <aside onClick={(event) => event.stopPropagation()} className="w-full max-w-3xl space-y-5 border border-[#B99A68]/25 bg-[#111111] p-5 sm:p-6">
+          <aside onClick={(event) => event.stopPropagation()} className="w-full max-w-3xl space-y-5 border border-[#0A0A0A]/25 bg-[#FFFFFF] p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Application review</p>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">Application review</p>
                 <h2 className="mt-2 font-display text-2xl">{selected.businessName}</h2>
               </div>
               <button type="button" className={buttonClass} onClick={() => setSelectedId(null)}>Close</button>
             </div>
 
             {duplicateCount > 0 && (
-              <div className="border border-amber-400/40 bg-amber-950/20 p-4 text-sm text-amber-200">
+              <div className="border border-amber-400/40 bg-amber-50/20 p-4 text-sm text-amber-800">
                 <p className="font-semibold">Possible duplicate: {duplicateCount} record(s) share a PAN, GSTIN, phone or email.</p>
-                <ul className="mt-2 space-y-1 text-xs text-amber-100/80">
+                <ul className="mt-2 space-y-1 text-xs text-amber-800/80">
                   {detail?.duplicates.applications.map((item) => (
                     <li key={item.id}>Application: {item.businessName} ({item.status.toLowerCase()}, {formatDate(item.createdAt)})</li>
                   ))}
@@ -440,27 +440,27 @@ export default function SellerApplicationsManager() {
             )}
 
             <dl className="grid grid-cols-[120px_1fr_auto] items-center gap-x-3 gap-y-2 text-sm">
-              <dt className="text-[#8F887E]">Contact</dt><dd>{selected.contactName}</dd><span className="flex justify-end">{tickBox("contact", "Contact")}</span>
-              <dt className="text-[#8F887E]">Login email</dt><dd>{selected.user.email}</dd><span className="flex justify-end">{tickBox("loginEmail", "Login email")}</span>
-              <dt className="text-[#8F887E]">Business email</dt><dd>{selected.email}</dd><span className="flex justify-end">{tickBox("businessEmail", "Business email")}</span>
-              <dt className="text-[#8F887E]">Phone</dt><dd>{selected.phone}</dd><span className="flex justify-end">{tickBox("phone", "Phone")}</span>
-              <dt className="text-[#8F887E]">GSTIN</dt><dd>{selected.gstin || "Not provided"}</dd><span className="flex justify-end">{tickBox("gstin", "GSTIN")}</span>
-              <dt className="text-[#8F887E]">PAN</dt><dd>{selected.pan}</dd><span className="flex justify-end">{tickBox("pan", "PAN")}</span>
-              <dt className="text-[#8F887E]">Address</dt><dd>{selected.addressLine1}, {selected.city}, {selected.state} {selected.pincode}</dd><span className="flex justify-end">{tickBox("address", "Address")}</span>
-              <dt className="text-[#8F887E]">Bank account</dt><dd>{selected.bankAccountHolder} · ending {selected.bankAccountLast4} · {selected.bankIfsc}</dd><span className="flex justify-end">{tickBox("bank", "Bank account")}</span>
+              <dt className="text-[#5C5C5C]">Contact</dt><dd>{selected.contactName}</dd><span className="flex justify-end">{tickBox("contact", "Contact")}</span>
+              <dt className="text-[#5C5C5C]">Login email</dt><dd>{selected.user.email}</dd><span className="flex justify-end">{tickBox("loginEmail", "Login email")}</span>
+              <dt className="text-[#5C5C5C]">Business email</dt><dd>{selected.email}</dd><span className="flex justify-end">{tickBox("businessEmail", "Business email")}</span>
+              <dt className="text-[#5C5C5C]">Phone</dt><dd>{selected.phone}</dd><span className="flex justify-end">{tickBox("phone", "Phone")}</span>
+              <dt className="text-[#5C5C5C]">GSTIN</dt><dd>{selected.gstin || "Not provided"}</dd><span className="flex justify-end">{tickBox("gstin", "GSTIN")}</span>
+              <dt className="text-[#5C5C5C]">PAN</dt><dd>{selected.pan}</dd><span className="flex justify-end">{tickBox("pan", "PAN")}</span>
+              <dt className="text-[#5C5C5C]">Address</dt><dd>{selected.addressLine1}, {selected.city}, {selected.state} {selected.pincode}</dd><span className="flex justify-end">{tickBox("address", "Address")}</span>
+              <dt className="text-[#5C5C5C]">Bank account</dt><dd>{selected.bankAccountHolder} · ending {selected.bankAccountLast4} · {selected.bankIfsc}</dd><span className="flex justify-end">{tickBox("bank", "Bank account")}</span>
             </dl>
 
             <div>
-              <p className="mb-2 text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">Documents</p>
+              <p className="mb-2 text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]">Documents</p>
               <ul className="space-y-1 text-sm">
                 {Object.entries(DOCUMENT_LABELS).map(([key, label]) => (
                   <li key={key} className="flex justify-between gap-3">
-                    <span className="text-[#A7A198]">{label}</span>
+                    <span className="text-[#5C5C5C]">{label}</span>
                     <span className="flex items-center gap-3">
                       {documents[key] ? (
-                        <a href={`/api/admin/seller-applications/${selected.id}/documents/${key}`} target="_blank" rel="noopener noreferrer" className="text-emerald-300 underline">View</a>
+                        <a href={`/api/admin/seller-applications/${selected.id}/documents/${key}`} target="_blank" rel="noopener noreferrer" className="text-emerald-800 underline">View</a>
                       ) : (
-                        <span className="text-amber-300">Missing</span>
+                        <span className="text-amber-800">Missing</span>
                       )}
                       {documents[key] ? tickBox(`doc:${key}`, label) : null}
                     </span>
@@ -470,13 +470,13 @@ export default function SellerApplicationsManager() {
             </div>
 
             {selected.status === "PENDING" && (
-              <div className="border border-[#B99A68]/25 bg-[#0d0c0a] p-4">
+              <div className="border border-[#0A0A0A]/25 bg-[#EFEFEF] p-4">
                 <div className="mb-3 flex items-center justify-between">
-                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">Review checklist</p>
-                  <p className="text-xs text-[#E7DCCB]">{reviewedCount} of {REVIEW_TOTAL} checked</p>
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]">Review checklist</p>
+                  <p className="text-xs text-[#0A0A0A]">{reviewedCount} of {REVIEW_TOTAL} checked</p>
                 </div>
-                <div className="mb-3 h-1 w-full bg-[#2a251d]">
-                  <div className="h-1 bg-[#B99A68] transition-all" style={{ width: `${(reviewedCount / REVIEW_TOTAL) * 100}%` }} />
+                <div className="mb-3 h-1 w-full bg-[#E6E6E6]">
+                  <div className="h-1 bg-[#0A0A0A] transition-all" style={{ width: `${(reviewedCount / REVIEW_TOTAL) * 100}%` }} />
                 </div>
                 <div className="mt-3 flex gap-2">
                   <button type="button" className={buttonClass} onClick={() => setReviewed(Object.fromEntries([...REVIEW_ITEMS.map((item) => [item.key, true]), ...presentDocKeys.map((key) => [`doc:${key}`, true])]))}>Check all</button>
@@ -485,14 +485,14 @@ export default function SellerApplicationsManager() {
               </div>
             )}
             {selected.status === "PENDING" && (
-              <div className="space-y-2 border-t border-[#B99A68]/20 pt-5">
-                <p className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">Pre-approval checks</p>
+              <div className="space-y-2 border-t border-[#0A0A0A]/20 pt-5">
+                <p className="text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]">Pre-approval checks</p>
                 {detailLoading ? (
-                  <p className="text-xs text-[#8F887E]">Checking for duplicates…</p>
+                  <p className="text-xs text-[#5C5C5C]">Checking for duplicates…</p>
                 ) : (
                   <ul className="space-y-1 text-xs">
                     {checks.map((check) => (
-                      <li key={check.label} className={`flex justify-between gap-3 ${check.ok ? "text-emerald-300" : check.blocking ? "text-red-300" : "text-amber-300"}`}>
+                      <li key={check.label} className={`flex justify-between gap-3 ${check.ok ? "text-emerald-800" : check.blocking ? "text-red-800" : "text-amber-800"}`}>
                         <span>{check.label}</span>
                         <span>{check.ok ? "OK" : check.blocking ? "Fix first" : "Pending"}</span>
                       </li>
@@ -500,8 +500,8 @@ export default function SellerApplicationsManager() {
                   </ul>
                 )}
                 {duplicateCount > 0 && (
-                  <label className="flex items-start gap-2 pt-2 text-xs text-[#A7A198]">
-                    <input type="checkbox" className="mt-0.5 accent-[#B99A68]" checked={duplicateOverride} onChange={(event) => setDuplicateOverride(event.target.checked)} />
+                  <label className="flex items-start gap-2 pt-2 text-xs text-[#5C5C5C]">
+                    <input type="checkbox" className="mt-0.5 accent-[#0A0A0A]" checked={duplicateOverride} onChange={(event) => setDuplicateOverride(event.target.checked)} />
                     I checked the matches above and they are different businesses.
                   </label>
                 )}
@@ -509,32 +509,32 @@ export default function SellerApplicationsManager() {
             )}
 
             {selected.status === "PENDING" ? (
-              <div className="space-y-4 border-t border-[#B99A68]/20 pt-5">
-                <label className="block text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">
+              <div className="space-y-4 border-t border-[#0A0A0A]/20 pt-5">
+                <label className="block text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]">
                   Internal note (optional, saved on approval too)
                   <textarea className={`${inputClass} mt-2`} rows={2} maxLength={1000} value={adminNote} onChange={(event) => setAdminNote(event.target.value)} />
                 </label>
                 <button type="button" className={`${primaryButton} w-full`} disabled={busy || !canApprove} onClick={() => act("approve")}>
                   {busy ? "Working…" : canApprove ? "Approve and create supplier" : !allReviewed && blockingFailures.length === 0 ? `Check ${REVIEW_TOTAL - reviewedCount} more item(s) to approve` : `Fix ${blockingFailures.length} item(s) to approve`}
                 </button>
-                <label className="block text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">
+                <label className="block text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]">
                   Rejection reason (shown to the applicant)
                   <textarea className={`${inputClass} mt-2`} rows={3} maxLength={1000} value={rejectNote} onChange={(event) => setRejectNote(event.target.value)} placeholder="e.g. GSTIN certificate is unreadable. Please upload a clear copy." />
                 </label>
                 <button type="button" className={`${buttonClass} w-full`} disabled={busy} onClick={() => act("reject")}>Reject application</button>
               </div>
             ) : (
-              <div className="border-t border-[#B99A68]/20 pt-5 text-sm text-[#A7A198]">
+              <div className="border-t border-[#0A0A0A]/20 pt-5 text-sm text-[#5C5C5C]">
                 <p>Reviewed {formatDate(selected.reviewedAt)} by {selected.reviewedBy || "owner"}.</p>
                 {selected.adminNote && <p className="mt-2">Note: {selected.adminNote}</p>}
-                {selected.sellerId && <p className="mt-2 text-emerald-300">Supplier profile created.</p>}
+                {selected.sellerId && <p className="mt-2 text-emerald-800">Supplier profile created.</p>}
               </div>
             )}
 
             {detail && detail.history.length > 0 && (
-              <div className="border-t border-[#B99A68]/20 pt-5">
-                <p className="mb-2 text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">History</p>
-                <ul className="space-y-2 text-xs text-[#A7A198]">
+              <div className="border-t border-[#0A0A0A]/20 pt-5">
+                <p className="mb-2 text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]">History</p>
+                <ul className="space-y-2 text-xs text-[#5C5C5C]">
                   {detail.history.map((entry, index) => (
                     <li key={`${entry.action}-${index}`} className="flex justify-between gap-3">
                       <span>{ACTION_LABEL[entry.action] ?? entry.action}{entry.note ? ` — ${entry.note}` : ""}</span>

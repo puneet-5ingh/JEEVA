@@ -69,22 +69,22 @@ export function DashboardCustomizer({ children }: { children: ReactNode }) {
   }), [hidden, order]);
 
   return <DashboardContext.Provider value={value}>
-    <details className="group border border-[#B99A68]/20 bg-[#111110] px-4 py-3">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">
+    <details className="group border border-[#0A0A0A]/20 bg-[#FFFFFF] px-4 py-3">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">
         <span>Customize dashboard{hidden.length ? ` · ${hidden.length} hidden` : ""}</span>
-        <span className="text-[#777168] group-open:rotate-180" aria-hidden="true">▾</span>
+        <span className="text-[#8A8A8A] group-open:rotate-180" aria-hidden="true">▾</span>
       </summary>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <div><p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Personal workspace</p><p className="mt-1 text-xs text-[#A7A198]">Show, hide or reorder dashboard sections. Your layout is saved in this browser.</p></div>
-        <button type="button" onClick={() => { setHiddenState([]); setOrder(DEFAULT_ORDER); }} className="border border-white/15 px-3 py-2 text-[10px] uppercase tracking-wider text-[#D9BD8D] hover:border-[#B99A68]">Reset layout</button>
+        <div><p className="text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">Personal workspace</p><p className="mt-1 text-xs text-[#5C5C5C]">Show, hide or reorder dashboard sections. Your layout is saved in this browser.</p></div>
+        <button type="button" onClick={() => { setHiddenState([]); setOrder(DEFAULT_ORDER); }} className="border border-black/15 px-3 py-2 text-[10px] uppercase tracking-wider text-[#0A0A0A] hover:border-[#0A0A0A]">Reset layout</button>
       </div>
       <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
         {WIDGETS.map((widget) => {
           const index = order.indexOf(widget.id);
-          return <div key={widget.id} className="flex items-center gap-2 border border-white/10 px-2 py-2">
-            <label className="flex min-w-0 flex-1 items-center gap-2 text-[11px] text-[#D6CFC4]"><input type="checkbox" checked={!hidden.includes(widget.id)} onChange={(event) => value.setHidden(widget.id, !event.target.checked)} className="accent-[#B99A68]"/><span className="truncate">{widget.label}</span></label>
-            <button type="button" aria-label={`Move ${widget.label} up`} disabled={index === 0} onClick={() => value.move(widget.id, -1)} className="px-1 text-[#B99A68] disabled:opacity-25">↑</button>
-            <button type="button" aria-label={`Move ${widget.label} down`} disabled={index === order.length - 1} onClick={() => value.move(widget.id, 1)} className="px-1 text-[#B99A68] disabled:opacity-25">↓</button>
+          return <div key={widget.id} className="flex items-center gap-2 border border-black/10 px-2 py-2">
+            <label className="flex min-w-0 flex-1 items-center gap-2 text-[11px] text-[#333333]"><input type="checkbox" checked={!hidden.includes(widget.id)} onChange={(event) => value.setHidden(widget.id, !event.target.checked)} className="accent-[#0A0A0A]"/><span className="truncate">{widget.label}</span></label>
+            <button type="button" aria-label={`Move ${widget.label} up`} disabled={index === 0} onClick={() => value.move(widget.id, -1)} className="px-1 text-[#0A0A0A] disabled:opacity-25">↑</button>
+            <button type="button" aria-label={`Move ${widget.label} down`} disabled={index === order.length - 1} onClick={() => value.move(widget.id, 1)} className="px-1 text-[#0A0A0A] disabled:opacity-25">↓</button>
           </div>;
         })}
       </div>

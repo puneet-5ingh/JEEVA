@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-const input = "w-full border border-white/15 bg-[#090909] px-3 py-2 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68]";
+const input = "w-full border border-black/15 bg-[#EFEFEF] px-3 py-2 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A]";
 
 /** Change your own admin/staff password. */
 export default function ChangePasswordForm() {
@@ -34,15 +34,15 @@ export default function ChangePasswordForm() {
   }
 
   return (
-    <form onSubmit={submit} className="border border-white/10 bg-[#111] p-5">
-      <p className="text-xs uppercase tracking-wider text-[#B99A68]">Change your password</p>
+    <form onSubmit={submit} className="border border-black/10 bg-[#FFFFFF] p-5">
+      <p className="text-xs uppercase tracking-wider text-[#0A0A0A]">Change your password</p>
       <div className="mt-3 grid gap-2 sm:grid-cols-3">
         <input className={input} type="password" autoComplete="current-password" placeholder="Current password" value={current} onChange={(e) => setCurrent(e.target.value)} required />
         <input className={input} type="password" autoComplete="new-password" placeholder="New password (12+)" value={next} onChange={(e) => setNext(e.target.value)} minLength={12} required />
         <input className={input} type="password" autoComplete="new-password" placeholder="Confirm new password" value={confirm} onChange={(e) => setConfirm(e.target.value)} minLength={12} required />
       </div>
-      <button type="submit" disabled={busy} className="mt-3 border border-[#B99A68]/50 px-3 py-2 text-[11px] uppercase tracking-[0.12em] text-[#E8D8BD] disabled:opacity-40">{busy ? "Saving…" : "Change password"}</button>
-      {msg && <p role="status" className={`mt-2 text-xs ${msg.ok ? "text-emerald-300" : "text-red-300"}`}>{msg.text}</p>}
+      <button type="submit" disabled={busy} className="mt-3 border border-[#0A0A0A]/50 px-3 py-2 text-[11px] uppercase tracking-[0.12em] text-[#0A0A0A] disabled:opacity-40">{busy ? "Saving…" : "Change password"}</button>
+      {msg && <p role="status" className={`mt-2 text-xs ${msg.ok ? "text-emerald-800" : "text-red-800"}`}>{msg.text}</p>}
     </form>
   );
 }

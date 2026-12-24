@@ -66,10 +66,10 @@ function bucketOf(parcel: WarehouseParcel): Bucket {
   return "TO_PICK";
 }
 
-const input = "w-full border border-[#B99A68]/25 bg-[#090909] px-3 py-2 text-sm text-[#F5F0E7] outline-none focus:border-[#C7A46B]";
-const button = "border border-[#C7A46B] bg-[#C7A46B] px-4 py-2 text-[11px] font-medium uppercase tracking-[0.14em] text-black transition hover:bg-[#E7C990] disabled:cursor-not-allowed disabled:opacity-40";
-const ghost = "border border-[#B99A68]/30 px-4 py-2 text-[11px] uppercase tracking-[0.14em] text-[#E7C990] transition hover:bg-[#C7A46B]/10 disabled:cursor-not-allowed disabled:opacity-40";
-const danger = "border border-red-500/50 px-4 py-2 text-[11px] uppercase tracking-[0.14em] text-red-200 transition hover:bg-red-950/30 disabled:cursor-not-allowed disabled:opacity-40";
+const input = "w-full border border-[#0A0A0A]/25 bg-[#EFEFEF] px-3 py-2 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A]";
+const button = "border border-[#0A0A0A] bg-[#0A0A0A] px-4 py-2 text-[11px] font-medium uppercase tracking-[0.14em] text-white transition hover:bg-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-40";
+const ghost = "border border-[#0A0A0A]/30 px-4 py-2 text-[11px] uppercase tracking-[0.14em] text-[#0A0A0A] transition hover:bg-[#0A0A0A]/10 disabled:cursor-not-allowed disabled:opacity-40";
+const danger = "border border-red-500/50 px-4 py-2 text-[11px] uppercase tracking-[0.14em] text-red-800 transition hover:bg-red-50/30 disabled:cursor-not-allowed disabled:opacity-40";
 
 export default function WarehouseClient({ parcels, isOwner }: { parcels: WarehouseParcel[]; isOwner: boolean }) {
   const router = useRouter();
@@ -139,22 +139,22 @@ export default function WarehouseClient({ parcels, isOwner }: { parcels: Warehou
             key={bucket}
             type="button"
             onClick={() => setFilter(filter === bucket ? "ALL" : bucket)}
-            className={`border p-4 text-left transition ${filter === bucket ? "border-[#C7A46B] bg-[#C7A46B]/10" : "border-[#B99A68]/20 bg-[#111111] hover:border-[#C7A46B]/50"}`}
+            className={`border p-4 text-left transition ${filter === bucket ? "border-[#0A0A0A] bg-[#0A0A0A]/10" : "border-[#0A0A0A]/20 bg-[#FFFFFF] hover:border-[#0A0A0A]/50"}`}
           >
-            <p className={`text-[10px] uppercase tracking-[0.16em] ${bucket === "EXCEPTION" && counts[bucket] > 0 ? "text-amber-300" : "text-[#887B67]"}`}>{BUCKET_LABEL[bucket]}</p>
-            <p className="mt-2 font-serif text-3xl text-[#F5F0E7]">{counts[bucket]}</p>
+            <p className={`text-[10px] uppercase tracking-[0.16em] ${bucket === "EXCEPTION" && counts[bucket] > 0 ? "text-amber-800" : "text-[#8A8A8A]"}`}>{BUCKET_LABEL[bucket]}</p>
+            <p className="mt-2 font-serif text-3xl text-[#0A0A0A]">{counts[bucket]}</p>
           </button>
         ))}
       </div>
 
       {message && (
-        <p role="status" className={`border px-4 py-3 text-sm ${message.tone === "ok" ? "border-emerald-500/30 text-emerald-200" : "border-red-500/40 text-red-200"}`}>
+        <p role="status" className={`border px-4 py-3 text-sm ${message.tone === "ok" ? "border-emerald-500/30 text-emerald-800" : "border-red-500/40 text-red-800"}`}>
           {message.text}
         </p>
       )}
 
       {visible.length === 0 ? (
-        <div className="border border-[#B99A68]/20 bg-[#111111] p-6 text-sm text-[#A7A198]">
+        <div className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-6 text-sm text-[#5C5C5C]">
           No parcels in this stage. Parcels appear here once their order is confirmed and split into parcels.
         </div>
       ) : (
@@ -283,14 +283,14 @@ function ParcelCard({
   }
 
   return (
-    <article className="border border-[#B99A68]/20 bg-[#111111] p-5">
+    <article className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.16em] text-[#887B67]">
+          <p className="text-[10px] uppercase tracking-[0.16em] text-[#8A8A8A]">
             Order {parcel.orderNumber} · {ORDER_STATUS_LABEL[parcel.orderStatus] ?? parcel.orderStatus}
           </p>
-          <h2 className="mt-1 font-serif text-xl text-[#F5F0E7]">{BUCKET_LABEL[bucket]}</h2>
-          <p className="mt-1 text-xs text-[#8F887E]">
+          <h2 className="mt-1 font-serif text-xl text-[#0A0A0A]">{BUCKET_LABEL[bucket]}</h2>
+          <p className="mt-1 text-xs text-[#5C5C5C]">
             {pickedTotal} of {expectedTotal} units picked
             {parcel.pickingBy ? ` · picking: ${parcel.pickingBy}` : ""}
             {parcel.packedBy ? ` · packed by: ${parcel.packedBy}` : ""}
@@ -302,7 +302,7 @@ function ParcelCard({
 
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[560px] text-left text-sm">
-          <thead className="text-[10px] uppercase tracking-[0.14em] text-[#887B67]">
+          <thead className="text-[10px] uppercase tracking-[0.14em] text-[#8A8A8A]">
             <tr>
               <th className="py-2 pr-3 font-medium">SKU</th>
               <th className="py-2 pr-3 font-medium">Item</th>
@@ -310,15 +310,15 @@ function ParcelCard({
               <th className="py-2 pr-3 font-medium">Missing</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#B99A68]/10">
+          <tbody className="divide-y divide-[#0A0A0A]/10">
             {parcel.lines.map((line) => {
               const done = line.pickedQty >= line.expectedQty;
               return (
                 <tr key={line.id}>
-                  <td className="py-2 pr-3 font-mono text-xs text-[#E7C990]">{line.sku}</td>
-                  <td className="py-2 pr-3 text-[#F5F0E7]">{line.title}</td>
-                  <td className={`py-2 pr-3 ${done ? "text-emerald-300" : "text-[#A7A198]"}`}>{line.pickedQty} / {line.expectedQty}</td>
-                  <td className={`py-2 pr-3 ${line.shortQty > 0 ? "text-amber-300" : "text-[#5E584F]"}`}>{line.shortQty > 0 ? line.shortQty : "—"}</td>
+                  <td className="py-2 pr-3 font-mono text-xs text-[#0A0A0A]">{line.sku}</td>
+                  <td className="py-2 pr-3 text-[#0A0A0A]">{line.title}</td>
+                  <td className={`py-2 pr-3 ${done ? "text-emerald-800" : "text-[#5C5C5C]"}`}>{line.pickedQty} / {line.expectedQty}</td>
+                  <td className={`py-2 pr-3 ${line.shortQty > 0 ? "text-amber-800" : "text-[#8A8A8A]"}`}>{line.shortQty > 0 ? line.shortQty : "—"}</td>
                 </tr>
               );
             })}
@@ -327,17 +327,17 @@ function ParcelCard({
       </div>
 
       {parcel.exceptions.length > 0 && (
-        <div className="mt-5 space-y-3 border border-amber-500/30 bg-amber-950/10 p-4">
-          <p className="text-[10px] uppercase tracking-[0.16em] text-amber-300">Missing items</p>
+        <div className="mt-5 space-y-3 border border-amber-500/30 bg-amber-50/10 p-4">
+          <p className="text-[10px] uppercase tracking-[0.16em] text-amber-800">Missing items</p>
           {parcel.exceptions.map((exception) => {
             const open = exception.status !== "RESOLVED";
             return (
               <div key={exception.id} className="space-y-3">
-                <p className="text-sm text-[#F5F0E7]">
-                  {exception.shortQty} × {exception.title} <span className="font-mono text-xs text-[#E7C990]">({exception.sku})</span>
-                  <span className="text-[#A7A198]"> · {REASON_LABEL[exception.reason] ?? exception.reason}</span>
-                  {exception.status === "WAITING_STOCK" && <span className="text-amber-300"> · waiting for stock</span>}
-                  {!open && <span className="text-emerald-300"> · resolved: {exception.resolution?.replaceAll("_", " ").toLowerCase()}</span>}
+                <p className="text-sm text-[#0A0A0A]">
+                  {exception.shortQty} × {exception.title} <span className="font-mono text-xs text-[#0A0A0A]">({exception.sku})</span>
+                  <span className="text-[#5C5C5C]"> · {REASON_LABEL[exception.reason] ?? exception.reason}</span>
+                  {exception.status === "WAITING_STOCK" && <span className="text-amber-800"> · waiting for stock</span>}
+                  {!open && <span className="text-emerald-800"> · resolved: {exception.resolution?.replaceAll("_", " ").toLowerCase()}</span>}
                 </p>
                 {open && (
                   <div className="flex flex-wrap gap-2">
@@ -353,7 +353,7 @@ function ParcelCard({
                 )}
                 {open && isOwner && (
                   <div className="space-y-2 border-t border-amber-500/20 pt-3">
-                    <p className="text-[10px] uppercase tracking-[0.14em] text-[#887B67]">Owner decision (money or stock)</p>
+                    <p className="text-[10px] uppercase tracking-[0.14em] text-[#8A8A8A]">Owner decision (money or stock)</p>
                     <input
                       value={decisionNote}
                       onChange={(event) => setDecisionNote(event.target.value)}
@@ -387,7 +387,7 @@ function ParcelCard({
         </div>
       )}
 
-      <div className="mt-5 border-t border-[#B99A68]/15 pt-5">
+      <div className="mt-5 border-t border-[#0A0A0A]/15 pt-5">
         {(parcel.pickStatus === "NONE" || parcel.pickStatus === "PENDING") && (
           <button type="button" onClick={() => onParcel({ action: "start" }, key("start"))} disabled={disabled} className={button}>
             {busyKey === key("start") ? "Starting…" : "Start picking"}
@@ -398,7 +398,7 @@ function ParcelCard({
           <div className="space-y-4">
             <form onSubmit={scan} className="flex flex-wrap gap-3">
               <label className="min-w-[220px] flex-1">
-                <span className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-[#887B67]">Scan or type SKU</span>
+                <span className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-[#8A8A8A]">Scan or type SKU</span>
                 <input value={sku} onChange={(event) => setSku(event.target.value)} className={input} autoComplete="off" autoFocus maxLength={80} disabled={disabled} />
               </label>
               <button type="submit" disabled={disabled || !sku.trim()} className={`${button} self-end`}>Scan</button>
@@ -408,70 +408,70 @@ function ParcelCard({
               <button type="button" onClick={() => onParcel({ action: "complete" }, key("complete"))} disabled={disabled || !allPicked || openExceptions.length > 0} className={button}>
                 Finish picking
               </button>
-              {!allPicked && openExceptions.length === 0 && <span className="text-xs text-[#8F887E]">Scan every unit to finish, or report what is missing.</span>}
-              {openExceptions.length > 0 && <span className="text-xs text-amber-300">Resolve the missing item first.</span>}
+              {!allPicked && openExceptions.length === 0 && <span className="text-xs text-[#5C5C5C]">Scan every unit to finish, or report what is missing.</span>}
+              {openExceptions.length > 0 && <span className="text-xs text-amber-800">Resolve the missing item first.</span>}
               <button type="button" onClick={() => setShowShort((value) => !value)} disabled={disabled || pickable.length === 0} className={ghost}>
                 {showShort ? "Cancel missing report" : "Report missing item"}
               </button>
             </div>
 
             {showShort && (
-              <form onSubmit={reportShort} className="grid gap-3 border border-[#B99A68]/20 bg-[#090909] p-4 md:grid-cols-4">
-                <label className="md:col-span-2"><span className="mb-1 block text-xs text-[#A7A198]">Item</span>
+              <form onSubmit={reportShort} className="grid gap-3 border border-[#0A0A0A]/20 bg-[#EFEFEF] p-4 md:grid-cols-4">
+                <label className="md:col-span-2"><span className="mb-1 block text-xs text-[#5C5C5C]">Item</span>
                   <select value={short.sku} onChange={(e) => setShort({ ...short, sku: e.target.value })} required className={input}>
                     <option value="">Choose an item</option>
                     {pickable.map((line) => (
                       <option key={line.id} value={line.sku}>{line.sku} · {line.title}</option>
                     ))}
                   </select></label>
-                <label><span className="mb-1 block text-xs text-[#A7A198]">Missing units</span>
+                <label><span className="mb-1 block text-xs text-[#5C5C5C]">Missing units</span>
                   <input type="number" min={1} required value={short.qty} onChange={(e) => setShort({ ...short, qty: e.target.value })} className={input} /></label>
-                <label><span className="mb-1 block text-xs text-[#A7A198]">Reason</span>
+                <label><span className="mb-1 block text-xs text-[#5C5C5C]">Reason</span>
                   <select value={short.reason} onChange={(e) => setShort({ ...short, reason: e.target.value })} className={input}>
                     {Object.entries(REASON_LABEL).map(([value, text]) => (
                       <option key={value} value={value}>{text}</option>
                     ))}
                   </select></label>
-                <label className="md:col-span-3"><span className="mb-1 block text-xs text-[#A7A198]">Note (optional)</span>
+                <label className="md:col-span-3"><span className="mb-1 block text-xs text-[#5C5C5C]">Note (optional)</span>
                   <input value={short.note} onChange={(e) => setShort({ ...short, note: e.target.value })} maxLength={300} className={input} /></label>
                 <div className="flex items-end"><button type="submit" disabled={disabled || !short.sku} className={button}>Record missing item</button></div>
               </form>
             )}
 
             {openExceptions.length === 0 && (
-              <p className="text-xs text-[#5E584F]">Start picking, scan each unit, then finish picking.</p>
+              <p className="text-xs text-[#8A8A8A]">Start picking, scan each unit, then finish picking.</p>
             )}
           </div>
         )}
 
         {parcel.pickStatus === "PICKED" && openExceptions.length === 0 && (
           <form onSubmit={pack} className="space-y-4">
-            <p className="text-[10px] uppercase tracking-[0.14em] text-[#887B67]">Package details</p>
+            <p className="text-[10px] uppercase tracking-[0.14em] text-[#8A8A8A]">Package details</p>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              <label><span className="mb-1 block text-xs text-[#A7A198]">Weight (g)</span>
+              <label><span className="mb-1 block text-xs text-[#5C5C5C]">Weight (g)</span>
                 <input type="number" min={1} max={50000} required value={dims.weightGrams} onChange={(e) => setDims({ ...dims, weightGrams: e.target.value })} className={input} /></label>
-              <label><span className="mb-1 block text-xs text-[#A7A198]">Length (cm)</span>
+              <label><span className="mb-1 block text-xs text-[#5C5C5C]">Length (cm)</span>
                 <input type="number" min={1} max={200} required value={dims.lengthCm} onChange={(e) => setDims({ ...dims, lengthCm: e.target.value })} className={input} /></label>
-              <label><span className="mb-1 block text-xs text-[#A7A198]">Breadth (cm)</span>
+              <label><span className="mb-1 block text-xs text-[#5C5C5C]">Breadth (cm)</span>
                 <input type="number" min={1} max={200} required value={dims.breadthCm} onChange={(e) => setDims({ ...dims, breadthCm: e.target.value })} className={input} /></label>
-              <label><span className="mb-1 block text-xs text-[#A7A198]">Height (cm)</span>
+              <label><span className="mb-1 block text-xs text-[#5C5C5C]">Height (cm)</span>
                 <input type="number" min={1} max={200} required value={dims.heightCm} onChange={(e) => setDims({ ...dims, heightCm: e.target.value })} className={input} /></label>
             </div>
-            <label className="block"><span className="mb-1 block text-xs text-[#A7A198]">Internal note (optional)</span>
+            <label className="block"><span className="mb-1 block text-xs text-[#5C5C5C]">Internal note (optional)</span>
               <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} className={input} /></label>
             <button type="submit" disabled={disabled} className={button}>{busyKey === key("pack") ? "Saving…" : "Pack parcel"}</button>
           </form>
         )}
 
         {parcel.pickStatus === "PICKED" && openExceptions.length > 0 && (
-          <p className="text-sm text-amber-300">Resolve the missing item before packing.</p>
+          <p className="text-sm text-amber-800">Resolve the missing item before packing.</p>
         )}
 
         {parcel.pickStatus === "PACKED" && (
-          <div className="space-y-2 text-sm text-[#A7A198]">
+          <div className="space-y-2 text-sm text-[#5C5C5C]">
             <p>Packed{parcel.dims ? ` · ${parcel.dims.weightGrams} g · ${parcel.dims.lengthCm} × ${parcel.dims.breadthCm} × ${parcel.dims.heightCm} cm` : ""}.</p>
-            {parcel.packNote && <p className="text-xs text-[#8F887E]">Note: {parcel.packNote}</p>}
-            <p className="text-xs text-[#8F887E]">{booked ? "Courier is booked for this parcel." : "Book the courier from the order page next. Package details are locked after booking."}</p>
+            {parcel.packNote && <p className="text-xs text-[#5C5C5C]">Note: {parcel.packNote}</p>}
+            <p className="text-xs text-[#5C5C5C]">{booked ? "Courier is booked for this parcel." : "Book the courier from the order page next. Package details are locked after booking."}</p>
           </div>
         )}
       </div>

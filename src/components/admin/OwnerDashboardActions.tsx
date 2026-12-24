@@ -38,11 +38,11 @@ export default function OwnerDashboardActions() {
         type="button"
         onClick={logout}
         disabled={loading}
-        className="border border-[#B99A68]/50 px-5 py-2.5 text-xs uppercase tracking-[0.16em] text-[#E8D8BD] transition hover:bg-[#B99A68] hover:text-[#090909] disabled:opacity-50"
+        className="border border-[#0A0A0A]/50 px-5 py-2.5 text-xs uppercase tracking-[0.16em] text-[#0A0A0A] transition hover:bg-[#0A0A0A] hover:text-[#FFFFFF] disabled:opacity-50"
       >
         {loading ? "Signing out..." : "Sign out"}
       </button>
-      {error && <p role="alert" className="text-xs text-red-300">{error}</p>}
+      {error && <p role="alert" className="text-xs text-red-800">{error}</p>}
     </div>
   );
 }

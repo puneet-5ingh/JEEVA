@@ -13,7 +13,7 @@ export default async function AdminProductsPage() {
   if (!owner) redirect("/admin/login?next=%2Fadmin%2Fproducts");
 
   return (
-    <main className="mx-auto min-h-screen max-w-[1600px] bg-[#090909] px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+    <main className="mx-auto min-h-screen max-w-[1600px] bg-[#EFEFEF] px-4 py-7 text-[#0A0A0A] sm:px-6 lg:px-8">
       <div className="space-y-8">
         <AdminPageHeader
           eyebrow="Catalogue control"

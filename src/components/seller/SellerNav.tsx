@@ -76,10 +76,10 @@ export function LanguageToggle({ value, onChange }: { value: SellerLang; onChang
     { code: "hi", label: "हिन्दी" },
   ];
   return (
-    <div role="group" aria-label={copy[value].Language} className="mx-4 mb-4 flex border border-[#B99A68]/30">
+    <div role="group" aria-label={copy[value].Language} className="mx-4 mb-4 flex border border-[#0A0A0A]/30">
       {options.map((option) => (
         <button key={option.code} type="button" aria-pressed={value === option.code} onClick={() => onChange(option.code)}
-          className={`flex-1 px-3 py-2 text-[11px] tracking-wide transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E7C990] ${value === option.code ? "bg-[#B99A68] font-semibold text-[#090909]" : "text-[#B8B0A4] hover:bg-white/5 hover:text-white"}`}>
+          className={`flex-1 px-3 py-2 text-[11px] tracking-wide transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] ${value === option.code ? "bg-[#0A0A0A] font-semibold text-[#FFFFFF]" : "text-[#333333] hover:bg-black/5 hover:text-white"}`}>
           {option.label}
         </button>
       ))}
@@ -116,7 +116,7 @@ export default function SellerNav({ collapsed = false, counts = {}, onNavigate }
             <div key={group.title} className="mb-3">
               {!collapsed && (
                 <button type="button" aria-expanded={!isClosed} onClick={() => setClosed((c) => ({ ...c, [group.title]: !isClosed }))}
-                  className="mb-1 flex w-full items-center justify-between px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#887B67] hover:text-[#D9BD8D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E7C990]">
+                  className="mb-1 flex w-full items-center justify-between px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#8A8A8A] hover:text-[#0A0A0A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]">
                   <span>{t[group.title] ?? group.title}</span>
                   <span aria-hidden="true">{isClosed ? "+" : "−"}</span>
                 </button>
@@ -129,12 +129,12 @@ export default function SellerNav({ collapsed = false, counts = {}, onNavigate }
                     return (
                       <li key={link.href}>
                         <Link href={link.href} aria-current={active ? "page" : undefined} title={collapsed ? (t[link.label] ?? link.label) : undefined} onClick={onNavigate}
-                          className={`relative flex items-center gap-3 rounded-sm px-3 py-2.5 text-xs transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E7C990] ${active ? "bg-[#B99A68]/15 text-[#E7C990]" : "text-[#B8B0A4] hover:bg-white/5 hover:text-white"} ${collapsed ? "justify-center" : ""}`}>
-                          {active && <span aria-hidden="true" className="absolute inset-y-1.5 left-0 w-0.5 bg-[#E7C990]" />}
+                          className={`relative flex items-center gap-3 rounded-sm px-3 py-2.5 text-xs transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] ${active ? "bg-[#0A0A0A]/15 text-[#0A0A0A]" : "text-[#333333] hover:bg-black/5 hover:text-white"} ${collapsed ? "justify-center" : ""}`}>
+                          {active && <span aria-hidden="true" className="absolute inset-y-1.5 left-0 w-0.5 bg-[#0A0A0A]" />}
                           <span aria-hidden="true" className="w-4 text-center text-base">{link.icon}</span>
                           <span className={collapsed ? "sr-only" : "flex-1 whitespace-nowrap"}>{t[link.label] ?? link.label}</span>
-                          {count > 0 && !collapsed && <span className="ml-auto min-w-[20px] rounded-full bg-[#B99A68] px-1.5 text-center text-[10px] font-semibold text-[#090909]">{count > 99 ? "99+" : count}</span>}
-                          {count > 0 && collapsed && <span aria-hidden="true" className="absolute right-1 top-1 h-2 w-2 rounded-full bg-[#E7C990]" />}
+                          {count > 0 && !collapsed && <span className="ml-auto min-w-[20px] rounded-full bg-[#0A0A0A] px-1.5 text-center text-[10px] font-semibold text-[#FFFFFF]">{count > 99 ? "99+" : count}</span>}
+                          {count > 0 && collapsed && <span aria-hidden="true" className="absolute right-1 top-1 h-2 w-2 rounded-full bg-[#0A0A0A]" />}
                           {count > 0 && <span className="sr-only">, {count} new</span>}
                         </Link>
                       </li>

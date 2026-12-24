@@ -200,13 +200,13 @@ const createEmptyForm = (): FormState => ({
 });
 
 const inputClass =
-  "mt-2 w-full border border-[#B99A68]/25 bg-[#090909] px-4 py-3 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68]";
+  "mt-2 w-full border border-[#0A0A0A]/25 bg-[#EFEFEF] px-4 py-3 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A]";
 
 const labelClass =
-  "block text-[10px] uppercase tracking-[0.18em] text-[#B99A68]";
+  "block text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]";
 
 const buttonClass =
-  "border border-[#B99A68]/40 px-4 py-2 text-xs uppercase tracking-wider text-[#D9BD8D] transition hover:border-[#D9BD8D] disabled:cursor-not-allowed disabled:opacity-50";
+  "border border-[#0A0A0A]/40 px-4 py-2 text-xs uppercase tracking-wider text-[#0A0A0A] transition hover:border-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-50";
 
 const DRAFT_STORAGE_KEY = "jeeva-product-draft-v1";
 
@@ -305,8 +305,8 @@ function validWebUrl(value: string) {
 function SectionHeading({ eyebrow, title, className = "mb-4" }: { eyebrow: string; title: string; className?: string }) {
   return (
     <div className={className}>
-      <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">{eyebrow}</p>
-      <h3 className="mt-1.5 font-display text-2xl text-[#F5F0E7]">{title}</h3>
+      <p className="text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">{eyebrow}</p>
+      <h3 className="mt-1.5 font-display text-2xl text-[#0A0A0A]">{title}</h3>
     </div>
   );
 }
@@ -314,11 +314,11 @@ function SectionHeading({ eyebrow, title, className = "mb-4" }: { eyebrow: strin
 type ProductRow = Product;
 
 const STATUS_STYLE: Record<string, string> = {
-  ACTIVE: "border-emerald-600/40 text-emerald-300",
-  DRAFT: "border-amber-500/40 text-amber-200",
+  ACTIVE: "border-emerald-600/40 text-emerald-800",
+  DRAFT: "border-amber-500/40 text-amber-800",
   ARCHIVED: "border-stone-500/40 text-stone-300",
 };
-const STOCK_STYLE: Record<"IN" | "LOW" | "OUT", string> = { IN: "text-emerald-300", LOW: "text-amber-200", OUT: "text-red-300" };
+const STOCK_STYLE: Record<"IN" | "LOW" | "OUT", string> = { IN: "text-emerald-800", LOW: "text-amber-800", OUT: "text-red-800" };
 const STOCK_LABEL: Record<"IN" | "LOW" | "OUT", string> = { IN: "In stock", LOW: "Low stock", OUT: "Out of stock" };
 
 function productSummary(product: ProductRow) {
@@ -1155,17 +1155,17 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
     <div className="space-y-8">
       {sellerMode && (
         <div className="flex justify-end">
-          <button type="button" onClick={() => window.dispatchEvent(new Event("jeeva:open-product-form"))} className="bg-gradient-to-r from-[#B99A68] to-[#E7C990] px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#090909] shadow-[0_10px_30px_-12px_rgba(231,201,144,0.6)] transition hover:brightness-110">+ Add product</button>
+          <button type="button" onClick={() => window.dispatchEvent(new Event("jeeva:open-product-form"))} className="bg-gradient-to-r from-[#0A0A0A] to-[#0A0A0A] px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FFFFFF] shadow-[0_10px_30px_-12px_rgba(231,201,144,0.6)] transition hover:brightness-110">+ Add product</button>
         </div>
       )}
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${products.filter((product) => product.status !== "ACTIVE").length ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${products.filter((product) => product.status !== "ACTIVE").length ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
         <span>{products.filter((product) => product.status !== "ACTIVE").length ? `${products.filter((product) => product.status !== "ACTIVE").length} products not live on the storefront` : "Every product is live on the storefront"}</span>
-        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · catalogue</span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · catalogue</span>
       </section>
 
-      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111111] to-[#111111] px-5 py-4">
-        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Catalogue brief · live</p>
-        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">
+      <section className="border border-[#0A0A0A]/25 bg-gradient-to-r from-[#FFFFFF] via-[#FFFFFF] to-[#FFFFFF] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#0A0A0A]">Catalogue brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#0A0A0A]">
           {products.length} products · {products.filter((product) => product.status === "ACTIVE").length} active · {products.filter((product) => product.status !== "ACTIVE").length} not live · {categories.length} categories · {brands.length} brands.
         </p>
       </section>
@@ -1176,19 +1176,19 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
             key={card.label}
             type="button"
             onClick={card.onClick}
-            className={`group border border-[#B99A68]/25 bg-[#111111] p-5 text-left transition focus:outline-none focus:ring-2 focus:ring-[#B99A68] ${sellerMode ? "duration-300 hover:-translate-y-1 hover:border-[#D9BD8D]/70 hover:bg-[#171512] hover:shadow-[0_18px_40px_-20px_rgba(231,201,144,0.55)]" : "hover:border-[#D9BD8D]/70 hover:bg-[#171512]"}`}
+            className={`group border border-[#0A0A0A]/25 bg-[#FFFFFF] p-5 text-left transition focus:outline-none focus:ring-2 focus:ring-[#0A0A0A] ${sellerMode ? "duration-300 hover:-translate-y-1 hover:border-[#0A0A0A]/70 hover:bg-[#F5F5F5] hover:shadow-[0_18px_40px_-20px_rgba(231,201,144,0.55)]" : "hover:border-[#0A0A0A]/70 hover:bg-[#F5F5F5]"}`}
             title={`Filter catalogue by ${card.label.toLowerCase()}`}
           >
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#A7A198]">{card.label}</p>
-            <p className="mt-3 font-display text-3xl text-[#D9BD8D]">{card.value.toLocaleString("en-IN")}</p>
-            <p className="mt-2 text-[9px] uppercase tracking-wider text-[#8F887E] group-hover:text-[#D9BD8D]">Click to filter catalogue ↗</p>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#5C5C5C]">{card.label}</p>
+            <p className="mt-3 font-display text-3xl text-[#0A0A0A]">{card.value.toLocaleString("en-IN")}</p>
+            <p className="mt-2 text-[9px] uppercase tracking-wider text-[#5C5C5C] group-hover:text-[#0A0A0A]">Click to filter catalogue ↗</p>
           </button>
         ))}
       </section>
 
       {showDraftBanner && (
-        <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-[#B99A68]/40 bg-[#111111] p-4">
-          <p className="text-sm text-[#E8D8BD]">
+        <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-[#0A0A0A]/40 bg-[#FFFFFF] p-4">
+          <p className="text-sm text-[#0A0A0A]">
             Unsaved product draft from {draftInfo ? formatSavedAt(draftInfo.savedAt) : ""}
             {draftInfo?.form.title.trim() ? ` — "${draftInfo.form.title.trim()}"` : ""}.
           </p>
@@ -1200,11 +1200,11 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
       )}
       <div className={`grid gap-8 ${isFormOpen ? "xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]" : "grid-cols-1"}`}>
         {isFormOpen && (
-        <section id="product-form-panel" className="order-2 scroll-mt-6 border border-[#B99A68]/25 bg-[#111111] p-5 sm:p-7 xl:order-1">
+        <section id="product-form-panel" className="order-2 scroll-mt-6 border border-[#0A0A0A]/25 bg-[#FFFFFF] p-5 sm:p-7 xl:order-1">
           <ProductLivePreview data={previewData} />
           <div className="mb-6 flex items-center justify-between gap-3">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">
                 {editingId ? "Edit product" : "Create product"}
               </p>
               <h2 className="mt-2 font-display text-2xl">
@@ -1227,7 +1227,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
           {error && (
             <p
               role="alert"
-              className="mb-4 border border-red-500/30 bg-red-950/20 p-3 text-sm text-red-300"
+              className="mb-4 border border-red-500/30 bg-red-50/20 p-3 text-sm text-red-800"
             >
               {error}
             </p>
@@ -1236,89 +1236,89 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
           {notice && (
             <p
               role="status"
-              className="mb-4 border border-emerald-700/30 bg-emerald-950/20 p-3 text-sm text-emerald-300"
+              className="mb-4 border border-emerald-700/30 bg-emerald-50/20 p-3 text-sm text-emerald-800"
             >
               {notice}
             </p>
           )}
 
-          <div className="mb-5 border border-[#B99A68]/20 bg-[#090909] p-4">
-            <h3 className="text-xs font-semibold uppercase tracking-[.18em] text-[#D9BD8D]">Product listing checklist</h3>
-            <p className="mt-2 text-xs leading-5 text-[#A7A198]">A complete listing reduces customer confusion and returns. Add a clear title, accurate description, real product photos, a short demonstration video, useful specifications, correct variant stock and delivery weight. Never add claims or material details you have not verified.</p>
-            <div className="mt-3 grid gap-2 text-xs text-[#A7A198] sm:grid-cols-2">
-              <p><strong className="text-[#E8D8BD]">Title:</strong> helps customers and search engines identify the item.</p>
-              <p><strong className="text-[#E8D8BD]">Description:</strong> explains fit, use, benefits and what is included.</p>
-              <p><strong className="text-[#E8D8BD]">Photos & video:</strong> show appearance, texture, scale and movement.</p>
-              <p><strong className="text-[#E8D8BD]">Specifications:</strong> answer size, fabric, care and dimension questions.</p>
-              <p><strong className="text-[#E8D8BD]">Variants & stock:</strong> prevent wrong-size sales and overselling.</p>
-              <p><strong className="text-[#E8D8BD]">Weight & HSN/tax:</strong> support shipping and tax records.</p>
+          <div className="mb-5 border border-[#0A0A0A]/20 bg-[#EFEFEF] p-4">
+            <h3 className="text-xs font-semibold uppercase tracking-[.18em] text-[#0A0A0A]">Product listing checklist</h3>
+            <p className="mt-2 text-xs leading-5 text-[#5C5C5C]">A complete listing reduces customer confusion and returns. Add a clear title, accurate description, real product photos, a short demonstration video, useful specifications, correct variant stock and delivery weight. Never add claims or material details you have not verified.</p>
+            <div className="mt-3 grid gap-2 text-xs text-[#5C5C5C] sm:grid-cols-2">
+              <p><strong className="text-[#0A0A0A]">Title:</strong> helps customers and search engines identify the item.</p>
+              <p><strong className="text-[#0A0A0A]">Description:</strong> explains fit, use, benefits and what is included.</p>
+              <p><strong className="text-[#0A0A0A]">Photos & video:</strong> show appearance, texture, scale and movement.</p>
+              <p><strong className="text-[#0A0A0A]">Specifications:</strong> answer size, fabric, care and dimension questions.</p>
+              <p><strong className="text-[#0A0A0A]">Variants & stock:</strong> prevent wrong-size sales and overselling.</p>
+              <p><strong className="text-[#0A0A0A]">Weight & HSN/tax:</strong> support shipping and tax records.</p>
             </div>
           </div>
           <section className="mb-5 grid gap-4 lg:grid-cols-2">
-            <div className="border border-[#B99A68]/20 bg-[#090909] p-4">
+            <div className="border border-[#0A0A0A]/20 bg-[#EFEFEF] p-4">
               <div className="flex items-center justify-between gap-3">
-                <h3 className="text-xs font-semibold uppercase tracking-[.18em] text-[#D9BD8D]">Listing readiness</h3>
-                <span className="font-display text-2xl text-[#D9BD8D]">{readiness.score}%</span>
+                <h3 className="text-xs font-semibold uppercase tracking-[.18em] text-[#0A0A0A]">Listing readiness</h3>
+                <span className="font-display text-2xl text-[#0A0A0A]">{readiness.score}%</span>
               </div>
-              <div className="mt-3 h-1.5 w-full bg-[#1d1a16]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={readiness.score}>
-                <div className="h-1.5 bg-[#B99A68] transition-all" style={{ width: `${readiness.score}%` }} />
+              <div className="mt-3 h-1.5 w-full bg-[#F5F5F5]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={readiness.score}>
+                <div className="h-1.5 bg-[#0A0A0A] transition-all" style={{ width: `${readiness.score}%` }} />
               </div>
               {readiness.missing.length > 0 ? (
-                <ul className="mt-3 space-y-1 text-xs text-[#A7A198]">
+                <ul className="mt-3 space-y-1 text-xs text-[#5C5C5C]">
                   {readiness.missing.map((label) => <li key={label}>• {label}</li>)}
                 </ul>
               ) : (
-                <p className="mt-3 text-xs text-emerald-300">All readiness checks are complete.</p>
+                <p className="mt-3 text-xs text-emerald-800">All readiness checks are complete.</p>
               )}
             </div>
 {!sellerMode && (<>
-            <div className="border border-[#B99A68]/20 bg-[#090909] p-4">
-              <h3 className="text-xs font-semibold uppercase tracking-[.18em] text-[#D9BD8D]">Profit preview (admin only)</h3>
+            <div className="border border-[#0A0A0A]/20 bg-[#EFEFEF] p-4">
+              <h3 className="text-xs font-semibold uppercase tracking-[.18em] text-[#0A0A0A]">Profit preview (admin only)</h3>
               {profitPreview ? (
-                <dl className="mt-3 grid grid-cols-2 gap-2 text-xs text-[#A7A198]">
+                <dl className="mt-3 grid grid-cols-2 gap-2 text-xs text-[#5C5C5C]">
                   <dt>Commission (on selling price)</dt>
                   <dd className="text-right">{money(profitPreview.commission)}</dd>
                   <dt>Profit after supplier cost and commission</dt>
-                  <dd className={`text-right ${profitPreview.net < 0 ? "text-red-300" : "text-emerald-300"}`}>{money(profitPreview.net)}</dd>
+                  <dd className={`text-right ${profitPreview.net < 0 ? "text-red-800" : "text-emerald-800"}`}>{money(profitPreview.net)}</dd>
                   <dt>Margin</dt>
                   <dd className="text-right">{profitPreview.marginPercent.toFixed(1)}%</dd>
                 </dl>
               ) : (
-                <p className="mt-3 text-xs leading-5 text-[#8F887E]">Enter selling price, supplier cost and commission to see the estimated profit.</p>
+                <p className="mt-3 text-xs leading-5 text-[#5C5C5C]">Enter selling price, supplier cost and commission to see the estimated profit.</p>
               )}
-              <p className="mt-3 text-[10px] leading-5 text-[#8F887E]">Estimate only. Tax is not deducted. Customers never see this panel.</p>
+              <p className="mt-3 text-[10px] leading-5 text-[#5C5C5C]">Estimate only. Tax is not deducted. Customers never see this panel.</p>
             </div>
 </>)}
           </section>
           <form id="product-form" onSubmit={submit} className="space-y-5">
-            <section className="grid gap-4 border border-[#B99A68]/25 bg-[#090909] p-4 lg:grid-cols-[minmax(0,1fr)_240px]">
+            <section className="grid gap-4 border border-[#0A0A0A]/25 bg-[#EFEFEF] p-4 lg:grid-cols-[minmax(0,1fr)_240px]">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">Live storefront preview</p>
-                  <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_LIVE_PREVIEW_EVENT))} className="rounded-full border border-[#D9BD8D]/50 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#E8D8BD] transition hover:border-[#D9BD8D] hover:bg-[#D9BD8D]/10">See the full product page ↗</button>
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]">Live storefront preview</p>
+                  <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_LIVE_PREVIEW_EVENT))} className="rounded-full border border-[#0A0A0A]/50 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#0A0A0A] transition hover:border-[#0A0A0A] hover:bg-[#0A0A0A]/10">See the full product page ↗</button>
                 </div>
-                <h3 className="mt-2 font-display text-xl text-[#F5F0E7]">{form.title.trim() || "Your product title"}</h3>
-                <p className="mt-1 text-xs text-[#8F887E]">{categories.find((item) => item.id === form.categoryId)?.name || "Choose a category"} · {form.gender}</p>
+                <h3 className="mt-2 font-display text-xl text-[#0A0A0A]">{form.title.trim() || "Your product title"}</h3>
+                <p className="mt-1 text-xs text-[#5C5C5C]">{categories.find((item) => item.id === form.categoryId)?.name || "Choose a category"} · {form.gender}</p>
                 <div className="mt-3 flex flex-wrap items-baseline gap-2">
-                  <span className="text-lg text-[#D9BD8D]">{form.price ? money(form.price) : "₹—"}</span>
-                  {form.compareAtPrice && Number(form.compareAtPrice) >= Number(form.price) && <span className="text-xs text-[#8F887E] line-through">{money(form.compareAtPrice)}</span>}
-                  {form.badge.trim() && <span className="border border-[#B99A68]/40 px-2 py-1 text-[9px] uppercase tracking-wider text-[#D9BD8D]">{form.badge.trim()}</span>}
+                  <span className="text-lg text-[#0A0A0A]">{form.price ? money(form.price) : "₹—"}</span>
+                  {form.compareAtPrice && Number(form.compareAtPrice) >= Number(form.price) && <span className="text-xs text-[#5C5C5C] line-through">{money(form.compareAtPrice)}</span>}
+                  {form.badge.trim() && <span className="border border-[#0A0A0A]/40 px-2 py-1 text-[9px] uppercase tracking-wider text-[#0A0A0A]">{form.badge.trim()}</span>}
                 </div>
-                <p className="mt-2 line-clamp-3 text-xs leading-5 text-[#A7A198]">{form.description.trim() || "Your product description will appear here as you type."}</p>
-                <p className="mt-3 text-[10px] text-[#8F887E]">{form.variants.filter((item) => item.isActive).length} active variants · {form.variants.filter((item) => item.isActive).reduce((sum, item) => sum + (Number(item.stock) || 0), 0)} units in stock</p>
+                <p className="mt-2 line-clamp-3 text-xs leading-5 text-[#5C5C5C]">{form.description.trim() || "Your product description will appear here as you type."}</p>
+                <p className="mt-3 text-[10px] text-[#5C5C5C]">{form.variants.filter((item) => item.isActive).length} active variants · {form.variants.filter((item) => item.isActive).reduce((sum, item) => sum + (Number(item.stock) || 0), 0)} units in stock</p>
               </div>
               <div className="grid grid-cols-3 gap-2 lg:grid-cols-2">
                 {form.imageUrls.split(/\r?\n/).map((url) => url.trim()).filter(Boolean).slice(0, 4).map((url, index) => (
-                  <div key={url + index} className={`relative overflow-hidden border border-[#B99A68]/20 bg-[#111] ${index === 0 ? "col-span-2 row-span-2 aspect-square lg:col-span-2" : "aspect-square"}`}>
+                  <div key={url + index} className={`relative overflow-hidden border border-[#0A0A0A]/20 bg-[#FFFFFF] ${index === 0 ? "col-span-2 row-span-2 aspect-square lg:col-span-2" : "aspect-square"}`}>
                     <img src={url} alt={form.title.trim() || "Product preview"} className="h-full w-full object-cover" />
                     <div className="absolute inset-x-0 bottom-0 flex justify-between gap-1 bg-black/75 p-1">
                       <button type="button" disabled={index === 0} onClick={() => { const urls = form.imageUrls.split(/\r?\n/).map((v) => v.trim()).filter(Boolean); const current = urls[index] ?? ""; const previous = urls[index - 1] ?? ""; urls[index - 1] = current; urls[index] = previous; update("imageUrls", urls.join("\n")); }} className="text-[9px] text-white disabled:opacity-30">←</button>
-                      <button type="button" onClick={() => update("imageUrls", form.imageUrls.split(/\r?\n/).map((v) => v.trim()).filter(Boolean).filter((_, i) => i !== index).join("\n"))} className="text-[9px] text-rose-200">Remove</button>
+                      <button type="button" onClick={() => update("imageUrls", form.imageUrls.split(/\r?\n/).map((v) => v.trim()).filter(Boolean).filter((_, i) => i !== index).join("\n"))} className="text-[9px] text-rose-800">Remove</button>
                       <button type="button" disabled={index === form.imageUrls.split(/\r?\n/).map((v) => v.trim()).filter(Boolean).length - 1} onClick={() => { const urls = form.imageUrls.split(/\r?\n/).map((v) => v.trim()).filter(Boolean); const current = urls[index] ?? ""; const next = urls[index + 1] ?? ""; urls[index] = next; urls[index + 1] = current; update("imageUrls", urls.join("\n")); }} className="text-[9px] text-white disabled:opacity-30">→</button>
                     </div>
                   </div>
                 ))}
-                {form.imageUrls.split(/\r?\n/).map((v) => v.trim()).filter(Boolean).length === 0 && <div className="col-span-3 flex aspect-square items-center justify-center border border-dashed border-[#B99A68]/30 text-center text-xs text-[#8F887E] lg:col-span-2">Upload product photos to preview the listing.</div>}
+                {form.imageUrls.split(/\r?\n/).map((v) => v.trim()).filter(Boolean).length === 0 && <div className="col-span-3 flex aspect-square items-center justify-center border border-dashed border-[#0A0A0A]/30 text-center text-xs text-[#5C5C5C] lg:col-span-2">Upload product photos to preview the listing.</div>}
               </div>
             </section>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -1366,7 +1366,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
               Product specifications (one Label: Value per line)
               <textarea rows={4} maxLength={3000} className={inputClass} value={form.specsText} onChange={(event) => update("specsText", event.target.value)} placeholder={"Fabric: 100% cotton\nFit: Oversized\nCare: Machine wash cold\nCountry of origin: India"} />
             </label>
-            <p className="text-xs leading-5 text-[#8F887E]">Specifications answer practical buying questions and appear on the product page. Add only accurate, product-specific facts such as fabric, fit, dimensions, care, material and origin.</p>
+            <p className="text-xs leading-5 text-[#5C5C5C]">Specifications answer practical buying questions and appear on the product page. Add only accurate, product-specific facts such as fabric, fit, dimensions, care, material and origin.</p>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <label className={labelClass}>
@@ -1405,10 +1405,10 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
             </div>
 
             <>
-<div className="border-t border-[#B99A68]/20 pt-5">
+<div className="border-t border-[#0A0A0A]/20 pt-5">
             {!sellerMode && (<>
               <SectionHeading eyebrow="Fulfilment" title="Supplier & fulfilment" />
-              <p className="mb-4 text-xs leading-5 text-[#8F887E]">
+              <p className="mb-4 text-xs leading-5 text-[#5C5C5C]">
                 These details are for JEEVA administration and fulfilment only.
                 Customers will not see supplier identity or pickup address.
               </p>
@@ -1470,14 +1470,14 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
               </div>
 
               {sellers.filter((seller) => seller.status === "ACTIVE").length === 0 && (
-                <p className="mt-3 text-xs text-amber-300">
+                <p className="mt-3 text-xs text-amber-800">
                   No active suppliers are available. Create or activate a supplier in Seller Management first.
                   <a href="/admin/sellers" className="ml-2 underline">Open Seller Management</a>
                 </p>
               )}
 
               {form.sellerId && availablePickupAddresses.length === 0 && (
-                <p className="mt-3 text-xs text-amber-300">
+                <p className="mt-3 text-xs text-amber-800">
                   This supplier has no active pickup address. Add one in Seller Management before saving.
                   <a href="/admin/sellers" className="ml-2 underline">Manage pickup addresses</a>
                 </p>
@@ -1528,7 +1528,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                 </>)}
               </div>
               {!sellerMode && (
-              <p className="mt-2 text-xs text-[#8F887E]">
+              <p className="mt-2 text-xs text-[#5C5C5C]">
                 Customer selling price is entered separately below. A blank commission value uses the supplier&apos;s configured default.
               </p>
               )}
@@ -1577,24 +1577,24 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
             </div>
 
             {sellerMode && (
-              <div className="border border-[#B99A68]/25 bg-[#0F0E0C] p-4">
+              <div className="border border-[#0A0A0A]/25 bg-[#FFFFFF] p-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#D9BD8D]">Offer (optional)</p>
-                  <p className="text-[11px] text-[#8F887E]">Applies at checkout after JEEVA approves it: automatically, or only with your coupon code.</p>
+                  <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#0A0A0A]">Offer (optional)</p>
+                  <p className="text-[11px] text-[#5C5C5C]">Applies at checkout after JEEVA approves it: automatically, or only with your coupon code.</p>
                 </div>
                 {editingId && (() => {
                   const offers = products.find((product) => product.id === editingId)?.offers ?? [];
                   return offers.length ? (
                     <ul className="mt-3 space-y-2">
                       {offers.map((offer) => (
-                        <li key={offer.id} className="flex flex-wrap items-center justify-between gap-2 border border-white/10 px-3 py-2 text-xs">
-                          <span className="text-[#E7DCCB]">{offer.title}{offer.code ? ` · code ${offer.code}` : " · automatic"}{offer.minOrderAmount ? ` · min ₹${Number(offer.minOrderAmount)}` : ""}{offer.endsAt ? ` · until ${new Date(offer.endsAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}` : ""}</span>
+                        <li key={offer.id} className="flex flex-wrap items-center justify-between gap-2 border border-black/10 px-3 py-2 text-xs">
+                          <span className="text-[#0A0A0A]">{offer.title}{offer.code ? ` · code ${offer.code}` : " · automatic"}{offer.minOrderAmount ? ` · min ₹${Number(offer.minOrderAmount)}` : ""}{offer.endsAt ? ` · until ${new Date(offer.endsAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}` : ""}</span>
                           <span className="flex items-center gap-2">
-                            <span className={offer.status === "ACTIVE" ? "text-emerald-300" : offer.status === "REJECTED" ? "text-red-300" : "text-amber-300"}>
+                            <span className={offer.status === "ACTIVE" ? "text-emerald-800" : offer.status === "REJECTED" ? "text-red-800" : "text-amber-800"}>
                               {offer.status === "PENDING_APPROVAL" ? "Waiting for approval" : offer.status === "ACTIVE" ? "Live" : offer.status === "PAUSED" ? "Paused" : `Rejected${offer.rejectionReason ? `: ${offer.rejectionReason}` : ""}`}
                             </span>
                             {offer.status !== "REJECTED" && (
-                              <button type="button" disabled={offerBusy} onClick={() => void endOffer(offer.id)} className="border border-white/15 px-2 py-1 text-[10px] uppercase tracking-wider text-[#A7A198] hover:text-red-300 disabled:opacity-40">End</button>
+                              <button type="button" disabled={offerBusy} onClick={() => void endOffer(offer.id)} className="border border-black/15 px-2 py-1 text-[10px] uppercase tracking-wider text-[#5C5C5C] hover:text-red-800 disabled:opacity-40">End</button>
                             )}
                           </span>
                         </li>
@@ -1649,7 +1649,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                   const offerPrice = form.offerType === "PERCENT_OFF" ? Math.round(price * (1 - value / 100)) : form.offerType === "FLAT_OFF" ? Math.round(price - value) : price;
                   const funded = form.offerType === "FREE_SHIPPING" ? null : Math.max(0, price - offerPrice);
                   return (
-                    <p className="mt-3 text-[11px] leading-5 text-[#A7A198]">
+                    <p className="mt-3 text-[11px] leading-5 text-[#5C5C5C]">
                       {form.offerType === "FREE_SHIPPING"
                         ? "Buyers get free delivery when every item in their bag has a free-delivery offer. The delivery charge waived is deducted from your payout."
                         : price > 0 && value > 0
@@ -1662,8 +1662,8 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                 })()}
                 {editingId && (
                   <div className="mt-3">
-                    <button type="button" disabled={offerBusy || !form.offerType} onClick={() => void saveOfferOnly()} className="border border-[#B99A68]/50 px-4 py-2 text-[10px] uppercase tracking-[0.16em] text-[#E7C990] disabled:opacity-40">{offerBusy ? "Saving…" : "Send offer for approval"}</button>
-                    <span className="ml-3 text-[10px] text-[#8F887E]">Saves only the offer; works for live products too.</span>
+                    <button type="button" disabled={offerBusy || !form.offerType} onClick={() => void saveOfferOnly()} className="border border-[#0A0A0A]/50 px-4 py-2 text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A] disabled:opacity-40">{offerBusy ? "Saving…" : "Send offer for approval"}</button>
+                    <span className="ml-3 text-[10px] text-[#5C5C5C]">Saves only the offer; works for live products too.</span>
                   </div>
                 )}
               </div>
@@ -1722,7 +1722,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
 
             </>
 
-            <div className="border-t border-[#B99A68]/20 pt-5">
+            <div className="border-t border-[#0A0A0A]/20 pt-5">
               <SectionHeading eyebrow="Media" title="Product images" className="mb-3" />
 
               <label className={labelClass}>
@@ -1759,8 +1759,8 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                   finally { setUploadingImages(false); }
                 }} />
               </label>
-              {uploadingImages && <p className="mt-2 text-xs text-[#D9BD8D]">Uploading images securely…</p>}
-              <p className="mt-2 text-xs leading-5 text-[#8F887E]">Upload product photos directly. Use a clean front image first, then back, side, fabric and detail shots.</p>
+              {uploadingImages && <p className="mt-2 text-xs text-[#0A0A0A]">Uploading images securely…</p>}
+              <p className="mt-2 text-xs leading-5 text-[#5C5C5C]">Upload product photos directly. Use a clean front image first, then back, side, fabric and detail shots.</p>
               {!sellerMode && (<>
               <label className={`${labelClass} mt-5 block`}>
                 Product video URLs — one HTTP or HTTPS URL per line
@@ -1789,21 +1789,21 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                   finally { setUploadingVideos(false); }
                 }} />
               </label>
-              {uploadingVideos && <p className="mt-2 text-xs text-[#D9BD8D]">Uploading product video securely…</p>}
-              <p className="mt-2 text-xs leading-5 text-[#8F887E]">Videos help customers understand fit, fabric movement, texture, product scale and real-life appearance. Keep clips short, vertical-friendly and focused on the product.</p>
+              {uploadingVideos && <p className="mt-2 text-xs text-[#0A0A0A]">Uploading product video securely…</p>}
+              <p className="mt-2 text-xs leading-5 text-[#5C5C5C]">Videos help customers understand fit, fabric movement, texture, product scale and real-life appearance. Keep clips short, vertical-friendly and focused on the product.</p>
 
-              {form.videoUrls.trim() && <div className="mt-3 grid gap-3 sm:grid-cols-2">{form.videoUrls.split(/\r?\n/).map((url) => url.trim()).filter((url) => validWebUrl(url)).map((url, index, list) => <div key={url} className="border border-[#B99A68]/20 bg-[#090909] p-2"><video src={url} controls preload="metadata" className="aspect-video w-full bg-black" /><div className="flex justify-between p-2 text-xs"><span>Video {index + 1}</span><button type="button" className="text-red-300" onClick={() => update("videoUrls", list.filter((item) => item !== url).join("\n"))}>Remove</button></div></div>)}</div>}
+              {form.videoUrls.trim() && <div className="mt-3 grid gap-3 sm:grid-cols-2">{form.videoUrls.split(/\r?\n/).map((url) => url.trim()).filter((url) => validWebUrl(url)).map((url, index, list) => <div key={url} className="border border-[#0A0A0A]/20 bg-[#EFEFEF] p-2"><video src={url} controls preload="metadata" className="aspect-video w-full bg-[#F5F5F5]" /><div className="flex justify-between p-2 text-xs"><span>Video {index + 1}</span><button type="button" className="text-red-800" onClick={() => update("videoUrls", list.filter((item) => item !== url).join("\n"))}>Remove</button></div></div>)}</div>}
               </>)}
               {form.imageUrls.trim() && (
                 <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {form.imageUrls.split(/\r?\n/).map((url) => url.trim()).filter((url) => validWebUrl(url)).map((url, index, list) => (
-                    <div key={url + index} className="overflow-hidden border border-[#B99A68]/20 bg-[#090909]">
+                    <div key={url + index} className="overflow-hidden border border-[#0A0A0A]/20 bg-[#EFEFEF]">
                       <img src={url} alt={`Product preview ${index + 1}`} className="h-32 w-full object-cover" />
                       <div className="flex items-center justify-between p-2 text-xs">
                         <span>Image {index + 1}</span><span className="flex gap-2">
                           <button type="button" disabled={index === 0} onClick={() => { const next = [...list]; [next[index - 1], next[index]] = [next[index]!, next[index - 1]!]; update("imageUrls", next.join("\n")); }}>↑</button>
                           <button type="button" disabled={index === list.length - 1} onClick={() => { const next = [...list]; [next[index + 1], next[index]] = [next[index]!, next[index + 1]!]; update("imageUrls", next.join("\n")); }}>↓</button>
-                          <button type="button" className="text-red-300" onClick={() => update("imageUrls", list.filter((_, i) => i !== index).join("\n"))}>Remove</button>
+                          <button type="button" className="text-red-800" onClick={() => update("imageUrls", list.filter((_, i) => i !== index).join("\n"))}>Remove</button>
                         </span>
                       </div>
                     </div>
@@ -1812,9 +1812,9 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
               )}
             </div>
 
-            <div className="border-t border-[#B99A68]/20 pt-5">
+            <div className="border-t border-[#0A0A0A]/20 pt-5">
               <SectionHeading eyebrow="Premium page" title="Premium product page (badges, icons, comparison, FAQ, videos…)" className="mb-2" />
-              <p className="mb-4 text-xs leading-5 text-[#8F887E]">Shown below the product details on the product page, like brand pages on large marketplaces. Optional, but it makes the product look premium.</p>
+              <p className="mb-4 text-xs leading-5 text-[#5C5C5C]">Shown below the product details on the product page, like brand pages on large marketplaces. Optional, but it makes the product look premium.</p>
               <RichContentEditor
                 value={form.richContent ?? []}
                 onChange={(next) => update("richContent", next)}
@@ -1825,7 +1825,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
               />
             </div>
 
-            <div id="variants-inventory" className="scroll-mt-24 border-t border-[#B99A68]/20 pt-5">
+            <div id="variants-inventory" className="scroll-mt-24 border-t border-[#0A0A0A]/20 pt-5">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <SectionHeading eyebrow="Inventory" title="Variants & inventory" className="" />
 
@@ -1840,11 +1840,11 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                 </button>
               </div>
 
-              <p className="mb-4 text-xs leading-5 text-[#8F887E]">
+              <p className="mb-4 text-xs leading-5 text-[#5C5C5C]">
                 Each row represents one SKU. Existing variant IDs are retained during editing. Generate a size/colour matrix to create combinations quickly, then review every SKU and stock quantity.
               </p>
 
-              <div className="mb-4 grid gap-3 border border-[#B99A68]/20 bg-[#090909] p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+              <div className="mb-4 grid gap-3 border border-[#0A0A0A]/20 bg-[#EFEFEF] p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
                 <label className={labelClass}>Sizes (comma separated)
                   <input className={inputClass} value={variantSizeOptions} onChange={(event) => setVariantSizeOptions(event.target.value)} placeholder="S, M, L, XL (optional)" />
                 </label>
@@ -1854,7 +1854,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                 <button type="button" className={buttonClass} onClick={generateVariantMatrix} disabled={form.variants.length >= 100}>Generate matrix</button>
               </div>
 
-              <div className="mb-4 grid gap-3 border border-[#B99A68]/20 bg-[#090909] p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+              <div className="mb-4 grid gap-3 border border-[#0A0A0A]/20 bg-[#EFEFEF] p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
                 <label className={labelClass}>Set price override on all variants (INR)
                   <input type="number" min="0.01" step="0.01" className={inputClass} value={bulkVariantPrice} onChange={(event) => setBulkVariantPrice(event.target.value)} placeholder="Blank = keep each variant's price" />
                 </label>
@@ -1867,20 +1867,20 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                 {form.variants.map((variant, index) => (
                   <div
                     key={variant.id || `new-variant-${index}`}
-                    className="border border-[#B99A68]/20 bg-[#090909] p-4"
+                    className="border border-[#0A0A0A]/20 bg-[#EFEFEF] p-4"
                   >
                     <div className="mb-3 flex items-center justify-between gap-3">
-                      <span className="text-xs uppercase tracking-widest text-[#D9BD8D]">
+                      <span className="text-xs uppercase tracking-widest text-[#0A0A0A]">
                         Variant {index + 1}
                         {variant.id ? " · Existing" : " · New"}
                       </span>
 
-                      <label className="flex items-center gap-2 text-xs text-[#D9BD8D]"><input type="checkbox" checked={variant.isActive} onChange={(event) => setForm((previous) => ({ ...previous, variants: previous.variants.map((item, i) => i === index ? { ...item, isActive: event.target.checked } : item) }))} /> Variant active</label>
-                      {variant.id && <div className="flex flex-wrap gap-3 text-xs"><button type="button" className="text-[#D9BD8D] underline" onClick={() => void adjustStock(variant)}>Adjust stock</button><button type="button" className="text-[#D9BD8D] underline" onClick={() => void showStockHistory(variant)}>Stock history</button></div>}
+                      <label className="flex items-center gap-2 text-xs text-[#0A0A0A]"><input type="checkbox" checked={variant.isActive} onChange={(event) => setForm((previous) => ({ ...previous, variants: previous.variants.map((item, i) => i === index ? { ...item, isActive: event.target.checked } : item) }))} /> Variant active</label>
+                      {variant.id && <div className="flex flex-wrap gap-3 text-xs"><button type="button" className="text-[#0A0A0A] underline" onClick={() => void adjustStock(variant)}>Adjust stock</button><button type="button" className="text-[#0A0A0A] underline" onClick={() => void showStockHistory(variant)}>Stock history</button></div>}
                       {form.variants.length > 1 && (
                         <button
                           type="button"
-                          className="text-xs text-red-300 underline"
+                          className="text-xs text-red-800 underline"
                           onClick={() =>
                             update(
                               "variants",
@@ -1943,7 +1943,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
             </div>
 
             {!sellerMode && (<>
-<div className="border-t border-[#B99A68]/20 pt-5">
+<div className="border-t border-[#0A0A0A]/20 pt-5">
               <SectionHeading eyebrow="Merchandising" title="Store visibility & merchandising" />
 
               <div className="grid gap-3 sm:grid-cols-2">
@@ -1955,7 +1955,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                 ] as const).map(([key, label]) => (
                   <label
                     key={key}
-                    className="flex items-center gap-3 border border-[#B99A68]/20 p-3 text-sm text-[#E7DDCE]"
+                    className="flex items-center gap-3 border border-[#0A0A0A]/20 p-3 text-sm text-[#0A0A0A]"
                   >
                     <input
                       type="checkbox"
@@ -1967,7 +1967,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                 ))}
               </div>
 
-              <p className="mt-3 text-xs leading-5 text-[#8F887E]">
+              <p className="mt-3 text-xs leading-5 text-[#5C5C5C]">
                 Only products marked New Arrival should receive continuous
                 product animation. Best Seller, Featured and Trending are
                 visual labels and do not enable animation.
@@ -1999,7 +1999,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                 </label>
               </div>
 
-              <p className="mt-3 text-xs text-[#8F887E]">
+              <p className="mt-3 text-xs text-[#5C5C5C]">
                 Draft and archived products should not appear in the public
                 storefront.
               </p>
@@ -2007,9 +2007,9 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
 
             </>)}
 
-            <div className="border-t border-[#B99A68]/20 pt-5">
+            <div className="border-t border-[#0A0A0A]/20 pt-5">
               <SectionHeading eyebrow="Search" title="SEO details" />
-              <p className="mb-4 text-xs leading-5 text-[#8F887E]">A unique page title and useful search description help search engines understand this product and can improve how the listing appears in search results. If left blank, the storefront can fall back to the product title and description.</p>
+              <p className="mb-4 text-xs leading-5 text-[#5C5C5C]">A unique page title and useful search description help search engines understand this product and can improve how the listing appears in search results. If left blank, the storefront can fall back to the product title and description.</p>
 
               <label className={labelClass}>
                 Meta title
@@ -2035,17 +2035,17 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
               </label>
             </div>
 
-            <div className="border border-[#B99A68]/20 bg-[#090909] p-4">
-              <p className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">Search result preview</p>
-              <p className="mt-2 truncate text-sm text-[#8AB4F8]">{form.metaTitle.trim() || form.title.trim() || "Product title"}</p>
-              <p className="truncate text-xs text-[#8F887E]">the-jeeva.in › products › {form.slug.trim() || slugify(form.title) || "product-slug"}</p>
-              <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#A7A198]">{form.metaDescription.trim() || form.description.trim() || "Meta description appears here."}</p>
-              <p className="mt-3 text-[10px] text-[#8F887E]">Meta title {form.metaTitle.length}/60 · Meta description {form.metaDescription.length}/160 characters. Aim for 120 to 160.</p>
+            <div className="border border-[#0A0A0A]/20 bg-[#EFEFEF] p-4">
+              <p className="text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]">Search result preview</p>
+              <p className="mt-2 truncate text-sm text-[#333333]">{form.metaTitle.trim() || form.title.trim() || "Product title"}</p>
+              <p className="truncate text-xs text-[#5C5C5C]">the-jeeva.in › products › {form.slug.trim() || slugify(form.title) || "product-slug"}</p>
+              <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#5C5C5C]">{form.metaDescription.trim() || form.description.trim() || "Meta description appears here."}</p>
+              <p className="mt-3 text-[10px] text-[#5C5C5C]">Meta title {form.metaTitle.length}/60 · Meta description {form.metaDescription.length}/160 characters. Aim for 120 to 160.</p>
             </div>
             <button
               disabled={saving || loading || uploadingImages || uploadingVideos}
               type="submit"
-              className="w-full bg-[#B99A68] px-6 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#090909] transition hover:bg-[#D9BD8D] disabled:opacity-50"
+              className="w-full bg-[#0A0A0A] px-6 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#FFFFFF] transition hover:bg-[#0A0A0A] disabled:opacity-50"
             >
               {uploadingImages || uploadingVideos
                 ? "Finish media uploads first..."
@@ -2059,10 +2059,10 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
         </section>
 
         )}
-        <section className={`order-1 border border-[#B99A68]/25 bg-[#111111] p-5 sm:p-7 ${isFormOpen ? "xl:order-2" : "xl:order-1"}`}>
+        <section className={`order-1 border border-[#0A0A0A]/25 bg-[#FFFFFF] p-5 sm:p-7 ${isFormOpen ? "xl:order-2" : "xl:order-1"}`}>
           <div className="mb-5 flex items-start justify-between gap-3">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">
                 Product catalogue
               </p>
               <h2 className="mt-2 font-display text-2xl">
@@ -2099,9 +2099,9 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
           </select>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border border-[#B99A68]/20 bg-[#090909] p-3">
-            <label className="flex items-center gap-2 text-xs text-[#D9BD8D]"><input type="checkbox" checked={filteredProducts.length > 0 && filteredProducts.every((product) => selectedProductIds.includes(product.id))} onChange={(event) => setSelectedProductIds(event.target.checked ? Array.from(new Set([...selectedProductIds, ...filteredProducts.map((product) => product.id)])).slice(0, 100) : selectedProductIds.filter((id) => !filteredProducts.some((product) => product.id === id)))} /> Select filtered ({filteredProducts.length})</label>
-            <span className="text-[10px] text-[#8F887E]">{selectedProductIds.length} selected · max 100 per action</span>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border border-[#0A0A0A]/20 bg-[#EFEFEF] p-3">
+            <label className="flex items-center gap-2 text-xs text-[#0A0A0A]"><input type="checkbox" checked={filteredProducts.length > 0 && filteredProducts.every((product) => selectedProductIds.includes(product.id))} onChange={(event) => setSelectedProductIds(event.target.checked ? Array.from(new Set([...selectedProductIds, ...filteredProducts.map((product) => product.id)])).slice(0, 100) : selectedProductIds.filter((id) => !filteredProducts.some((product) => product.id === id)))} /> Select filtered ({filteredProducts.length})</label>
+            <span className="text-[10px] text-[#5C5C5C]">{selectedProductIds.length} selected · max 100 per action</span>
             <div className="flex flex-wrap gap-2">
               {!sellerMode && (<button type="button" disabled={!selectedProductIds.length || bulkBusy} onClick={() => void runBulkAction("PUBLISH")} className={buttonClass}>Publish</button>)}
               {!sellerMode && (<button type="button" disabled={!selectedProductIds.length || bulkBusy} onClick={() => void runBulkAction("DRAFT")} className={buttonClass}>Move to draft</button>)}
@@ -2109,19 +2109,19 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
             </div>
           </div>
           <div className="mt-5">
-            {loading && <p className="py-8 text-center text-sm text-[#A7A198]">Loading products...</p>}
+            {loading && <p className="py-8 text-center text-sm text-[#5C5C5C]">Loading products...</p>}
 
             {!loading && filteredProducts.length === 0 && (
-              <p className="py-10 text-center text-sm text-[#A7A198]">No matching products found.</p>
+              <p className="py-10 text-center text-sm text-[#5C5C5C]">No matching products found.</p>
             )}
 
             {!loading && filteredProducts.length > 0 && (
               <>
-                <div className="hidden overflow-x-auto border border-[#B99A68]/20 md:block">
+                <div className="hidden overflow-x-auto border border-[#0A0A0A]/20 md:block">
                   <table className="w-full min-w-[920px] text-left text-xs">
                     <caption className="sr-only">Product catalogue</caption>
-                    <thead className="bg-[#090909] text-[9px] uppercase tracking-[0.16em] text-[#B99A68]">
-                      <tr className="border-b border-[#B99A68]/20">
+                    <thead className="bg-[#EFEFEF] text-[9px] uppercase tracking-[0.16em] text-[#0A0A0A]">
+                      <tr className="border-b border-[#0A0A0A]/20">
                         <th scope="col" className="w-12 px-3 py-3 font-semibold">Sr. No.</th>
                         <th scope="col" className="w-10 px-3 py-3"><span className="sr-only">Select</span></th>
                         <th scope="col" className="px-3 py-3 font-semibold">Product</th>
@@ -2132,35 +2132,35 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                         <th scope="col" className="px-3 py-3 text-right font-semibold">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#B99A68]/15">
+                    <tbody className="divide-y divide-[#0A0A0A]/15">
                       {filteredProducts.map((product, index) => {
                         const row = productSummary(product);
                         const isActive = product.status === "ACTIVE";
                         return (
-                          <tr key={product.id} className="align-middle transition hover:bg-[#15130F]">
-                            <td className="px-3 py-3 tabular-nums text-[#A7A198]">{index + 1}</td>
+                          <tr key={product.id} className="align-middle transition hover:bg-[#FFFFFF]">
+                            <td className="px-3 py-3 tabular-nums text-[#5C5C5C]">{index + 1}</td>
                             <td className="px-3 py-3">
                               <input
                                 aria-label={`Select ${product.title}`}
                                 type="checkbox"
                                 checked={selectedProductIds.includes(product.id)}
                                 onChange={(event) => setSelectedProductIds((current) => event.target.checked ? (current.length < 100 ? [...current, product.id] : current) : current.filter((id) => id !== product.id))}
-                                className="h-4 w-4 accent-[#B99A68]"
+                                className="h-4 w-4 accent-[#0A0A0A]"
                               />
                             </td>
                             <td className="px-3 py-3">
                               <div className="flex items-center gap-3">
                                 {row.image?.url ? (
-                                  <img src={row.image.url} alt={row.image.alt || product.title} className="h-14 w-11 shrink-0 border border-[#B99A68]/20 object-cover" />
+                                  <img src={row.image.url} alt={row.image.alt || product.title} className="h-14 w-11 shrink-0 border border-[#0A0A0A]/20 object-cover" />
                                 ) : (
-                                  <div className="flex h-14 w-11 shrink-0 items-center justify-center border border-dashed border-[#B99A68]/25 text-[8px] uppercase text-[#8F887E]">No image</div>
+                                  <div className="flex h-14 w-11 shrink-0 items-center justify-center border border-dashed border-[#0A0A0A]/25 text-[8px] uppercase text-[#5C5C5C]">No image</div>
                                 )}
                                 <div className="min-w-0">
-                                  <p className="truncate font-medium text-[#F5F0E7]">{product.title}</p>
-                                  <p className="mt-0.5 truncate text-[11px] text-[#A7A198]">{product.category?.name || "Uncategorised"} · {product.brand?.name || "No brand"}</p>
+                                  <p className="truncate font-medium text-[#0A0A0A]">{product.title}</p>
+                                  <p className="mt-0.5 truncate text-[11px] text-[#5C5C5C]">{product.category?.name || "Uncategorised"} · {product.brand?.name || "No brand"}</p>
                                   {row.flags.length > 0 && (
                                     <p className="mt-1 flex flex-wrap gap-1">
-                                      {row.flags.map((flag) => <span key={flag} className="bg-[#B99A68]/15 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-[#D9BD8D]">{flag}</span>)}
+                                      {row.flags.map((flag) => <span key={flag} className="bg-[#0A0A0A]/15 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-[#0A0A0A]">{flag}</span>)}
                                     </p>
                                   )}
                                 </div>
@@ -2169,19 +2169,19 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                             <td className="px-3 py-3">
                               <span className={`border px-2 py-1 text-[9px] uppercase tracking-[0.14em] ${STATUS_STYLE[product.status] ?? "border-stone-500/40 text-stone-300"}`}>{product.status}</span>
                             </td>
-                            <td className="px-3 py-3 text-right tabular-nums text-[#D9BD8D]">{money(product.price)}</td>
+                            <td className="px-3 py-3 text-right tabular-nums text-[#0A0A0A]">{money(product.price)}</td>
                             <td className="px-3 py-3 text-right">
-                              <p className="tabular-nums text-[#F5F0E7]">{row.stock}</p>
+                              <p className="tabular-nums text-[#0A0A0A]">{row.stock}</p>
                               <p className={`mt-1 text-[10px] ${STOCK_STYLE[row.stockState]}`}>
                                 {STOCK_LABEL[row.stockState]}{row.lowStockCount > 0 ? ` · ${row.lowStockCount} low` : ""}
                               </p>
                             </td>
                             <td className="px-3 py-3">
                               <div className="flex items-center gap-2">
-                                <div className="h-1.5 w-20 bg-white/10"><div className="h-1.5 bg-[#B99A68]" style={{ width: `${(row.health / 6) * 100}%` }} /></div>
-                                <span className="tabular-nums text-[#A7A198]">{row.health}/6</span>
+                                <div className="h-1.5 w-20 bg-black/10"><div className="h-1.5 bg-[#0A0A0A]" style={{ width: `${(row.health / 6) * 100}%` }} /></div>
+                                <span className="tabular-nums text-[#5C5C5C]">{row.health}/6</span>
                               </div>
-                              <p className="mt-1 text-[10px] text-[#8F887E]">{product.media.filter((item) => item.type === "VIDEO").length} videos · {product.media.filter((item) => item.type === "IMAGE").length} photos</p>
+                              <p className="mt-1 text-[10px] text-[#5C5C5C]">{product.media.filter((item) => item.type === "VIDEO").length} videos · {product.media.filter((item) => item.type === "IMAGE").length} photos</p>
                             </td>
                             <td className="px-3 py-3">
                               <div className="flex justify-end gap-2">
@@ -2192,7 +2192,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                                   type="button"
                                   disabled={bulkBusy}
                                   onClick={() => void setProductVisibility(product)}
-                                  className={`border px-3 py-2 text-[10px] font-semibold uppercase tracking-wider transition disabled:cursor-not-allowed disabled:opacity-50 ${isActive ? "border-amber-500/40 text-amber-200 hover:border-amber-300" : "border-emerald-600/40 text-emerald-300 hover:border-emerald-400"}`}
+                                  className={`border px-3 py-2 text-[10px] font-semibold uppercase tracking-wider transition disabled:cursor-not-allowed disabled:opacity-50 ${isActive ? "border-amber-500/40 text-amber-800 hover:border-amber-300" : "border-emerald-600/40 text-emerald-800 hover:border-emerald-400"}`}
                                 >
                                   {isActive ? "Deactivate" : "Activate"}
                                 </button>
@@ -2210,20 +2210,20 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                     const row = productSummary(product);
                     const isActive = product.status === "ACTIVE";
                     return (
-                      <article key={product.id} className="border border-[#B99A68]/20 bg-[#090909] p-4">
+                      <article key={product.id} className="border border-[#0A0A0A]/20 bg-[#EFEFEF] p-4">
                         <div className="flex gap-3">
-                          <input aria-label={`Select ${product.title}`} type="checkbox" checked={selectedProductIds.includes(product.id)} onChange={(event) => setSelectedProductIds((current) => event.target.checked ? (current.length < 100 ? [...current, product.id] : current) : current.filter((id) => id !== product.id))} className="mt-1 h-4 w-4 shrink-0 accent-[#B99A68]" />
-                          {row.image?.url && <img src={row.image.url} alt={row.image.alt || product.title} className="h-24 w-20 shrink-0 border border-[#B99A68]/20 object-cover" />}
+                          <input aria-label={`Select ${product.title}`} type="checkbox" checked={selectedProductIds.includes(product.id)} onChange={(event) => setSelectedProductIds((current) => event.target.checked ? (current.length < 100 ? [...current, product.id] : current) : current.filter((id) => id !== product.id))} className="mt-1 h-4 w-4 shrink-0 accent-[#0A0A0A]" />
+                          {row.image?.url && <img src={row.image.url} alt={row.image.alt || product.title} className="h-24 w-20 shrink-0 border border-[#0A0A0A]/20 object-cover" />}
                           <div className="min-w-0 flex-1">
-                            <h3 className="font-medium text-[#F5F0E7]">{product.title}</h3>
-                            <p className="mt-1 text-xs text-[#A7A198]">{product.category?.name || "Uncategorised"} · {product.brand?.name || "No brand"}</p>
-                            <p className="mt-1 text-sm text-[#D9BD8D]">{money(product.price)}</p>
-                            <p className="mt-1 text-[10px] uppercase tracking-wider text-[#8F887E]">{product.status} · {row.activeVariants.length} active variants</p>
+                            <h3 className="font-medium text-[#0A0A0A]">{product.title}</h3>
+                            <p className="mt-1 text-xs text-[#5C5C5C]">{product.category?.name || "Uncategorised"} · {product.brand?.name || "No brand"}</p>
+                            <p className="mt-1 text-sm text-[#0A0A0A]">{money(product.price)}</p>
+                            <p className="mt-1 text-[10px] uppercase tracking-wider text-[#5C5C5C]">{product.status} · {row.activeVariants.length} active variants</p>
                             <p className={`mt-1 text-xs ${STOCK_STYLE[row.stockState]}`}>Stock {row.stock} · {STOCK_LABEL[row.stockState]}</p>
-                            <p className="mt-1 text-[10px] text-[#8F887E]">Listing health {row.health}/6</p>
+                            <p className="mt-1 text-[10px] text-[#5C5C5C]">Listing health {row.health}/6</p>
                             {row.flags.length > 0 && (
                               <div className="mt-2 flex flex-wrap gap-1">
-                                {row.flags.map((flag) => <span key={flag} className="bg-[#B99A68]/20 px-2 py-1 text-[9px] uppercase text-[#D9BD8D]">{flag}</span>)}
+                                {row.flags.map((flag) => <span key={flag} className="bg-[#0A0A0A]/20 px-2 py-1 text-[9px] uppercase text-[#0A0A0A]">{flag}</span>)}
                               </div>
                             )}
                           </div>
@@ -2232,7 +2232,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                           <button type="button" onClick={() => duplicateProduct(product)} className={`${buttonClass} col-span-2`}>Duplicate as draft</button>
                           <button type="button" onClick={() => adjustProductStock(product)} className={`${buttonClass} w-full`}>Adjust stock</button>
                           <button type="button" onClick={() => editProduct(product)} className={`${buttonClass} w-full`}>Edit</button>
-                          <button type="button" disabled={bulkBusy} onClick={() => void setProductVisibility(product)} className={`w-full border px-3 py-2 text-xs font-semibold uppercase tracking-wider transition disabled:cursor-not-allowed disabled:opacity-50 ${isActive ? "border-amber-500/40 text-amber-200 hover:border-amber-300" : "border-emerald-600/40 text-emerald-300 hover:border-emerald-400"}`}>
+                          <button type="button" disabled={bulkBusy} onClick={() => void setProductVisibility(product)} className={`w-full border px-3 py-2 text-xs font-semibold uppercase tracking-wider transition disabled:cursor-not-allowed disabled:opacity-50 ${isActive ? "border-amber-500/40 text-amber-800 hover:border-amber-300" : "border-emerald-600/40 text-emerald-800 hover:border-emerald-400"}`}>
                             {isActive ? "Deactivate" : "Activate"}
                           </button>
                         </div>

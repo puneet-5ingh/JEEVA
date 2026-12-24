@@ -22,7 +22,7 @@ export function LineChart({ id, title, labels, series, format }: { id: string; t
 
   return (
     <div>
-      <div className="flex flex-wrap gap-4 text-[11px] text-[#A7A198]">
+      <div className="flex flex-wrap gap-4 text-[11px] text-[#5C5C5C]">
         {series.map((s) => (
           <span key={s.name} className="inline-flex items-center gap-2">
             <span aria-hidden="true" className="inline-block h-0.5 w-5" style={{ background: s.color }} />
@@ -85,11 +85,11 @@ export function Donut({ title, center, rows, format }: { title: string; center: 
       <ul className="min-w-0 flex-1 space-y-2 text-xs">
         {rows.map((row, i) => (
           <li key={row.name} className="flex items-center justify-between gap-3">
-            <span className="flex min-w-0 items-center gap-2 text-[#E7DCCB]">
+            <span className="flex min-w-0 items-center gap-2 text-[#0A0A0A]">
               <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0" style={{ background: PALETTE[i % PALETTE.length] }} />
               <span className="truncate">{row.name}</span>
             </span>
-            <span className="tabular-nums text-[#A7A198]">{total ? Math.round((row.value / total) * 100) : 0}%</span>
+            <span className="tabular-nums text-[#5C5C5C]">{total ? Math.round((row.value / total) * 100) : 0}%</span>
           </li>
         ))}
       </ul>

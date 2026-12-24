@@ -6,10 +6,10 @@ import type { SellerPortalSettings } from "@/lib/seller-portal-settings";
 
 function Switch({ label, hint, checked, disabled, onChange }: { label: string; hint: string; checked: boolean; disabled: boolean; onChange: (next: boolean) => void }) {
   return (
-    <label className="flex items-start justify-between gap-6 border-b border-white/10 py-5 last:border-b-0">
+    <label className="flex items-start justify-between gap-6 border-b border-black/10 py-5 last:border-b-0">
       <span>
-        <span className="block text-sm text-[#F5F0E7]">{label}</span>
-        <span className="mt-1 block text-xs leading-5 text-[#8F887E]">{hint}</span>
+        <span className="block text-sm text-[#0A0A0A]">{label}</span>
+        <span className="mt-1 block text-xs leading-5 text-[#5C5C5C]">{hint}</span>
       </span>
       <button
         type="button"
@@ -17,9 +17,9 @@ function Switch({ label, hint, checked, disabled, onChange }: { label: string; h
         aria-checked={checked}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={`relative mt-1 h-6 w-11 shrink-0 rounded-full transition disabled:opacity-50 ${checked ? "bg-[#B99A68]" : "bg-white/15"}`}
+        className={`relative mt-1 h-6 w-11 shrink-0 rounded-full transition disabled:opacity-50 ${checked ? "bg-[#0A0A0A]" : "bg-black/15"}`}
       >
-        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-[#111110] transition ${checked ? "left-[22px]" : "left-0.5"}`} />
+        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-[#FFFFFF] transition ${checked ? "left-[22px]" : "left-0.5"}`} />
       </button>
     </label>
   );
@@ -65,7 +65,7 @@ export default function SellerPortalToggles({ initial }: { initial: SellerPortal
         disabled={busy}
         onChange={(value) => void save({ ...settings, submissionsEnabled: value })}
       />
-      {message && <p className="mt-4 text-xs text-[#D9BD8D]">{message}</p>}
+      {message && <p className="mt-4 text-xs text-[#0A0A0A]">{message}</p>}
     </div>
   );
 }

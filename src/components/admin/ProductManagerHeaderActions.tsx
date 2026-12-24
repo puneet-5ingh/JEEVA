@@ -7,14 +7,14 @@ export default function ProductManagerHeaderActions() {
     <div className="flex flex-wrap items-center gap-2">
       <Link
         href="/admin/categories"
-        className="border border-[#B99A68]/40 px-4 py-3 text-xs uppercase tracking-wider text-[#D9BD8D] transition hover:border-[#D9BD8D]"
+        className="border border-[#0A0A0A]/40 px-4 py-3 text-xs uppercase tracking-wider text-[#0A0A0A] transition hover:border-[#0A0A0A]"
       >
         Manage categories
       </Link>
       <button
         type="button"
         onClick={() => window.dispatchEvent(new Event("jeeva:open-product-form"))}
-        className="bg-[#B99A68] px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#090909] transition hover:bg-[#D9BD8D]"
+        className="bg-[#0A0A0A] px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#FFFFFF] transition hover:bg-[#0A0A0A]"
       >
         + Add product
       </button>

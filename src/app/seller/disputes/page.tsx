@@ -41,7 +41,7 @@ export default async function SellerDisputesPage() {
   const waiting = rows.filter((r) => r.open).length;
 
   return (
-    <main className="mx-auto max-w-[1200px] px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-[1200px] px-4 py-7 text-[#0A0A0A] sm:px-6 lg:px-8">
       <div className="space-y-8">
         <PageHeader title="Disputes" description={`Problems buyers reported with your orders. Reply within 48 hours so JEEVA can decide fairly. ${waiting} open.`} />
         <section className={panel}><SellerDisputesClient disputes={rows} /></section>

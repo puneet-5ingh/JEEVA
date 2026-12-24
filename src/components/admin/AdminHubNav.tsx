@@ -44,8 +44,8 @@ export default function AdminHubNav({ ownerView }: { ownerView: boolean }) {
   if (!hub) return null;
   return (
     <nav aria-label={`${hub.title} sections`} className="mx-auto max-w-[1600px] px-4 pt-6 sm:px-6 lg:px-8">
-      <p className="mb-2 text-[9px] uppercase tracking-[0.22em] text-[#887B67]">{hub.title}</p>
-      <div className="flex gap-1 overflow-x-auto border-b border-[#B99A68]/20">
+      <p className="mb-2 text-[9px] uppercase tracking-[0.22em] text-[#8A8A8A]">{hub.title}</p>
+      <div className="flex gap-1 overflow-x-auto border-b border-[#0A0A0A]/20">
         {hub.tabs.map((tab) => {
           const active = matches(pathname, tab.href);
           return (
@@ -53,7 +53,7 @@ export default function AdminHubNav({ ownerView }: { ownerView: boolean }) {
               key={tab.href}
               href={tab.href}
               aria-current={active ? "page" : undefined}
-              className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2.5 text-xs transition ${active ? "border-[#E7C990] text-[#E7C990]" : "border-transparent text-[#A7A198] hover:text-[#F5F0E7]"}`}
+              className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2.5 text-xs transition ${active ? "border-[#0A0A0A] text-[#0A0A0A]" : "border-transparent text-[#5C5C5C] hover:text-[#0A0A0A]"}`}
             >
               {tab.label}
             </Link>

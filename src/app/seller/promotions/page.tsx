@@ -17,7 +17,7 @@ export default async function PromotionsPage() {
   ]);
 
   return (
-    <main className="mx-auto max-w-[1600px] px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-[1600px] px-4 py-7 text-[#0A0A0A] sm:px-6 lg:px-8">
       <div className="space-y-8">
         <PageHeader title="Promotions" description="Create offers on your products. JEEVA reviews each promotion before it goes live." />
         <SellerPromotionsClient

@@ -33,22 +33,22 @@ const transitions: Record<string, string[]> = {
   COMPLETED: [],
 };
 const STATUS_TONE: Record<string, string> = {
-  REQUESTED: "border-amber-500/40 text-amber-200",
-  APPROVED: "border-sky-500/40 text-sky-200",
-  IN_TRANSIT: "border-sky-500/40 text-sky-200",
-  RECEIVED: "border-violet-500/40 text-violet-200",
-  COMPLETED: "border-emerald-600/40 text-emerald-300",
-  REJECTED: "border-red-500/40 text-red-300",
+  REQUESTED: "border-amber-500/40 text-amber-800",
+  APPROVED: "border-sky-500/40 text-sky-800",
+  IN_TRANSIT: "border-sky-500/40 text-sky-800",
+  RECEIVED: "border-violet-500/40 text-violet-800",
+  COMPLETED: "border-emerald-600/40 text-emerald-800",
+  REJECTED: "border-red-500/40 text-red-800",
 };
 const REFUND_TONE: Record<string, string> = {
-  PROCESSED: "text-emerald-300",
-  PENDING: "text-amber-200",
-  FAILED: "text-red-300",
+  PROCESSED: "text-emerald-800",
+  PENDING: "text-amber-800",
+  FAILED: "text-red-800",
 };
 const money = (v: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(v);
 const when = (v: string) => new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date(v));
 const label = (v: string) => v.replaceAll("_", " ").toLowerCase();
-const fieldCls = "w-full border border-[#B99A68]/25 bg-[#090909] px-3 py-2.5 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68] disabled:opacity-50";
+const fieldCls = "w-full border border-[#0A0A0A]/25 bg-[#EFEFEF] px-3 py-2.5 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A] disabled:opacity-50";
 
 export default function ReturnsOperationsClient({ initial }: { initial: Row[] }) {
   const [rows, setRows] = useState(initial);
@@ -140,26 +140,26 @@ export default function ReturnsOperationsClient({ initial }: { initial: Row[] })
   ];
 
   return (
-    <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#0A0A0A] sm:px-6 lg:px-8">
       <AdminPageHeader
         eyebrow="After-sales · Operations"
         title="Returns & refunds"
         description="Item-level return decisions, inspection, optional restock and refund visibility."
         actions={
-          <button type="button" onClick={exportCsv} disabled={!visible.length} className="border border-[#B99A68]/40 px-4 py-2.5 text-[11px] uppercase tracking-wider text-[#E7C990] transition hover:border-[#E7C990] disabled:opacity-40">
+          <button type="button" onClick={exportCsv} disabled={!visible.length} className="border border-[#0A0A0A]/40 px-4 py-2.5 text-[11px] uppercase tracking-wider text-[#0A0A0A] transition hover:border-[#0A0A0A] disabled:opacity-40">
             Export filtered CSV
           </button>
         }
       />
 
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${rows.filter((r) => r.status === "REQUESTED").length ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${rows.filter((r) => r.status === "REQUESTED").length ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
         <span>{rows.filter((r) => r.status === "REQUESTED").length ? `${rows.filter((r) => r.status === "REQUESTED").length} return requests waiting for a decision` : "No return request is waiting for a decision"}</span>
-        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · after-sales</span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · after-sales</span>
       </section>
 
-      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111111] to-[#111111] px-5 py-4">
-        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Returns brief · live</p>
-        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">
+      <section className="border border-[#0A0A0A]/25 bg-gradient-to-r from-[#FFFFFF] via-[#FFFFFF] to-[#FFFFFF] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#0A0A0A]">Returns brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#0A0A0A]">
           {rows.length} return requests loaded · {rows.filter((r) => r.status === "REQUESTED").length} awaiting decision · {visible.length} showing with the current filter.
         </p>
       </section>
@@ -173,32 +173,32 @@ export default function ReturnsOperationsClient({ initial }: { initial: Row[] })
               type="button"
               aria-pressed={active}
               onClick={() => setFilter(stat.key)}
-              className={`border bg-[#111111] p-5 text-left transition hover:border-[#B99A68]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E7C990] ${active ? "border-[#E7C990]" : "border-[#B99A68]/20"}`}
+              className={`border bg-[#FFFFFF] p-5 text-left transition hover:border-[#0A0A0A]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] ${active ? "border-[#0A0A0A]" : "border-[#0A0A0A]/20"}`}
             >
-              <p className="text-[10px] uppercase tracking-[0.16em] text-[#A7A198]">{stat.label}</p>
-              <p className="mt-3 font-display text-3xl tabular-nums text-[#E7C990]">{stat.value}</p>
-              <p className="mt-2 text-[10px] text-[#777168]">{active ? "Showing this status" : "Click to filter"}</p>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-[#5C5C5C]">{stat.label}</p>
+              <p className="mt-3 font-display text-3xl tabular-nums text-[#0A0A0A]">{stat.value}</p>
+              <p className="mt-2 text-[10px] text-[#8A8A8A]">{active ? "Showing this status" : "Click to filter"}</p>
             </button>
           );
         })}
       </section>
 
-      <section aria-label="Search and filter" className="mt-6 flex flex-col gap-2 border border-[#B99A68]/20 bg-[#111111] p-3 sm:flex-row">
+      <section aria-label="Search and filter" className="mt-6 flex flex-col gap-2 border border-[#0A0A0A]/20 bg-[#FFFFFF] p-3 sm:flex-row">
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search order, customer, product, SKU or reason"
           aria-label="Search returns"
-          className="min-w-0 flex-1 border border-[#B99A68]/25 bg-[#090909] px-4 py-2.5 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68]"
+          className="min-w-0 flex-1 border border-[#0A0A0A]/25 bg-[#EFEFEF] px-4 py-2.5 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A]"
         />
-        <select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter by status" className="border border-[#B99A68]/25 bg-[#090909] px-4 py-2.5 text-sm text-[#F5F0E7] [color-scheme:dark]">
+        <select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter by status" className="border border-[#0A0A0A]/25 bg-[#EFEFEF] px-4 py-2.5 text-sm text-[#0A0A0A] [color-scheme:dark]">
           <option value="ALL">All statuses</option>
           {STATUSES.map((s) => <option key={s} value={s}>{label(s)}</option>)}
         </select>
       </section>
 
       {message && (
-        <div role="status" aria-live="polite" className="mt-4 border border-[#B99A68]/30 bg-[#171512] px-4 py-3 text-sm text-[#E8D8BD]">{message}</div>
+        <div role="status" aria-live="polite" className="mt-4 border border-[#0A0A0A]/30 bg-[#F5F5F5] px-4 py-3 text-sm text-[#0A0A0A]">{message}</div>
       )}
 
       <div className="mt-6 space-y-4">
@@ -207,38 +207,38 @@ export default function ReturnsOperationsClient({ initial }: { initial: Row[] })
           const next = transitions[r.status] || [];
           const actionable = next.length > 0 && !r.isDemo;
           return (
-            <article key={r.id} className="border border-[#B99A68]/20 bg-[#111111] p-5">
+            <article key={r.id} className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
-                <span className="shrink-0 tabular-nums text-xs text-[#777168]">#{index + 1}</span>
+                <span className="shrink-0 tabular-nums text-xs text-[#8A8A8A]">#{index + 1}</span>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <a href={"/admin/orders/" + r.orderId} className="font-medium text-[#E7C990] underline underline-offset-4">{r.orderNumber}</a>
+                    <a href={"/admin/orders/" + r.orderId} className="font-medium text-[#0A0A0A] underline underline-offset-4">{r.orderNumber}</a>
                     <span className={`border px-2 py-0.5 text-[10px] uppercase tracking-wider ${STATUS_TONE[r.status] ?? "border-stone-500/40 text-stone-300"}`}>{label(r.status)}</span>
-                    {r.isDemo && <span className="border border-amber-500/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-300">Demo · read only</span>}
+                    {r.isDemo && <span className="border border-amber-500/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-800">Demo · read only</span>}
                   </div>
                   <h2 className="mt-2 text-lg">{r.product}</h2>
-                  <p className="mt-1 text-xs text-[#8F887E]">{r.sku} · Qty {r.quantity} · {r.customerName || r.email} · {when(r.createdAt)}</p>
+                  <p className="mt-1 text-xs text-[#5C5C5C]">{r.sku} · Qty {r.quantity} · {r.customerName || r.email} · {when(r.createdAt)}</p>
                 </div>
                 <div className="text-right text-xs">
-                  <p className="text-[10px] uppercase tracking-[0.16em] text-[#777168]">Refunds</p>
+                  <p className="text-[10px] uppercase tracking-[0.16em] text-[#8A8A8A]">Refunds</p>
                   {r.refunds.length ? (
                     r.refunds.map((x) => (
                       <p key={x.id} className="mt-1 tabular-nums">
-                        <span className={REFUND_TONE[x.status] ?? "text-[#A7A198]"}>{label(x.status)}</span>
-                        <span className="text-[#D6CFC4]"> · {money(x.amount)}</span>
+                        <span className={REFUND_TONE[x.status] ?? "text-[#5C5C5C]"}>{label(x.status)}</span>
+                        <span className="text-[#333333]"> · {money(x.amount)}</span>
                       </p>
                     ))
                   ) : (
-                    <p className="mt-1 text-[#8F887E]">No refund record</p>
+                    <p className="mt-1 text-[#5C5C5C]">No refund record</p>
                   )}
                 </div>
               </div>
 
-              <div className="mt-5 grid gap-4 border-t border-[#B99A68]/15 pt-5 md:grid-cols-2">
+              <div className="mt-5 grid gap-4 border-t border-[#0A0A0A]/15 pt-5 md:grid-cols-2">
                 <div className="space-y-2 text-sm">
-                  <p><span className="text-[#8F887E]">Reason:</span> {r.reason}</p>
-                  {r.details && <p className="text-[#A7A198]">{r.details}</p>}
-                  {r.decisionNote && <p className="border-l-2 border-[#B99A68]/50 pl-3 text-xs text-[#D9BD8D]">Previous decision: {r.decisionNote}</p>}
+                  <p><span className="text-[#5C5C5C]">Reason:</span> {r.reason}</p>
+                  {r.details && <p className="text-[#5C5C5C]">{r.details}</p>}
+                  {r.decisionNote && <p className="border-l-2 border-[#0A0A0A]/50 pl-3 text-xs text-[#0A0A0A]">Previous decision: {r.decisionNote}</p>}
                 </div>
 
                 <div className="grid gap-2 sm:grid-cols-2">
@@ -266,7 +266,7 @@ export default function ReturnsOperationsClient({ initial }: { initial: Row[] })
                     type="button"
                     disabled={busy === r.id || !actionable}
                     onClick={() => void save(r)}
-                    className="bg-[#C7A46B] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-black transition hover:bg-[#D9BD8D] disabled:cursor-not-allowed disabled:opacity-40 sm:col-span-2"
+                    className="bg-[#0A0A0A] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-40 sm:col-span-2"
                   >
                     {busy === r.id ? "Saving…" : "Save return decision"}
                   </button>
@@ -277,11 +277,11 @@ export default function ReturnsOperationsClient({ initial }: { initial: Row[] })
         })}
 
         {!visible.length && (
-          <div className="border border-dashed border-[#B99A68]/25 p-12 text-center text-sm text-[#8F887E]">No matching return requests.</div>
+          <div className="border border-dashed border-[#0A0A0A]/25 p-12 text-center text-sm text-[#5C5C5C]">No matching return requests.</div>
         )}
       </div>
 
-      <p className="mt-8 border-l-2 border-[#B99A68]/60 bg-[#111111] p-4 text-xs leading-5 text-[#8F887E]">
+      <p className="mt-8 border-l-2 border-[#0A0A0A]/60 bg-[#FFFFFF] p-4 text-xs leading-5 text-[#5C5C5C]">
         Showing up to 300 requests. Return inspection does not automatically mark a refund as processed; verify provider or bank confirmation separately.
       </p>
     </main>

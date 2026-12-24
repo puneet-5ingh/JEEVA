@@ -91,11 +91,11 @@ export default function IdleLogout() {
   if (!enabled || !warning) return null;
 
   return (
-    <div role="alertdialog" aria-live="assertive" aria-label="Session about to expire" className="fixed inset-x-4 bottom-4 z-[80] mx-auto flex max-w-md flex-col gap-3 border border-[#D4AF72]/60 bg-[#111] p-5 text-[#F5F0E7] shadow-2xl sm:flex-row sm:items-center sm:justify-between">
+    <div role="alertdialog" aria-live="assertive" aria-label="Session about to expire" className="fixed inset-x-4 bottom-4 z-[80] mx-auto flex max-w-md flex-col gap-3 border border-[#0A0A0A]/60 bg-[#FFFFFF] p-5 text-[#0A0A0A] shadow-2xl sm:flex-row sm:items-center sm:justify-between">
       <p className="text-sm">You have been inactive for a while. You will be signed out in one minute to keep the admin area secure.</p>
       <div className="flex shrink-0 gap-2">
-        <button type="button" onClick={schedule} className="border border-[#D4AF72] bg-[#D4AF72] px-4 py-2 text-[10px] uppercase tracking-[0.2em] text-[#090909]">Stay signed in</button>
-        <button type="button" onClick={() => { void signOut(); }} className="border border-white/20 px-4 py-2 text-[10px] uppercase tracking-[0.2em] text-[#F5F0E7]/80">Sign out</button>
+        <button type="button" onClick={schedule} className="border border-[#0A0A0A] bg-[#0A0A0A] px-4 py-2 text-[10px] uppercase tracking-[0.2em] text-[#FFFFFF]">Stay signed in</button>
+        <button type="button" onClick={() => { void signOut(); }} className="border border-black/20 px-4 py-2 text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]/80">Sign out</button>
       </div>
     </div>
   );

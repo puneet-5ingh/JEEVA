@@ -29,11 +29,11 @@ type Draft = {
 type FilterMode = "ALL" | "SET" | "UNSET" | "CHANGED";
 
 const inputClass =
-  "w-full border border-[#B99A68]/25 bg-[#090909] px-3 py-2 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68]";
+  "w-full border border-[#0A0A0A]/25 bg-[#EFEFEF] px-3 py-2 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A]";
 const buttonClass =
-  "border border-[#B99A68]/40 px-3 py-2 text-xs uppercase tracking-wider text-[#D9BD8D] transition hover:border-[#D9BD8D] disabled:cursor-not-allowed disabled:opacity-50";
+  "border border-[#0A0A0A]/40 px-3 py-2 text-xs uppercase tracking-wider text-[#0A0A0A] transition hover:border-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-50";
 const primaryButton =
-  "bg-[#B99A68] px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#090909] transition hover:bg-[#D9BD8D] disabled:cursor-not-allowed disabled:opacity-50";
+  "bg-[#0A0A0A] px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#FFFFFF] transition hover:bg-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-50";
 
 function draftFromRule(rule: Rule): Draft {
   if (!rule) return { commissionType: "PERCENTAGE", commissionValue: "", isActive: true, cleared: false };
@@ -298,7 +298,7 @@ export default function SellerCommissionManager() {
 
   return (
     <div className="space-y-6">
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${summary.changed > 0 ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : summary.unset > 0 ? "border-amber-600/40 bg-[#1a1408] text-amber-200" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${summary.changed > 0 ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : summary.unset > 0 ? "border-amber-600/40 bg-[#FFFFFF] text-amber-800" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
         <span>
           {summary.changed > 0
             ? `${summary.changed} unsaved commission change(s). Save to apply them to new supplier products.`
@@ -306,12 +306,12 @@ export default function SellerCommissionManager() {
               ? `${summary.unset} categor${summary.unset === 1 ? "y has" : "ies have"} no default, so products there use 0%.`
               : "Every category has a commission default."}
         </span>
-        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · defaults</span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · defaults</span>
       </section>
 
-      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111111] to-[#111111] px-5 py-4">
-        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Commission brief · live</p>
-        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">
+      <section className="border border-[#0A0A0A]/25 bg-gradient-to-r from-[#FFFFFF] via-[#FFFFFF] to-[#FFFFFF] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#0A0A0A]">Commission brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#0A0A0A]">
           {summary.total} categories · {summary.withRule} with an active default · {summary.unset} at 0% · {summary.changed} unsaved.
         </p>
       </section>
@@ -323,21 +323,21 @@ export default function SellerCommissionManager() {
           { label: "Using 0% (not set)", value: summary.unset, onClick: () => setFilter("UNSET") },
           { label: "Unsaved changes", value: summary.changed, onClick: () => setFilter("CHANGED") },
         ].map((card) => (
-          <button key={card.label} type="button" onClick={card.onClick} className="border border-[#B99A68]/25 bg-[#111111] p-5 text-left transition hover:border-[#D9BD8D]/70">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#A7A198]">{card.label}</p>
-            <p className="mt-3 font-display text-3xl text-[#D9BD8D]">{card.value.toLocaleString("en-IN")}</p>
+          <button key={card.label} type="button" onClick={card.onClick} className="border border-[#0A0A0A]/25 bg-[#FFFFFF] p-5 text-left transition hover:border-[#0A0A0A]/70">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#5C5C5C]">{card.label}</p>
+            <p className="mt-3 font-display text-3xl text-[#0A0A0A]">{card.value.toLocaleString("en-IN")}</p>
           </button>
         ))}
       </section>
 
-      {error && <p role="alert" className="border border-red-500/30 bg-red-950/20 p-3 text-sm text-red-300">{error}</p>}
-      {notice && <p role="status" className="border border-emerald-700/30 bg-emerald-950/20 p-3 text-sm text-emerald-300">{notice}</p>}
+      {error && <p role="alert" className="border border-red-500/30 bg-red-50/20 p-3 text-sm text-red-800">{error}</p>}
+      {notice && <p role="status" className="border border-emerald-700/30 bg-emerald-50/20 p-3 text-sm text-emerald-800">{notice}</p>}
 
       <section className="grid gap-6 lg:grid-cols-2">
-        <div className="border border-[#B99A68]/25 bg-[#111111] p-5">
-          <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Commission calculator</p>
+        <div className="border border-[#0A0A0A]/25 bg-[#FFFFFF] p-5">
+          <p className="text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">Commission calculator</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <label className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">
+            <label className="text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]">
               Category
               <select className={`${inputClass} mt-2`} value={calcCategoryId} onChange={(event) => setCalcCategoryId(event.target.value)}>
                 <option value="">Select category</option>
@@ -346,33 +346,33 @@ export default function SellerCommissionManager() {
                 ))}
               </select>
             </label>
-            <label className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">
+            <label className="text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]">
               Selling price (INR)
               <input type="number" min="0" step="0.01" className={`${inputClass} mt-2`} value={calcPrice} onChange={(event) => setCalcPrice(event.target.value)} placeholder="e.g. 1499" />
             </label>
           </div>
           {calcResult ? (
             <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
-              <dt className="text-[#A7A198]">Commission to JEEVA</dt>
-              <dd className="text-right text-[#D9BD8D]">{formatInr(calcResult.commission)}</dd>
-              <dt className="text-[#A7A198]">Supplier share (before shipping)</dt>
-              <dd className="text-right text-[#D9BD8D]">{formatInr(calcResult.payout)}</dd>
-              {calcResult.usesDefault && <dd className="col-span-2 text-xs text-amber-300">This category has no commission set, so it is 0%.</dd>}
+              <dt className="text-[#5C5C5C]">Commission to JEEVA</dt>
+              <dd className="text-right text-[#0A0A0A]">{formatInr(calcResult.commission)}</dd>
+              <dt className="text-[#5C5C5C]">Supplier share (before shipping)</dt>
+              <dd className="text-right text-[#0A0A0A]">{formatInr(calcResult.payout)}</dd>
+              {calcResult.usesDefault && <dd className="col-span-2 text-xs text-amber-800">This category has no commission set, so it is 0%.</dd>}
             </dl>
           ) : (
-            <p className="mt-4 text-xs text-[#8F887E]">Pick a category and enter a price to see the split.</p>
+            <p className="mt-4 text-xs text-[#5C5C5C]">Pick a category and enter a price to see the split.</p>
           )}
-          <p className="mt-3 text-[10px] leading-5 text-[#777168]">Uses unsaved values if you have them. Shipping and settlement mode are not included.</p>
+          <p className="mt-3 text-[10px] leading-5 text-[#8A8A8A]">Uses unsaved values if you have them. Shipping and settlement mode are not included.</p>
         </div>
 
-        <div className="border border-[#B99A68]/25 bg-[#111111] p-5">
-          <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Recent saves</p>
+        <div className="border border-[#0A0A0A]/25 bg-[#FFFFFF] p-5">
+          <p className="text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">Recent saves</p>
           {history.length === 0 ? (
-            <p className="mt-4 text-xs text-[#8F887E]">No saves yet.</p>
+            <p className="mt-4 text-xs text-[#5C5C5C]">No saves yet.</p>
           ) : (
-            <ul className="mt-4 max-h-64 space-y-2 overflow-y-auto pr-1 text-xs text-[#A7A198]">
+            <ul className="mt-4 max-h-64 space-y-2 overflow-y-auto pr-1 text-xs text-[#5C5C5C]">
               {history.map((entry) => (
-                <li key={entry.id} className="flex justify-between gap-3 border-b border-[#B99A68]/10 pb-2">
+                <li key={entry.id} className="flex justify-between gap-3 border-b border-[#0A0A0A]/10 pb-2">
                   <span>{new Date(entry.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</span>
                   <span>{entry.actor}{entry.count !== null ? ` · ${entry.count} change(s)` : ""}</span>
                 </li>
@@ -382,13 +382,13 @@ export default function SellerCommissionManager() {
         </div>
       </section>
 
-      <section className="border border-[#B99A68]/25 bg-[#111111] p-5 sm:p-7">
+      <section className="border border-[#0A0A0A]/25 bg-[#FFFFFF] p-5 sm:p-7">
         <div className="mb-5 grid gap-3 lg:grid-cols-[1fr_200px]">
-          <label className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">
+          <label className="text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]">
             Search category
             <input className={`${inputClass} mt-2`} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Type a category or parent name" />
           </label>
-          <label className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">
+          <label className="text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]">
             Show
             <select className={`${inputClass} mt-2`} value={filter} onChange={(event) => setFilter(event.target.value as FilterMode)}>
               <option value="ALL">All categories</option>
@@ -399,15 +399,15 @@ export default function SellerCommissionManager() {
           </label>
         </div>
 
-        <div className="mb-5 grid gap-3 border border-[#B99A68]/20 bg-[#090909] p-4 sm:grid-cols-[160px_1fr_auto] sm:items-end">
-          <label className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">
+        <div className="mb-5 grid gap-3 border border-[#0A0A0A]/20 bg-[#EFEFEF] p-4 sm:grid-cols-[160px_1fr_auto] sm:items-end">
+          <label className="text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]">
             Bulk type
             <select className={`${inputClass} mt-2`} value={bulkType} onChange={(event) => setBulkType(event.target.value as "PERCENTAGE" | "FIXED")}>
               <option value="PERCENTAGE">Percentage (%)</option>
               <option value="FIXED">Fixed (INR)</option>
             </select>
           </label>
-          <label className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">
+          <label className="text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]">
             Set this value on all visible categories
             <input type="number" min="0" step="0.01" className={`${inputClass} mt-2`} value={bulkValue} onChange={(event) => setBulkValue(event.target.value)} placeholder="e.g. 12" />
           </label>
@@ -415,14 +415,14 @@ export default function SellerCommissionManager() {
         </div>
 
         {loading ? (
-          <p className="text-sm text-[#A7A198]">Loading categories…</p>
+          <p className="text-sm text-[#5C5C5C]">Loading categories…</p>
         ) : visible.length === 0 ? (
-          <p className="text-sm text-[#A7A198]">No categories match this filter.</p>
+          <p className="text-sm text-[#5C5C5C]">No categories match this filter.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-left text-sm">
-              <thead className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">
-                <tr className="border-b border-[#B99A68]/20">
+              <thead className="text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]">
+                <tr className="border-b border-[#0A0A0A]/20">
                   <th className="py-3 pr-4 font-normal">Sr. No.</th>
                   <th className="py-3 pr-4 font-normal">Category</th>
                   <th className="py-3 pr-4 font-normal">Saved default</th>
@@ -438,19 +438,19 @@ export default function SellerCommissionManager() {
                   const changed = changedIds.has(row.id);
                   const rowError = rowErrors[row.id];
                   return (
-                    <tr key={row.id} className={`border-b border-[#B99A68]/10 align-top ${changed ? "bg-[#1a160f]" : ""}`}>
-                      <td className="py-3 pr-4 tabular-nums text-xs text-[#777168]">{index + 1}</td>
+                    <tr key={row.id} className={`border-b border-[#0A0A0A]/10 align-top ${changed ? "bg-[#F5F5F5]" : ""}`}>
+                      <td className="py-3 pr-4 tabular-nums text-xs text-[#8A8A8A]">{index + 1}</td>
                       <td className="py-3 pr-4">
-                        <p className="text-[#F5F0E7]">{row.name}</p>
-                        <p className="text-xs text-[#8F887E]">{row.parentName ? `in ${row.parentName}` : "Top level"}{row.isActive ? "" : " · category hidden"}</p>
+                        <p className="text-[#0A0A0A]">{row.name}</p>
+                        <p className="text-xs text-[#5C5C5C]">{row.parentName ? `in ${row.parentName}` : "Top level"}{row.isActive ? "" : " · category hidden"}</p>
                       </td>
-                      <td className="py-3 pr-4 text-xs text-[#A7A198]">
+                      <td className="py-3 pr-4 text-xs text-[#5C5C5C]">
                         {formatRule(row.rule)}
-                        {row.rule?.updatedBy && <p className="text-[10px] text-[#777168]">by {row.rule.updatedBy}</p>}
+                        {row.rule?.updatedBy && <p className="text-[10px] text-[#8A8A8A]">by {row.rule.updatedBy}</p>}
                       </td>
                       <td className="py-3 pr-4">
                         {draft.cleared ? (
-                          <span className="text-xs text-red-300">Will be cleared</span>
+                          <span className="text-xs text-red-800">Will be cleared</span>
                         ) : (
                           <select className={inputClass} value={draft.commissionType} onChange={(event) => patchDraft(row, { commissionType: event.target.value as "PERCENTAGE" | "FIXED" })}>
                             <option value="PERCENTAGE">%</option>
@@ -469,10 +469,10 @@ export default function SellerCommissionManager() {
                           placeholder="—"
                           onChange={(event) => patchDraft(row, { commissionValue: event.target.value })}
                         />
-                        {rowError && <p className="mt-1 text-[11px] text-red-300">{rowError}</p>}
+                        {rowError && <p className="mt-1 text-[11px] text-red-800">{rowError}</p>}
                       </td>
                       <td className="py-3 pr-4">
-                        <input type="checkbox" className="h-4 w-4 accent-[#B99A68]" disabled={draft.cleared} checked={draft.isActive} onChange={(event) => patchDraft(row, { isActive: event.target.checked })} aria-label={`Rule active for ${row.name}`} />
+                        <input type="checkbox" className="h-4 w-4 accent-[#0A0A0A]" disabled={draft.cleared} checked={draft.isActive} onChange={(event) => patchDraft(row, { isActive: event.target.checked })} aria-label={`Rule active for ${row.name}`} />
                       </td>
                       <td className="py-3">
                         <div className="flex flex-wrap gap-2">
@@ -491,8 +491,8 @@ export default function SellerCommissionManager() {
           </div>
         )}
 
-        <div className="sticky bottom-0 mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#B99A68]/20 bg-[#111111] pt-4">
-          <p className="text-xs text-[#A7A198]">
+        <div className="sticky bottom-0 mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#0A0A0A]/20 bg-[#FFFFFF] pt-4">
+          <p className="text-xs text-[#5C5C5C]">
             {changedRows.length > 0 ? `${changedRows.length} unsaved change(s).` : "No unsaved changes."} Product commission and supplier commission still win over these defaults.
           </p>
           <div className="flex gap-2">

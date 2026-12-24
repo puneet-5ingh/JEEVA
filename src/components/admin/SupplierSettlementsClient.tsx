@@ -8,8 +8,8 @@ type Payout = { id: string; sellerId: string; supplier: string; amountPaise: num
 type Entry = { id: string; supplier: string; entryType: string; amountPaise: number; description: string | null; reference: string | null; createdAt: string; orderId: string | null };
 
 const inr = (paise: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(paise / 100);
-const input = "w-full border border-white/15 bg-[#090909] px-3 py-2 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68]";
-const btn = "border border-[#B99A68]/50 px-3 py-2 text-[11px] uppercase tracking-[0.12em] text-[#E8D8BD] hover:bg-[#B99A68]/15 disabled:opacity-40";
+const input = "w-full border border-black/15 bg-[#EFEFEF] px-3 py-2 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A]";
+const btn = "border border-[#0A0A0A]/50 px-3 py-2 text-[11px] uppercase tracking-[0.12em] text-[#0A0A0A] hover:bg-[#0A0A0A]/15 disabled:opacity-40";
 
 export default function SupplierSettlementsClient({ suppliers, payouts, entries, windowDays }: { suppliers: Supplier[]; payouts: Payout[]; entries: Entry[]; windowDays: number }) {
   const router = useRouter();
@@ -43,41 +43,41 @@ export default function SupplierSettlementsClient({ suppliers, payouts, entries,
   }
 
   return (
-    <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#0A0A0A] sm:px-6 lg:px-8">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-[.2em] text-[#B99A68]">Finance</p>
+          <p className="text-xs uppercase tracking-[.2em] text-[#0A0A0A]">Finance</p>
           <h1 className="mt-2 font-display text-4xl">Supplier settlements</h1>
-          <p className="mt-2 max-w-3xl text-sm text-[#A7A198]">
+          <p className="mt-2 max-w-3xl text-sm text-[#5C5C5C]">
             Payables are recorded automatically {windowDays} days after delivery when no return is open, using each supplier&apos;s policy. Percentage commission is charged on selling price; the shipping deduction is the shipping the customer paid. Payouts are marked paid only with a bank/UPI reference.
           </p>
         </div>
         <button type="button" className={btn} disabled={busy} onClick={() => void act({ action: "accrue" })}>Record due payables now</button>
       </header>
-      {msg && <p role="status" className={`text-sm ${msg.ok ? "text-emerald-300" : "text-red-300"}`}>{msg.text}</p>}
+      {msg && <p role="status" className={`text-sm ${msg.ok ? "text-emerald-800" : "text-red-800"}`}>{msg.text}</p>}
 
       <section className="grid gap-3 lg:grid-cols-2">
         {suppliers.map((s) => {
           const available = s.balancePaise - s.openPayoutPaise;
           return (
-            <article key={s.id} className="border border-[#B99A68]/20 bg-[#111] p-5">
+            <article key={s.id} className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
               <div className="flex flex-wrap justify-between gap-3">
                 <div>
                   <h2 className="text-lg">{s.name}</h2>
-                  <p className="mt-1 text-xs text-[#888]">
-                    {s.settlementMode === "FULL_ACTUAL_COST" ? "Full actual cost" : s.settlementMode === "DEDUCT_SHIPPING_AND_COMMISSION" ? "Cost − commission − shipping" : <span className="text-amber-300">Policy not set: no payables recorded</span>}
+                  <p className="mt-1 text-xs text-[#5C5C5C]">
+                    {s.settlementMode === "FULL_ACTUAL_COST" ? "Full actual cost" : s.settlementMode === "DEDUCT_SHIPPING_AND_COMMISSION" ? "Cost − commission − shipping" : <span className="text-amber-800">Policy not set: no payables recorded</span>}
                     {" · "}{s.entries} entries
                   </p>
                 </div>
                 <div className="text-right text-sm tabular-nums">
-                  <p className="text-[10px] uppercase text-[#777]">Ledger balance</p>
-                  <p className="text-xl text-[#E7C990]">{inr(s.balancePaise)}</p>
-                  <p className="text-[10px] text-[#777]">In open payouts {inr(s.openPayoutPaise)} · Available {inr(Math.max(0, available))}</p>
+                  <p className="text-[10px] uppercase text-[#8A8A8A]">Ledger balance</p>
+                  <p className="text-xl text-[#0A0A0A]">{inr(s.balancePaise)}</p>
+                  <p className="text-[10px] text-[#8A8A8A]">In open payouts {inr(s.openPayoutPaise)} · Available {inr(Math.max(0, available))}</p>
                 </div>
               </div>
               {s.settlementMode && available > 0 && (
                 <div className="mt-4 flex flex-wrap items-end gap-2">
-                  <label className="min-w-[160px] flex-1 text-[10px] uppercase tracking-wider text-[#888]">
+                  <label className="min-w-[160px] flex-1 text-[10px] uppercase tracking-wider text-[#5C5C5C]">
                     Draft payout (₹)
                     <input className={input} inputMode="decimal" placeholder={(available / 100).toFixed(2)} value={draft[s.id] ?? ""} onChange={(e) => setDraft((d) => ({ ...d, [s.id]: e.target.value }))} />
                   </label>
@@ -88,19 +88,19 @@ export default function SupplierSettlementsClient({ suppliers, payouts, entries,
             </article>
           );
         })}
-        {suppliers.length === 0 && <p className="text-sm text-[#888]">No suppliers.</p>}
+        {suppliers.length === 0 && <p className="text-sm text-[#5C5C5C]">No suppliers.</p>}
       </section>
 
-      <section className="border border-white/10 bg-[#111] p-5">
+      <section className="border border-black/10 bg-[#FFFFFF] p-5">
         <h2 className="font-display text-xl">Payouts</h2>
         <div className="mt-3 space-y-3">
           {payouts.map((p) => (
-            <div key={p.id} className="border-t border-white/5 pt-3 text-sm">
+            <div key={p.id} className="border-t border-black/5 pt-3 text-sm">
               <div className="flex flex-wrap justify-between gap-2">
-                <span>{p.supplier} · <span className="tabular-nums">{inr(p.amountPaise)}</span> · <span className="uppercase text-[#B99A68]">{p.status}</span></span>
-                <span className="text-xs text-[#777]">{new Date(p.createdAt).toLocaleDateString("en-IN")}{p.paidAt ? ` · paid ${new Date(p.paidAt).toLocaleDateString("en-IN")}` : ""}{p.reference ? ` · ref ${p.reference}` : ""}</span>
+                <span>{p.supplier} · <span className="tabular-nums">{inr(p.amountPaise)}</span> · <span className="uppercase text-[#0A0A0A]">{p.status}</span></span>
+                <span className="text-xs text-[#8A8A8A]">{new Date(p.createdAt).toLocaleDateString("en-IN")}{p.paidAt ? ` · paid ${new Date(p.paidAt).toLocaleDateString("en-IN")}` : ""}{p.reference ? ` · ref ${p.reference}` : ""}</span>
               </div>
-              {p.note && <p className="mt-1 text-xs text-[#777]">{p.note}</p>}
+              {p.note && <p className="mt-1 text-xs text-[#8A8A8A]">{p.note}</p>}
               <div className="mt-2 flex flex-wrap items-end gap-2">
                 {p.status === "DRAFT" && <button type="button" className={btn} disabled={busy} onClick={() => void act({ action: "approve", payoutId: p.id }, `Approve ${inr(p.amountPaise)} for ${p.supplier}?`)}>Approve</button>}
                 {p.status === "APPROVED" && (
@@ -123,13 +123,13 @@ export default function SupplierSettlementsClient({ suppliers, payouts, entries,
               </div>
             </div>
           ))}
-          {payouts.length === 0 && <p className="text-sm text-[#888]">No payouts yet.</p>}
+          {payouts.length === 0 && <p className="text-sm text-[#5C5C5C]">No payouts yet.</p>}
         </div>
       </section>
 
-      <section className="border border-white/10 bg-[#111] p-5">
+      <section className="border border-black/10 bg-[#FFFFFF] p-5">
         <h2 className="font-display text-xl">Manual adjustment</h2>
-        <p className="mt-1 text-xs text-[#777]">Corrections are added as new entries; existing entries are never edited. Use a negative amount to reduce what JEEVA owes.</p>
+        <p className="mt-1 text-xs text-[#8A8A8A]">Corrections are added as new entries; existing entries are never edited. Use a negative amount to reduce what JEEVA owes.</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-4">
           <select className={input} value={adjust.sellerId} onChange={(e) => setAdjust((a) => ({ ...a, sellerId: e.target.value }))}>
             <option value="">Supplier</option>
@@ -148,22 +148,22 @@ export default function SupplierSettlementsClient({ suppliers, payouts, entries,
         </button>
       </section>
 
-      <section className="border border-white/10 bg-[#111] p-5">
+      <section className="border border-black/10 bg-[#FFFFFF] p-5">
         <h2 className="font-display text-xl">Recent ledger entries</h2>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="text-[10px] uppercase tracking-wider text-[#888]"><tr><th className="p-2">Date</th><th className="p-2">Supplier</th><th className="p-2">Type</th><th className="p-2">Detail</th><th className="p-2 text-right">Amount</th></tr></thead>
+            <thead className="text-[10px] uppercase tracking-wider text-[#5C5C5C]"><tr><th className="p-2">Date</th><th className="p-2">Supplier</th><th className="p-2">Type</th><th className="p-2">Detail</th><th className="p-2 text-right">Amount</th></tr></thead>
             <tbody>
               {entries.map((e) => (
-                <tr key={e.id} className="border-t border-white/5">
-                  <td className="p-2 text-xs text-[#A7A198]">{new Date(e.createdAt).toLocaleDateString("en-IN")}</td>
+                <tr key={e.id} className="border-t border-black/5">
+                  <td className="p-2 text-xs text-[#5C5C5C]">{new Date(e.createdAt).toLocaleDateString("en-IN")}</td>
                   <td className="p-2">{e.supplier}</td>
-                  <td className="p-2 text-xs uppercase text-[#B99A68]">{e.entryType.replaceAll("_", " ")}</td>
-                  <td className="p-2 text-xs text-[#A7A198]">{e.orderId ? <a className="underline" href={`/admin/orders/${e.orderId}`}>{e.description ?? e.reference}</a> : e.description ?? e.reference}</td>
-                  <td className={`p-2 text-right tabular-nums ${e.amountPaise < 0 ? "text-red-300" : "text-[#E7C990]"}`}>{inr(e.amountPaise)}</td>
+                  <td className="p-2 text-xs uppercase text-[#0A0A0A]">{e.entryType.replaceAll("_", " ")}</td>
+                  <td className="p-2 text-xs text-[#5C5C5C]">{e.orderId ? <a className="underline" href={`/admin/orders/${e.orderId}`}>{e.description ?? e.reference}</a> : e.description ?? e.reference}</td>
+                  <td className={`p-2 text-right tabular-nums ${e.amountPaise < 0 ? "text-red-800" : "text-[#0A0A0A]"}`}>{inr(e.amountPaise)}</td>
                 </tr>
               ))}
-              {entries.length === 0 && <tr><td colSpan={5} className="p-6 text-center text-[#888]">No ledger entries yet.</td></tr>}
+              {entries.length === 0 && <tr><td colSpan={5} className="p-6 text-center text-[#5C5C5C]">No ledger entries yet.</td></tr>}
             </tbody>
           </table>
         </div>

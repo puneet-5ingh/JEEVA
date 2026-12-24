@@ -16,9 +16,9 @@ type Report = {
   review: { id: string; rating: number; title: string | null; body: string | null; status: string; product: { title: string; slug: string } } | null;
 };
 
-const ghost = "border border-[#B99A68]/40 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-[#E8D8BD] transition hover:bg-[#B99A68]/10 disabled:opacity-40";
-const danger = "border border-red-500/40 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-red-300 transition hover:bg-red-950/30 disabled:opacity-40";
-const primary = "bg-[#D9BD8D] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#090909] transition hover:bg-[#E8D8BD] disabled:opacity-40";
+const ghost = "border border-[#0A0A0A]/40 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-[#0A0A0A] transition hover:bg-[#0A0A0A]/10 disabled:opacity-40";
+const danger = "border border-red-500/40 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-red-800 transition hover:bg-red-50/30 disabled:opacity-40";
+const primary = "bg-[#0A0A0A] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FFFFFF] transition hover:bg-[#0A0A0A] disabled:opacity-40";
 const when = (value: string) => new Date(value).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" });
 const stars = (n: number) => "★".repeat(n) + "☆".repeat(Math.max(0, 5 - n));
 
@@ -88,38 +88,38 @@ export default function ModerationManager() {
     <div className="space-y-6">
       <nav className="flex flex-wrap gap-2" aria-label="Moderation queues">
         {([["reviews", `Review approvals (${reviewCounts.PENDING ?? 0})`], ["reports", `Buyer reports (${reportStatus === "open" ? openReports.length : "…"})`]] as const).map(([key, label]) => (
-          <button key={key} type="button" onClick={() => setTab(key)} aria-pressed={tab === key} className={`border px-4 py-2 text-[10px] uppercase tracking-[0.18em] ${tab === key ? "border-[#E7C990] bg-[#E7C990]/10 text-[#E7C990]" : "border-[#B99A68]/25 text-[#A7A198]"}`}>{label}</button>
+          <button key={key} type="button" onClick={() => setTab(key)} aria-pressed={tab === key} className={`border px-4 py-2 text-[10px] uppercase tracking-[0.18em] ${tab === key ? "border-[#0A0A0A] bg-[#0A0A0A]/10 text-[#0A0A0A]" : "border-[#0A0A0A]/25 text-[#5C5C5C]"}`}>{label}</button>
         ))}
       </nav>
-      {error && <p role="alert" className="border border-red-500/30 bg-red-950/20 p-3 text-sm text-red-300">{error}</p>}
+      {error && <p role="alert" className="border border-red-500/30 bg-red-50/20 p-3 text-sm text-red-800">{error}</p>}
 
       {tab === "reviews" ? (
         <section className="space-y-3">
           <div className="flex flex-wrap gap-2 text-xs">
             {(["PENDING", "PUBLISHED", "HIDDEN"] as const).map((s) => (
-              <button key={s} type="button" onClick={() => setReviewStatus(s)} className={`border px-3 py-1.5 ${reviewStatus === s ? "border-[#E7C990] text-[#E7C990]" : "border-white/10 text-[#A7A198]"}`}>{s.toLowerCase()} ({reviewCounts[s] ?? 0})</button>
+              <button key={s} type="button" onClick={() => setReviewStatus(s)} className={`border px-3 py-1.5 ${reviewStatus === s ? "border-[#0A0A0A] text-[#0A0A0A]" : "border-black/10 text-[#5C5C5C]"}`}>{s.toLowerCase()} ({reviewCounts[s] ?? 0})</button>
             ))}
           </div>
-          <p className="text-xs text-[#A7A198]">Only buyers with a delivered order can write a review. Publishing updates the product rating and the seller&apos;s rating.</p>
-          {loading ? <p className="text-sm text-[#A7A198]">Loading…</p> : reviews.length === 0 ? <p className="text-sm text-[#A7A198]">No {reviewStatus.toLowerCase()} reviews.</p> : reviews.map((review, index) => (
-            <article key={review.id} className="border border-[#B99A68]/20 bg-[#111110] p-4">
+          <p className="text-xs text-[#5C5C5C]">Only buyers with a delivered order can write a review. Publishing updates the product rating and the seller&apos;s rating.</p>
+          {loading ? <p className="text-sm text-[#5C5C5C]">Loading…</p> : reviews.length === 0 ? <p className="text-sm text-[#5C5C5C]">No {reviewStatus.toLowerCase()} reviews.</p> : reviews.map((review, index) => (
+            <article key={review.id} className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-xs text-[#A7A198]"><span className="mr-2 tabular-nums text-[#777168]">#{index + 1}</span><Link href={`/products/${review.product.slug}`} target="_blank" className="text-[#E7C990] hover:underline">{review.product.title}</Link> · {review.product.seller ? review.product.seller.businessName || review.product.seller.name : "JEEVA store"}</p>
-                  <p className="mt-1 text-[#E7C990]" aria-label={`${review.rating} out of 5`}>{stars(review.rating)}</p>
+                  <p className="text-xs text-[#5C5C5C]"><span className="mr-2 tabular-nums text-[#8A8A8A]">#{index + 1}</span><Link href={`/products/${review.product.slug}`} target="_blank" className="text-[#0A0A0A] hover:underline">{review.product.title}</Link> · {review.product.seller ? review.product.seller.businessName || review.product.seller.name : "JEEVA store"}</p>
+                  <p className="mt-1 text-[#0A0A0A]" aria-label={`${review.rating} out of 5`}>{stars(review.rating)}</p>
                   {review.title && <p className="mt-1 font-medium">{review.title}</p>}
-                  {review.body && <p className="mt-1 whitespace-pre-wrap text-sm text-[#D6CFC4]">{review.body}</p>}
+                  {review.body && <p className="mt-1 whitespace-pre-wrap text-sm text-[#333333]">{review.body}</p>}
                   {(review.photos?.length ?? 0) > 0 && (
                     <div className="mt-2 flex flex-wrap gap-2">
                       {review.photos!.map((url) => (
-                        <a key={url} href={url} target="_blank" rel="noreferrer" className="block h-16 w-16 overflow-hidden border border-[#B99A68]/30" title="Open photo">
+                        <a key={url} href={url} target="_blank" rel="noreferrer" className="block h-16 w-16 overflow-hidden border border-[#0A0A0A]/30" title="Open photo">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={url} alt="Review photo" className="h-full w-full object-cover" />
                         </a>
                       ))}
                     </div>
                   )}
-                  <p className="mt-2 text-[11px] text-[#777168]">{review.user.name || "Buyer"} · verified purchase · {when(review.createdAt)}</p>
+                  <p className="mt-2 text-[11px] text-[#8A8A8A]">{review.user.name || "Buyer"} · verified purchase · {when(review.createdAt)}</p>
                 </div>
                 <div className="flex gap-2">
                   {review.status !== "PUBLISHED" && <button type="button" className={primary} disabled={busy === review.id} onClick={() => patch(`/api/admin/reviews/${review.id}`, { action: "publish" }, review.id)}>Publish</button>}
@@ -133,30 +133,30 @@ export default function ModerationManager() {
         <section className="space-y-3">
           <div className="flex flex-wrap gap-2 text-xs">
             {(["open", "closed"] as const).map((s) => (
-              <button key={s} type="button" onClick={() => setReportStatus(s)} className={`border px-3 py-1.5 ${reportStatus === s ? "border-[#E7C990] text-[#E7C990]" : "border-white/10 text-[#A7A198]"}`}>{s}</button>
+              <button key={s} type="button" onClick={() => setReportStatus(s)} className={`border px-3 py-1.5 ${reportStatus === s ? "border-[#0A0A0A] text-[#0A0A0A]" : "border-black/10 text-[#5C5C5C]"}`}>{s}</button>
             ))}
           </div>
-          {loading ? <p className="text-sm text-[#A7A198]">Loading…</p> : grouped.length === 0 ? <p className="text-sm text-[#A7A198]">No {reportStatus} reports.</p> : grouped.map(({ first, count, reasons }, index) => {
+          {loading ? <p className="text-sm text-[#5C5C5C]">Loading…</p> : grouped.length === 0 ? <p className="text-sm text-[#5C5C5C]">No {reportStatus} reports.</p> : grouped.map(({ first, count, reasons }, index) => {
             const key = first.id;
             const isProduct = first.targetType === "PRODUCT";
             return (
-              <article key={key} className="border border-[#B99A68]/20 bg-[#111110] p-4">
-                <p className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]"><span className="mr-2 tabular-nums text-[#777168]">#{index + 1}</span>{isProduct ? "Listing" : "Review"} · reported {count} time{count > 1 ? "s" : ""} · {[...reasons].join(", ")}</p>
+              <article key={key} className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-4">
+                <p className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]"><span className="mr-2 tabular-nums text-[#8A8A8A]">#{index + 1}</span>{isProduct ? "Listing" : "Review"} · reported {count} time{count > 1 ? "s" : ""} · {[...reasons].join(", ")}</p>
                 {isProduct && first.product && (
-                  <p className="mt-1 text-sm"><Link href={`/products/${first.product.slug}`} target="_blank" className="text-[#E7C990] hover:underline">{first.product.title}</Link> · {first.product.seller ? first.product.seller.businessName || first.product.seller.name : "JEEVA store"} · {first.product.status.toLowerCase()}</p>
+                  <p className="mt-1 text-sm"><Link href={`/products/${first.product.slug}`} target="_blank" className="text-[#0A0A0A] hover:underline">{first.product.title}</Link> · {first.product.seller ? first.product.seller.businessName || first.product.seller.name : "JEEVA store"} · {first.product.status.toLowerCase()}</p>
                 )}
                 {!isProduct && first.review && (
-                  <div className="mt-1 text-sm"><p className="text-[#E7C990]">{stars(first.review.rating)} <span className="text-[#A7A198]">on {first.review.product.title}</span></p>{first.review.body && <p className="mt-1 whitespace-pre-wrap text-[#D6CFC4]">{first.review.body}</p>}</div>
+                  <div className="mt-1 text-sm"><p className="text-[#0A0A0A]">{stars(first.review.rating)} <span className="text-[#5C5C5C]">on {first.review.product.title}</span></p>{first.review.body && <p className="mt-1 whitespace-pre-wrap text-[#333333]">{first.review.body}</p>}</div>
                 )}
-                {first.details && <p className="mt-2 text-xs text-[#A7A198]">Buyer note: {first.details}</p>}
+                {first.details && <p className="mt-2 text-xs text-[#5C5C5C]">Buyer note: {first.details}</p>}
                 {first.status === "OPEN" ? (
                   <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <input className="min-w-[220px] flex-1 border border-[#B99A68]/25 bg-[#090909] px-3 py-1.5 text-xs text-[#F5F0E7] outline-none" placeholder="Note (sent to the seller if a listing is removed)" value={notes[key] ?? ""} onChange={(e) => setNotes((n) => ({ ...n, [key]: e.target.value }))} />
+                    <input className="min-w-[220px] flex-1 border border-[#0A0A0A]/25 bg-[#EFEFEF] px-3 py-1.5 text-xs text-[#0A0A0A] outline-none" placeholder="Note (sent to the seller if a listing is removed)" value={notes[key] ?? ""} onChange={(e) => setNotes((n) => ({ ...n, [key]: e.target.value }))} />
                     <button type="button" className={danger} disabled={busy === key} onClick={() => patch(`/api/admin/reports/${first.id}`, { action: "hide", note: notes[key] || null }, key)}>{isProduct ? "Remove listing" : "Hide review"}</button>
                     <button type="button" className={ghost} disabled={busy === key} onClick={() => patch(`/api/admin/reports/${first.id}`, { action: "dismiss", note: notes[key] || null }, key)}>Dismiss</button>
                   </div>
                 ) : (
-                  <p className="mt-2 text-xs text-[#A7A198]">{first.status.toLowerCase()}{first.resolutionNote ? ` · ${first.resolutionNote}` : ""}</p>
+                  <p className="mt-2 text-xs text-[#5C5C5C]">{first.status.toLowerCase()}{first.resolutionNote ? ` · ${first.resolutionNote}` : ""}</p>
                 )}
               </article>
             );

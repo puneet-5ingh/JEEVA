@@ -127,29 +127,29 @@ export default function ShipmentProgressForm({
   }
 
   return (
-    <div className="mt-5 border-t border-[#B99A68]/20 pt-5">
-      <h3 className="font-display text-xl text-[#E8D8BD]">
+    <div className="mt-5 border-t border-[#0A0A0A]/20 pt-5">
+      <h3 className="font-display text-xl text-[#0A0A0A]">
         Courier updates
       </h3>
 
       {events.length > 0 ? (
         <ol className="mt-4 space-y-4">
           {events.map((event, index) => (
-            <li key={`${event.status}-${event.occurredAt}-${index}`} className="border-l border-[#B99A68]/40 pl-4">
-              <p className="text-sm text-[#E8D8BD]">
+            <li key={`${event.status}-${event.occurredAt}-${index}`} className="border-l border-[#0A0A0A]/40 pl-4">
+              <p className="text-sm text-[#0A0A0A]">
                 {event.status.replaceAll("_", " ")}
               </p>
               {event.location && (
-                <p className="mt-1 text-xs text-[#D9BD8D]">
+                <p className="mt-1 text-xs text-[#0A0A0A]">
                   {event.location}
                 </p>
               )}
               {event.note && (
-                <p className="mt-1 text-xs text-[#A7A198]">
+                <p className="mt-1 text-xs text-[#5C5C5C]">
                   {event.note}
                 </p>
               )}
-              <p className="mt-1 text-xs text-[#777168]">
+              <p className="mt-1 text-xs text-[#8A8A8A]">
                 {new Intl.DateTimeFormat("en-IN", {
                   dateStyle: "medium",
                   timeStyle: "short",
@@ -159,19 +159,19 @@ export default function ShipmentProgressForm({
           ))}
         </ol>
       ) : (
-        <p className="mt-3 text-xs text-[#777168]">
+        <p className="mt-3 text-xs text-[#8A8A8A]">
           No courier updates recorded yet.
         </p>
       )}
 
       {!disabled && options.length > 0 && (
         <div className="mt-6 space-y-4">
-          <h4 className="text-sm text-[#E8D8BD]">Record next update</h4>
+          <h4 className="text-sm text-[#0A0A0A]">Record next update</h4>
 
           <select
             value={status}
             onChange={(event) => setStatus(event.target.value)}
-            className="w-full border border-[#B99A68]/30 bg-[#090909] px-3 py-3 text-sm text-[#E8D8BD] outline-none"
+            className="w-full border border-[#0A0A0A]/30 bg-[#EFEFEF] px-3 py-3 text-sm text-[#0A0A0A] outline-none"
           >
             <option value="">Select shipment status</option>
             {options.map((option) => (
@@ -186,7 +186,7 @@ export default function ShipmentProgressForm({
             onChange={(event) => setLocation(event.target.value)}
             maxLength={120}
             placeholder="Current location (optional)"
-            className="w-full border border-[#B99A68]/30 bg-[#090909] px-3 py-3 text-sm text-[#E8D8BD] outline-none"
+            className="w-full border border-[#0A0A0A]/30 bg-[#EFEFEF] px-3 py-3 text-sm text-[#0A0A0A] outline-none"
           />
 
           <textarea
@@ -195,11 +195,11 @@ export default function ShipmentProgressForm({
             maxLength={500}
             rows={3}
             placeholder="Courier note or reason"
-            className="w-full border border-[#B99A68]/30 bg-[#090909] px-3 py-3 text-sm text-[#E8D8BD] outline-none"
+            className="w-full border border-[#0A0A0A]/30 bg-[#EFEFEF] px-3 py-3 text-sm text-[#0A0A0A] outline-none"
           />
 
           {status === "DELIVERED" && (
-            <label className="flex gap-3 text-xs text-[#D9BD8D]">
+            <label className="flex gap-3 text-xs text-[#0A0A0A]">
               <input
                 type="checkbox"
                 checked={confirmed}
@@ -219,7 +219,7 @@ export default function ShipmentProgressForm({
             type="button"
             disabled={saving || !status}
             onClick={submit}
-            className="w-full bg-[#D9BD8D] px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-black transition hover:bg-[#E8D8BD] disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full bg-[#0A0A0A] px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? "Saving update..." : "Save courier update"}
           </button>
@@ -227,7 +227,7 @@ export default function ShipmentProgressForm({
       )}
 
       {options.length === 0 && (
-        <p className="mt-4 text-xs text-[#777168]">
+        <p className="mt-4 text-xs text-[#8A8A8A]">
           No further status updates are available for this shipment.
         </p>
       )}

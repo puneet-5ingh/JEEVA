@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-const input = "w-full border border-[#B99A68]/25 bg-[#090909] px-4 py-3 text-center text-lg tracking-[0.4em] text-white outline-none focus:border-[#B99A68]";
-const btn = "w-full bg-[#C7A46B] px-4 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-black transition hover:bg-[#E8D8BD] disabled:opacity-40";
-const link = "text-xs text-[#D9BD8D] underline underline-offset-4";
+const input = "w-full border border-[#0A0A0A]/25 bg-[#EFEFEF] px-4 py-3 text-center text-lg tracking-[0.4em] text-white outline-none focus:border-[#0A0A0A]";
+const btn = "w-full bg-[#0A0A0A] px-4 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-[#0A0A0A] disabled:opacity-40";
+const link = "text-xs text-[#0A0A0A] underline underline-offset-4";
 
 async function call(body: Record<string, unknown>) {
   const response = await fetch("/api/admin/auth/two-factor", {
@@ -73,15 +73,15 @@ export default function TwoFactorClient({ enrolled, email, next }: { enrolled: b
     return (
       <div className="space-y-5">
         <h1 className="font-display text-3xl">Save your recovery codes</h1>
-        <p className="text-sm text-[#A7A198]">Two-factor is now on. If you lose your phone, each code below signs you in <strong>once</strong>. They will never be shown again. Store them offline (printed, or in a password manager), not in email or chat.</p>
-        <ol className="grid grid-cols-2 gap-2 border border-[#B99A68]/30 bg-[#0d0d0d] p-4 font-mono text-sm">
+        <p className="text-sm text-[#5C5C5C]">Two-factor is now on. If you lose your phone, each code below signs you in <strong>once</strong>. They will never be shown again. Store them offline (printed, or in a password manager), not in email or chat.</p>
+        <ol className="grid grid-cols-2 gap-2 border border-[#0A0A0A]/30 bg-[#EFEFEF] p-4 font-mono text-sm">
           {recoveryCodes.map((c) => <li key={c}>{c}</li>)}
         </ol>
         <div className="flex gap-3">
-          <button type="button" className="border border-[#B99A68]/50 px-3 py-2 text-xs text-[#E8D8BD]" onClick={() => void navigator.clipboard?.writeText(recoveryCodes.join("\n"))}>Copy</button>
-          <button type="button" className="border border-[#B99A68]/50 px-3 py-2 text-xs text-[#E8D8BD]" onClick={() => window.print()}>Print</button>
+          <button type="button" className="border border-[#0A0A0A]/50 px-3 py-2 text-xs text-[#0A0A0A]" onClick={() => void navigator.clipboard?.writeText(recoveryCodes.join("\n"))}>Copy</button>
+          <button type="button" className="border border-[#0A0A0A]/50 px-3 py-2 text-xs text-[#0A0A0A]" onClick={() => window.print()}>Print</button>
         </div>
-        <label className="flex items-start gap-2 text-sm text-[#D8CCB9]"><input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} className="mt-1" /> I have saved these codes somewhere safe.</label>
+        <label className="flex items-start gap-2 text-sm text-[#333333]"><input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} className="mt-1" /> I have saved these codes somewhere safe.</label>
         <button type="button" className={btn} disabled={!saved} onClick={() => { router.replace(next); router.refresh(); }}>Continue to admin</button>
       </div>
     );
@@ -91,8 +91,8 @@ export default function TwoFactorClient({ enrolled, email, next }: { enrolled: b
     return (
       <div className="space-y-5">
         <h1 className="font-display text-3xl">Turn on two-step verification</h1>
-        <p className="text-sm text-[#A7A198]">The owner account requires an authenticator app (Google Authenticator, Microsoft Authenticator, Authy or 1Password) on every sign-in for <span className="text-[#E8D8BD]">{email}</span>.</p>
-        {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
+        <p className="text-sm text-[#5C5C5C]">The owner account requires an authenticator app (Google Authenticator, Microsoft Authenticator, Authy or 1Password) on every sign-in for <span className="text-[#0A0A0A]">{email}</span>.</p>
+        {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
         <button type="button" className={btn} disabled={busy} onClick={() => void startSetup()}>{busy ? "Preparing…" : "Set up authenticator"}</button>
       </div>
     );
@@ -102,15 +102,15 @@ export default function TwoFactorClient({ enrolled, email, next }: { enrolled: b
     <form onSubmit={submit} className="space-y-5">
       <h1 className="font-display text-3xl">{enrolled ? "Two-step verification" : "Link your authenticator"}</h1>
       {!enrolled && setup && (
-        <div className="space-y-3 border border-[#B99A68]/25 bg-[#0d0d0d] p-4 text-sm text-[#A7A198]">
+        <div className="space-y-3 border border-[#0A0A0A]/25 bg-[#EFEFEF] p-4 text-sm text-[#5C5C5C]">
           <p>1. Open your authenticator app and add an account.</p>
           <p>2. On this phone: <a className={link} href={setup.uri}>Open in authenticator app</a>. On another device, choose <em>Enter a setup key</em> and type:</p>
-          <p className="select-all break-all border border-[#B99A68]/25 bg-black px-3 py-2 text-center font-mono text-base tracking-widest text-[#E8D8BD]">{setup.secret.match(/.{1,4}/g)?.join(" ")}</p>
+          <p className="select-all break-all border border-[#0A0A0A]/25 bg-[#F5F5F5] px-3 py-2 text-center font-mono text-base tracking-widest text-[#0A0A0A]">{setup.secret.match(/.{1,4}/g)?.join(" ")}</p>
           <p className="text-xs">Account: JEEVA ({email}) · Type: time-based · 6 digits</p>
           <p>3. Enter the 6-digit code the app shows.</p>
         </div>
       )}
-      {enrolled && <p className="text-sm text-[#A7A198]">{mode === "code" ? "Enter the 6-digit code from your authenticator app." : "Enter one of your saved recovery codes. Each code works once."}</p>}
+      {enrolled && <p className="text-sm text-[#5C5C5C]">{mode === "code" ? "Enter the 6-digit code from your authenticator app." : "Enter one of your saved recovery codes. Each code works once."}</p>}
       <input
         className={input}
         value={code}
@@ -122,7 +122,7 @@ export default function TwoFactorClient({ enrolled, email, next }: { enrolled: b
         autoFocus
         required
       />
-      {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
       <button type="submit" className={btn} disabled={busy || (mode === "code" || !enrolled ? code.length !== 6 : code.replace(/[^A-Z2-7]/g, "").length < 10)}>{busy ? "Checking…" : "Verify"}</button>
       {enrolled && (
         <button type="button" className={link} onClick={() => { setMode(mode === "code" ? "recovery" : "code"); setCode(""); setError(""); }}>

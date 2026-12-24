@@ -1,9 +1,9 @@
 // Shared admin form styles and a JSON request helper for the catalogue-content managers.
-export const inputCls = "mt-2 w-full border border-[#B99A68]/25 bg-[#090909] px-3 py-2.5 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68] [color-scheme:dark]";
-export const labelCls = "block text-[10px] uppercase tracking-[0.14em] text-[#A7A198]";
-export const primaryBtn = "bg-[#D9BD8D] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#090909] hover:bg-[#E8D8BD] disabled:opacity-40";
-export const ghostBtn = "border border-[#B99A68]/40 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-[#E8D8BD] hover:bg-[#B99A68]/10 disabled:opacity-40";
-export const dangerBtn = "border border-red-500/40 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-red-300 hover:bg-red-950/30 disabled:opacity-40";
+export const inputCls = "mt-2 w-full border border-[#0A0A0A]/25 bg-[#EFEFEF] px-3 py-2.5 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A] [color-scheme:dark]";
+export const labelCls = "block text-[10px] uppercase tracking-[0.14em] text-[#5C5C5C]";
+export const primaryBtn = "bg-[#0A0A0A] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FFFFFF] hover:bg-[#0A0A0A] disabled:opacity-40";
+export const ghostBtn = "border border-[#0A0A0A]/40 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-[#0A0A0A] hover:bg-[#0A0A0A]/10 disabled:opacity-40";
+export const dangerBtn = "border border-red-500/40 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-red-800 hover:bg-red-50/30 disabled:opacity-40";
 
 export async function sendJson(url: string, method: string, body?: unknown): Promise<{ ok: true; data: Record<string, unknown> } | { ok: false; error: string }> {
   try {

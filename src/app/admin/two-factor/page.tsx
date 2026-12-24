@@ -16,9 +16,9 @@ export default async function TwoFactorPage({ searchParams }: { searchParams: Pr
   const pending = await getPendingOwner();
   if (!pending) redirect("/admin/login");
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#090909] px-5 py-12 text-[#F5F0E7]">
-      <div className="w-full max-w-md border border-[#B99A68]/25 bg-[#111] p-8">
-        <p className="mb-6 text-[10px] uppercase tracking-[0.28em] text-[#B99A68]">JEEVA owner sign-in</p>
+    <main className="flex min-h-screen items-center justify-center bg-[#EFEFEF] px-5 py-12 text-[#0A0A0A]">
+      <div className="w-full max-w-md border border-[#0A0A0A]/25 bg-[#FFFFFF] p-8">
+        <p className="mb-6 text-[10px] uppercase tracking-[0.28em] text-[#0A0A0A]">JEEVA owner sign-in</p>
         <TwoFactorClient enrolled={pending.enrolled} email={pending.email} next={safeNext(next)} />
       </div>
     </main>

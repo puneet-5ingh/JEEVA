@@ -39,25 +39,25 @@ const label = (value: string) => value.replaceAll("_", " ").toLowerCase().replac
 
 function Metric({ label, value, sub, delta = null, warn = false, href }: { label: string; value: string; sub: string; delta?: number | null; warn?: boolean; href: string }) {
   return (
-    <Link href={href} title={`Open ${label.toLowerCase()}`} className="group block focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B99A68]"><div className="relative overflow-hidden border border-[#B99A68]/20 bg-[#111110] p-5 transition duration-300 hover:-translate-y-1 hover:border-[#D9BD8D]/70 hover:bg-[#171512] hover:shadow-[0_18px_40px_-20px_rgba(231,201,144,0.55)]">
-      <p className="text-[10px] uppercase tracking-[0.18em] text-[#A7A198]">{label}</p>
-      <p className={`mt-3 break-words font-display text-3xl ${warn ? "text-amber-300" : "text-[#F5F0E7]"}`}>{value}</p>
-      <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-[#777168]">
-        {delta !== null ? <span className={delta >= 0 ? "text-emerald-300" : "text-rose-300"}>{delta >= 0 ? "▲" : "▼"} {Math.abs(delta).toFixed(0)}%</span> : null}
+    <Link href={href} title={`Open ${label.toLowerCase()}`} className="group block focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]"><div className="relative overflow-hidden border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5 transition duration-300 hover:-translate-y-1 hover:border-[#0A0A0A]/70 hover:bg-[#F5F5F5] hover:shadow-[0_18px_40px_-20px_rgba(231,201,144,0.55)]">
+      <p className="text-[10px] uppercase tracking-[0.18em] text-[#5C5C5C]">{label}</p>
+      <p className={`mt-3 break-words font-display text-3xl ${warn ? "text-amber-800" : "text-[#0A0A0A]"}`}>{value}</p>
+      <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-[#8A8A8A]">
+        {delta !== null ? <span className={delta >= 0 ? "text-emerald-800" : "text-rose-800"}>{delta >= 0 ? "▲" : "▼"} {Math.abs(delta).toFixed(0)}%</span> : null}
         <span>{sub}</span>
       </div>
     </div></Link>
   );
 }
 
-const TONE: Record<"gold" | "alert" | "muted", string> = { gold: "bg-[#B99A68]", alert: "bg-amber-300", muted: "bg-[#777168]" };
+const TONE: Record<"gold" | "alert" | "muted", string> = { gold: "bg-[#0A0A0A]", alert: "bg-amber-300", muted: "bg-[#E6E6E6]" };
 
 function Signal({ href, label, value, tone }: { href: string; label: string; value: string; tone: "gold" | "alert" | "muted" }) {
   return (
     <li>
-      <Link href={href} className="group flex items-center justify-between gap-3 py-3.5 transition hover:bg-white/[0.02]">
-        <span className="flex items-center gap-3 text-sm text-[#D6CFC4]"><span className={`h-1.5 w-1.5 rounded-full ${TONE[tone]}`} />{label}</span>
-        <span className="font-display text-xl text-[#F5F0E7] group-hover:text-[#E8D8BD]">{value}</span>
+      <Link href={href} className="group flex items-center justify-between gap-3 py-3.5 transition hover:bg-black/[0.02]">
+        <span className="flex items-center gap-3 text-sm text-[#333333]"><span className={`h-1.5 w-1.5 rounded-full ${TONE[tone]}`} />{label}</span>
+        <span className="font-display text-xl text-[#0A0A0A] group-hover:text-[#0A0A0A]">{value}</span>
       </Link>
     </li>
   );
@@ -67,9 +67,9 @@ function StatRow({ items }: { items: { label: string; value: string }[] }) {
   return (
     <section className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {items.map((item) => (
-        <div key={item.label} className="border border-[#B99A68]/20 bg-[#111110] p-5 transition duration-300 hover:-translate-y-1 hover:border-[#D9BD8D]/70 hover:bg-[#171512] hover:shadow-[0_18px_40px_-20px_rgba(231,201,144,0.55)]">
-          <p className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">{item.label}</p>
-          <p className="mt-2 font-display text-2xl text-[#F5F0E7]">{item.value}</p>
+        <div key={item.label} className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5 transition duration-300 hover:-translate-y-1 hover:border-[#0A0A0A]/70 hover:bg-[#F5F5F5] hover:shadow-[0_18px_40px_-20px_rgba(231,201,144,0.55)]">
+          <p className="text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]">{item.label}</p>
+          <p className="mt-2 font-display text-2xl text-[#0A0A0A]">{item.value}</p>
         </div>
       ))}
     </section>
@@ -78,7 +78,7 @@ function StatRow({ items }: { items: { label: string; value: string }[] }) {
 
 function Panel({ id, title, eyebrow, children, hidden = false }: { id?: string; title: string; eyebrow: string; children: React.ReactNode; hidden?: boolean }) {
   return (
-    <section id={id} hidden={hidden} aria-label={title} data-eyebrow={eyebrow} className="scroll-mt-6 border border-[#B99A68]/20 bg-[#111110] p-5 transition duration-300 hover:border-[#B99A68]/40">
+    <section id={id} hidden={hidden} aria-label={title} data-eyebrow={eyebrow} className="scroll-mt-6 border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5 transition duration-300 hover:border-[#0A0A0A]/40">
       {children}
     </section>
   );
@@ -92,10 +92,10 @@ export default async function SellerPortalView({ only }: { only?: string }) {
   const seller = await db.seller.findUnique({ where: { userId: customer.id }, select: { id: true, name: true, businessName: true, status: true } });
   if (!seller || seller.status !== "ACTIVE") {
     return (
-      <main className="mx-auto max-w-2xl px-5 py-20 text-[#F5F0E7]">
-        <p className="text-[10px] uppercase tracking-[0.22em] text-[#B99A68]">Seller dashboard</p>
+      <main className="mx-auto max-w-2xl px-5 py-20 text-[#0A0A0A]">
+        <p className="text-[10px] uppercase tracking-[0.22em] text-[#0A0A0A]">Seller dashboard</p>
         <h1 className="mt-3 font-display text-3xl">This account is not linked to a seller profile</h1>
-        <p className="mt-4 text-sm text-[#A7A198]">If you are an approved JEEVA seller, ask the JEEVA team to link this account. Otherwise you can apply from the Sell page.</p>
+        <p className="mt-4 text-sm text-[#5C5C5C]">If you are an approved JEEVA seller, ask the JEEVA team to link this account. Otherwise you can apply from the Sell page.</p>
       </main>
     );
   }
@@ -103,10 +103,10 @@ export default async function SellerPortalView({ only }: { only?: string }) {
   const portal = await getSellerPortalSettings();
   if (!portal.portalEnabled) {
     return (
-      <main className="mx-auto max-w-2xl px-5 py-20 text-[#F5F0E7]">
-        <p className="text-[10px] uppercase tracking-[0.22em] text-[#B99A68]">Seller dashboard</p>
+      <main className="mx-auto max-w-2xl px-5 py-20 text-[#0A0A0A]">
+        <p className="text-[10px] uppercase tracking-[0.22em] text-[#0A0A0A]">Seller dashboard</p>
         <h1 className="mt-3 font-display text-3xl">The seller portal is closed right now</h1>
-        <p className="mt-4 text-sm text-[#A7A198]">JEEVA has paused the seller portal. Please check back later.</p>
+        <p className="mt-4 text-sm text-[#5C5C5C]">JEEVA has paused the seller portal. Please check back later.</p>
       </main>
     );
   }
@@ -179,14 +179,14 @@ export default async function SellerPortalView({ only }: { only?: string }) {
   const inProcess = payouts.filter((payout) => ["DRAFT", "APPROVED", "PROCESSING"].includes(payout.status)).reduce((sum, payout) => sum + num(payout.amount), 0);
 
   return (
-    <main className="min-h-screen bg-[#090909] text-[#F5F0E7]"><div className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-[#EFEFEF] text-[#0A0A0A]"><div className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Seller portal</p>
-          <h1 className="mt-2 font-display text-4xl text-[#F5F0E7]">{pageTitles[only ?? "overview"] ?? "Dashboard"}</h1>
-          <p className="mt-2 max-w-3xl text-sm text-[#A7A198]">{pageDescriptions[only ?? "overview"] ?? pageDescriptions.overview}</p>
+          <p className="text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">Seller portal</p>
+          <h1 className="mt-2 font-display text-4xl text-[#0A0A0A]">{pageTitles[only ?? "overview"] ?? "Dashboard"}</h1>
+          <p className="mt-2 max-w-3xl text-sm text-[#5C5C5C]">{pageDescriptions[only ?? "overview"] ?? pageDescriptions.overview}</p>
         </div>
-        <span className="mt-8 inline-flex shrink-0 items-center gap-2 self-start border border-emerald-400/50 bg-emerald-400/10 px-4 py-2 text-[10px] uppercase tracking-[0.22em] text-emerald-300">
+        <span className="mt-8 inline-flex shrink-0 items-center gap-2 self-start border border-emerald-400/50 bg-emerald-400/10 px-4 py-2 text-[10px] uppercase tracking-[0.22em] text-emerald-800">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
             Approved seller
           </span>
@@ -202,30 +202,30 @@ export default async function SellerPortalView({ only }: { only?: string }) {
         </section>
 
         <section className="grid gap-6 xl:grid-cols-3">
-          <div className="border border-[#B99A68]/20 bg-[#111110] p-5 sm:p-6 xl:col-span-2">
-            <p className="mb-1 text-[9px] uppercase tracking-[0.2em] text-[#B99A68]">Your items · last 30 days</p>
-            <h2 className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Top products</h2>
+          <div className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5 sm:p-6 xl:col-span-2">
+            <p className="mb-1 text-[9px] uppercase tracking-[0.2em] text-[#0A0A0A]">Your items · last 30 days</p>
+            <h2 className="text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">Top products</h2>
             {topProducts.length ? (
               <ul className="mt-5 space-y-4">
                 {topProducts.map(([title, row]) => (
                   <li key={title}>
                     <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-                      <span className="text-[#E7DCCB]">{title}</span>
-                      <span className="tabular-nums text-[#D9BD8D]">{inr(row.revenue)} <span className="text-[11px] text-[#777168]">· {row.units} units</span></span>
+                      <span className="text-[#0A0A0A]">{title}</span>
+                      <span className="tabular-nums text-[#0A0A0A]">{inr(row.revenue)} <span className="text-[11px] text-[#8A8A8A]">· {row.units} units</span></span>
                     </div>
-                    <div className="mt-2 h-1.5 w-full bg-white/5">
-                      <div className="h-full bg-gradient-to-r from-[#8C7B63] to-[#D4AF72]" style={{ width: `${(row.revenue / topMax) * 100}%` }} />
+                    <div className="mt-2 h-1.5 w-full bg-black/5">
+                      <div className="h-full bg-gradient-to-r from-[#0A0A0A] to-[#0A0A0A]" style={{ width: `${(row.revenue / topMax) * 100}%` }} />
                     </div>
                   </li>
                 ))}
               </ul>
-            ) : <p className="mt-5 text-sm text-[#777168]">No sales for your items in the last 30 days.</p>}
+            ) : <p className="mt-5 text-sm text-[#8A8A8A]">No sales for your items in the last 30 days.</p>}
           </div>
 
-          <div className="border border-[#B99A68]/20 bg-[#111110] p-5 sm:p-6">
-            <p className="mb-1 text-[9px] uppercase tracking-[0.2em] text-[#B99A68]">Needs attention</p>
-            <h2 className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Action queue</h2>
-            <ul className="mt-3 divide-y divide-white/5">
+          <div className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5 sm:p-6">
+            <p className="mb-1 text-[9px] uppercase tracking-[0.2em] text-[#0A0A0A]">Needs attention</p>
+            <h2 className="text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">Action queue</h2>
+            <ul className="mt-3 divide-y divide-black/5">
               <Signal href="/seller/inventory" label="Low stock variants" value={String(lowStock.length)} tone={lowStock.length > 0 ? "alert" : "muted"} />
               <Signal href="/seller/orders" label="Return requests · 14 days" value={String(returns14)} tone={returns14 > 0 ? "gold" : "muted"} />
             </ul>
@@ -243,8 +243,8 @@ export default async function SellerPortalView({ only }: { only?: string }) {
         <div className="flex h-40 items-end gap-1.5">
           {series.map((row) => (
             <div key={row.label + row.value} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1" title={`${row.label}: ${inr(row.value)}`}>
-              <div className="flex-1 bg-gradient-to-t from-[#8C7B63] to-[#D4AF72]" style={{ height: `${Math.max(row.value ? 3 : 0, (row.value / seriesMax) * 100)}%`, alignSelf: "flex-end" }} />
-              <p className="truncate text-center text-[9px] text-[#777168]">{row.label.split(" ")[0]}</p>
+              <div className="flex-1 bg-gradient-to-t from-[#0A0A0A] to-[#0A0A0A]" style={{ height: `${Math.max(row.value ? 3 : 0, (row.value / seriesMax) * 100)}%`, alignSelf: "flex-end" }} />
+              <p className="truncate text-center text-[9px] text-[#8A8A8A]">{row.label.split(" ")[0]}</p>
             </div>
           ))}
         </div>
@@ -262,33 +262,33 @@ export default async function SellerPortalView({ only }: { only?: string }) {
             <>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[600px] text-left text-xs">
-                  <thead className="text-[9px] uppercase tracking-wider text-[#B99A68]">
+                  <thead className="text-[9px] uppercase tracking-wider text-[#0A0A0A]">
                     <tr><th className="pb-3 pr-4">Order</th><th className="pb-3 pr-4">Status</th><th className="pb-3 pr-4">Waiting</th><th className="pb-3 pr-4">SLA</th><th className="pb-3 text-right">Next step</th></tr>
                   </thead>
                   <tbody>
                     {pendingShipments.slice(0, 15).map((shipment) => {
                       const ageHours = Math.max(0, Math.round((now - shipment.createdAt.getTime()) / 3600000));
                       const sla = ageHours >= 48 ? "Overdue" : ageHours >= 24 ? "Due soon" : "On time";
-                      const tone = sla === "Overdue" ? "border-rose-400/40 text-rose-300" : sla === "Due soon" ? "border-amber-400/40 text-amber-300" : "border-emerald-400/40 text-emerald-300";
+                      const tone = sla === "Overdue" ? "border-rose-400/40 text-rose-800" : sla === "Due soon" ? "border-amber-400/40 text-amber-800" : "border-emerald-400/40 text-emerald-800";
                       return (
-                        <tr key={shipment.id} className="border-t border-white/10 align-middle transition hover:bg-white/[0.03]">
-                          <td className="py-3 pr-4 text-[#E7DCCB]">{shipment.order?.orderNumber ?? "Order"}</td>
-                          <td className="py-3 pr-4 text-[#A7A198]">{label(shipment.status)}</td>
-                          <td className="py-3 pr-4 tabular-nums text-[#A7A198]">{dayLabel(shipment.createdAt)} · <span className="text-[#F5F0E7]">{ageHours} hrs</span></td>
+                        <tr key={shipment.id} className="border-t border-black/10 align-middle transition hover:bg-black/[0.03]">
+                          <td className="py-3 pr-4 text-[#0A0A0A]">{shipment.order?.orderNumber ?? "Order"}</td>
+                          <td className="py-3 pr-4 text-[#5C5C5C]">{label(shipment.status)}</td>
+                          <td className="py-3 pr-4 tabular-nums text-[#5C5C5C]">{dayLabel(shipment.createdAt)} · <span className="text-[#0A0A0A]">{ageHours} hrs</span></td>
                           <td className="py-3 pr-4"><span className={`inline-block border px-2 py-0.5 text-[10px] uppercase tracking-wider ${tone}`}>{sla}</span></td>
-                          <td className="py-3 text-right"><Link href={`/seller/orders?order=${encodeURIComponent(shipment.order?.orderNumber ?? "")}`} className="border border-[#B99A68]/50 px-3 py-1.5 text-[10px] uppercase tracking-wider text-[#E8D8BD] transition hover:bg-[#B99A68]/10">Open order</Link></td>
+                          <td className="py-3 text-right"><Link href={`/seller/orders?order=${encodeURIComponent(shipment.order?.orderNumber ?? "")}`} className="border border-[#0A0A0A]/50 px-3 py-1.5 text-[10px] uppercase tracking-wider text-[#0A0A0A] transition hover:bg-[#0A0A0A]/10">Open order</Link></td>
                         </tr>
                       );
                     })}
                   </tbody>
                 </table>
               </div>
-              {pendingShipments.length > 15 && <p className="mt-4 text-[10px] text-[#777168]">Showing the oldest 15 of {pendingShipments.length}.</p>}
+              {pendingShipments.length > 15 && <p className="mt-4 text-[10px] text-[#8A8A8A]">Showing the oldest 15 of {pendingShipments.length}.</p>}
             </>
           ) : (
             <div className="py-10 text-center">
-              <p className="font-display text-2xl text-[#F5F0E7]">All clear</p>
-              <p className="mt-2 text-sm text-[#777168]">Nothing is waiting for dispatch right now.</p>
+              <p className="font-display text-2xl text-[#0A0A0A]">All clear</p>
+              <p className="mt-2 text-sm text-[#8A8A8A]">Nothing is waiting for dispatch right now.</p>
             </div>
           )}
         </Panel>
@@ -297,21 +297,21 @@ export default async function SellerPortalView({ only }: { only?: string }) {
           {recentItems.length ? (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[480px] text-left text-xs">
-                <thead className="text-[9px] uppercase tracking-wider text-[#B99A68]"><tr><th className="pb-2">Order</th><th className="pb-2">Item</th><th className="pb-2 text-right">Qty</th><th className="pb-2 text-right">Value</th><th className="pb-2">Status</th></tr></thead>
+                <thead className="text-[9px] uppercase tracking-wider text-[#0A0A0A]"><tr><th className="pb-2">Order</th><th className="pb-2">Item</th><th className="pb-2 text-right">Qty</th><th className="pb-2 text-right">Value</th><th className="pb-2">Status</th></tr></thead>
                 <tbody>
                   {recentItems.map((item) => (
-                    <tr key={item.id} className="border-t border-white/10">
-                      <td className="py-2 text-[#E7DCCB]">{item.order.orderNumber}<p className="text-[10px] text-[#777168]">{dayLabel(item.order.placedAt)}</p></td>
-                      <td className="py-2 text-[#C5BFB5]">{item.titleSnapshot}</td>
+                    <tr key={item.id} className="border-t border-black/10">
+                      <td className="py-2 text-[#0A0A0A]">{item.order.orderNumber}<p className="text-[10px] text-[#8A8A8A]">{dayLabel(item.order.placedAt)}</p></td>
+                      <td className="py-2 text-[#333333]">{item.titleSnapshot}</td>
                       <td className="py-2 text-right tabular-nums">{item.quantity}</td>
-                      <td className="py-2 text-right tabular-nums text-[#D9BD8D]">{inr(num(item.lineTotal))}</td>
-                      <td className="py-2 text-[#A7A198]">{label(item.order.status)}</td>
+                      <td className="py-2 text-right tabular-nums text-[#0A0A0A]">{inr(num(item.lineTotal))}</td>
+                      <td className="py-2 text-[#5C5C5C]">{label(item.order.status)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          ) : <p className="text-sm text-[#777168]">No orders for your items yet.</p>}
+          ) : <p className="text-sm text-[#8A8A8A]">No orders for your items yet.</p>}
         </Panel>
       </section>
 
@@ -320,23 +320,23 @@ export default async function SellerPortalView({ only }: { only?: string }) {
           {variants.length ? (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[440px] text-left text-xs">
-                <thead className="text-[9px] uppercase tracking-wider text-[#B99A68]"><tr><th className="pb-2">Product</th><th className="pb-2">Variant</th><th className="pb-2">SKU</th><th className="pb-2 text-right">Stock</th></tr></thead>
+                <thead className="text-[9px] uppercase tracking-wider text-[#0A0A0A]"><tr><th className="pb-2">Product</th><th className="pb-2">Variant</th><th className="pb-2">SKU</th><th className="pb-2 text-right">Stock</th></tr></thead>
                 <tbody>
                   {variants.slice(0, 25).map((variant) => {
                     const low = variant.stock <= variant.lowStockThreshold;
                     return (
-                      <tr key={variant.sku} className="border-t border-white/10">
-                        <td className="py-2 text-[#E7DCCB]">{variant.product.title}</td>
-                        <td className="py-2 text-[#A7A198]">{[variant.size, variant.colorName].filter(Boolean).join(" · ") || "Standard"}</td>
-                        <td className="py-2 text-[#777168]">{variant.sku}</td>
-                        <td className={`py-2 text-right tabular-nums ${low ? "text-amber-300" : "text-[#D9BD8D]"}`}>{variant.stock}</td>
+                      <tr key={variant.sku} className="border-t border-black/10">
+                        <td className="py-2 text-[#0A0A0A]">{variant.product.title}</td>
+                        <td className="py-2 text-[#5C5C5C]">{[variant.size, variant.colorName].filter(Boolean).join(" · ") || "Standard"}</td>
+                        <td className="py-2 text-[#8A8A8A]">{variant.sku}</td>
+                        <td className={`py-2 text-right tabular-nums ${low ? "text-amber-800" : "text-[#0A0A0A]"}`}>{variant.stock}</td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
             </div>
-          ) : <p className="text-sm text-[#777168]">No active products linked to your account.</p>}
+          ) : <p className="text-sm text-[#8A8A8A]">No active products linked to your account.</p>}
         </Panel>
 
         <Panel id="payouts" hidden={only !== "payouts"} title="Payouts" eyebrow="Status of your settlements">
@@ -349,26 +349,26 @@ export default async function SellerPortalView({ only }: { only?: string }) {
           {payouts.length ? (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[440px] text-left text-xs">
-                <thead className="text-[9px] uppercase tracking-wider text-[#B99A68]"><tr><th className="pb-2">Date</th><th className="pb-2">Period</th><th className="pb-2">Reference</th><th className="pb-2">Status</th><th className="pb-2 text-right">Amount</th></tr></thead>
+                <thead className="text-[9px] uppercase tracking-wider text-[#0A0A0A]"><tr><th className="pb-2">Date</th><th className="pb-2">Period</th><th className="pb-2">Reference</th><th className="pb-2">Status</th><th className="pb-2 text-right">Amount</th></tr></thead>
                 <tbody>
                   {payouts.map((payout, index) => (
-                    <tr key={`${payout.createdAt.getTime()}-${index}`} className="border-t border-white/10">
-                      <td className="py-2 text-[#E7DCCB]">{dayLabel(payout.createdAt)}</td>
-                      <td className="py-2 text-[#A7A198]">{payout.periodStart && payout.periodEnd ? `${dayLabel(payout.periodStart)} – ${dayLabel(payout.periodEnd)}` : "—"}</td>
-                      <td className="py-2 text-[#777168]">{payout.reference || "—"}</td>
-                      <td className="py-2 text-[#A7A198]">{label(payout.status)}{payout.paidAt ? ` · ${dayLabel(payout.paidAt)}` : ""}</td>
-                      <td className="py-2 text-right tabular-nums text-[#D9BD8D]">{inr(num(payout.amount))}</td>
+                    <tr key={`${payout.createdAt.getTime()}-${index}`} className="border-t border-black/10">
+                      <td className="py-2 text-[#0A0A0A]">{dayLabel(payout.createdAt)}</td>
+                      <td className="py-2 text-[#5C5C5C]">{payout.periodStart && payout.periodEnd ? `${dayLabel(payout.periodStart)} – ${dayLabel(payout.periodEnd)}` : "—"}</td>
+                      <td className="py-2 text-[#8A8A8A]">{payout.reference || "—"}</td>
+                      <td className="py-2 text-[#5C5C5C]">{label(payout.status)}{payout.paidAt ? ` · ${dayLabel(payout.paidAt)}` : ""}</td>
+                      <td className="py-2 text-right tabular-nums text-[#0A0A0A]">{inr(num(payout.amount))}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          ) : <p className="text-sm text-[#777168]">No payouts yet.</p>}
-          <p className="mt-4 text-[10px] text-[#777168]">Commission details and bank information are not shown here.</p>
+          ) : <p className="text-sm text-[#8A8A8A]">No payouts yet.</p>}
+          <p className="mt-4 text-[10px] text-[#8A8A8A]">Commission details and bank information are not shown here.</p>
         </Panel>
       </section>
-      <section id="products" hidden={only !== "products"} className="scroll-mt-6 border border-[#B99A68]/20 bg-[#111110] p-5">
-        {portal.submissionsEnabled ? <ProductManager sellerMode /> : <p className="text-sm text-[#A7A198]">New product submissions are paused by JEEVA. Your existing products are unchanged.</p>}
+      <section id="products" hidden={only !== "products"} className="scroll-mt-6 border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
+        {portal.submissionsEnabled ? <ProductManager sellerMode /> : <p className="text-sm text-[#5C5C5C]">New product submissions are paused by JEEVA. Your existing products are unchanged.</p>}
       </section>
     </div></main>
   );

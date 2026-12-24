@@ -8,9 +8,9 @@ type VariantRow = {
 };
 type LedgerRow = { createdAt: string; sku: string; type: string; delta: number; previousOnHand: number; newOnHand: number; reason: string | null };
 
-const panel = "border border-[#B99A68]/20 bg-[#111110] p-5";
-const input = "w-full border border-white/15 bg-[#0B0B0A] px-3 py-2 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68]";
-const button = "border border-[#B99A68]/50 px-3 py-1.5 text-xs text-[#E8D8BD] hover:bg-[#B99A68]/10 disabled:opacity-40";
+const panel = "border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5";
+const input = "w-full border border-black/15 bg-[#EFEFEF] px-3 py-2 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A]";
+const button = "border border-[#0A0A0A]/50 px-3 py-1.5 text-xs text-[#0A0A0A] hover:bg-[#0A0A0A]/10 disabled:opacity-40";
 const STATUS: Record<string, string> = { ACTIVE: "Live", PENDING_APPROVAL: "Waiting approval", DRAFT: "Needs changes", ARCHIVED: "Archived" };
 const dateTime = (value: string) => new Date(value).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 
@@ -87,19 +87,19 @@ export default function SellerInventoryClient() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
       <div>
-        <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Seller portal</p>
-        <h1 className="mt-2 font-display text-4xl text-[#F5F0E7]">Inventory</h1>
-        <p className="mt-2 max-w-3xl text-sm text-[#A7A198]">Stock for your own products. Every change is saved in the stock ledger. Reserved units from open orders cannot be taken away.</p>
+        <p className="text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">Seller portal</p>
+        <h1 className="mt-2 font-display text-4xl text-[#0A0A0A]">Inventory</h1>
+        <p className="mt-2 max-w-3xl text-sm text-[#5C5C5C]">Stock for your own products. Every change is saved in the stock ledger. Reserved units from open orders cannot be taken away.</p>
       </div>
-      <span className="mt-8 inline-flex shrink-0 items-center gap-2 self-start border border-emerald-400/50 bg-emerald-400/10 px-4 py-2 text-[10px] uppercase tracking-[0.22em] text-emerald-300">
+      <span className="mt-8 inline-flex shrink-0 items-center gap-2 self-start border border-emerald-400/50 bg-emerald-400/10 px-4 py-2 text-[10px] uppercase tracking-[0.22em] text-emerald-800">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
             Approved seller
           </span>
       </div>
 
-      {loading && <p className="text-sm text-[#A7A198]">Loading inventory…</p>}
-      {loadError && <p className="border border-rose-400/30 px-4 py-3 text-sm text-rose-200">{loadError}</p>}
-      {message && <p className={`border px-4 py-3 text-sm ${message.tone === "ok" ? "border-emerald-400/30 text-emerald-200" : "border-rose-400/30 text-rose-200"}`}>{message.text}</p>}
+      {loading && <p className="text-sm text-[#5C5C5C]">Loading inventory…</p>}
+      {loadError && <p className="border border-rose-400/30 px-4 py-3 text-sm text-rose-800">{loadError}</p>}
+      {message && <p className={`border px-4 py-3 text-sm ${message.tone === "ok" ? "border-emerald-400/30 text-emerald-800" : "border-rose-400/30 text-rose-800"}`}>{message.text}</p>}
 
       {!loading && !loadError && (
         <>
@@ -119,11 +119,11 @@ export default function SellerInventoryClient() {
                   aria-pressed={active}
                   title={`Show ${label.toLowerCase()} rows`}
                   onClick={() => setFocus(active ? "ALL" : key)}
-                  className={`${panel} group text-left transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-20px_rgba(231,201,144,0.55)] hover:border-[#D9BD8D]/70 hover:bg-[#171512] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B99A68] ${active ? "border-[#E7C990] bg-[#1B1812]" : ""}`}
+                  className={`${panel} group text-left transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-20px_rgba(231,201,144,0.55)] hover:border-[#0A0A0A]/70 hover:bg-[#F5F5F5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] ${active ? "border-[#0A0A0A] bg-[#F5F5F5]" : ""}`}
                 >
-                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">{label}</p>
-                  <p className="mt-2 font-display text-2xl text-[#F5F0E7]">{value}</p>
-                  <p className="mt-2 text-[9px] uppercase tracking-wider text-[#8F887E] group-hover:text-[#D9BD8D]">{active && key === "ALL" ? "Showing all rows" : active ? "Showing only these · click to clear" : key === "ALL" ? "Show all" : "Click to filter"}</p>
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]">{label}</p>
+                  <p className="mt-2 font-display text-2xl text-[#0A0A0A]">{value}</p>
+                  <p className="mt-2 text-[9px] uppercase tracking-wider text-[#5C5C5C] group-hover:text-[#0A0A0A]">{active && key === "ALL" ? "Showing all rows" : active ? "Showing only these · click to clear" : key === "ALL" ? "Show all" : "Click to filter"}</p>
                 </button>
               );
             })}
@@ -131,18 +131,18 @@ export default function SellerInventoryClient() {
 
           <section className={panel}>
             <div className="mb-4 flex flex-wrap items-end gap-3">
-              <label className="min-w-[240px] flex-1 text-[10px] uppercase tracking-wider text-[#8F887E]">
+              <label className="min-w-[240px] flex-1 text-[10px] uppercase tracking-wider text-[#5C5C5C]">
                 Search
                 <input className={`${input} mt-1`} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Product or SKU" />
               </label>
-              <label className="flex items-center gap-2 text-xs text-[#A7A198]">
+              <label className="flex items-center gap-2 text-xs text-[#5C5C5C]">
                 <input type="checkbox" checked={lowOnly} onChange={(e) => setLowOnly(e.target.checked)} />
                 Low stock only
               </label>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[1000px] text-left text-xs">
-                <thead className="text-[9px] uppercase tracking-wider text-[#B99A68]">
+                <thead className="text-[9px] uppercase tracking-wider text-[#0A0A0A]">
                   <tr><th className="pb-2 pr-6">Product</th><th className="pb-2 pr-6">SKU</th><th className="pb-2 pr-6">Variant</th><th className="pb-2 pr-6 text-right">On hand</th><th className="pb-2 pr-6 text-right">Reserved</th><th className="pb-2 pr-6 text-right">Alert at</th><th className="pb-2 pr-6">Status</th><th className="pb-2 pr-6">Change stock</th></tr>
                 </thead>
                 <tbody>
@@ -150,14 +150,14 @@ export default function SellerInventoryClient() {
                     const draft = drafts[v.id] ?? { delta: "", reason: "" };
                     const low = v.onHand <= v.lowStockThreshold;
                     return (
-                      <tr key={v.id} className="border-t border-white/10 align-top">
-                        <td className="py-2 pr-6 text-[#E7DCCB]">{v.productTitle}<span className="block text-[10px] text-[#777168]">{STATUS[v.productStatus] ?? v.productStatus}{v.isActive ? "" : " · variant off"}</span></td>
-                        <td className="py-2 pr-6 text-[#A7A198]">{v.sku}</td>
-                        <td className="py-2 pr-6 text-[#A7A198]">{[v.size, v.colorName].filter(Boolean).join(" · ") || "—"}</td>
-                        <td className={`py-2 pr-6 text-right tabular-nums ${low ? "text-amber-300" : "text-[#F5F0E7]"}`}>{v.onHand}</td>
+                      <tr key={v.id} className="border-t border-black/10 align-top">
+                        <td className="py-2 pr-6 text-[#0A0A0A]">{v.productTitle}<span className="block text-[10px] text-[#8A8A8A]">{STATUS[v.productStatus] ?? v.productStatus}{v.isActive ? "" : " · variant off"}</span></td>
+                        <td className="py-2 pr-6 text-[#5C5C5C]">{v.sku}</td>
+                        <td className="py-2 pr-6 text-[#5C5C5C]">{[v.size, v.colorName].filter(Boolean).join(" · ") || "—"}</td>
+                        <td className={`py-2 pr-6 text-right tabular-nums ${low ? "text-amber-800" : "text-[#0A0A0A]"}`}>{v.onHand}</td>
                         <td className="py-2 pr-6 text-right tabular-nums">{v.reserved}</td>
-                        <td className="py-2 pr-6 text-right tabular-nums text-[#A7A198]">{v.lowStockThreshold}</td>
-                        <td className={`py-2 pr-6 ${v.onHand === 0 ? "text-rose-300" : low ? "text-amber-300" : "text-emerald-300"}`}>{v.onHand === 0 ? "Out of stock" : low ? "Low" : "In stock"}</td>
+                        <td className="py-2 pr-6 text-right tabular-nums text-[#5C5C5C]">{v.lowStockThreshold}</td>
+                        <td className={`py-2 pr-6 ${v.onHand === 0 ? "text-rose-800" : low ? "text-amber-800" : "text-emerald-800"}`}>{v.onHand === 0 ? "Out of stock" : low ? "Low" : "In stock"}</td>
                         <td className="py-2 pr-6">
                           <div className="flex min-w-[260px] flex-col gap-1.5">
                             <div className="flex gap-2">
@@ -172,31 +172,31 @@ export default function SellerInventoryClient() {
                   })}
                 </tbody>
               </table>
-              {!visible.length && <p className="py-6 text-center text-sm text-[#777168]">No stock rows match these filters.</p>}
+              {!visible.length && <p className="py-6 text-center text-sm text-[#8A8A8A]">No stock rows match these filters.</p>}
             </div>
           </section>
 
           <section className={panel}>
-            <p className="mb-4 text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Stock ledger · latest 100</p>
+            <p className="mb-4 text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">Stock ledger · latest 100</p>
             {ledger.length ? (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[760px] text-left text-xs">
-                  <thead className="text-[9px] uppercase tracking-wider text-[#B99A68]"><tr><th className="pb-2 pr-6">When</th><th className="pb-2 pr-6">SKU</th><th className="pb-2 pr-6">Type</th><th className="pb-2 pr-6 text-right">Change</th><th className="pb-2 pr-6 text-right">Before → after</th><th className="pb-2 pr-6">Reason</th></tr></thead>
+                  <thead className="text-[9px] uppercase tracking-wider text-[#0A0A0A]"><tr><th className="pb-2 pr-6">When</th><th className="pb-2 pr-6">SKU</th><th className="pb-2 pr-6">Type</th><th className="pb-2 pr-6 text-right">Change</th><th className="pb-2 pr-6 text-right">Before → after</th><th className="pb-2 pr-6">Reason</th></tr></thead>
                   <tbody>
                     {ledger.map((row, index) => (
-                      <tr key={`${row.createdAt}-${index}`} className="border-t border-white/10">
-                        <td className="py-2 pr-6 text-[#A7A198]">{dateTime(row.createdAt)}</td>
-                        <td className="py-2 pr-6 text-[#A7A198]">{row.sku}</td>
-                        <td className="py-2 pr-6 text-[#A7A198]">{row.type.replace(/_/g, " ").toLowerCase()}</td>
-                        <td className={`py-2 pr-6 text-right tabular-nums ${row.delta < 0 ? "text-rose-300" : "text-emerald-300"}`}>{row.delta > 0 ? `+${row.delta}` : row.delta}</td>
+                      <tr key={`${row.createdAt}-${index}`} className="border-t border-black/10">
+                        <td className="py-2 pr-6 text-[#5C5C5C]">{dateTime(row.createdAt)}</td>
+                        <td className="py-2 pr-6 text-[#5C5C5C]">{row.sku}</td>
+                        <td className="py-2 pr-6 text-[#5C5C5C]">{row.type.replace(/_/g, " ").toLowerCase()}</td>
+                        <td className={`py-2 pr-6 text-right tabular-nums ${row.delta < 0 ? "text-rose-800" : "text-emerald-800"}`}>{row.delta > 0 ? `+${row.delta}` : row.delta}</td>
                         <td className="py-2 pr-6 text-right tabular-nums">{row.previousOnHand} → {row.newOnHand}</td>
-                        <td className="py-2 pr-6 text-[#E7DCCB]">{row.reason || "—"}</td>
+                        <td className="py-2 pr-6 text-[#0A0A0A]">{row.reason || "—"}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-            ) : <p className="text-sm text-[#777168]">No stock movements yet.</p>}
+            ) : <p className="text-sm text-[#8A8A8A]">No stock movements yet.</p>}
           </section>
         </>
       )}

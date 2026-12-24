@@ -7,10 +7,10 @@ import { useAdminLive } from "@/lib/admin-live";
 type Deal = { id: string; name: string; discountPercent: number; startsAt: string; endsAt: string; isActive: boolean; status: "LIVE" | "SCHEDULED" | "ENDED" | "PAUSED"; products: PickedProduct[] };
 type Draft = { id?: string; name: string; discountPercent: string; startsAt: string; endsAt: string; isActive: boolean; products: PickedProduct[] };
 
-const input = "mt-2 w-full border border-[#B99A68]/25 bg-[#090909] px-3 py-2.5 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68] [color-scheme:dark]";
-const primary = "bg-[#D9BD8D] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#090909] transition hover:bg-[#E8D8BD] disabled:opacity-40";
-const ghost = "border border-[#B99A68]/40 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-[#E8D8BD] hover:bg-[#B99A68]/10 disabled:opacity-40";
-const tone: Record<Deal["status"], string> = { LIVE: "text-emerald-300", SCHEDULED: "text-sky-300", ENDED: "text-[#777168]", PAUSED: "text-amber-300" };
+const input = "mt-2 w-full border border-[#0A0A0A]/25 bg-[#EFEFEF] px-3 py-2.5 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A] [color-scheme:dark]";
+const primary = "bg-[#0A0A0A] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FFFFFF] transition hover:bg-[#0A0A0A] disabled:opacity-40";
+const ghost = "border border-[#0A0A0A]/40 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-[#0A0A0A] hover:bg-[#0A0A0A]/10 disabled:opacity-40";
+const tone: Record<Deal["status"], string> = { LIVE: "text-emerald-800", SCHEDULED: "text-sky-800", ENDED: "text-[#8A8A8A]", PAUSED: "text-amber-800" };
 const when = (v: string) => new Date(v).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 // <input type="datetime-local"> works in the browser's local time; values are sent to the server as exact moments.
 const toLocalInput = (iso: string) => { const d = new Date(iso); const off = d.getTimezoneOffset(); return new Date(d.getTime() - off * 60000).toISOString().slice(0, 16); };
@@ -69,21 +69,21 @@ export default function DealsManager() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[#A7A198]">{deals.filter((d) => d.status === "LIVE").length} live · {deals.filter((d) => d.status === "SCHEDULED").length} scheduled · {deals.length} in total</p>
+        <p className="text-sm text-[#5C5C5C]">{deals.filter((d) => d.status === "LIVE").length} live · {deals.filter((d) => d.status === "SCHEDULED").length} scheduled · {deals.length} in total</p>
         {!draft && <button type="button" className={primary} onClick={() => { setDraft(emptyDraft()); setNotice(""); }}>+ New deal</button>}
       </div>
-      {error && <p role="alert" className="border border-red-500/30 bg-red-950/20 p-3 text-sm text-red-300">{error}</p>}
-      {notice && <p role="status" className="border border-emerald-700/30 bg-emerald-950/20 p-3 text-sm text-emerald-300">{notice}</p>}
+      {error && <p role="alert" className="border border-red-500/30 bg-red-50/20 p-3 text-sm text-red-800">{error}</p>}
+      {notice && <p role="status" className="border border-emerald-700/30 bg-emerald-50/20 p-3 text-sm text-emerald-800">{notice}</p>}
 
       {draft && (
-        <section className="space-y-5 border border-[#B99A68]/30 bg-[#111110] p-5">
+        <section className="space-y-5 border border-[#0A0A0A]/30 bg-[#FFFFFF] p-5">
           <h2 className="font-display text-2xl">{draft.id ? "Edit deal" : "New deal"}</h2>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <label className="text-[10px] uppercase tracking-[0.14em] text-[#A7A198] sm:col-span-2">Deal name<input className={input} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="Weekend Flash Sale" /></label>
-            <label className="text-[10px] uppercase tracking-[0.14em] text-[#A7A198]">Discount %<input className={input} type="number" min={1} max={90} value={draft.discountPercent} onChange={(e) => setDraft({ ...draft, discountPercent: e.target.value })} /></label>
-            <label className="flex items-end gap-2 pb-3 text-xs text-[#D6CFC4]"><input type="checkbox" className="accent-[#B99A68]" checked={draft.isActive} onChange={(e) => setDraft({ ...draft, isActive: e.target.checked })} />Active</label>
-            <label className="text-[10px] uppercase tracking-[0.14em] text-[#A7A198] sm:col-span-2">Starts<input className={input} type="datetime-local" value={draft.startsAt} onChange={(e) => setDraft({ ...draft, startsAt: e.target.value })} /></label>
-            <label className="text-[10px] uppercase tracking-[0.14em] text-[#A7A198] sm:col-span-2">Ends<input className={input} type="datetime-local" value={draft.endsAt} onChange={(e) => setDraft({ ...draft, endsAt: e.target.value })} /></label>
+            <label className="text-[10px] uppercase tracking-[0.14em] text-[#5C5C5C] sm:col-span-2">Deal name<input className={input} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="Weekend Flash Sale" /></label>
+            <label className="text-[10px] uppercase tracking-[0.14em] text-[#5C5C5C]">Discount %<input className={input} type="number" min={1} max={90} value={draft.discountPercent} onChange={(e) => setDraft({ ...draft, discountPercent: e.target.value })} /></label>
+            <label className="flex items-end gap-2 pb-3 text-xs text-[#333333]"><input type="checkbox" className="accent-[#0A0A0A]" checked={draft.isActive} onChange={(e) => setDraft({ ...draft, isActive: e.target.checked })} />Active</label>
+            <label className="text-[10px] uppercase tracking-[0.14em] text-[#5C5C5C] sm:col-span-2">Starts<input className={input} type="datetime-local" value={draft.startsAt} onChange={(e) => setDraft({ ...draft, startsAt: e.target.value })} /></label>
+            <label className="text-[10px] uppercase tracking-[0.14em] text-[#5C5C5C] sm:col-span-2">Ends<input className={input} type="datetime-local" value={draft.endsAt} onChange={(e) => setDraft({ ...draft, endsAt: e.target.value })} /></label>
           </div>
           <ProductPicker
             value={draft.products}
@@ -91,11 +91,11 @@ export default function DealsManager() {
             renderExtra={(p) => {
               const price = dealPrice(p.price, pct);
               const low = p.sellerCostPrice && price < Number(p.sellerCostPrice);
-              return <span className={low ? "text-amber-300" : "text-[#777168]"}>₹{Number(p.price).toLocaleString("en-IN")} → ₹{price.toLocaleString("en-IN")}{low ? ` · below seller cost ₹${Number(p.sellerCostPrice).toLocaleString("en-IN")}` : ""}</span>;
+              return <span className={low ? "text-amber-800" : "text-[#8A8A8A]"}>₹{Number(p.price).toLocaleString("en-IN")} → ₹{price.toLocaleString("en-IN")}{low ? ` · below seller cost ₹${Number(p.sellerCostPrice).toLocaleString("en-IN")}` : ""}</span>;
             }}
           />
-          {belowCost.length > 0 && <p className="border border-amber-500/40 bg-amber-950/20 p-3 text-xs text-amber-200">{belowCost.length} product{belowCost.length > 1 ? "s" : ""} would sell below the seller&apos;s cost. Seller payouts follow each seller&apos;s settlement policy, so JEEVA may fund the difference.</p>}
-          <p className="text-xs text-[#A7A198]">Deal prices are rounded to whole rupees and apply to the cart, checkout, product pages and listings while the deal runs. Orders already placed keep their price.</p>
+          {belowCost.length > 0 && <p className="border border-amber-500/40 bg-amber-50/20 p-3 text-xs text-amber-800">{belowCost.length} product{belowCost.length > 1 ? "s" : ""} would sell below the seller&apos;s cost. Seller payouts follow each seller&apos;s settlement policy, so JEEVA may fund the difference.</p>}
+          <p className="text-xs text-[#5C5C5C]">Deal prices are rounded to whole rupees and apply to the cart, checkout, product pages and listings while the deal runs. Orders already placed keep their price.</p>
           <div className="flex gap-2">
             <button type="button" className={primary} disabled={busy || draft.name.trim().length < 3 || draft.products.length === 0} onClick={save}>{busy ? "Saving…" : "Save deal"}</button>
             <button type="button" className={ghost} onClick={() => setDraft(null)}>Cancel</button>
@@ -103,18 +103,18 @@ export default function DealsManager() {
         </section>
       )}
 
-      <section className="overflow-x-auto border border-[#B99A68]/20 bg-[#111110] p-4">
-        {deals.length === 0 ? <p className="p-3 text-sm text-[#A7A198]">No deals yet. Create a time-limited deal to show a countdown and a lower price on selected products.</p> : (
+      <section className="overflow-x-auto border border-[#0A0A0A]/20 bg-[#FFFFFF] p-4">
+        {deals.length === 0 ? <p className="p-3 text-sm text-[#5C5C5C]">No deals yet. Create a time-limited deal to show a countdown and a lower price on selected products.</p> : (
           <table className="w-full min-w-[820px] text-left text-sm">
-            <thead className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]"><tr className="border-b border-[#B99A68]/20"><th className="py-3 pr-3 font-normal">Sr. No.</th><th className="py-3 pr-3 font-normal">Deal</th><th className="py-3 pr-3 font-normal">Discount</th><th className="py-3 pr-3 font-normal">Window</th><th className="py-3 pr-3 font-normal">Products</th><th className="py-3 pr-3 font-normal">Status</th><th className="py-3 font-normal">Actions</th></tr></thead>
+            <thead className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]"><tr className="border-b border-[#0A0A0A]/20"><th className="py-3 pr-3 font-normal">Sr. No.</th><th className="py-3 pr-3 font-normal">Deal</th><th className="py-3 pr-3 font-normal">Discount</th><th className="py-3 pr-3 font-normal">Window</th><th className="py-3 pr-3 font-normal">Products</th><th className="py-3 pr-3 font-normal">Status</th><th className="py-3 font-normal">Actions</th></tr></thead>
             <tbody>
               {deals.map((d, i) => (
-                <tr key={d.id} className="border-b border-white/5 align-top">
-                  <td className="py-3 pr-3 tabular-nums text-[#777168]">{i + 1}</td>
-                  <td className="py-3 pr-3 text-[#E7DCCB]">{d.name}</td>
+                <tr key={d.id} className="border-b border-black/5 align-top">
+                  <td className="py-3 pr-3 tabular-nums text-[#8A8A8A]">{i + 1}</td>
+                  <td className="py-3 pr-3 text-[#0A0A0A]">{d.name}</td>
                   <td className="py-3 pr-3 tabular-nums">{d.discountPercent}%</td>
-                  <td className="py-3 pr-3 text-xs text-[#A7A198]">{when(d.startsAt)}<br />to {when(d.endsAt)}</td>
-                  <td className="py-3 pr-3 text-xs text-[#A7A198]">{d.products.length}</td>
+                  <td className="py-3 pr-3 text-xs text-[#5C5C5C]">{when(d.startsAt)}<br />to {when(d.endsAt)}</td>
+                  <td className="py-3 pr-3 text-xs text-[#5C5C5C]">{d.products.length}</td>
                   <td className={`py-3 pr-3 text-xs uppercase tracking-[0.12em] ${tone[d.status]}`}>{d.status.toLowerCase()}</td>
                   <td className="py-3">
                     <div className="flex flex-wrap gap-1.5">
@@ -122,7 +122,7 @@ export default function DealsManager() {
                       {d.status === "LIVE" && <button type="button" className={ghost} disabled={busy} onClick={() => call(`/api/admin/deals/${d.id}`, "PATCH", { action: "pause" }, "Deal paused.")}>Pause</button>}
                       {d.status === "PAUSED" && <button type="button" className={ghost} disabled={busy} onClick={() => call(`/api/admin/deals/${d.id}`, "PATCH", { action: "resume" }, "Deal resumed.")}>Resume</button>}
                       {(d.status === "LIVE" || d.status === "PAUSED") && <button type="button" className={ghost} disabled={busy} onClick={() => { if (window.confirm(`End "${d.name}" now? Prices go back to normal immediately.`)) void call(`/api/admin/deals/${d.id}`, "PATCH", { action: "end" }, "Deal ended."); }}>End now</button>}
-                      {d.status === "SCHEDULED" && <button type="button" className="border border-red-500/40 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-red-300 disabled:opacity-40" disabled={busy} onClick={() => { if (window.confirm(`Delete "${d.name}"? It has not started yet.`)) void call(`/api/admin/deals/${d.id}`, "DELETE", undefined, "Deal deleted."); }}>Delete</button>}
+                      {d.status === "SCHEDULED" && <button type="button" className="border border-red-500/40 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-red-800 disabled:opacity-40" disabled={busy} onClick={() => { if (window.confirm(`Delete "${d.name}"? It has not started yet.`)) void call(`/api/admin/deals/${d.id}`, "DELETE", undefined, "Deal deleted."); }}>Delete</button>}
                     </div>
                   </td>
                 </tr>

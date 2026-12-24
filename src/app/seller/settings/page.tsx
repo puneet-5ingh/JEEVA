@@ -17,14 +17,14 @@ export default async function SettingsPage() {
   const seller = await resolveSellerPage("/seller/settings");
   if (!seller) return <NotLinked />;
   return (
-    <main className="mx-auto max-w-[1600px] px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-[1600px] px-4 py-7 text-[#0A0A0A] sm:px-6 lg:px-8">
       <div className="space-y-8">
         <PageHeader title="Settings" description="Manage your store profile, alerts and account security." />
         <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {SECTIONS.map((s) => (
-            <Link key={s.href} href={s.href} className={`${panel} block transition duration-300 hover:-translate-y-1 hover:border-[#D9BD8D]/70 hover:bg-[#171512] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E7C990]`}>
+            <Link key={s.href} href={s.href} className={`${panel} block transition duration-300 hover:-translate-y-1 hover:border-[#0A0A0A]/70 hover:bg-[#F5F5F5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]`}>
               <h2 className="font-display text-xl">{s.title}</h2>
-              <p className="mt-2 text-sm text-[#A7A198]">{s.text}</p>
+              <p className="mt-2 text-sm text-[#5C5C5C]">{s.text}</p>
             </Link>
           ))}
         </section>

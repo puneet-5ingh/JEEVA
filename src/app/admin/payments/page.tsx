@@ -36,14 +36,14 @@ function maskRef(value: string | null) {
   return value.length <= 10 ? value : `${value.slice(0, 6)}…${value.slice(-4)}`;
 }
 function tone(status: string) {
-  if (status === "CAPTURED" || status === "COD_COLLECTED") return "border-emerald-600/40 text-emerald-300";
-  if (status === "FAILED") return "border-red-500/40 text-red-300";
-  if (status === "REFUNDED" || status === "PARTIALLY_REFUNDED") return "border-sky-500/40 text-sky-300";
-  return "border-amber-500/40 text-amber-200";
+  if (status === "CAPTURED" || status === "COD_COLLECTED") return "border-emerald-600/40 text-emerald-800";
+  if (status === "FAILED") return "border-red-500/40 text-red-800";
+  if (status === "REFUNDED" || status === "PARTIALLY_REFUNDED") return "border-sky-500/40 text-sky-800";
+  return "border-amber-500/40 text-amber-800";
 }
-const cardCls = "border border-[#B99A68]/20 bg-[#111111] p-5";
-const labelCls = "grid gap-1.5 text-[10px] uppercase tracking-[0.16em] text-[#B99A68]";
-const fieldCls = "border border-[#B99A68]/25 bg-[#090909] px-3 py-2.5 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68] [color-scheme:dark]";
+const cardCls = "border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5";
+const labelCls = "grid gap-1.5 text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]";
+const fieldCls = "border border-[#0A0A0A]/25 bg-[#EFEFEF] px-3 py-2.5 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A] [color-scheme:dark]";
 
 export default async function PaymentMonitoringPage({ searchParams }: {
   searchParams: Promise<{ provider?: string; status?: string; from?: string; to?: string; page?: string }>;
@@ -91,11 +91,11 @@ export default async function PaymentMonitoringPage({ searchParams }: {
   const openPending = count(STATUS_GROUPS.pending) - abandoned;
   const stats = [
     { label: "Total payments", value: totalCount.toLocaleString("en-IN") },
-    { label: "Successful", value: count(STATUS_GROUPS.success).toLocaleString("en-IN"), tone: "text-emerald-300" },
-    { label: "Pending", value: openPending.toLocaleString("en-IN"), tone: "text-amber-200" },
+    { label: "Successful", value: count(STATUS_GROUPS.success).toLocaleString("en-IN"), tone: "text-emerald-800" },
+    { label: "Pending", value: openPending.toLocaleString("en-IN"), tone: "text-amber-800" },
     { label: "Closed (order cancelled)", value: abandoned.toLocaleString("en-IN") },
-    { label: "Failed", value: count(STATUS_GROUPS.failed).toLocaleString("en-IN"), tone: "text-red-300" },
-    { label: "Refunds processed", value: `${refunds._count._all} · ${money(refunds._sum.amount)}`, tone: "text-sky-300" },
+    { label: "Failed", value: count(STATUS_GROUPS.failed).toLocaleString("en-IN"), tone: "text-red-800" },
+    { label: "Refunds processed", value: `${refunds._count._all} · ${money(refunds._sum.amount)}`, tone: "text-sky-800" },
   ];
 
   const gatewayRows = PROVIDERS.map((p) => {
@@ -118,47 +118,47 @@ export default async function PaymentMonitoringPage({ searchParams }: {
     return s ? `/admin/payments?${s}` : "/admin/payments";
   };
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const chip = (active: boolean) => `border px-3 py-1.5 text-[10px] uppercase tracking-[0.16em] transition ${active ? "border-[#E7C990] bg-[#B99A68]/15 text-[#E7C990]" : "border-white/10 text-[#A7A198] hover:border-[#B99A68]/50"}`;
+  const chip = (active: boolean) => `border px-3 py-1.5 text-[10px] uppercase tracking-[0.16em] transition ${active ? "border-[#0A0A0A] bg-[#0A0A0A]/15 text-[#0A0A0A]" : "border-black/10 text-[#5C5C5C] hover:border-[#0A0A0A]/50"}`;
 
   return (
-    <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#0A0A0A] sm:px-6 lg:px-8">
       <AdminPageHeader
         eyebrow="Payments · Monitoring"
         title="Payment monitoring"
         description="Every payment record across Razorpay and COD. Customer contact details are intentionally hidden on this page."
         actions={
-          <Link href="/admin/settings/payment-gateway" className="border border-[#B99A68]/40 px-4 py-2.5 text-[11px] uppercase tracking-[0.18em] text-[#E7C990] transition hover:border-[#E7C990]">Gateway settings →</Link>
+          <Link href="/admin/settings/payment-gateway" className="border border-[#0A0A0A]/40 px-4 py-2.5 text-[11px] uppercase tracking-[0.18em] text-[#0A0A0A] transition hover:border-[#0A0A0A]">Gateway settings →</Link>
         }
       />
 
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${count(STATUS_GROUPS.failed) || openPending ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${count(STATUS_GROUPS.failed) || openPending ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
         <span>{count(STATUS_GROUPS.failed) || openPending ? `${count(STATUS_GROUPS.failed)} failed and ${openPending} pending payments in this view` : "No failed or pending payment in this view"}</span>
-        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · payments</span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · payments</span>
       </section>
 
-      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111111] to-[#111111] px-5 py-4">
-        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Payments brief · live</p>
-        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">{totalCount.toLocaleString("en-IN")} payments · {count(STATUS_GROUPS.success).toLocaleString("en-IN")} successful · {openPending.toLocaleString("en-IN")} pending · {count(STATUS_GROUPS.failed).toLocaleString("en-IN")} failed · refunds {refunds._count._all}.</p>
+      <section className="border border-[#0A0A0A]/25 bg-gradient-to-r from-[#FFFFFF] via-[#FFFFFF] to-[#FFFFFF] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#0A0A0A]">Payments brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#0A0A0A]">{totalCount.toLocaleString("en-IN")} payments · {count(STATUS_GROUPS.success).toLocaleString("en-IN")} successful · {openPending.toLocaleString("en-IN")} pending · {count(STATUS_GROUPS.failed).toLocaleString("en-IN")} failed · refunds {refunds._count._all}.</p>
       </section>
 
       <section aria-label="Payment totals" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         {stats.map((st) => (
           <article key={st.label} className={cardCls}>
-            <p className="text-[10px] uppercase tracking-[0.16em] text-[#A7A198]">{st.label}</p>
-            <p className={`mt-3 font-display text-2xl tabular-nums ${st.tone ?? "text-[#F5F0E7]"}`}>{st.value}</p>
+            <p className="text-[10px] uppercase tracking-[0.16em] text-[#5C5C5C]">{st.label}</p>
+            <p className={`mt-3 font-display text-2xl tabular-nums ${st.tone ?? "text-[#0A0A0A]"}`}>{st.value}</p>
           </article>
         ))}
       </section>
 
       <section aria-labelledby="gateway-summary" className="mt-10 space-y-4">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Gateways</p>
+          <p className="text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">Gateways</p>
           <h2 id="gateway-summary" className="mt-1.5 font-display text-2xl">Gateway-wise summary</h2>
         </div>
-        <div className="overflow-x-auto border border-[#B99A68]/20">
+        <div className="overflow-x-auto border border-[#0A0A0A]/20">
           <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="bg-[#090909] text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">
-              <tr className="border-b border-[#B99A68]/20">
+            <thead className="bg-[#EFEFEF] text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">
+              <tr className="border-b border-[#0A0A0A]/20">
                 <th scope="col" className="px-5 py-3 font-semibold">Sr. No.</th>
                 <th scope="col" className="px-5 py-3 font-semibold">Gateway</th>
                 <th scope="col" className="px-5 py-3 text-right font-semibold">Transactions</th>
@@ -167,15 +167,15 @@ export default async function PaymentMonitoringPage({ searchParams }: {
                 <th scope="col" className="px-5 py-3 text-right font-semibold">Pending</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#B99A68]/15">
+            <tbody className="divide-y divide-[#0A0A0A]/15">
               {gatewayRows.map((g, index) => (
-                <tr key={g.provider} className="transition hover:bg-[#15130F]">
-                  <td className="px-5 py-3 tabular-nums text-[#A7A198]">{index + 1}</td>
+                <tr key={g.provider} className="transition hover:bg-[#FFFFFF]">
+                  <td className="px-5 py-3 tabular-nums text-[#5C5C5C]">{index + 1}</td>
                   <td className="px-5 py-3 font-medium">{NAME[g.provider]}</td>
                   <td className="px-5 py-3 text-right tabular-nums">{g.transactions}</td>
-                  <td className="px-5 py-3 text-right tabular-nums text-emerald-300">{g.successCount}</td>
+                  <td className="px-5 py-3 text-right tabular-nums text-emerald-800">{g.successCount}</td>
                   <td className="px-5 py-3 text-right tabular-nums">{money(g.successAmount)}</td>
-                  <td className="px-5 py-3 text-right tabular-nums text-amber-200">{g.pending}</td>
+                  <td className="px-5 py-3 text-right tabular-nums text-amber-800">{g.pending}</td>
                 </tr>
               ))}
             </tbody>
@@ -183,46 +183,46 @@ export default async function PaymentMonitoringPage({ searchParams }: {
         </div>
       </section>
 
-      <section aria-label="Payment filters" className="mt-10 space-y-4 border border-[#B99A68]/20 bg-[#111111] p-5">
+      <section aria-label="Payment filters" className="mt-10 space-y-4 border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-2 w-20 text-[10px] uppercase tracking-[0.18em] text-[#887B67]">Gateway</span>
+          <span className="mr-2 w-20 text-[10px] uppercase tracking-[0.18em] text-[#8A8A8A]">Gateway</span>
           <Link className={chip(!provider)} href={qs({ provider: undefined, page: undefined })}>All</Link>
           {PROVIDERS.map((p) => <Link key={p} className={chip(provider === p)} href={qs({ provider: p, page: undefined })}>{NAME[p]}</Link>)}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-2 w-20 text-[10px] uppercase tracking-[0.18em] text-[#887B67]">Status</span>
+          <span className="mr-2 w-20 text-[10px] uppercase tracking-[0.18em] text-[#8A8A8A]">Status</span>
           <Link className={chip(!statusGroup)} href={qs({ status: undefined, page: undefined })}>All</Link>
           {(Object.keys(STATUS_GROUPS) as StatusGroup[]).map((st) => <Link key={st} className={chip(statusGroup === st)} href={qs({ status: st, page: undefined })}>{st}</Link>)}
         </div>
-        <form className="flex flex-wrap items-end gap-3 border-t border-[#B99A68]/15 pt-4" action="/admin/payments">
+        <form className="flex flex-wrap items-end gap-3 border-t border-[#0A0A0A]/15 pt-4" action="/admin/payments">
           {provider && <input type="hidden" name="provider" value={provider} />}
           {statusGroup && <input type="hidden" name="status" value={statusGroup} />}
           <label className={labelCls}>From<input type="date" name="from" defaultValue={params.from ?? ""} className={fieldCls} /></label>
           <label className={labelCls}>To<input type="date" name="to" defaultValue={params.to ?? ""} className={fieldCls} /></label>
-          <button className="bg-[#C7A46B] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-black transition hover:bg-[#D9BD8D]">Apply dates</button>
-          {(params.from || params.to) && <Link href={qs({ from: undefined, to: undefined, page: undefined })} className="pb-2.5 text-[11px] text-[#A7A198] underline underline-offset-4">Clear dates</Link>}
+          <button className="bg-[#0A0A0A] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#0A0A0A]">Apply dates</button>
+          {(params.from || params.to) && <Link href={qs({ from: undefined, to: undefined, page: undefined })} className="pb-2.5 text-[11px] text-[#5C5C5C] underline underline-offset-4">Clear dates</Link>}
         </form>
       </section>
 
-      <section aria-label="Payment records" className="mt-6 overflow-hidden border border-[#B99A68]/20">
+      <section aria-label="Payment records" className="mt-6 overflow-hidden border border-[#0A0A0A]/20">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[980px] text-left text-xs">
             <caption className="sr-only">Payment records</caption>
-            <thead className="bg-[#090909] text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">
-              <tr className="border-b border-[#B99A68]/20">
+            <thead className="bg-[#EFEFEF] text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">
+              <tr className="border-b border-[#0A0A0A]/20">
                 {["Sr. No.", "Date & time", "Order", "Gateway", "Status", "Provider state", "Amount", "Provider reference", "Transaction"].map((h) => (
                   <th key={h} scope="col" className="px-4 py-3 text-left font-semibold">{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#B99A68]/15">
+            <tbody className="divide-y divide-[#0A0A0A]/15">
               {rows.map((p, index) => (
-                <tr key={p.id} className="transition hover:bg-[#15130F]">
-                  <td className="px-4 py-3 tabular-nums text-[#A7A198]">{(page - 1) * PAGE_SIZE + index + 1}</td>
-                  <td className="whitespace-nowrap px-4 py-3 text-[#A7A198]">{when(p.createdAt)}</td>
+                <tr key={p.id} className="transition hover:bg-[#FFFFFF]">
+                  <td className="px-4 py-3 tabular-nums text-[#5C5C5C]">{(page - 1) * PAGE_SIZE + index + 1}</td>
+                  <td className="whitespace-nowrap px-4 py-3 text-[#5C5C5C]">{when(p.createdAt)}</td>
                   <td className="px-4 py-3">
                     {actor.isOwner || actor.permissions.includes("orders:read") ? (
-                      <Link href={`/admin/orders/${p.order.id}`} className="text-[#E7C990] underline underline-offset-4">{p.order.orderNumber}</Link>
+                      <Link href={`/admin/orders/${p.order.id}`} className="text-[#0A0A0A] underline underline-offset-4">{p.order.orderNumber}</Link>
                     ) : (
                       p.order.orderNumber
                     )}
@@ -231,30 +231,30 @@ export default async function PaymentMonitoringPage({ searchParams }: {
                   <td className="px-4 py-3">
                     <span className={`border px-2 py-0.5 text-[10px] uppercase tracking-wider ${tone(p.status)}`}>{p.status.replaceAll("_", " ").toLowerCase()}</span>
                   </td>
-                  <td className="px-4 py-3 text-[#A7A198]" title={p.failureReason ?? undefined}>{p.providerStatus ?? "—"}</td>
+                  <td className="px-4 py-3 text-[#5C5C5C]" title={p.failureReason ?? undefined}>{p.providerStatus ?? "—"}</td>
                   <td className="px-4 py-3 text-right tabular-nums">{money(p.amount)}</td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-[#A7A198]" title={actor.isOwner ? p.providerOrderId ?? undefined : undefined}>
+                  <td className="px-4 py-3 font-mono text-[11px] text-[#5C5C5C]" title={actor.isOwner ? p.providerOrderId ?? undefined : undefined}>
                     {actor.isOwner ? p.providerOrderId ?? "—" : maskRef(p.providerOrderId)}
                   </td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-[#A7A198]">{actor.isOwner ? p.providerPaymentId ?? "—" : maskRef(p.providerPaymentId)}</td>
+                  <td className="px-4 py-3 font-mono text-[11px] text-[#5C5C5C]">{actor.isOwner ? p.providerPaymentId ?? "—" : maskRef(p.providerPaymentId)}</td>
                 </tr>
               ))}
               {!rows.length && (
-                <tr><td colSpan={9} className="px-4 py-12 text-center text-sm text-[#8F887E]">No payments match these filters.</td></tr>
+                <tr><td colSpan={9} className="px-4 py-12 text-center text-sm text-[#5C5C5C]">No payments match these filters.</td></tr>
               )}
             </tbody>
           </table>
         </div>
-        <nav aria-label="Pagination" className="flex items-center justify-between border-t border-[#B99A68]/20 bg-[#090909] px-4 py-3 text-[11px] text-[#8F887E]">
+        <nav aria-label="Pagination" className="flex items-center justify-between border-t border-[#0A0A0A]/20 bg-[#EFEFEF] px-4 py-3 text-[11px] text-[#5C5C5C]">
           <span>{total.toLocaleString("en-IN")} payments · page {page} of {pages}</span>
           <span className="flex gap-4">
-            {page > 1 ? <Link className="text-[#E7C990] underline underline-offset-4" href={qs({ page: String(page - 1) })}>← Previous</Link> : <span className="opacity-40">← Previous</span>}
-            {page < pages ? <Link className="text-[#E7C990] underline underline-offset-4" href={qs({ page: String(page + 1) })}>Next →</Link> : <span className="opacity-40">Next →</span>}
+            {page > 1 ? <Link className="text-[#0A0A0A] underline underline-offset-4" href={qs({ page: String(page - 1) })}>← Previous</Link> : <span className="opacity-40">← Previous</span>}
+            {page < pages ? <Link className="text-[#0A0A0A] underline underline-offset-4" href={qs({ page: String(page + 1) })}>Next →</Link> : <span className="opacity-40">Next →</span>}
           </span>
         </nav>
       </section>
 
-      <aside aria-label="Monitoring notes" className="mt-8 border-l-2 border-[#B99A68]/60 bg-[#111111] p-4 text-xs leading-6 text-[#8F887E]">
+      <aside aria-label="Monitoring notes" className="mt-8 border-l-2 border-[#0A0A0A]/60 bg-[#FFFFFF] p-4 text-xs leading-6 text-[#5C5C5C]">
         Customer names, emails and phone numbers are intentionally not shown here. Staff see masked provider references. Demo orders are excluded.
       </aside>
     </main>

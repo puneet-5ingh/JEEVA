@@ -12,10 +12,10 @@ const placementLabel: Record<string, string> = { HOME_PROMO: "Homepage promo row
 
 function liveState(b: Banner) {
   const now = Date.now();
-  if (!b.isActive) return { text: "hidden", tone: "text-[#777168]" };
-  if (b.startsAt && new Date(b.startsAt).getTime() > now) return { text: "scheduled", tone: "text-sky-300" };
-  if (b.endsAt && new Date(b.endsAt).getTime() <= now) return { text: "ended", tone: "text-[#777168]" };
-  return { text: "live", tone: "text-emerald-300" };
+  if (!b.isActive) return { text: "hidden", tone: "text-[#8A8A8A]" };
+  if (b.startsAt && new Date(b.startsAt).getTime() > now) return { text: "scheduled", tone: "text-sky-800" };
+  if (b.endsAt && new Date(b.endsAt).getTime() <= now) return { text: "ended", tone: "text-[#8A8A8A]" };
+  return { text: "live", tone: "text-emerald-800" };
 }
 
 export default function BannersManager() {
@@ -36,10 +36,10 @@ export default function BannersManager() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between"><p className="text-sm text-[#A7A198]">{items.filter((b) => liveState(b).text === "live").length} live · {items.length} in total. Up to three live banners show per placement.</p>{!draft && <button type="button" className={primaryBtn} onClick={() => setDraft({ ...blank })}>+ New banner</button>}</div>
-      {error && <p role="alert" className="border border-red-500/30 bg-red-950/20 p-3 text-sm text-red-300">{error}</p>}
+      <div className="flex items-center justify-between"><p className="text-sm text-[#5C5C5C]">{items.filter((b) => liveState(b).text === "live").length} live · {items.length} in total. Up to three live banners show per placement.</p>{!draft && <button type="button" className={primaryBtn} onClick={() => setDraft({ ...blank })}>+ New banner</button>}</div>
+      {error && <p role="alert" className="border border-red-500/30 bg-red-50/20 p-3 text-sm text-red-800">{error}</p>}
       {draft && (
-        <section className="grid gap-5 border border-[#B99A68]/30 bg-[#111110] p-5 lg:grid-cols-2">
+        <section className="grid gap-5 border border-[#0A0A0A]/30 bg-[#FFFFFF] p-5 lg:grid-cols-2">
           <div className="space-y-4">
             <h2 className="font-display text-2xl">{draft.id ? "Edit banner" : "New banner"}</h2>
             <label className={labelCls}>Title<input className={inputCls} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} placeholder="Festive edit · up to 40% off" /></label>
@@ -52,7 +52,7 @@ export default function BannersManager() {
               <label className={labelCls}>Show from (optional)<input type="datetime-local" className={inputCls} value={draft.startsAt} onChange={(e) => setDraft({ ...draft, startsAt: e.target.value })} /></label>
               <label className={labelCls}>Show until (optional)<input type="datetime-local" className={inputCls} value={draft.endsAt} onChange={(e) => setDraft({ ...draft, endsAt: e.target.value })} /></label>
             </div>
-            <label className="flex items-center gap-2 text-sm text-[#D6CFC4]"><input type="checkbox" className="accent-[#B99A68]" checked={draft.isActive} onChange={(e) => setDraft({ ...draft, isActive: e.target.checked })} />Active</label>
+            <label className="flex items-center gap-2 text-sm text-[#333333]"><input type="checkbox" className="accent-[#0A0A0A]" checked={draft.isActive} onChange={(e) => setDraft({ ...draft, isActive: e.target.checked })} />Active</label>
             <div className="flex gap-2">
               <button type="button" className={primaryBtn} disabled={busy || draft.title.trim().length < 2 || !draft.imageUrl} onClick={async () => { const body = { ...draft, startsAt: draft.startsAt ? new Date(draft.startsAt).toISOString() : null, endsAt: draft.endsAt ? new Date(draft.endsAt).toISOString() : null }; delete (body as { id?: string }).id; if (await run(draft.id ? `/api/admin/banners/${draft.id}` : "/api/admin/banners", draft.id ? "PATCH" : "POST", body)) setDraft(null); }}>Save banner</button>
               <button type="button" className={ghostBtn} onClick={() => setDraft(null)}>Cancel</button>
@@ -62,13 +62,13 @@ export default function BannersManager() {
         </section>
       )}
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {items.length === 0 && <p className="text-sm text-[#777168]">No banners yet.</p>}
+        {items.length === 0 && <p className="text-sm text-[#8A8A8A]">No banners yet.</p>}
         {items.map((b) => { const state = liveState(b); return (
-          <article key={b.id} className="border border-[#B99A68]/20 bg-[#111110]">
+          <article key={b.id} className="border border-[#0A0A0A]/20 bg-[#FFFFFF]">
             <img src={b.imageUrl} alt="" className="h-32 w-full object-cover" />
             <div className="space-y-1.5 p-4">
               <p className="font-display text-lg">{b.title}</p>
-              <p className="text-xs text-[#A7A198]">{placementLabel[b.placement] ?? b.placement} · order {b.sortOrder} · <span className={state.tone}>{state.text}</span></p>
+              <p className="text-xs text-[#5C5C5C]">{placementLabel[b.placement] ?? b.placement} · order {b.sortOrder} · <span className={state.tone}>{state.text}</span></p>
               <div className="flex gap-1.5 pt-1">
                 <button type="button" className={ghostBtn} onClick={() => setDraft({ id: b.id, title: b.title, subtitle: b.subtitle ?? "", imageUrl: b.imageUrl, linkUrl: b.linkUrl ?? "", ctaLabel: b.ctaLabel ?? "", placement: (b.placement === "SALE_TOP" ? "SALE_TOP" : "HOME_PROMO"), sortOrder: b.sortOrder, isActive: b.isActive, startsAt: toLocal(b.startsAt), endsAt: toLocal(b.endsAt) })}>Edit</button>
                 <button type="button" className={dangerBtn} disabled={busy} onClick={() => { if (window.confirm(`Delete banner "${b.title}"?`)) void run(`/api/admin/banners/${b.id}`, "DELETE"); }}>Delete</button>

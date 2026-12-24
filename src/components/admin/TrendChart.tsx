@@ -46,14 +46,14 @@ function axisLabel(value: number, metric: Metric) {
 
 function Segmented<T extends string>({ options, value, onChange, label }: { options: { id: T; label: string }[]; value: T; onChange: (id: T) => void; label: string }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex border border-[#B99A68]/30">
+    <div role="group" aria-label={label} className="inline-flex border border-[#0A0A0A]/30">
       {options.map((option) => (
         <button
           key={option.id}
           type="button"
           aria-pressed={value === option.id}
           onClick={() => onChange(option.id)}
-          className={`px-3 py-1.5 text-[10px] uppercase tracking-[0.14em] transition ${value === option.id ? "bg-[#B99A68]/20 text-[#E7C990]" : "text-[#A7A198] hover:text-[#E7C990]"}`}
+          className={`px-3 py-1.5 text-[10px] uppercase tracking-[0.14em] transition ${value === option.id ? "bg-[#0A0A0A]/20 text-[#0A0A0A]" : "text-[#5C5C5C] hover:text-[#0A0A0A]"}`}
         >
           {option.label}
         </button>
@@ -136,7 +136,7 @@ export default function TrendChart({ rows, metrics = ["traffic", "revenue"], def
         ))}
       </svg>
 
-      <div className="flex flex-wrap gap-4 text-[10px] uppercase tracking-[0.16em] text-[#A7A198]">
+      <div className="flex flex-wrap gap-4 text-[10px] uppercase tracking-[0.16em] text-[#5C5C5C]">
         {series.map((s) => (
           <span key={s.key} className="flex items-center gap-2"><span className="h-2 w-2" style={{ background: s.color }} />{s.name}</span>
         ))}

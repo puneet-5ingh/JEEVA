@@ -19,7 +19,7 @@ export default async function SupportPage() {
   });
 
   return (
-    <main className="mx-auto max-w-[1100px] px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-[1100px] px-4 py-7 text-[#0A0A0A] sm:px-6 lg:px-8">
       <div className="space-y-8">
         <PageHeader title="Support & disputes" description="Customer tickets about your orders and products. Reply here; JEEVA support can also step in." />
         <SellerSupportClient tickets={tickets.map((t) => ({ ...t, messages: t.messages.map((m) => ({ ...m, createdAt: m.createdAt.toISOString() })) }))} />

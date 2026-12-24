@@ -115,7 +115,7 @@ export default async function AdminWarehousePage() {
   });
 
   return (
-    <div className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#0A0A0A] sm:px-6 lg:px-8">
       <AdminPageHeader
         eyebrow="Fulfilment"
         title="Warehouse"

@@ -37,11 +37,11 @@ export default function RefundReconcileControl(props: {
 
   return (
     <div className="mt-3 flex flex-wrap items-center gap-3">
-      <button type="button" onClick={reconcile} disabled={busy} className="border border-[#B99A68]/40 px-4 py-2 text-[10px] uppercase tracking-[0.16em] text-[#E7C990] transition hover:border-[#E7C990] disabled:cursor-not-allowed disabled:opacity-40">
+      <button type="button" onClick={reconcile} disabled={busy} className="border border-[#0A0A0A]/40 px-4 py-2 text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A] transition hover:border-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-40">
         {busy ? "Checking…" : "Refresh Razorpay status"}
       </button>
-      {message && <p role="status" className="text-[11px] text-emerald-300">{message}</p>}
-      {error && <p role="alert" className="text-[11px] text-red-300">{error}</p>}
+      {message && <p role="status" className="text-[11px] text-emerald-800">{message}</p>}
+      {error && <p role="alert" className="text-[11px] text-red-800">{error}</p>}
     </div>
   );
 }

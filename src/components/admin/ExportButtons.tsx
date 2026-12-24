@@ -18,7 +18,7 @@ export default function ExportButtons({ filename, rows }: { filename: string; ro
     URL.revokeObjectURL(url);
   }
 
-  const button = "border border-[#B99A68]/40 px-3 py-2 text-[10px] uppercase tracking-[0.18em] text-[#E7C990] transition hover:border-[#E7C990]";
+  const button = "border border-[#0A0A0A]/40 px-3 py-2 text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A] transition hover:border-[#0A0A0A]";
   return (
     <div className="flex flex-wrap gap-2">
       <button type="button" onClick={downloadCsv} className={button}>Export CSV</button>

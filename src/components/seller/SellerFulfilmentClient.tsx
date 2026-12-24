@@ -43,10 +43,10 @@ const NEXT: Record<string, { action: "accept" | "packed" | "ready"; label: strin
   PACKED: { action: "ready", label: "Mark ready to ship" },
 };
 
-const panel = "border border-[#B99A68]/20 bg-[#111110] p-5";
-const button = "border border-[#B99A68]/50 px-3 py-1.5 text-xs text-[#E8D8BD] hover:bg-[#B99A68]/10 disabled:opacity-40";
-const primary = "bg-[#B99A68] px-3 py-1.5 text-xs font-semibold text-[#111110] hover:bg-[#D9BD8D] disabled:opacity-40";
-const input = "w-full border border-white/15 bg-[#0B0B0A] px-3 py-2 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68]";
+const panel = "border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5";
+const button = "border border-[#0A0A0A]/50 px-3 py-1.5 text-xs text-[#0A0A0A] hover:bg-[#0A0A0A]/10 disabled:opacity-40";
+const primary = "bg-[#0A0A0A] px-3 py-1.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#0A0A0A] disabled:opacity-40";
+const input = "w-full border border-black/15 bg-[#EFEFEF] px-3 py-2 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A]";
 const dateTime = (value: string | null) =>
   value ? new Date(value).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
 
@@ -116,9 +116,9 @@ export default function SellerFulfilmentClient() {
     <section className={`${panel} space-y-5`}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-[#B99A68]">Fulfilment</p>
-          <h2 className="mt-1 text-lg font-semibold text-[#F5F0E7]">Your orders to pack</h2>
-          <p className="mt-1 text-xs text-[#9A9184]">Accept, pack and mark ready. Cancellation is a request; the store owner decides.</p>
+          <p className="text-[11px] uppercase tracking-[0.22em] text-[#0A0A0A]">Fulfilment</p>
+          <h2 className="mt-1 text-lg font-semibold text-[#0A0A0A]">Your orders to pack</h2>
+          <p className="mt-1 text-xs text-[#5C5C5C]">Accept, pack and mark ready. Cancellation is a request; the store owner decides.</p>
         </div>
       </div>
 
@@ -131,22 +131,22 @@ export default function SellerFulfilmentClient() {
               key={item.key}
               type="button"
               onClick={() => setTab(item.key)}
-              className={`border px-3 py-1.5 text-xs ${active ? "border-[#B99A68] bg-[#B99A68]/15 text-[#F5F0E7]" : "border-white/10 text-[#9A9184] hover:text-[#F5F0E7]"}`}
+              className={`border px-3 py-1.5 text-xs ${active ? "border-[#0A0A0A] bg-[#0A0A0A]/15 text-[#0A0A0A]" : "border-black/10 text-[#5C5C5C] hover:text-[#0A0A0A]"}`}
             >
-              {item.label} <span className="ml-1 text-[#B99A68]">{count}</span>
+              {item.label} <span className="ml-1 text-[#0A0A0A]">{count}</span>
             </button>
           );
         })}
       </div>
 
       {notice && (
-        <p className={`text-sm ${notice.tone === "ok" ? "text-[#E8D8BD]" : "text-red-300"}`} role="status">{notice.text}</p>
+        <p className={`text-sm ${notice.tone === "ok" ? "text-[#0A0A0A]" : "text-red-800"}`} role="status">{notice.text}</p>
       )}
 
-      {loading && <p className="text-sm text-[#9A9184]">Loading orders...</p>}
-      {!loading && loadError && <p className="text-sm text-red-300">{loadError}</p>}
+      {loading && <p className="text-sm text-[#5C5C5C]">Loading orders...</p>}
+      {!loading && loadError && <p className="text-sm text-red-800">{loadError}</p>}
       {!loading && !loadError && data && data.subOrders.length === 0 && (
-        <p className="text-sm text-[#9A9184]">No orders in this view yet.</p>
+        <p className="text-sm text-[#5C5C5C]">No orders in this view yet.</p>
       )}
 
       {!loading && !loadError && data && data.subOrders.length > 0 && (
@@ -160,38 +160,38 @@ export default function SellerFulfilmentClient() {
                 key={order.id}
                 id={`order-${order.orderNumber}`}
                 onClick={() => setHighlight(order.orderNumber)}
-                className={`border p-4 transition duration-300 ${highlight === order.orderNumber ? "border-[#E7C990] bg-[#1B1812]" : "border-white/10 bg-[#0B0B0A]"}`}
+                className={`border p-4 transition duration-300 ${highlight === order.orderNumber ? "border-[#0A0A0A] bg-[#F5F5F5]" : "border-black/10 bg-[#EFEFEF]"}`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="text-sm font-semibold text-[#F5F0E7]">Order {order.orderNumber}</p>
-                    <p className="mt-0.5 text-xs text-[#9A9184]">
+                    <p className="text-sm font-semibold text-[#0A0A0A]">Order {order.orderNumber}</p>
+                    <p className="mt-0.5 text-xs text-[#5C5C5C]">
                       Placed {dateTime(order.placedAt)}
                       {order.shipTo.name && <> · {order.shipTo.name}</>}
                       {(order.shipTo.city || order.shipTo.state) && <> · {[order.shipTo.city, order.shipTo.state].filter(Boolean).join(", ")}</>}
                       {order.shipTo.pincode && <> {order.shipTo.pincode}</>}
                     </p>
                   </div>
-                  <span className="border border-[#B99A68]/40 px-2 py-1 text-[11px] text-[#E8D8BD]">
+                  <span className="border border-[#0A0A0A]/40 px-2 py-1 text-[11px] text-[#0A0A0A]">
                     {order.status === "READY_TO_SHIP" && order.orderStatus === "DELIVERED" ? "Delivered" : order.status === "READY_TO_SHIP" && order.orderStatus === "SHIPPED" ? "Picked up by courier" : order.status === "READY_TO_SHIP" && order.orderStatus === "RETURNED" ? "Returned" : (STATUS_LABEL[order.status] ?? order.status)}
                   </span>
                 </div>
 
-                <ul className="mt-3 divide-y divide-white/5 text-sm">
+                <ul className="mt-3 divide-y divide-black/5 text-sm">
                   {order.items.map((item, index) => (
-                    <li key={`${item.skuSnapshot}-${index}`} className="flex justify-between gap-3 py-2 text-[#F5F0E7]">
+                    <li key={`${item.skuSnapshot}-${index}`} className="flex justify-between gap-3 py-2 text-[#0A0A0A]">
                       <span>
                         {item.titleSnapshot}
-                        <span className="ml-2 text-xs text-[#9A9184]">
+                        <span className="ml-2 text-xs text-[#5C5C5C]">
                           {[item.sizeSnapshot, item.colorSnapshot, item.skuSnapshot].filter(Boolean).join(" · ")}
                         </span>
                       </span>
-                      <span className="text-[#E8D8BD]">x {item.quantity}</span>
+                      <span className="text-[#0A0A0A]">x {item.quantity}</span>
                     </li>
                   ))}
                 </ul>
 
-                <p className="mt-2 text-xs text-[#9A9184]">
+                <p className="mt-2 text-xs text-[#5C5C5C]">
                   {order.acceptedAt && <>Accepted {dateTime(order.acceptedAt)} · </>}
                   {order.packedAt && <>Packed {dateTime(order.packedAt)} · </>}
                   {order.readyAt && <>Ready {dateTime(order.readyAt)}</>}
@@ -199,7 +199,7 @@ export default function SellerFulfilmentClient() {
                 </p>
 
                 {order.cancellationRequestedAt && (
-                  <p className="mt-2 border border-[#B99A68]/30 bg-[#B99A68]/10 px-3 py-2 text-xs text-[#E8D8BD]">
+                  <p className="mt-2 border border-[#0A0A0A]/30 bg-[#0A0A0A]/10 px-3 py-2 text-xs text-[#0A0A0A]">
                     Cancellation requested {dateTime(order.cancellationRequestedAt)}: {order.cancellationReason}. The store owner will review it.
                   </p>
                 )}

@@ -46,8 +46,8 @@ type Assignment = {
   commissionValue: string;
 };
 
-const inputClass = "w-full rounded-xl border border-white/15 bg-[#111110] px-3 py-2.5 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68]";
-const labelClass = "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#A7A198]";
+const inputClass = "w-full rounded-xl border border-black/15 bg-[#FFFFFF] px-3 py-2.5 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A]";
+const labelClass = "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#5C5C5C]";
 
 export default function SellerProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -181,34 +181,34 @@ export default function SellerProductsPage() {
   const assignedCount = products.filter((product) => product.sellerId && product.pickupAddressId).length;
 
   return (
-    <main className="mx-auto min-h-screen max-w-[1600px] space-y-8 bg-transparent px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+    <main className="mx-auto min-h-screen max-w-[1600px] space-y-8 bg-transparent px-4 py-7 text-[#0A0A0A] sm:px-6 lg:px-8">
       <div className="space-y-8">
         <header>
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-amber-300">JEEVA / ADMIN</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-amber-800">JEEVA / ADMIN</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">Product–Seller Mapping</h1>
-          <p className="mt-2 text-sm text-[#8F887E]">Assign each product to its seller and exact dispatch location.</p>
+          <p className="mt-2 text-sm text-[#5C5C5C]">Assign each product to its seller and exact dispatch location.</p>
         </header>
 
         <div className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border border-white/10 bg-[#111110] p-4"><p className="text-xs text-[#8F887E]">Total products</p><p className="mt-1 text-2xl font-semibold">{products.length}</p></div>
-          <div className="rounded-2xl border border-white/10 bg-[#111110] p-4"><p className="text-xs text-[#8F887E]">Assigned products</p><p className="mt-1 text-2xl font-semibold">{assignedCount}</p></div>
-          <div className="rounded-2xl border border-white/10 bg-[#111110] p-4"><p className="text-xs text-[#8F887E]">Pending assignment</p><p className="mt-1 text-2xl font-semibold">{products.length - assignedCount}</p></div>
+          <div className="rounded-2xl border border-black/10 bg-[#FFFFFF] p-4"><p className="text-xs text-[#5C5C5C]">Total products</p><p className="mt-1 text-2xl font-semibold">{products.length}</p></div>
+          <div className="rounded-2xl border border-black/10 bg-[#FFFFFF] p-4"><p className="text-xs text-[#5C5C5C]">Assigned products</p><p className="mt-1 text-2xl font-semibold">{assignedCount}</p></div>
+          <div className="rounded-2xl border border-black/10 bg-[#FFFFFF] p-4"><p className="text-xs text-[#5C5C5C]">Pending assignment</p><p className="mt-1 text-2xl font-semibold">{products.length - assignedCount}</p></div>
         </div>
 
-        {message && <div className="rounded-xl border border-white/10 bg-[#111110] px-4 py-3 text-sm">{message}</div>}
+        {message && <div className="rounded-xl border border-black/10 bg-[#FFFFFF] px-4 py-3 text-sm">{message}</div>}
 
-        <section className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#111110] p-4 sm:flex-row">
+        <section className="flex flex-col gap-3 rounded-2xl border border-black/10 bg-[#FFFFFF] p-4 sm:flex-row">
           <input className={inputClass} placeholder="Search product name or slug..." value={search} onChange={(e) => setSearch(e.target.value)} />
           <select className={inputClass + " sm:max-w-56"} value={filter} onChange={(e) => setFilter(e.target.value)}>
             <option value="ALL">All products</option>
             <option value="ASSIGNED">Assigned</option>
             <option value="UNASSIGNED">Not assigned</option>
           </select>
-          <button type="button" className="rounded-xl border border-white/15 px-4 py-2 text-sm" onClick={() => void load()}>Refresh</button>
+          <button type="button" className="rounded-xl border border-black/15 px-4 py-2 text-sm" onClick={() => void load()}>Refresh</button>
         </section>
 
-        {loading ? <div className="rounded-2xl bg-[#111110] p-8 text-sm text-[#8F887E]">Loading products...</div> : filtered.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-white/15 bg-[#111110] p-10 text-center text-sm text-[#8F887E]">No matching products.</div>
+        {loading ? <div className="rounded-2xl bg-[#FFFFFF] p-8 text-sm text-[#5C5C5C]">Loading products...</div> : filtered.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-black/15 bg-[#FFFFFF] p-10 text-center text-sm text-[#5C5C5C]">No matching products.</div>
         ) : filtered.map((product) => {
           const assignment = assignments[product.id] || {
             sellerId: "", pickupAddressId: "", sellerCostPrice: "", commissionType: "PERCENTAGE" as const, commissionValue: "0",
@@ -217,14 +217,14 @@ export default function SellerProductsPage() {
           const addresses = selectedSeller?.pickupAddresses || [];
 
           return (
-            <article key={product.id} className="rounded-2xl border border-white/10 bg-[#111110] p-5 shadow-sm">
+            <article key={product.id} className="rounded-2xl border border-black/10 bg-[#FFFFFF] p-5 shadow-sm">
               <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="font-semibold">{product.title}</h2>
-                  <p className="mt-1 text-xs text-[#8F887E]">{product.slug} · {product.status}</p>
+                  <p className="mt-1 text-xs text-[#5C5C5C]">{product.slug} · {product.status}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs text-[#8F887E]">Customer listing price</p>
+                  <p className="text-xs text-[#5C5C5C]">Customer listing price</p>
                   <p className="font-semibold">₹{product.price.toLocaleString("en-IN")}</p>
                 </div>
               </div>
@@ -243,7 +243,7 @@ export default function SellerProductsPage() {
                     <option value="">Select seller pickup address</option>
                     {addresses.map((address) => <option key={address.id} value={address.id}>{address.label}{address.isDefault ? " (Default)" : ""} — {address.city}</option>)}
                   </select>
-                  {selectedSeller && addresses.length === 0 && <p className="mt-1 text-xs text-rose-300">This seller has no active pickup address. Add one in Seller Management.</p>}
+                  {selectedSeller && addresses.length === 0 && <p className="mt-1 text-xs text-rose-800">This seller has no active pickup address. Add one in Seller Management.</p>}
                 </div>
                 <div>
                   <label className={labelClass}>Actual seller cost price (₹) *</label>
@@ -261,12 +261,12 @@ export default function SellerProductsPage() {
                   <input type="number" min="0" step="0.01" max={assignment.commissionType === "PERCENTAGE" ? 100 : undefined} className={inputClass} value={assignment.commissionValue} onChange={(e) => update(product.id, { commissionValue: e.target.value })} />
                 </div>
                 <div className="flex items-end">
-                  <button type="button" disabled={savingId === product.id || !assignment.sellerId || !assignment.pickupAddressId} onClick={() => void save(product)} className="w-full rounded-xl bg-[#B99A68] px-4 py-3 text-sm font-semibold text-[#111110] hover:bg-[#D9BD8D] disabled:opacity-40">
+                  <button type="button" disabled={savingId === product.id || !assignment.sellerId || !assignment.pickupAddressId} onClick={() => void save(product)} className="w-full rounded-xl bg-[#0A0A0A] px-4 py-3 text-sm font-semibold text-[#FFFFFF] hover:bg-[#0A0A0A] disabled:opacity-40">
                     {savingId === product.id ? "Saving..." : "Save product mapping"}
                   </button>
                 </div>
               </div>
-              <p className="mt-3 text-xs text-[#8F887E]">Seller and pickup information is internal and must never be displayed on the customer storefront.</p>
+              <p className="mt-3 text-xs text-[#5C5C5C]">Seller and pickup information is internal and must never be displayed on the customer storefront.</p>
             </article>
           );
         })}

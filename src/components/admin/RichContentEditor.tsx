@@ -124,9 +124,9 @@ export function fromDrafts(blocks: DraftBlock[]) {
   });
 }
 
-const field = "mt-1 w-full border border-white/15 bg-black px-3 py-2 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68]";
-const small = "text-[10px] uppercase tracking-[0.16em] text-[#A7A198]";
-const ghost = "border border-white/15 px-2.5 py-1.5 text-[10px] uppercase tracking-[0.14em] text-[#A7A198] hover:border-[#B99A68]/60 hover:text-[#E7C990] disabled:opacity-30";
+const field = "mt-1 w-full border border-black/15 bg-[#F5F5F5] px-3 py-2 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A]";
+const small = "text-[10px] uppercase tracking-[0.16em] text-[#5C5C5C]";
+const ghost = "border border-black/15 px-2.5 py-1.5 text-[10px] uppercase tracking-[0.14em] text-[#5C5C5C] hover:border-[#0A0A0A]/60 hover:text-[#0A0A0A] disabled:opacity-30";
 
 function ImageInput({ label, url, busy, locked, allowUrlInput, onUrl, onFile }: {
   label: string; url: string; busy: boolean; locked: boolean; allowUrlInput: boolean;
@@ -136,7 +136,7 @@ function ImageInput({ label, url, busy, locked, allowUrlInput, onUrl, onFile }: 
     <div>
       <p className={small}>{label}</p>
       <div className="mt-1 flex items-center gap-3">
-        <div className="h-20 w-16 shrink-0 overflow-hidden border border-white/15 bg-white/[0.03]">
+        <div className="h-20 w-16 shrink-0 overflow-hidden border border-black/15 bg-black/[0.03]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {url ? <img src={url} alt="" className="h-full w-full object-cover" /> : null}
         </div>
@@ -231,7 +231,7 @@ export default function RichContentEditor({ value, onChange, uploadUrl, allowUrl
   );
 
   const addButtons = (types: BlockType[]) => types.filter((type) => type !== "videos" || allowVideos).map((type) => (
-    <button key={type} type="button" disabled={!canAdd(type)} title={LABELS[type].hint} onClick={() => onChange([...value, emptyBlock(type)])} className="border border-[#B99A68]/40 px-3 py-2 text-[10px] uppercase tracking-[0.14em] text-[#E7C990] hover:bg-[#B99A68]/10 disabled:opacity-30">
+    <button key={type} type="button" disabled={!canAdd(type)} title={LABELS[type].hint} onClick={() => onChange([...value, emptyBlock(type)])} className="border border-[#0A0A0A]/40 px-3 py-2 text-[10px] uppercase tracking-[0.14em] text-[#0A0A0A] hover:bg-[#0A0A0A]/10 disabled:opacity-30">
       + {LABELS[type].name}
     </button>
   ));
@@ -239,25 +239,25 @@ export default function RichContentEditor({ value, onChange, uploadUrl, allowUrl
   return (
     <div className="space-y-4">
       {value.length === 0 && (
-        <div className="border border-dashed border-[#B99A68]/30 p-4 text-xs leading-5 text-[#8F887E]">
+        <div className="border border-dashed border-[#0A0A0A]/30 p-4 text-xs leading-5 text-[#5C5C5C]">
           <p>No premium content yet. Add sections below, or start from the full premium layout (badges, icon row, checklist, collapsible sections, feature, comparison, steps, FAQ and closing banner) and fill it in. Empty sections must be filled in or removed before saving.</p>
-          <button type="button" disabled={disabled} onClick={() => onChange(FULL_LAYOUT.map(emptyBlock))} className="mt-3 bg-[#D9BD8D] px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#090909] hover:bg-[#E8D8BD] disabled:opacity-40">Start with the full premium layout</button>
+          <button type="button" disabled={disabled} onClick={() => onChange(FULL_LAYOUT.map(emptyBlock))} className="mt-3 bg-[#0A0A0A] px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#FFFFFF] hover:bg-[#0A0A0A] disabled:opacity-40">Start with the full premium layout</button>
         </div>
       )}
       {value.map((block, index) => (
-        <div key={index} className="border border-[#B99A68]/25 bg-[#0F0E0C] p-4">
+        <div key={index} className="border border-[#0A0A0A]/25 bg-[#FFFFFF] p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#D9BD8D]">
+            <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#0A0A0A]">
               {index + 1}. {LABELS[block.type].name}
-              <span className="ml-2 border border-white/10 px-1.5 py-0.5 text-[9px] font-normal tracking-[0.12em] text-[#8F887E]">{BUYBOX.includes(block.type) ? "Next to Add to bag" : "Below the product"}</span>
+              <span className="ml-2 border border-black/10 px-1.5 py-0.5 text-[9px] font-normal tracking-[0.12em] text-[#5C5C5C]">{BUYBOX.includes(block.type) ? "Next to Add to bag" : "Below the product"}</span>
             </p>
             <div className="flex gap-1.5">
               <button type="button" className={ghost} disabled={disabled || index === 0} onClick={() => move(index, -1)} aria-label="Move up">↑</button>
               <button type="button" className={ghost} disabled={disabled || index === value.length - 1} onClick={() => move(index, 1)} aria-label="Move down">↓</button>
-              <button type="button" className={`${ghost} hover:text-red-300`} disabled={disabled} onClick={() => onChange(value.filter((_, i) => i !== index))}>Remove</button>
+              <button type="button" className={`${ghost} hover:text-red-800`} disabled={disabled} onClick={() => onChange(value.filter((_, i) => i !== index))}>Remove</button>
             </div>
           </div>
-          <p className="mb-3 text-[11px] leading-5 text-[#8F887E]">{LABELS[block.type].hint}</p>
+          <p className="mb-3 text-[11px] leading-5 text-[#5C5C5C]">{LABELS[block.type].hint}</p>
 
           {block.type === "badges" && (
             <Rows rows={block.items} min={1} max={3} addLabel="+ Badge" disabled={disabled} blank={() => ""} onChange={(items) => set(index, { items })}
@@ -268,7 +268,7 @@ export default function RichContentEditor({ value, onChange, uploadUrl, allowUrl
             <Rows rows={block.items} min={2} max={6} addLabel="+ Icon" disabled={disabled} blank={() => ({ icon: "check" as FeatureIconKey, label: "" })} onChange={(items) => set(index, { items })}
               render={(item, update) => (
                 <div className="flex items-center gap-2">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#B99A68]/15 text-[#E7C990]"><FeatureIcon name={item.icon} className="h-4 w-4" /></span>
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#0A0A0A]/15 text-[#0A0A0A]"><FeatureIcon name={item.icon} className="h-4 w-4" /></span>
                   <select className={`${field} mt-0 w-40`} value={item.icon} onChange={(e) => update({ ...item, icon: e.target.value as FeatureIconKey })} aria-label="Icon">
                     {FEATURE_ICONS.map((icon) => <option key={icon} value={icon}>{FEATURE_ICON_LABELS[icon]}</option>)}
                   </select>
@@ -364,7 +364,7 @@ export default function RichContentEditor({ value, onChange, uploadUrl, allowUrl
               <Text label="Title" value={block.title} max={60} onChange={(v) => set(index, { title: v })} placeholder="See it in action" />
               <div className="flex flex-wrap gap-3">
                 {block.urls.map((url, i) => (
-                  <div key={url + i} className="relative h-32 w-20 overflow-hidden border border-white/15 bg-black">
+                  <div key={url + i} className="relative h-32 w-20 overflow-hidden border border-black/15 bg-[#F5F5F5]">
                     <video src={url} muted playsInline preload="metadata" className="h-full w-full object-cover" />
                     <button type="button" className="absolute right-1 top-1 bg-black/70 px-1.5 text-xs text-white" disabled={disabled} onClick={() => set(index, { urls: block.urls.filter((_, j) => j !== i) })} aria-label="Remove video">✕</button>
                   </div>
@@ -374,7 +374,7 @@ export default function RichContentEditor({ value, onChange, uploadUrl, allowUrl
                 {uploading === `${index}-video` ? "Uploading video…" : "+ Upload video"}
                 <input type="file" accept="video/mp4,video/webm,video/quicktime" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void upload(file, `${index}-video`, "VIDEO", (url) => set(index, { urls: [...block.urls, url] })); }} />
               </label>
-              <p className="text-[10px] text-[#777168]">Short vertical clips (9:16) work best. Up to 6 videos, 100 MB each.</p>
+              <p className="text-[10px] text-[#8A8A8A]">Short vertical clips (9:16) work best. Up to 6 videos, 100 MB each.</p>
               {navField(index, block)}
             </div>
           )}
@@ -394,7 +394,7 @@ export default function RichContentEditor({ value, onChange, uploadUrl, allowUrl
                     <input className={field} maxLength={80} value={row.theirs} placeholder="✕ Their side" onChange={(e) => update({ ...row, theirs: e.target.value })} />
                   </div>
                 )} />
-              <p className="text-[10px] text-[#777168]">Compare with a type of product (e.g. cotton), never a named brand, and keep every claim true.</p>
+              <p className="text-[10px] text-[#8A8A8A]">Compare with a type of product (e.g. cotton), never a named brand, and keep every claim true.</p>
               {navField(index, block)}
             </div>
           )}
@@ -443,12 +443,12 @@ export default function RichContentEditor({ value, onChange, uploadUrl, allowUrl
         </div>
       ))}
 
-      {error && <p role="alert" className="text-xs text-amber-300">{error}</p>}
+      {error && <p role="alert" className="text-xs text-amber-800">{error}</p>}
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2"><span className={small}>Next to Add to bag:</span>{addButtons(BUYBOX)}</div>
         <div className="flex flex-wrap items-center gap-2"><span className={small}>Below the product:</span>{addButtons(BELOW)}</div>
       </div>
-      <p className="text-[10px] leading-5 text-[#777168]">Up to {MAX_BLOCKS} sections ({value.length} used). Badges, icon row, checklist, offer strip and pack cards can be added once each. Phone numbers, emails, links and “contact me” text are not allowed. {allowUrlInput ? "" : "Only photos you upload here are accepted."}</p>
+      <p className="text-[10px] leading-5 text-[#8A8A8A]">Up to {MAX_BLOCKS} sections ({value.length} used). Badges, icon row, checklist, offer strip and pack cards can be added once each. Phone numbers, emails, links and “contact me” text are not allowed. {allowUrlInput ? "" : "Only photos you upload here are accepted."}</p>
     </div>
   );
 }

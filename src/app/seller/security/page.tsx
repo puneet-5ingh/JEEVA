@@ -16,25 +16,25 @@ export default async function SecurityPage() {
     : [];
 
   return (
-    <main className="mx-auto max-w-[1100px] px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-[1100px] px-4 py-7 text-[#0A0A0A] sm:px-6 lg:px-8">
       <div className="space-y-8">
         <PageHeader title="Security" description="Devices currently signed in to your seller account. If you do not recognise one, change your password right away." />
         <section className={panel} aria-label="Active sessions">
           {sessions.length ? (
-            <ul className="divide-y divide-white/10">
+            <ul className="divide-y divide-black/10">
               {sessions.map((s) => (
                 <li key={s.id} className="grid gap-1 py-4 first:pt-0 last:pb-0 md:grid-cols-[1fr_auto]">
                   <div className="min-w-0">
-                    <p className="truncate text-sm text-[#F5F0E7]">{s.userAgent ?? "Unknown device"}</p>
-                    <p className="text-xs text-[#A7A198]">IP {s.ip ?? "not recorded"}</p>
+                    <p className="truncate text-sm text-[#0A0A0A]">{s.userAgent ?? "Unknown device"}</p>
+                    <p className="text-xs text-[#5C5C5C]">IP {s.ip ?? "not recorded"}</p>
                   </div>
-                  <p className="text-xs text-[#777168]">Signed in {dayLabel(s.createdAt)} · expires {dayLabel(s.expires)}</p>
+                  <p className="text-xs text-[#8A8A8A]">Signed in {dayLabel(s.createdAt)} · expires {dayLabel(s.expires)}</p>
                 </li>
               ))}
             </ul>
-          ) : <p className="py-6 text-center text-sm text-[#777168]">No active sessions found.</p>}
+          ) : <p className="py-6 text-center text-sm text-[#8A8A8A]">No active sessions found.</p>}
         </section>
-        <p className="text-xs text-[#777168]">Signing out other devices from this page is not available yet. Ask JEEVA support if you need an account-wide sign-out.</p>
+        <p className="text-xs text-[#8A8A8A]">Signing out other devices from this page is not available yet. Ask JEEVA support if you need an account-wide sign-out.</p>
       </div>
     </main>
   );

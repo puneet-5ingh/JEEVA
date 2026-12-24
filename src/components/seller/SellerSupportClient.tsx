@@ -6,7 +6,7 @@ import { useState } from "react";
 type Msg = { id: string; body: string; fromStaff: boolean; createdAt: string };
 type Ticket = { id: string; subject: string; orderRef: string | null; status: string; messages: Msg[] };
 
-const button = "border border-[#B99A68]/40 px-3 py-2 text-[11px] uppercase tracking-[0.16em] text-[#E7C990] transition hover:bg-[#B99A68]/10 disabled:opacity-40";
+const button = "border border-[#0A0A0A]/40 px-3 py-2 text-[11px] uppercase tracking-[0.16em] text-[#0A0A0A] transition hover:bg-[#0A0A0A]/10 disabled:opacity-40";
 
 export default function SellerSupportClient({ tickets }: { tickets: Ticket[] }) {
   const router = useRouter();
@@ -29,32 +29,32 @@ export default function SellerSupportClient({ tickets }: { tickets: Ticket[] }) 
 
   return (
     <div className="space-y-4">
-      {message ? <p role="status" className="text-xs text-[#E7C990]">{message}</p> : null}
+      {message ? <p role="status" className="text-xs text-[#0A0A0A]">{message}</p> : null}
       {tickets.length ? tickets.map((t) => (
-        <article key={t.id} className="border border-[#B99A68]/20 bg-[#111110] p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#777168]">
+        <article key={t.id} className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#8A8A8A]">
             <span>{t.orderRef ? `Order ${t.orderRef}` : "No order reference"}</span>
             <span>{t.status.replaceAll("_", " ").toLowerCase()}</span>
           </div>
-          <p className="mt-2 text-sm text-[#F5F0E7]">{t.subject}</p>
+          <p className="mt-2 text-sm text-[#0A0A0A]">{t.subject}</p>
           <ul className="mt-4 space-y-2">
             {t.messages.map((m) => (
-              <li key={m.id} className={`border p-3 text-sm ${m.fromStaff ? "border-[#B99A68]/30 text-[#E7C990]" : "border-white/10 text-[#A7A198]"}`}>
+              <li key={m.id} className={`border p-3 text-sm ${m.fromStaff ? "border-[#0A0A0A]/30 text-[#0A0A0A]" : "border-black/10 text-[#5C5C5C]"}`}>
                 <p className="whitespace-pre-line">{m.body}</p>
-                <p className="mt-1 text-[10px] text-[#777168]">{m.fromStaff ? "You / JEEVA" : "Customer"} · {new Date(m.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</p>
+                <p className="mt-1 text-[10px] text-[#8A8A8A]">{m.fromStaff ? "You / JEEVA" : "Customer"} · {new Date(m.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</p>
               </li>
             ))}
           </ul>
           {["CLOSED", "RESOLVED"].includes(t.status) ? null : (
             <form className="mt-4 flex flex-wrap gap-3" onSubmit={(e) => reply(t.id, e)}>
-              <label className="flex-1 text-xs text-[#A7A198]">Reply to customer
-                <textarea name="message" required minLength={2} maxLength={2000} rows={2} className="mt-1 w-full border border-[#B99A68]/25 bg-[#0B0B0A] px-3 py-2 text-sm text-[#F5F0E7]" />
+              <label className="flex-1 text-xs text-[#5C5C5C]">Reply to customer
+                <textarea name="message" required minLength={2} maxLength={2000} rows={2} className="mt-1 w-full border border-[#0A0A0A]/25 bg-[#EFEFEF] px-3 py-2 text-sm text-[#0A0A0A]" />
               </label>
               <button type="submit" disabled={busy} className={button}>Send reply</button>
             </form>
           )}
         </article>
-      )) : <p className="py-8 text-center text-sm text-[#777168]">No support tickets linked to your store yet.</p>}
+      )) : <p className="py-8 text-center text-sm text-[#8A8A8A]">No support tickets linked to your store yet.</p>}
     </div>
   );
 }

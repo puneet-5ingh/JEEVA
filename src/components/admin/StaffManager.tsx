@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 type Role = { id: string; name: string; permissions: string[]; members: number };
 type Staff = { id: string; name: string | null; email: string; roleId: string | null; active: boolean };
 
-const input = "w-full border border-white/15 bg-[#090909] px-3 py-2 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68]";
-const btn = "border border-[#B99A68]/50 px-3 py-2 text-[11px] uppercase tracking-[0.12em] text-[#E8D8BD] hover:bg-[#B99A68]/15 disabled:opacity-40";
+const input = "w-full border border-black/15 bg-[#EFEFEF] px-3 py-2 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A]";
+const btn = "border border-[#0A0A0A]/50 px-3 py-2 text-[11px] uppercase tracking-[0.12em] text-[#0A0A0A] hover:bg-[#0A0A0A]/15 disabled:opacity-40";
 
 export default function StaffManager({ roles, staff, catalogue }: { roles: Role[]; staff: Staff[]; catalogue: Record<string, string> }) {
   const router = useRouter();
@@ -42,13 +42,13 @@ export default function StaffManager({ roles, staff, catalogue }: { roles: Role[
   const toggle = (p: string) => setRoleForm((f) => ({ ...f, permissions: f.permissions.includes(p) ? f.permissions.filter((x) => x !== p) : [...f.permissions, p] }));
 
   return (
-    <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#0A0A0A] sm:px-6 lg:px-8">
       <header>
-        <p className="text-xs uppercase tracking-[.2em] text-[#B99A68]">Security</p>
+        <p className="text-xs uppercase tracking-[.2em] text-[#0A0A0A]">Security</p>
         <h1 className="mt-2 font-display text-4xl">Staff & permissions</h1>
-        <p className="mt-2 max-w-3xl text-sm text-[#A7A198]">Staff sign in at the same admin login. They see only what their role allows. Finance, payouts, suppliers, products, Storefront Studio, integrations and staff management always stay owner-only, and staff never see supplier names, costs or commission.</p>
+        <p className="mt-2 max-w-3xl text-sm text-[#5C5C5C]">Staff sign in at the same admin login. They see only what their role allows. Finance, payouts, suppliers, products, Storefront Studio, integrations and staff management always stay owner-only, and staff never see supplier names, costs or commission.</p>
       </header>
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${needsAttention ? "border-amber-600/40 bg-[#1a1408] text-amber-200" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${needsAttention ? "border-amber-600/40 bg-[#FFFFFF] text-amber-800" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
         <span>
           {roles.length === 0
             ? "No roles yet. Create a role before adding staff."
@@ -56,35 +56,35 @@ export default function StaffManager({ roles, staff, catalogue }: { roles: Role[
               ? `${unassigned} staff account(s) have no role, so they can see nothing yet.`
               : "Every staff account has a role."}
         </span>
-        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · access</span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · access</span>
       </section>
 
-      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111110] to-[#111110] px-5 py-4">
-        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Access brief · live</p>
-        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">
+      <section className="border border-[#0A0A0A]/25 bg-gradient-to-r from-[#FFFFFF] via-[#FFFFFF] to-[#FFFFFF] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#0A0A0A]">Access brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#0A0A0A]">
           {roles.length} roles · {Object.keys(catalogue).length} permissions available · {activeStaff} active staff · {deactivatedStaff} deactivated · {unassigned} without a role.
         </p>
       </section>
 
-      {msg && <p role="status" className={`text-sm ${msg.ok ? "text-emerald-300" : "text-red-300"}`}>{msg.text}</p>}
+      {msg && <p role="status" className={`text-sm ${msg.ok ? "text-emerald-800" : "text-red-800"}`}>{msg.text}</p>}
 
-      <section className="border border-[#B99A68]/20 bg-[#111110] p-5">
+      <section className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
         <h2 className="font-display text-xl">Roles</h2>
         <div className="mt-3 space-y-2">
           {roles.map((r, index) => (
-            <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-2 text-sm">
-              <span><span className="mr-2 text-xs tabular-nums text-[#777]">#{index + 1}</span>{r.name} <span className="text-xs text-[#777]">· {r.members} staff · {r.permissions.length} permissions</span></span>
+            <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-black/5 pt-2 text-sm">
+              <span><span className="mr-2 text-xs tabular-nums text-[#8A8A8A]">#{index + 1}</span>{r.name} <span className="text-xs text-[#8A8A8A]">· {r.members} staff · {r.permissions.length} permissions</span></span>
               <button type="button" className={btn} onClick={() => setRoleForm({ roleId: r.id, name: r.name, permissions: r.permissions.filter((p) => p in catalogue) })}>Edit</button>
             </div>
           ))}
-          {roles.length === 0 && <p className="text-sm text-[#888]">No roles yet. Create one below.</p>}
+          {roles.length === 0 && <p className="text-sm text-[#5C5C5C]">No roles yet. Create one below.</p>}
         </div>
-        <div className="mt-4 border-t border-white/10 pt-4">
-          <p className="text-xs uppercase tracking-wider text-[#B99A68]">{roleForm.roleId ? "Edit role" : "New role"}</p>
+        <div className="mt-4 border-t border-black/10 pt-4">
+          <p className="text-xs uppercase tracking-wider text-[#0A0A0A]">{roleForm.roleId ? "Edit role" : "New role"}</p>
           <input className={`${input} mt-2 max-w-sm`} placeholder="Role name (e.g. Packer)" value={roleForm.name} onChange={(e) => setRoleForm((f) => ({ ...f, name: e.target.value }))} />
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {Object.entries(catalogue).map(([key, label]) => (
-              <label key={key} className="flex items-start gap-2 text-sm"><input type="checkbox" checked={roleForm.permissions.includes(key)} onChange={() => toggle(key)} className="mt-1" /><span>{label}<span className="block text-[10px] text-[#777]">{key}</span></span></label>
+              <label key={key} className="flex items-start gap-2 text-sm"><input type="checkbox" checked={roleForm.permissions.includes(key)} onChange={() => toggle(key)} className="mt-1" /><span>{label}<span className="block text-[10px] text-[#8A8A8A]">{key}</span></span></label>
             ))}
           </div>
           <div className="mt-3 flex gap-2">
@@ -94,12 +94,12 @@ export default function StaffManager({ roles, staff, catalogue }: { roles: Role[
         </div>
       </section>
 
-      <section className="border border-[#B99A68]/20 bg-[#111110] p-5">
+      <section className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
         <h2 className="font-display text-xl">Staff accounts</h2>
         <div className="mt-3 space-y-2">
           {staff.map((s, index) => (
-            <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-2 text-sm">
-              <span><span className="mr-2 text-xs tabular-nums text-[#777]">#{index + 1}</span>{s.name ?? s.email} <span className="text-xs text-[#777]">· {s.email}{s.active ? "" : " · deactivated"}</span></span>
+            <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-black/5 pt-2 text-sm">
+              <span><span className="mr-2 text-xs tabular-nums text-[#8A8A8A]">#{index + 1}</span>{s.name ?? s.email} <span className="text-xs text-[#8A8A8A]">· {s.email}{s.active ? "" : " · deactivated"}</span></span>
               <div className="flex flex-wrap gap-2">
                 <select className={`${input} w-auto`} value={s.roleId ?? ""} disabled={busy} onChange={(e) => e.target.value && void act({ action: "assignRole", userId: s.id, roleId: e.target.value })}>
                   <option value="">No role</option>
@@ -109,9 +109,9 @@ export default function StaffManager({ roles, staff, catalogue }: { roles: Role[
               </div>
             </div>
           ))}
-          {staff.length === 0 && <p className="text-sm text-[#888]">No staff yet.</p>}
+          {staff.length === 0 && <p className="text-sm text-[#5C5C5C]">No staff yet.</p>}
         </div>
-        <div className="mt-4 grid gap-2 border-t border-white/10 pt-4 sm:grid-cols-4">
+        <div className="mt-4 grid gap-2 border-t border-black/10 pt-4 sm:grid-cols-4">
           <input className={input} placeholder="Name" value={staffForm.name} onChange={(e) => setStaffForm((f) => ({ ...f, name: e.target.value }))} />
           <input className={input} placeholder="Work email" value={staffForm.email} onChange={(e) => setStaffForm((f) => ({ ...f, email: e.target.value }))} />
           <select className={input} value={staffForm.roleId} onChange={(e) => setStaffForm((f) => ({ ...f, roleId: e.target.value }))}>

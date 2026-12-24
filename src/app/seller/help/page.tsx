@@ -18,16 +18,16 @@ export default async function HelpPage() {
   const seller = await resolveSellerPage("/seller/help");
   if (!seller) return <NotLinked />;
   return (
-    <main className="mx-auto max-w-[1100px] px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-[1100px] px-4 py-7 text-[#0A0A0A] sm:px-6 lg:px-8">
       <div className="space-y-8">
         <PageHeader title="Help & documentation" description="Short answers to common questions about running your store on JEEVA." />
         <section className="space-y-4">
           {FAQ.map((item) => (
             <details key={item.q} className={`${panel} group`}>
-              <summary className="cursor-pointer list-none font-display text-lg text-[#F5F0E7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E7C990]">
+              <summary className="cursor-pointer list-none font-display text-lg text-[#0A0A0A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]">
                 {item.q}
               </summary>
-              <p className="mt-3 text-sm text-[#A7A198]">{item.a}</p>
+              <p className="mt-3 text-sm text-[#5C5C5C]">{item.a}</p>
             </details>
           ))}
         </section>

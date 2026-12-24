@@ -7,9 +7,9 @@ import AdminPageHeader from "@/components/admin/AdminPageHeader";
 type Coupon = { id: string; code: string; type: string; value: string; minOrder: string; maxDiscount: string | null; startsAt: string; endsAt: string; usageLimit: number | null; usedCount: number; perUserLimit: number; isActive: boolean };
 type Status = "ACTIVE" | "SCHEDULED" | "PAUSED" | "EXPIRED";
 
-const field = "mt-1.5 w-full border border-[#B99A68]/25 bg-[#090909] px-3 py-2.5 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68] [color-scheme:dark]";
-const labelCls = "grid gap-1 text-[10px] uppercase tracking-[0.16em] text-[#B99A68]";
-const btn = "border border-[#B99A68]/50 px-3 py-2 text-[11px] uppercase tracking-[0.12em] text-[#E8D8BD] transition hover:bg-[#B99A68]/15 disabled:cursor-not-allowed disabled:opacity-40";
+const field = "mt-1.5 w-full border border-[#0A0A0A]/25 bg-[#EFEFEF] px-3 py-2.5 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A] [color-scheme:dark]";
+const labelCls = "grid gap-1 text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]";
+const btn = "border border-[#0A0A0A]/50 px-3 py-2 text-[11px] uppercase tracking-[0.12em] text-[#0A0A0A] transition hover:bg-[#0A0A0A]/15 disabled:cursor-not-allowed disabled:opacity-40";
 const today = () => new Date().toISOString().slice(0, 10);
 const money = (v: string | number) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(Number(v));
 
@@ -24,9 +24,9 @@ function statusOf(c: Coupon, now: number): Status {
   return c.isActive ? "ACTIVE" : "PAUSED";
 }
 const STATUS_TONE: Record<Status, string> = {
-  ACTIVE: "border-emerald-600/40 text-emerald-300",
-  SCHEDULED: "border-sky-500/40 text-sky-200",
-  PAUSED: "border-amber-500/40 text-amber-200",
+  ACTIVE: "border-emerald-600/40 text-emerald-800",
+  SCHEDULED: "border-sky-500/40 text-sky-800",
+  PAUSED: "border-amber-500/40 text-amber-800",
   EXPIRED: "border-stone-500/40 text-stone-400",
 };
 const STATUS_LABEL: Record<Status, string> = { ACTIVE: "Active", SCHEDULED: "Scheduled", PAUSED: "Paused", EXPIRED: "Expired" };
@@ -102,49 +102,49 @@ export default function CouponManager({ coupons }: { coupons: Coupon[] }) {
   const canCreate = !busy && form.code.length >= 3 && Boolean(form.endsOn) && (form.type === "FREE_SHIPPING" || Boolean(form.value)) && problems.length === 0;
 
   return (
-    <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#0A0A0A] sm:px-6 lg:px-8">
       <AdminPageHeader
         eyebrow="Marketing"
         title="Coupons"
         description="Discounts are always recalculated on the server at checkout. Coupons are paused, never deleted, so past orders keep their history."
       />
 
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${counts.PAUSED ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${counts.PAUSED ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
         <span>{counts.PAUSED ? `${counts.PAUSED} coupons paused and not usable by customers` : "No coupon is paused"}</span>
-        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · offers</span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · offers</span>
       </section>
 
-      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111111] to-[#111111] px-5 py-4">
-        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Offers brief · live</p>
-        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">
+      <section className="border border-[#0A0A0A]/25 bg-gradient-to-r from-[#FFFFFF] via-[#FFFFFF] to-[#FFFFFF] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#0A0A0A]">Offers brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#0A0A0A]">
           {counts.ACTIVE} active · {counts.SCHEDULED} scheduled · {counts.PAUSED} paused · {redemptions} total redemptions · {coupons.length} coupons in total.
         </p>
       </section>
 
       <section aria-label="Coupon summary" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          { label: "Active now", value: counts.ACTIVE, tone: "text-emerald-300", hint: "Usable by customers today" },
-          { label: "Scheduled", value: counts.SCHEDULED, tone: "text-sky-200", hint: "Starts on a future date" },
-          { label: "Paused", value: counts.PAUSED, tone: "text-amber-200", hint: "Switched off by the owner" },
-          { label: "Total redemptions", value: redemptions, tone: "text-[#E7C990]", hint: "Orders where a coupon was used" },
+          { label: "Active now", value: counts.ACTIVE, tone: "text-emerald-800", hint: "Usable by customers today" },
+          { label: "Scheduled", value: counts.SCHEDULED, tone: "text-sky-800", hint: "Starts on a future date" },
+          { label: "Paused", value: counts.PAUSED, tone: "text-amber-800", hint: "Switched off by the owner" },
+          { label: "Total redemptions", value: redemptions, tone: "text-[#0A0A0A]", hint: "Orders where a coupon was used" },
         ].map((card) => (
-          <article key={card.label} className="border border-[#B99A68]/20 bg-[#111111] p-5">
-            <p className="text-[10px] uppercase tracking-[0.16em] text-[#A7A198]">{card.label}</p>
+          <article key={card.label} className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
+            <p className="text-[10px] uppercase tracking-[0.16em] text-[#5C5C5C]">{card.label}</p>
             <p className={`mt-3 font-display text-3xl tabular-nums ${card.tone}`}>{card.value}</p>
-            <p className="mt-2 text-[11px] text-[#777168]">{card.hint}</p>
+            <p className="mt-2 text-[11px] text-[#8A8A8A]">{card.hint}</p>
           </article>
         ))}
       </section>
 
-      {msg && <p role="status" aria-live="polite" className={`mt-4 border px-4 py-3 text-sm ${msg.ok ? "border-emerald-700/40 bg-emerald-950/20 text-emerald-200" : "border-red-500/30 bg-red-950/20 text-red-200"}`}>{msg.text}</p>}
+      {msg && <p role="status" aria-live="polite" className={`mt-4 border px-4 py-3 text-sm ${msg.ok ? "border-emerald-700/40 bg-emerald-50/20 text-emerald-800" : "border-red-500/30 bg-red-50/20 text-red-800"}`}>{msg.text}</p>}
 
-      <section aria-labelledby="new-coupon" className="mt-8 border border-[#B99A68]/20 bg-[#111111] p-6">
+      <section aria-labelledby="new-coupon" className="mt-8 border border-[#0A0A0A]/20 bg-[#FFFFFF] p-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Create</p>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">Create</p>
             <h2 id="new-coupon" className="mt-1.5 font-display text-2xl">New coupon</h2>
           </div>
-          <p className="border border-[#B99A68]/20 bg-[#090909] px-4 py-2 text-xs text-[#D9BD8D]">Preview: <span className="text-[#F5F0E7]">{preview}</span></p>
+          <p className="border border-[#0A0A0A]/20 bg-[#EFEFEF] px-4 py-2 text-xs text-[#0A0A0A]">Preview: <span className="text-[#0A0A0A]">{preview}</span></p>
         </div>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -170,20 +170,20 @@ export default function CouponManager({ coupons }: { coupons: Coupon[] }) {
         </div>
 
         {problems.length > 0 && (
-          <ul className="mt-4 space-y-1 text-xs text-amber-200" aria-live="polite">{problems.map((p) => <li key={p}>• {p}</li>)}</ul>
+          <ul className="mt-4 space-y-1 text-xs text-amber-800" aria-live="polite">{problems.map((p) => <li key={p}>• {p}</li>)}</ul>
         )}
-        <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#B99A68]/15 pt-5">
-          <button type="button" className="bg-[#C7A46B] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-black transition hover:bg-[#D9BD8D] disabled:cursor-not-allowed disabled:opacity-40" disabled={!canCreate} onClick={() => void create()}>
+        <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#0A0A0A]/15 pt-5">
+          <button type="button" className="bg-[#0A0A0A] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-40" disabled={!canCreate} onClick={() => void create()}>
             {busy ? "Saving…" : "Create coupon"}
           </button>
-          <span className="text-[11px] text-[#777168]">Codes are unique. Expired coupons stay in the list for history.</span>
+          <span className="text-[11px] text-[#8A8A8A]">Codes are unique. Expired coupons stay in the list for history.</span>
         </div>
       </section>
 
       <section aria-labelledby="all-coupons" className="mt-8 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Manage</p>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">Manage</p>
             <h2 id="all-coupons" className="mt-1.5 font-display text-2xl">All coupons</h2>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -198,24 +198,24 @@ export default function CouponManager({ coupons }: { coupons: Coupon[] }) {
           </div>
         </div>
 
-        <div className="overflow-x-auto border border-[#B99A68]/20">
+        <div className="overflow-x-auto border border-[#0A0A0A]/20">
           <table className="w-full min-w-[820px] text-left text-sm">
             <caption className="sr-only">Coupons</caption>
-            <thead className="bg-[#090909] text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">
-              <tr className="border-b border-[#B99A68]/20">
+            <thead className="bg-[#EFEFEF] text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">
+              <tr className="border-b border-[#0A0A0A]/20">
                 {["Sr. No.", "Code", "Offer", "Valid", "Used", "Status", "Action"].map((h) => <th key={h} scope="col" className="px-4 py-3 text-left font-semibold">{h}</th>)}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#B99A68]/15">
+            <tbody className="divide-y divide-[#0A0A0A]/15">
               {visible.map(({ c, status }, index) => (
-                <tr key={c.id} className="transition hover:bg-[#15130F]">
-                  <td className="px-4 py-3 tabular-nums text-[#A7A198]">{index + 1}</td>
+                <tr key={c.id} className="transition hover:bg-[#FFFFFF]">
+                  <td className="px-4 py-3 tabular-nums text-[#5C5C5C]">{index + 1}</td>
                   <td className="px-4 py-3 font-mono font-medium">{c.code}</td>
-                  <td className="px-4 py-3 text-xs text-[#A7A198]">{offerText(c)}</td>
-                  <td className="px-4 py-3 text-xs text-[#A7A198] whitespace-nowrap">{new Date(c.startsAt).toLocaleDateString("en-IN")} – {new Date(c.endsAt).toLocaleDateString("en-IN")}</td>
+                  <td className="px-4 py-3 text-xs text-[#5C5C5C]">{offerText(c)}</td>
+                  <td className="px-4 py-3 text-xs text-[#5C5C5C] whitespace-nowrap">{new Date(c.startsAt).toLocaleDateString("en-IN")} – {new Date(c.endsAt).toLocaleDateString("en-IN")}</td>
                   <td className="px-4 py-3 text-xs tabular-nums">
                     {c.usedCount}{c.usageLimit ? ` / ${c.usageLimit}` : ""}
-                    <span className="ml-1 text-[#777168]">· {c.perUserLimit}/customer</span>
+                    <span className="ml-1 text-[#8A8A8A]">· {c.perUserLimit}/customer</span>
                   </td>
                   <td className="px-4 py-3"><span className={`border px-2 py-0.5 text-[10px] uppercase tracking-wider ${STATUS_TONE[status]}`}>{STATUS_LABEL[status]}</span></td>
                   <td className="px-4 py-3 text-right">
@@ -225,7 +225,7 @@ export default function CouponManager({ coupons }: { coupons: Coupon[] }) {
                   </td>
                 </tr>
               ))}
-              {!visible.length && <tr><td colSpan={7} className="px-4 py-12 text-center text-sm text-[#8F887E]">{coupons.length ? "No coupons match this view." : "No coupons yet. Create your first one above."}</td></tr>}
+              {!visible.length && <tr><td colSpan={7} className="px-4 py-12 text-center text-sm text-[#5C5C5C]">{coupons.length ? "No coupons match this view." : "No coupons yet. Create your first one above."}</td></tr>}
             </tbody>
           </table>
         </div>

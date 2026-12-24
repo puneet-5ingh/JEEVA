@@ -7,8 +7,8 @@ type Category = { id: string; name: string };
 type VariantRow = { size: string; colorName: string; stock: string; lowStockThreshold: string };
 
 const emptyVariant = (): VariantRow => ({ size: "", colorName: "", stock: "0", lowStockThreshold: "5" });
-const field = "w-full border border-white/15 bg-black px-3 py-2 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68]";
-const label = "mb-1 block text-[10px] uppercase tracking-[0.16em] text-[#A7A198]";
+const field = "w-full border border-black/15 bg-[#F5F5F5] px-3 py-2 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A]";
+const label = "mb-1 block text-[10px] uppercase tracking-[0.16em] text-[#5C5C5C]";
 
 export default function SellerProductForm({ categories }: { categories: Category[] }) {
   const router = useRouter();
@@ -98,13 +98,13 @@ export default function SellerProductForm({ categories }: { categories: Category
         <p className={label}>Product photos (1 to 10, JPG, PNG or WebP, up to 10 MB each)</p>
         <div className="flex flex-wrap gap-3">
           {images.map((image, index) => (
-            <div key={image.url} className="relative h-24 w-20 border border-white/15">
+            <div key={image.url} className="relative h-24 w-20 border border-black/15">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={image.url} alt={`Photo ${index + 1}`} className="h-full w-full object-cover" />
               <button type="button" onClick={() => setImages((current) => current.filter((_, i) => i !== index))} className="absolute right-1 top-1 bg-black/70 px-1.5 text-[10px] text-white">✕</button>
             </div>
           ))}
-          <label className={`flex h-24 w-20 cursor-pointer items-center justify-center border border-dashed border-[#B99A68]/50 text-center text-[10px] uppercase tracking-wider text-[#E7C990] ${uploading || images.length >= 10 ? "pointer-events-none opacity-40" : ""}`}>
+          <label className={`flex h-24 w-20 cursor-pointer items-center justify-center border border-dashed border-[#0A0A0A]/50 text-center text-[10px] uppercase tracking-wider text-[#0A0A0A] ${uploading || images.length >= 10 ? "pointer-events-none opacity-40" : ""}`}>
             {uploading ? "Uploading…" : "+ Add"}
             <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(e) => { uploadImages(e.target.files); e.target.value = ""; }} />
           </label>
@@ -120,18 +120,18 @@ export default function SellerProductForm({ categories }: { categories: Category
               <input placeholder="Colour" value={row.colorName} onChange={(e) => updateVariant(index, "colorName", e.target.value)} className={field} />
               <input type="number" min={0} placeholder="Stock" value={row.stock} onChange={(e) => updateVariant(index, "stock", e.target.value)} className={field} />
               <input type="number" min={0} placeholder="Low-stock alert" value={row.lowStockThreshold} onChange={(e) => updateVariant(index, "lowStockThreshold", e.target.value)} className={field} />
-              <button type="button" disabled={variants.length === 1} onClick={() => setVariants((current) => current.filter((_, i) => i !== index))} className="border border-white/15 px-3 text-[10px] uppercase tracking-wider text-[#A7A198] disabled:opacity-30">Remove</button>
+              <button type="button" disabled={variants.length === 1} onClick={() => setVariants((current) => current.filter((_, i) => i !== index))} className="border border-black/15 px-3 text-[10px] uppercase tracking-wider text-[#5C5C5C] disabled:opacity-30">Remove</button>
             </div>
           ))}
         </div>
-        <button type="button" disabled={variants.length >= 50} onClick={() => setVariants((current) => [...current, emptyVariant()])} className="mt-3 border border-[#B99A68]/40 px-3 py-2 text-[10px] uppercase tracking-[0.16em] text-[#E7C990] disabled:opacity-40">+ Add variant</button>
+        <button type="button" disabled={variants.length >= 50} onClick={() => setVariants((current) => [...current, emptyVariant()])} className="mt-3 border border-[#0A0A0A]/40 px-3 py-2 text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A] disabled:opacity-40">+ Add variant</button>
       </div>
 
       <div className="flex flex-wrap items-center gap-4">
-        <button type="submit" disabled={busy || uploading || images.length === 0} className="bg-[#C7A46B] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-black disabled:opacity-50">{busy ? "Submitting…" : "Submit for approval"}</button>
-        {result && <p className={`text-xs ${result.ok ? "text-emerald-300" : "text-amber-300"}`}>{result.text}</p>}
+        <button type="submit" disabled={busy || uploading || images.length === 0} className="bg-[#0A0A0A] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white disabled:opacity-50">{busy ? "Submitting…" : "Submit for approval"}</button>
+        {result && <p className={`text-xs ${result.ok ? "text-emerald-800" : "text-amber-800"}`}>{result.text}</p>}
       </div>
-      <p className="text-[10px] text-[#777168]">Your product goes live only after JEEVA approves it. At least one photo is required.</p>
+      <p className="text-[10px] text-[#8A8A8A]">Your product goes live only after JEEVA approves it. At least one photo is required.</p>
     </form>
   );
 }

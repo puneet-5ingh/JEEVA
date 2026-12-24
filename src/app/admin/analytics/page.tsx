@@ -42,10 +42,10 @@ function rangeWindow(key: RangeKey): { from?: Date } {
 
 function Stat({ title, value, hint }: { title: string; value: string; hint: string }) {
   return (
-    <div className="border border-[#B99A68]/20 bg-[#111110] p-5">
-      <p className="text-[10px] uppercase tracking-[0.16em] text-[#A7A198]">{title}</p>
-      <p className="mt-2 font-display text-3xl text-[#F5F0E7]">{value}</p>
-      <p className="mt-2 text-[11px] leading-5 text-[#777168]">{hint}</p>
+    <div className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
+      <p className="text-[10px] uppercase tracking-[0.16em] text-[#5C5C5C]">{title}</p>
+      <p className="mt-2 font-display text-3xl text-[#0A0A0A]">{value}</p>
+      <p className="mt-2 text-[11px] leading-5 text-[#8A8A8A]">{hint}</p>
     </div>
   );
 }
@@ -110,31 +110,31 @@ export default async function VisitorAnalyticsPage({ searchParams }: { searchPar
   const topExit = tally(sessions.map((s) => s.exitPath));
 
   return (
-    <main className="min-h-screen bg-[#090909] px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-[#EFEFEF] px-4 py-7 text-[#0A0A0A] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-[1600px] space-y-8">
         <header className="flex flex-wrap items-end justify-between gap-5">
           <div>
-            <p className="mb-2 text-[10px] uppercase tracking-[0.28em] text-[#B99A68]">JEEVA · Owner administration</p>
+            <p className="mb-2 text-[10px] uppercase tracking-[0.28em] text-[#0A0A0A]">JEEVA · Owner administration</p>
             <h1 className="font-display text-4xl sm:text-5xl">Visitor analytics</h1>
-            <p className="mt-2 max-w-2xl text-sm text-[#A7A198]">How many people visit the store, how long they stay, and how many of them buy. Visitors are anonymous browser visits; no name, email or IP address is stored.</p>
+            <p className="mt-2 max-w-2xl text-sm text-[#5C5C5C]">How many people visit the store, how long they stay, and how many of them buy. Visitors are anonymous browser visits; no name, email or IP address is stored.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {RANGES.map((item) => (
-              <Link key={item.key} href={`/admin/analytics?range=${item.key}`} className={`border px-4 py-2.5 text-[10px] uppercase tracking-[0.18em] transition ${item.key === range ? "border-[#E7C990] bg-[#E7C990] text-[#090909]" : "border-[#B99A68]/40 text-[#E7C990] hover:border-[#E7C990]"}`}>{item.label}</Link>
+              <Link key={item.key} href={`/admin/analytics?range=${item.key}`} className={`border px-4 py-2.5 text-[10px] uppercase tracking-[0.18em] transition ${item.key === range ? "border-[#0A0A0A] bg-[#0A0A0A] text-[#FFFFFF]" : "border-[#0A0A0A]/40 text-[#0A0A0A] hover:border-[#0A0A0A]"}`}>{item.label}</Link>
             ))}
           </div>
         </header>
 
-        {capped && <p className="border border-amber-500/40 bg-[#1A1710] px-4 py-3 text-xs text-[#E7C990]">This period has more than {count(SESSION_CAP)} visits. Figures are based on the latest {count(SESSION_CAP)}; choose a shorter period for an exact count.</p>}
+        {capped && <p className="border border-amber-500/40 bg-[#F5F5F5] px-4 py-3 text-xs text-[#0A0A0A]">This period has more than {count(SESSION_CAP)} visits. Figures are based on the latest {count(SESSION_CAP)}; choose a shorter period for an exact count.</p>}
 
-        <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${buyerRate >= 1 ? "border-emerald-700/40 bg-[#0F1A12] text-emerald-100" : "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]"}`}>
+        <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${buyerRate >= 1 ? "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800" : "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]"}`}>
           <span>{count(nonBuyers)} visitors browsed without buying in this period · conversion {percent(buyerRate)}</span>
-          <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · traffic</span>
+          <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · traffic</span>
         </section>
 
-        <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111110] to-[#111110] px-5 py-4">
-          <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Traffic brief · live</p>
-          <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">
+        <section className="border border-[#0A0A0A]/25 bg-gradient-to-r from-[#FFFFFF] via-[#FFFFFF] to-[#FFFFFF] px-5 py-4">
+          <p className="text-[9px] uppercase tracking-[0.24em] text-[#0A0A0A]">Traffic brief · live</p>
+          <p className="mt-2 text-sm leading-6 text-[#0A0A0A]">
             {count(uniqueVisitors)} unique visitors · {count(totalSessions)} visits · {count(buyers)} bought · bounce rate {percent(bounceRate)} · {count(returningVisitors)} returning.
           </p>
         </section>
@@ -154,49 +154,49 @@ export default async function VisitorAnalyticsPage({ searchParams }: { searchPar
         </section>
 
         <section className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
-          <div className="border border-[#B99A68]/20 bg-[#111110] p-5">
-            <p className="text-[9px] uppercase tracking-[0.2em] text-[#B99A68]">Daily visitors</p>
+          <div className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
+            <p className="text-[9px] uppercase tracking-[0.2em] text-[#0A0A0A]">Daily visitors</p>
             <h2 className="mb-5 font-display text-2xl">Last 14 days</h2>
             <div className="flex h-48 items-end gap-2">
               {dayRows.map((day) => (
                 <div key={day.label} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-2">
-                  <div className={`w-full ${day.inWindow ? "bg-gradient-to-t from-[#8C7A5B] to-[#E7C990]" : "bg-white/5"}`} style={{ height: `${Math.max(3, (day.value / dayMax) * 100)}%` }} title={`${day.label}: ${day.value} visitors`} />
-                  <span className="truncate text-center text-[9px] text-[#777168]">{day.label}</span>
+                  <div className={`w-full ${day.inWindow ? "bg-gradient-to-t from-[#0A0A0A] to-[#0A0A0A]" : "bg-black/5"}`} style={{ height: `${Math.max(3, (day.value / dayMax) * 100)}%` }} title={`${day.label}: ${day.value} visitors`} />
+                  <span className="truncate text-center text-[9px] text-[#8A8A8A]">{day.label}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="border border-[#B99A68]/20 bg-[#111110] p-5">
-            <p className="text-[9px] uppercase tracking-[0.2em] text-[#B99A68]">Time on site</p>
+          <div className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
+            <p className="text-[9px] uppercase tracking-[0.2em] text-[#0A0A0A]">Time on site</p>
             <h2 className="mb-5 font-display text-2xl">How long visitors stay</h2>
             <div className="space-y-4">
               {buckets.map((bucket) => (
                 <div key={bucket.name}>
-                  <div className="mb-1 flex justify-between gap-3 text-xs"><span className="text-[#D6CFC4]">{bucket.name}</span><span className="tabular-nums text-[#B99A68]">{count(bucket.value)}</span></div>
-                  <div className="h-1.5 overflow-hidden bg-white/10"><div className="h-full bg-[#B99A68]" style={{ width: `${Math.max(2, (bucket.value / bucketMax) * 100)}%` }} /></div>
+                  <div className="mb-1 flex justify-between gap-3 text-xs"><span className="text-[#333333]">{bucket.name}</span><span className="tabular-nums text-[#0A0A0A]">{count(bucket.value)}</span></div>
+                  <div className="h-1.5 overflow-hidden bg-black/10"><div className="h-full bg-[#0A0A0A]" style={{ width: `${Math.max(2, (bucket.value / bucketMax) * 100)}%` }} /></div>
                 </div>
               ))}
             </div>
-            <p className="mt-5 text-[10px] leading-5 text-[#777168]">Time is measured from activity pings sent every 30 seconds, so very short visits show as under 30 seconds.</p>
+            <p className="mt-5 text-[10px] leading-5 text-[#8A8A8A]">Time is measured from activity pings sent every 30 seconds, so very short visits show as under 30 seconds.</p>
           </div>
         </section>
 
         <section className="grid gap-5 xl:grid-cols-2">
-          <div className="border border-[#B99A68]/20 bg-[#111110] p-5">
-            <p className="text-[9px] uppercase tracking-[0.2em] text-[#B99A68]">Where visits start</p>
+          <div className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
+            <p className="text-[9px] uppercase tracking-[0.2em] text-[#0A0A0A]">Where visits start</p>
             <h2 className="mb-4 font-display text-2xl">Top landing pages</h2>
-            {topLanding.length ? <ul className="divide-y divide-white/10 text-sm">{topLanding.map(([path, value], i) => <li key={path} className="flex justify-between gap-3 py-2.5"><span className="flex min-w-0 items-center gap-3"><span className="tabular-nums text-xs text-[#777168]">{i + 1}</span><span className="truncate text-[#D6CFC4]">{path}</span></span><span className="tabular-nums text-[#B99A68]">{count(value)}</span></li>)}</ul> : <p className="py-5 text-sm text-[#777168]">No visits in this period yet.</p>}
+            {topLanding.length ? <ul className="divide-y divide-black/10 text-sm">{topLanding.map(([path, value], i) => <li key={path} className="flex justify-between gap-3 py-2.5"><span className="flex min-w-0 items-center gap-3"><span className="tabular-nums text-xs text-[#8A8A8A]">{i + 1}</span><span className="truncate text-[#333333]">{path}</span></span><span className="tabular-nums text-[#0A0A0A]">{count(value)}</span></li>)}</ul> : <p className="py-5 text-sm text-[#8A8A8A]">No visits in this period yet.</p>}
           </div>
-          <div className="border border-[#B99A68]/20 bg-[#111110] p-5">
-            <p className="text-[9px] uppercase tracking-[0.2em] text-[#B99A68]">Where visits end</p>
+          <div className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
+            <p className="text-[9px] uppercase tracking-[0.2em] text-[#0A0A0A]">Where visits end</p>
             <h2 className="mb-4 font-display text-2xl">Top exit pages</h2>
-            {topExit.length ? <ul className="divide-y divide-white/10 text-sm">{topExit.map(([path, value], i) => <li key={path} className="flex justify-between gap-3 py-2.5"><span className="flex min-w-0 items-center gap-3"><span className="tabular-nums text-xs text-[#777168]">{i + 1}</span><span className="truncate text-[#D6CFC4]">{path}</span></span><span className="tabular-nums text-[#B99A68]">{count(value)}</span></li>)}</ul> : <p className="py-5 text-sm text-[#777168]">No visits in this period yet.</p>}
-            <p className="mt-4 text-[10px] leading-5 text-[#777168]">An exit on the checkout or cart page can show where customers drop off.</p>
+            {topExit.length ? <ul className="divide-y divide-black/10 text-sm">{topExit.map(([path, value], i) => <li key={path} className="flex justify-between gap-3 py-2.5"><span className="flex min-w-0 items-center gap-3"><span className="tabular-nums text-xs text-[#8A8A8A]">{i + 1}</span><span className="truncate text-[#333333]">{path}</span></span><span className="tabular-nums text-[#0A0A0A]">{count(value)}</span></li>)}</ul> : <p className="py-5 text-sm text-[#8A8A8A]">No visits in this period yet.</p>}
+            <p className="mt-4 text-[10px] leading-5 text-[#8A8A8A]">An exit on the checkout or cart page can show where customers drop off.</p>
           </div>
         </section>
 
-        <footer className="border-t border-[#B99A68]/15 pt-5 text-[10px] leading-5 text-[#716B62]">Visitors are counted per browser. Clearing cookies or using another device starts a new visitor. Conversion counts a visitor once if they place an order within 24 hours of a visit.</footer>
+        <footer className="border-t border-[#0A0A0A]/15 pt-5 text-[10px] leading-5 text-[#8A8A8A]">Visitors are counted per browser. Clearing cookies or using another device starts a new visitor. Conversion counts a visitor once if they place an order within 24 hours of a visit.</footer>
       </div>
     </main>
   );

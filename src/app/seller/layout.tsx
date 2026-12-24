@@ -15,15 +15,15 @@ function SellerAccessGate({ eyebrow, title, text, primary, secondary }: {
   primary: { href: string; label: string }; secondary?: { href: string; label: string };
 }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#090909] px-5 py-16 text-[#F5F0E7]">
-      <div className="w-full max-w-xl border border-[#B99A68]/30 bg-gradient-to-b from-[#15130F] to-[#0D0C0A] p-8 text-center sm:p-12">
-        <p className="font-display text-3xl tracking-[0.3em] text-[#E7C990]">JEEVA</p>
-        <p className="mt-6 text-[10px] uppercase tracking-[0.3em] text-[#B99A68]">{eyebrow}</p>
+    <main className="flex min-h-screen items-center justify-center bg-[#EFEFEF] px-5 py-16 text-[#0A0A0A]">
+      <div className="w-full max-w-xl border border-[#0A0A0A]/30 bg-gradient-to-b from-[#FFFFFF] to-[#FFFFFF] p-8 text-center sm:p-12">
+        <p className="font-display text-3xl tracking-[0.3em] text-[#0A0A0A]">JEEVA</p>
+        <p className="mt-6 text-[10px] uppercase tracking-[0.3em] text-[#0A0A0A]">{eyebrow}</p>
         <h1 className="mt-3 font-display text-3xl sm:text-4xl">{title}</h1>
-        <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-[#A7A198]">{text}</p>
+        <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-[#5C5C5C]">{text}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href={primary.href} className="bg-[#C7A46B] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-black transition hover:bg-[#E7C990]">{primary.label}</Link>
-          {secondary && <Link href={secondary.href} className="border border-[#B99A68]/40 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#E7C990] transition hover:bg-[#B99A68]/10">{secondary.label}</Link>}
+          <Link href={primary.href} className="bg-[#0A0A0A] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#0A0A0A]">{primary.label}</Link>
+          {secondary && <Link href={secondary.href} className="border border-[#0A0A0A]/40 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#0A0A0A] transition hover:bg-[#0A0A0A]/10">{secondary.label}</Link>}
         </div>
       </div>
     </main>
@@ -65,9 +65,9 @@ export default async function SellerLayout({ children }: { children: ReactNode }
   }
 
   return (
-    <div className="min-h-screen bg-[#090909] text-[#F5F0E7] lg:flex">
+    <div className="min-h-screen bg-[#EFEFEF] text-[#0A0A0A] lg:flex">
       <SellerSidebar sellerName={sellerName} greeting={greeting} counts={counts} />
-      <a href="#seller-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-[#E7C990] focus:px-4 focus:py-2 focus:text-black">Skip to content</a>
+      <a href="#seller-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-[#0A0A0A] focus:px-4 focus:py-2 focus:text-white">Skip to content</a>
       <div id="seller-content" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">{children}</div>
       <span className="sr-only"><Link href="/seller">Seller home</Link></span>
     </div>

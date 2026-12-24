@@ -130,15 +130,15 @@ export default function AdminSidebar({ staffPaths = null }: { staffPaths?: strin
         ];
 
   return (
-    <aside aria-label="Admin sidebar" className="z-30 w-full shrink-0 border-b border-[#B99A68]/25 bg-[#0D0D0C] lg:sticky lg:top-0 lg:h-screen lg:w-[264px] lg:overflow-y-auto lg:border-b-0 lg:border-r">
+    <aside aria-label="Admin sidebar" className="z-30 w-full shrink-0 border-b border-[#0A0A0A]/25 bg-[#EFEFEF] lg:sticky lg:top-0 lg:h-screen lg:w-[264px] lg:overflow-y-auto lg:border-b-0 lg:border-r">
       <div className="flex items-center justify-between gap-3 px-5 py-5 lg:block lg:px-6 lg:py-7">
-        <Link href={staffPaths === null ? "/admin" : "/admin/staff-home"} className="block rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E7C990]">
-          <span className="font-display text-2xl tracking-[0.22em] text-[#F5F0E7]">JEEVA</span>
-          <span className="mt-1 block text-[9px] uppercase tracking-[0.28em] text-[#B99A68]">{staffPaths === null ? "Owner administration" : "Staff console"}</span>
+        <Link href={staffPaths === null ? "/admin" : "/admin/staff-home"} className="block rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]">
+          <span className="font-display text-2xl tracking-[0.22em] text-[#0A0A0A]">JEEVA</span>
+          <span className="mt-1 block text-[9px] uppercase tracking-[0.28em] text-[#0A0A0A]">{staffPaths === null ? "Owner administration" : "Staff console"}</span>
         </Link>
         {staffPaths === null && (
-          <button type="button" onClick={() => window.dispatchEvent(new Event("jeeva:open-command-palette"))} className="mt-4 hidden w-full items-center justify-between border border-[#B99A68]/30 px-3 py-2 text-left text-[11px] text-[#A7A198] transition hover:border-[#E7C990]/60 hover:text-[#E7C990] lg:flex">
-            <span>Quick search…</span><kbd className="border border-white/15 px-1.5 text-[10px]">Ctrl K</kbd>
+          <button type="button" onClick={() => window.dispatchEvent(new Event("jeeva:open-command-palette"))} className="mt-4 hidden w-full items-center justify-between border border-[#0A0A0A]/30 px-3 py-2 text-left text-[11px] text-[#5C5C5C] transition hover:border-[#0A0A0A]/60 hover:text-[#0A0A0A] lg:flex">
+            <span>Quick search…</span><kbd className="border border-black/15 px-1.5 text-[10px]">Ctrl K</kbd>
           </button>
         )}
         <div className="lg:hidden"><OwnerDashboardActions /></div>
@@ -148,7 +148,7 @@ export default function AdminSidebar({ staffPaths = null }: { staffPaths?: strin
       <nav aria-label="Admin navigation" className="flex gap-6 overflow-x-auto px-4 pb-4 lg:block lg:space-y-6 lg:px-4 lg:pb-6">
         {visibleGroups.map((group) => (
           <div key={group.title} className="shrink-0 lg:w-full">
-            <p className="mb-2 px-3 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#887B67]">{group.title}</p>
+            <p className="mb-2 px-3 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#8A8A8A]">{group.title}</p>
             <ul className="flex gap-1 lg:block">
               {group.links.map((link) => {
                 const active = isActive(pathname, link.href, link.also);
@@ -157,11 +157,11 @@ export default function AdminSidebar({ staffPaths = null }: { staffPaths?: strin
                     <Link
                       href={link.href}
                       aria-current={active ? "page" : undefined}
-                      className={`relative flex items-center gap-3 whitespace-nowrap rounded-sm px-3 py-2.5 text-xs transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E7C990] ${
-                        active ? "bg-[#B99A68]/15 text-[#E7C990]" : "text-[#B8B0A4] hover:bg-white/5 hover:text-white"
+                      className={`relative flex items-center gap-3 whitespace-nowrap rounded-sm px-3 py-2.5 text-xs transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] ${
+                        active ? "bg-[#0A0A0A]/15 text-[#0A0A0A]" : "text-[#333333] hover:bg-black/5 hover:text-white"
                       }`}
                     >
-                      {active && <span aria-hidden="true" className="absolute inset-y-1.5 left-0 w-0.5 bg-[#E7C990]" />}
+                      {active && <span aria-hidden="true" className="absolute inset-y-1.5 left-0 w-0.5 bg-[#0A0A0A]" />}
                       <span aria-hidden="true" className="w-4 text-center text-base">{link.icon}</span>
                       {link.label}
                     </Link>
@@ -173,8 +173,8 @@ export default function AdminSidebar({ staffPaths = null }: { staffPaths?: strin
         ))}
       </nav>
 
-      <div className="hidden border-t border-[#B99A68]/15 p-4 lg:block"><OwnerDashboardActions /></div>
-      <div className="hidden px-6 pb-6 text-[10px] leading-5 text-[#716B62] lg:block">JEEVA private store console<br />All prices displayed in INR</div>
+      <div className="hidden border-t border-[#0A0A0A]/15 p-4 lg:block"><OwnerDashboardActions /></div>
+      <div className="hidden px-6 pb-6 text-[10px] leading-5 text-[#8A8A8A] lg:block">JEEVA private store console<br />All prices displayed in INR</div>
     </aside>
   );
 }

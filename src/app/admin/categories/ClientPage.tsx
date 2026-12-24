@@ -285,11 +285,11 @@ export default function AdminCategoriesPage() {
   const visibleIds = categories.filter(matchesCategory).map((category) => category.id);
 
   return (
-    <main className="min-h-screen bg-[#090909] px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-[#EFEFEF] px-4 py-7 text-[#0A0A0A] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-[1600px] space-y-8">
         <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.24em] text-[#B99A68]">
+            <p className="text-[10px] uppercase tracking-[0.24em] text-[#0A0A0A]">
               JEEVA · Catalogue Control
             </p>
             <h1 className="mt-3 font-display text-3xl tracking-tight sm:text-4xl">
@@ -304,20 +304,20 @@ export default function AdminCategoriesPage() {
           <button
             type="button"
             onClick={() => startCreate()}
-            className="border border-[#B99A68]/40 px-5 py-3 text-xs uppercase tracking-[0.14em] text-[#E7C990] transition hover:border-[#E7C990]"
+            className="border border-[#0A0A0A]/40 px-5 py-3 text-xs uppercase tracking-[0.14em] text-[#0A0A0A] transition hover:border-[#0A0A0A]"
           >
             + Create category
           </button>
         </header>
 
-        <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${allCategories.length - activeCount ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+        <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${allCategories.length - activeCount ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
           <span>{allCategories.length - activeCount ? `${allCategories.length - activeCount} categories hidden from the storefront` : "Every category is visible on the storefront"}</span>
-          <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · catalogue</span>
+          <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · catalogue</span>
         </section>
 
-        <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111110] to-[#111110] px-5 py-4">
-          <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Catalogue brief · live</p>
-          <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">
+        <section className="border border-[#0A0A0A]/25 bg-gradient-to-r from-[#FFFFFF] via-[#FFFFFF] to-[#FFFFFF] px-5 py-4">
+          <p className="text-[9px] uppercase tracking-[0.24em] text-[#0A0A0A]">Catalogue brief · live</p>
+          <p className="mt-2 text-sm leading-6 text-[#0A0A0A]">
             {allCategories.length} categories · {rootCategories.length} departments · {totalSubcategories} subcategories · {activeCount} active · {productCount} products linked.
           </p>
         </section>
@@ -325,7 +325,7 @@ export default function AdminCategoriesPage() {
         <section>
           <div className="mb-3 flex items-end justify-between">
             <h2 className="font-display text-2xl">Category tiles</h2>
-            <span className="text-[10px] uppercase tracking-widest text-[#777168]">Live counts</span>
+            <span className="text-[10px] uppercase tracking-widest text-[#8A8A8A]">Live counts</span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {[
@@ -334,10 +334,10 @@ export default function AdminCategoriesPage() {
               { label: "Subcategories", value: totalSubcategories, hint: "Nested under a department" },
               { label: "Active categories", value: activeCount, hint: "Visible on the storefront" },
             ].map((item) => (
-              <div key={item.label} className="border border-[#B99A68]/20 bg-[#111110] p-4">
-                <p className="text-[10px] uppercase tracking-[0.16em] text-[#A7A198]">{item.label}</p>
-                <p className="mt-2 font-display text-2xl tabular-nums text-[#F5F0E7]">{item.value}</p>
-                <p className="mt-2 text-[11px] text-[#777168]">{item.hint}</p>
+              <div key={item.label} className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-4">
+                <p className="text-[10px] uppercase tracking-[0.16em] text-[#5C5C5C]">{item.label}</p>
+                <p className="mt-2 font-display text-2xl tabular-nums text-[#0A0A0A]">{item.value}</p>
+                <p className="mt-2 text-[11px] text-[#8A8A8A]">{item.hint}</p>
               </div>
             ))}
           </div>
@@ -368,10 +368,10 @@ export default function AdminCategoriesPage() {
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-800 bg-neutral-900 p-3">
               <label className="flex items-center gap-2 text-xs text-neutral-300"><input type="checkbox" checked={visibleIds.length > 0 && visibleIds.every((id) => selectedIds.includes(id))} onChange={(event) => setSelectedIds(event.target.checked ? Array.from(new Set([...selectedIds, ...visibleIds])).slice(0, 100) : selectedIds.filter((id) => !visibleIds.includes(id)))} /> Select filtered ({visibleIds.length})</label>
               <span className="text-xs text-neutral-500">{selectedIds.length} selected · max 100</span>
-              <div className="flex gap-2"><button type="button" disabled={!selectedIds.length || bulkBusy} onClick={() => void runBulkAction("ACTIVATE")} className="rounded-lg border border-emerald-800 px-3 py-2 text-xs text-emerald-300 disabled:opacity-40">Activate</button><button type="button" disabled={!selectedIds.length || bulkBusy} onClick={() => void runBulkAction("DEACTIVATE")} className="rounded-lg border border-neutral-700 px-3 py-2 text-xs text-neutral-300 disabled:opacity-40">Deactivate</button></div>
+              <div className="flex gap-2"><button type="button" disabled={!selectedIds.length || bulkBusy} onClick={() => void runBulkAction("ACTIVATE")} className="rounded-lg border border-emerald-800 px-3 py-2 text-xs text-emerald-800 disabled:opacity-40">Activate</button><button type="button" disabled={!selectedIds.length || bulkBusy} onClick={() => void runBulkAction("DEACTIVATE")} className="rounded-lg border border-neutral-700 px-3 py-2 text-xs text-neutral-300 disabled:opacity-40">Deactivate</button></div>
             </div>
             {loading ? (
-              <div className="border border-[#B99A68]/20 bg-[#111110] p-8 text-sm text-neutral-400">
+              <div className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-8 text-sm text-neutral-400">
                 Loading categories...
               </div>
             ) : visibleRootCategories.length === 0 ? (
@@ -380,7 +380,7 @@ export default function AdminCategoriesPage() {
                 <button
                   type="button"
                   onClick={() => startCreate()}
-                  className="mt-4 text-sm text-amber-400 hover:text-amber-300"
+                  className="mt-4 text-sm text-amber-400 hover:text-amber-800"
                 >
                   Create your first category
                 </button>
@@ -395,17 +395,17 @@ export default function AdminCategoriesPage() {
                   return (
                     <article
                       key={category.id}
-                      className="overflow-hidden border border-[#B99A68]/20 bg-[#111110]"
+                      className="overflow-hidden border border-[#0A0A0A]/20 bg-[#FFFFFF]"
                     >
                       <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             <input aria-label={`Select ${category.name}`} type="checkbox" checked={selectedIds.includes(category.id)} onChange={(event) => setSelectedIds((current) => event.target.checked ? (current.length < 100 ? [...current, category.id] : current) : current.filter((id) => id !== category.id))} className="h-4 w-4 accent-amber-500" />
-                            <span className="tabular-nums text-xs text-[#777168]">#{index + 1}</span>
+                            <span className="tabular-nums text-xs text-[#8A8A8A]">#{index + 1}</span>
                             <h3 className="font-semibold">{category.name}</h3>
                             <span className={`rounded-full px-2 py-1 text-[10px] font-semibold ${
                               category.isActive
-                                ? "bg-emerald-950 text-emerald-400"
+                                ? "bg-emerald-50 text-emerald-400"
                                 : "bg-neutral-800 text-neutral-400"
                             }`}>
                               {category.isActive ? "ACTIVE" : "INACTIVE"}
@@ -430,7 +430,7 @@ export default function AdminCategoriesPage() {
                           <button
                             type="button"
                             onClick={() => startEdit(category)}
-                            className="rounded-lg border border-amber-700/60 px-3 py-2 text-xs text-amber-400 hover:bg-amber-950/40"
+                            className="rounded-lg border border-amber-700/60 px-3 py-2 text-xs text-amber-400 hover:bg-amber-50/40"
                           >
                             Edit
                           </button>
@@ -496,7 +496,7 @@ export default function AdminCategoriesPage() {
             )}
           </div>
 
-          <section className="h-fit border border-[#B99A68]/20 bg-[#111110] p-5 sm:p-6">
+          <section className="h-fit border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5 sm:p-6">
             <div className="mb-6 flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-amber-500">
@@ -521,13 +521,13 @@ export default function AdminCategoriesPage() {
             </div>
 
             {error && (
-              <div role="alert" className="mb-4 rounded-xl border border-red-900 bg-red-950/40 p-3 text-sm text-red-300">
+              <div role="alert" className="mb-4 rounded-xl border border-red-900 bg-red-50/40 p-3 text-sm text-red-800">
                 {error}
               </div>
             )}
 
             {message && (
-              <div role="status" className="mb-4 rounded-xl border border-emerald-900 bg-emerald-950/40 p-3 text-sm text-emerald-300">
+              <div role="status" className="mb-4 rounded-xl border border-emerald-900 bg-emerald-50/40 p-3 text-sm text-emerald-800">
                 {message}
               </div>
             )}
@@ -673,7 +673,7 @@ export default function AdminCategoriesPage() {
                 }} />
               </label>
               {form.bannerUrl && <img src={form.bannerUrl} alt="Category banner preview" className="aspect-[16/5] w-full rounded-xl border border-neutral-700 object-cover" />}
-              {uploadingMedia && <p className="text-xs text-amber-300">Uploading category {uploadingMedia}…</p>}
+              {uploadingMedia && <p className="text-xs text-amber-800">Uploading category {uploadingMedia}…</p>}
 
               <label className={labelClass}>
                 Hero title
@@ -723,7 +723,7 @@ export default function AdminCategoriesPage() {
               <button
                 type="submit"
                 disabled={saving || uploadingMedia !== null}
-                className="w-full rounded-xl bg-amber-500 px-5 py-3.5 text-sm font-semibold text-black transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-xl bg-amber-500 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {saving
                   ? "Saving..."

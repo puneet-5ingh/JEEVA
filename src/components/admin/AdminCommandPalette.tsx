@@ -81,9 +81,9 @@ export default function AdminCommandPalette() {
   let lastGroup = "";
   return (
     <div role="dialog" aria-modal="true" aria-label="Quick search" className="fixed inset-0 z-[120] flex items-start justify-center bg-black/70 px-4 pt-[12vh] backdrop-blur-sm" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
-      <div className="w-full max-w-xl overflow-hidden border border-[#B99A68]/40 bg-[#0F0E0C] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]">
-        <div className="flex items-center gap-3 border-b border-[#B99A68]/25 px-4">
-          <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-[#B99A68]" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
+      <div className="w-full max-w-xl overflow-hidden border border-[#0A0A0A]/40 bg-[#FFFFFF] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]">
+        <div className="flex items-center gap-3 border-b border-[#0A0A0A]/25 px-4">
+          <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-[#0A0A0A]" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
           <input
             ref={inputRef}
             value={q}
@@ -95,31 +95,31 @@ export default function AdminCommandPalette() {
             }}
             placeholder="Go to a page, or search orders, products, customers, sellers…"
             aria-label="Quick search"
-            className="h-14 min-w-0 flex-1 bg-transparent text-sm text-[#F5F0E7] outline-none placeholder:text-[#777168]"
+            className="h-14 min-w-0 flex-1 bg-transparent text-sm text-[#0A0A0A] outline-none placeholder:text-[#8A8A8A]"
           />
-          <kbd className="border border-white/15 px-1.5 py-0.5 text-[10px] text-[#A7A198]">Esc</kbd>
+          <kbd className="border border-black/15 px-1.5 py-0.5 text-[10px] text-[#5C5C5C]">Esc</kbd>
         </div>
         <ul role="listbox" className="max-h-[55vh] overflow-y-auto py-2">
-          {items.length === 0 && <li className="px-4 py-6 text-center text-sm text-[#777168]">{q.trim().length >= 2 ? "No matches" : "Type to search"}</li>}
+          {items.length === 0 && <li className="px-4 py-6 text-center text-sm text-[#8A8A8A]">{q.trim().length >= 2 ? "No matches" : "Type to search"}</li>}
           {items.map((item, index) => {
             const header = item.group !== lastGroup ? item.group : null;
             lastGroup = item.group;
             return (
               <li key={item.key}>
-                {header && <p className="px-4 pb-1 pt-3 text-[9px] uppercase tracking-[0.22em] text-[#B99A68]">{header}</p>}
+                {header && <p className="px-4 pb-1 pt-3 text-[9px] uppercase tracking-[0.22em] text-[#0A0A0A]">{header}</p>}
                 <button type="button" role="option" aria-selected={index === active} onMouseEnter={() => setActive(index)} onClick={() => choose(item)}
-                  className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left ${index === active ? "bg-[#B99A68]/15" : ""}`}>
+                  className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left ${index === active ? "bg-[#0A0A0A]/15" : ""}`}>
                   <span className="min-w-0">
-                    <span className="block truncate text-sm text-[#F5F0E7]">{item.title}</span>
-                    {item.detail && <span className="block truncate text-[11px] text-[#777168]">{item.detail}</span>}
+                    <span className="block truncate text-sm text-[#0A0A0A]">{item.title}</span>
+                    {item.detail && <span className="block truncate text-[11px] text-[#8A8A8A]">{item.detail}</span>}
                   </span>
-                  {index === active && <span className="shrink-0 text-[10px] text-[#B99A68]">Enter ↵</span>}
+                  {index === active && <span className="shrink-0 text-[10px] text-[#0A0A0A]">Enter ↵</span>}
                 </button>
               </li>
             );
           })}
         </ul>
-        <div className="flex items-center justify-between border-t border-[#B99A68]/20 px-4 py-2 text-[10px] text-[#777168]">
+        <div className="flex items-center justify-between border-t border-[#0A0A0A]/20 px-4 py-2 text-[10px] text-[#8A8A8A]">
           <span>↑ ↓ to move · Enter to open</span>
           <span>Ctrl / ⌘ + K</span>
         </div>

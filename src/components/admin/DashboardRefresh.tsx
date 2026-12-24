@@ -37,20 +37,20 @@ export default function DashboardRefresh() {
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <span className="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-[#A7A198]">
-        <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${auto ? "animate-pulse bg-emerald-400" : "bg-[#B99A68]"}`} />
+      <span className="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-[#5C5C5C]">
+        <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${auto ? "animate-pulse bg-emerald-400" : "bg-[#0A0A0A]"}`} />
         Live · Asia/Kolkata{updated ? ` · updated ${updated}` : ""}
       </span>
       <button
         type="button"
         onClick={refresh}
         disabled={busy}
-        className="border border-[#B99A68]/40 px-3 py-2 text-[10px] uppercase tracking-[0.2em] text-[#E7C990] transition hover:border-[#E7C990] disabled:opacity-50"
+        className="border border-[#0A0A0A]/40 px-3 py-2 text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A] transition hover:border-[#0A0A0A] disabled:opacity-50"
       >
         {busy ? "Refreshing…" : "Refresh"}
       </button>
-      <label className="flex cursor-pointer items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-[#A7A198]">
-        <input type="checkbox" checked={auto} onChange={(event) => setAuto(event.target.checked)} className="h-3.5 w-3.5 accent-[#D4AF72]" />
+      <label className="flex cursor-pointer items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-[#5C5C5C]">
+        <input type="checkbox" checked={auto} onChange={(event) => setAuto(event.target.checked)} className="h-3.5 w-3.5 accent-[#0A0A0A]" />
         Auto every minute
       </label>
     </div>

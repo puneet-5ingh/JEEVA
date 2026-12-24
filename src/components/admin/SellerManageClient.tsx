@@ -29,7 +29,7 @@ type SortKey = "name" | "products" | "live" | "waiting" | "revenue" | "last";
 type QuickFilter = "ALL" | "ACTIVE" | "INACTIVE" | "WAITING" | "LIVE" | "NO_PRODUCTS";
 
 const STATUS_LABEL: Record<string, string> = { ACTIVE: "Live", PENDING_APPROVAL: "Waiting approval", DRAFT: "Needs changes", ARCHIVED: "Archived" };
-const STATUS_TONE: Record<string, string> = { ACTIVE: "text-emerald-300", PENDING_APPROVAL: "text-amber-300", DRAFT: "text-rose-300", ARCHIVED: "text-[#A7A198]" };
+const STATUS_TONE: Record<string, string> = { ACTIVE: "text-emerald-800", PENDING_APPROVAL: "text-amber-800", DRAFT: "text-rose-800", ARCHIVED: "text-[#5C5C5C]" };
 const ACTION_LABEL: Record<string, string> = {
   SELLER_ACTIVATED: "Seller activated", SELLER_DEACTIVATED: "Seller deactivated", PRODUCT_APPROVED: "Product approved",
   PRODUCT_SENT_BACK: "Product sent back", PRODUCT_ARCHIVED: "Product archived", PRODUCT_RESTORED: "Product restored",
@@ -39,10 +39,10 @@ const inr = (value: string | number | null) => (value === null || value === "" ?
 const date = (value: string | null) => (value ? new Date(value).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—");
 const dateTime = (value: string) => new Date(value).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 
-const panel = "border border-[#B99A68]/20 bg-[#111110] p-5";
-const input = "w-full border border-white/15 bg-[#0B0B0A] px-3 py-2 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68]";
-const button = "border border-[#B99A68]/50 px-3 py-1.5 text-xs text-[#E8D8BD] hover:bg-[#B99A68]/10 disabled:opacity-40";
-const chip = (on: boolean) => `border px-3 py-1.5 text-[11px] uppercase tracking-wider ${on ? "border-[#B99A68] bg-[#B99A68]/15 text-[#F5F0E7]" : "border-white/15 text-[#A7A198] hover:border-[#B99A68]/60"}`;
+const panel = "border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5";
+const input = "w-full border border-black/15 bg-[#EFEFEF] px-3 py-2 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A]";
+const button = "border border-[#0A0A0A]/50 px-3 py-1.5 text-xs text-[#0A0A0A] hover:bg-[#0A0A0A]/10 disabled:opacity-40";
+const chip = (on: boolean) => `border px-3 py-1.5 text-[11px] uppercase tracking-wider ${on ? "border-[#0A0A0A] bg-[#0A0A0A]/15 text-[#0A0A0A]" : "border-black/15 text-[#5C5C5C] hover:border-[#0A0A0A]/60"}`;
 
 const sellerName = (s: SellerRow) => s.businessName || s.name;
 
@@ -188,14 +188,14 @@ export default function SellerManageClient() {
 
   return (
     <div className="space-y-8">
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${totals.waiting ? "border-[#E7C990]/40 bg-[#1A1710] text-[#F5F0E7]" : "border-emerald-700/40 bg-[#0F1A12] text-emerald-100"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${totals.waiting ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
         <span>{totals.waiting ? `${totals.waiting} products from sellers are waiting for approval` : "No seller product is waiting for approval"}</span>
-        <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Live · sellers</span>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · sellers</span>
       </section>
 
-      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111110] to-[#111110] px-5 py-4">
-        <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Sellers brief · live</p>
-        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">{totals.sellers} sellers · {totals.active} active · {totals.inactive} inactive · {totals.products} products · {totals.live} live · revenue 30d {inr(totals.revenue)}.</p>
+      <section className="border border-[#0A0A0A]/25 bg-gradient-to-r from-[#FFFFFF] via-[#FFFFFF] to-[#FFFFFF] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#0A0A0A]">Sellers brief · live</p>
+        <p className="mt-2 text-sm leading-6 text-[#0A0A0A]">{totals.sellers} sellers · {totals.active} active · {totals.inactive} inactive · {totals.products} products · {totals.live} live · revenue 30d {inr(totals.revenue)}.</p>
       </section>
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -210,26 +210,26 @@ export default function SellerManageClient() {
           ["Items sold 30d", totals.units],
         ].map(([label, value]) => (
           <div key={String(label)} className={panel}>
-            <p className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">{label}</p>
-            <p className="mt-2 font-display text-2xl text-[#F5F0E7]">{value}</p>
+            <p className="text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]">{label}</p>
+            <p className="mt-2 font-display text-2xl text-[#0A0A0A]">{value}</p>
           </div>
         ))}
       </section>
 
       {message && (
-        <p className={`border px-4 py-3 text-sm ${message.tone === "ok" ? "border-emerald-400/30 text-emerald-200" : "border-rose-400/30 text-rose-200"}`}>{message.text}</p>
+        <p className={`border px-4 py-3 text-sm ${message.tone === "ok" ? "border-emerald-400/30 text-emerald-800" : "border-rose-400/30 text-rose-800"}`}>{message.text}</p>
       )}
 
       <section className={panel}>
         <div className="mb-4 flex flex-wrap items-end gap-3">
-          <label className="min-w-[240px] flex-1 text-[10px] uppercase tracking-wider text-[#8F887E]">
+          <label className="min-w-[240px] flex-1 text-[10px] uppercase tracking-wider text-[#5C5C5C]">
             Search
             <input className={`${input} mt-1`} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name, business, email, phone, GSTIN" />
           </label>
           <ExportButtons filename={`sellers-${new Date().toISOString().slice(0, 10)}.csv`} rows={exportSellers()} />
           {/* A CSV download from an API route: a plain link is correct here, not client-side navigation. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/api/admin/sellers/export" download className="border border-[#B99A68]/40 px-3 py-2 text-[10px] uppercase tracking-[0.18em] text-[#E7C990] transition hover:border-[#E7C990]">Full seller sheet (CSV)</a>
+          <a href="/api/admin/sellers/export" download className="border border-[#0A0A0A]/40 px-3 py-2 text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A] transition hover:border-[#0A0A0A]">Full seller sheet (CSV)</a>
         </div>
         <div className="mb-4 flex flex-wrap gap-2">
           {([["ALL", "All"], ["ACTIVE", "Active"], ["INACTIVE", "Inactive"], ["WAITING", "Has waiting products"], ["LIVE", "Has live products"], ["NO_PRODUCTS", "No products yet"]] as [QuickFilter, string][]).map(([key, label]) => (
@@ -238,7 +238,7 @@ export default function SellerManageClient() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1000px] text-left text-xs">
-            <thead className="text-[9px] uppercase tracking-wider text-[#B99A68]">
+            <thead className="text-[9px] uppercase tracking-wider text-[#0A0A0A]">
               <tr>
                 <th className="pb-2 pr-4">Sr. No.</th>
                 <th className="cursor-pointer pb-2" onClick={() => toggleSort("name")}>Seller{sortMark("name")}</th>
@@ -255,29 +255,29 @@ export default function SellerManageClient() {
             </thead>
             <tbody>
               {visibleSellers.map((s, index) => (
-                <tr key={s.id} className={`border-t border-white/10 ${selectedId === s.id ? "bg-[#B99A68]/10" : ""}`}>
-                  <td className="py-2 pr-4 tabular-nums text-[#A7A198]">{index + 1}</td>
-                  <td className="py-2 pr-6 text-[#E7DCCB]">{sellerName(s)}<span className="block text-[10px] text-[#777168]">{s.businessName ? s.name : ""}</span></td>
-                  <td className="py-2 pr-6 text-[#A7A198]">{s.email || "—"}<span className="block text-[10px]">{s.phone || ""}</span></td>
-                  <td className={`py-2 ${s.status === "ACTIVE" ? "text-emerald-300" : "text-rose-300"}`}>{s.status === "ACTIVE" ? "Active" : "Inactive"}</td>
+                <tr key={s.id} className={`border-t border-black/10 ${selectedId === s.id ? "bg-[#0A0A0A]/10" : ""}`}>
+                  <td className="py-2 pr-4 tabular-nums text-[#5C5C5C]">{index + 1}</td>
+                  <td className="py-2 pr-6 text-[#0A0A0A]">{sellerName(s)}<span className="block text-[10px] text-[#8A8A8A]">{s.businessName ? s.name : ""}</span></td>
+                  <td className="py-2 pr-6 text-[#5C5C5C]">{s.email || "—"}<span className="block text-[10px]">{s.phone || ""}</span></td>
+                  <td className={`py-2 ${s.status === "ACTIVE" ? "text-emerald-800" : "text-rose-800"}`}>{s.status === "ACTIVE" ? "Active" : "Inactive"}</td>
                   <td className="py-2 pr-6 text-right tabular-nums">{s.counts.total}</td>
                   <td className="py-2 pr-6 text-right tabular-nums">{s.counts.ACTIVE}</td>
                   <td className="py-2 pr-6 text-right tabular-nums">{s.counts.PENDING_APPROVAL}</td>
-                  <td className="py-2 pr-6 text-right tabular-nums text-[#D9BD8D]">{inr(s.sales30.revenue)}</td>
+                  <td className="py-2 pr-6 text-right tabular-nums text-[#0A0A0A]">{inr(s.sales30.revenue)}</td>
                   <td className="py-2 pr-6 text-right tabular-nums">{s.sales30.units}</td>
-                  <td className="py-2 pr-6 text-[#A7A198]">{date(s.lastProductAt)}</td>
+                  <td className="py-2 pr-6 text-[#5C5C5C]">{date(s.lastProductAt)}</td>
                   <td className="py-2 pr-6 text-right"><button type="button" className={button} onClick={() => setSelectedId(selectedId === s.id ? null : s.id)}>{selectedId === s.id ? "Close" : "Manage"}</button></td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {!visibleSellers.length && <p className="py-6 text-center text-sm text-[#777168]">No sellers match these filters.</p>}
+          {!visibleSellers.length && <p className="py-6 text-center text-sm text-[#8A8A8A]">No sellers match these filters.</p>}
         </div>
       </section>
 
       {selectedId && !detail && (
         <section className={panel}>
-          <p className={`text-sm ${detailError ? "text-rose-200" : "text-[#A7A198]"}`}>{detailError ?? "Loading seller details…"}</p>
+          <p className={`text-sm ${detailError ? "text-rose-800" : "text-[#5C5C5C]"}`}>{detailError ?? "Loading seller details…"}</p>
         </section>
       )}
 
@@ -286,14 +286,14 @@ export default function SellerManageClient() {
           <section className={panel}>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Seller profile</p>
-                <h2 className="mt-2 font-display text-2xl text-[#F5F0E7]">{sellerName(seller)}</h2>
-                <p className={`mt-1 text-xs ${seller.status === "ACTIVE" ? "text-emerald-300" : "text-rose-300"}`}>{seller.status === "ACTIVE" ? "Active — can use the seller portal" : "Inactive — seller portal blocked"}</p>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">Seller profile</p>
+                <h2 className="mt-2 font-display text-2xl text-[#0A0A0A]">{sellerName(seller)}</h2>
+                <p className={`mt-1 text-xs ${seller.status === "ACTIVE" ? "text-emerald-800" : "text-rose-800"}`}>{seller.status === "ACTIVE" ? "Active — can use the seller portal" : "Inactive — seller portal blocked"}</p>
               </div>
               <div className="flex flex-col items-end gap-2">
                 {seller.status === "ACTIVE" ? (
                   <>
-                    <label className="flex items-center gap-2 text-xs text-[#A7A198]">
+                    <label className="flex items-center gap-2 text-xs text-[#5C5C5C]">
                       <input type="checkbox" checked={archiveLive} onChange={(e) => setArchiveLive(e.target.checked)} />
                       Also archive this seller&apos;s live products
                     </label>
@@ -312,9 +312,9 @@ export default function SellerManageClient() {
                 ["Order lines (30 days)", String(detail.sales30.lines)],
                 ["Live / waiting / total", `${seller.counts.ACTIVE} / ${seller.counts.PENDING_APPROVAL} / ${seller.counts.total}`],
               ].map(([label, value]) => (
-                <div key={label} className="border border-[#B99A68]/20 bg-[#111110] p-4">
-                  <p className="text-[10px] uppercase tracking-wider text-[#8F887E]">{label}</p>
-                  <p className="mt-2 font-display text-xl text-[#F5F0E7]">{value}</p>
+                <div key={label} className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-4">
+                  <p className="text-[10px] uppercase tracking-wider text-[#5C5C5C]">{label}</p>
+                  <p className="mt-2 font-display text-xl text-[#0A0A0A]">{value}</p>
                 </div>
               ))}
             </div>
@@ -336,26 +336,26 @@ export default function SellerManageClient() {
                 ["Notes", seller.notes],
               ].map(([label, value]) => (
                 <div key={String(label)}>
-                  <dt className="text-[10px] uppercase tracking-wider text-[#8F887E]">{label}</dt>
-                  <dd className="mt-1 text-[#E7DCCB]">{value || "—"}</dd>
+                  <dt className="text-[10px] uppercase tracking-wider text-[#5C5C5C]">{label}</dt>
+                  <dd className="mt-1 text-[#0A0A0A]">{value || "—"}</dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-4 text-[10px] text-[#777168]">Bank account number and PAN are never shown here. Sales exclude cancelled orders.</p>
+            <p className="mt-4 text-[10px] text-[#8A8A8A]">Bank account number and PAN are never shown here. Sales exclude cancelled orders.</p>
           </section>
 
           <section className={panel}>
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Products added by this seller</p>
-                <p className="mt-1 text-xs text-[#8F887E]">Submitted from the seller account {seller.loginEmail || "(not linked)"}. {detail.products.length} total.</p>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">Products added by this seller</p>
+                <p className="mt-1 text-xs text-[#5C5C5C]">Submitted from the seller account {seller.loginEmail || "(not linked)"}. {detail.products.length} total.</p>
               </div>
               <div className="flex flex-wrap items-end gap-3">
-                <label className="text-[10px] uppercase tracking-wider text-[#8F887E]">
+                <label className="text-[10px] uppercase tracking-wider text-[#5C5C5C]">
                   Search
                   <input className={`${input} mt-1`} value={productQuery} onChange={(e) => setProductQuery(e.target.value)} placeholder="Title or SKU" />
                 </label>
-                <label className="text-[10px] uppercase tracking-wider text-[#8F887E]">
+                <label className="text-[10px] uppercase tracking-wider text-[#5C5C5C]">
                   Status
                   <select className={`${input} mt-1`} value={productFilter} onChange={(e) => setProductFilter(e.target.value)}>
                     <option value="ALL">All products</option>
@@ -369,22 +369,22 @@ export default function SellerManageClient() {
             </div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[980px] text-left text-xs">
-                <thead className="text-[9px] uppercase tracking-wider text-[#B99A68]">
+                <thead className="text-[9px] uppercase tracking-wider text-[#0A0A0A]">
                   <tr><th className="pb-2 pr-6">Sr. No.</th><th className="pb-2 pr-6">Product</th><th className="pb-2 pr-6">Category</th><th className="pb-2 pr-6">SKUs</th><th className="pb-2 pr-6 text-right">Stock</th><th className="pb-2 pr-6 text-right">Price</th><th className="pb-2 pr-6 text-right">Cost</th><th className="pb-2 pr-6">Photos</th><th className="pb-2 pr-6">Status</th><th className="pb-2 pr-6">Added</th><th className="pb-2 pr-6">Actions</th></tr>
                 </thead>
                 <tbody>
                   {visibleProducts.map((p, index) => (
-                    <tr key={p.id} className="border-t border-white/10 align-top">
-                      <td className="py-2 pr-6 tabular-nums text-[#A7A198]">{index + 1}</td>
-                      <td className="py-2 pr-6 text-[#E7DCCB]">{p.title}{p.reviewNote && <span className="block text-[10px] text-rose-300">Note: {p.reviewNote}</span>}</td>
-                      <td className="py-2 pr-6 text-[#A7A198]">{p.category || "—"}</td>
-                      <td className="py-2 pr-6 text-[10px] text-[#A7A198]">{p.skus.slice(0, 3).join(", ")}{p.skuCount > 3 ? ` +${p.skuCount - 3}` : ""}</td>
+                    <tr key={p.id} className="border-t border-black/10 align-top">
+                      <td className="py-2 pr-6 tabular-nums text-[#5C5C5C]">{index + 1}</td>
+                      <td className="py-2 pr-6 text-[#0A0A0A]">{p.title}{p.reviewNote && <span className="block text-[10px] text-rose-800">Note: {p.reviewNote}</span>}</td>
+                      <td className="py-2 pr-6 text-[#5C5C5C]">{p.category || "—"}</td>
+                      <td className="py-2 pr-6 text-[10px] text-[#5C5C5C]">{p.skus.slice(0, 3).join(", ")}{p.skuCount > 3 ? ` +${p.skuCount - 3}` : ""}</td>
                       <td className="py-2 pr-6 text-right tabular-nums">{p.stock}</td>
                       <td className="py-2 pr-6 text-right tabular-nums">{inr(p.price)}</td>
-                      <td className="py-2 pr-6 text-right tabular-nums text-[#A7A198]">{inr(p.sellerCostPrice)}</td>
+                      <td className="py-2 pr-6 text-right tabular-nums text-[#5C5C5C]">{inr(p.sellerCostPrice)}</td>
                       <td className="py-2 pr-6 tabular-nums">{p.mediaCount}</td>
                       <td className={`py-2 ${STATUS_TONE[p.status] ?? ""}`}>{STATUS_LABEL[p.status] ?? p.status}</td>
-                      <td className="py-2 pr-6 text-[#A7A198]">{date(p.createdAt)}</td>
+                      <td className="py-2 pr-6 text-[#5C5C5C]">{date(p.createdAt)}</td>
                       <td className="py-2 pr-6">
                         <div className="flex flex-col gap-1.5">
                           {p.status === "PENDING_APPROVAL" && (
@@ -402,26 +402,26 @@ export default function SellerManageClient() {
                   ))}
                 </tbody>
               </table>
-              {!visibleProducts.length && <p className="py-6 text-center text-sm text-[#777168]">No products in this view.</p>}
+              {!visibleProducts.length && <p className="py-6 text-center text-sm text-[#8A8A8A]">No products in this view.</p>}
             </div>
           </section>
 
           <section className={panel}>
-            <p className="mb-4 text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Activity log</p>
+            <p className="mb-4 text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">Activity log</p>
             {detail.activity.length ? (
-              <ol className="divide-y divide-white/10 text-xs">
+              <ol className="divide-y divide-black/10 text-xs">
                 {detail.activity.map((entry, index) => {
                   const note = entry.after && typeof entry.after === "object" && "note" in entry.after && (entry.after as { note?: string | null }).note ? String((entry.after as { note?: string }).note) : "";
                   return (
                     <li key={`${entry.createdAt}-${index}`} className="grid gap-1 py-2.5 sm:grid-cols-[160px_1fr_200px]">
-                      <span className="text-[#8F887E]">{dateTime(entry.createdAt)}</span>
-                      <span className="text-[#E7DCCB]">{ACTION_LABEL[entry.action] ?? entry.action}{note ? ` — ${note}` : ""}</span>
-                      <span className="text-[#777168]">{entry.actor}</span>
+                      <span className="text-[#5C5C5C]">{dateTime(entry.createdAt)}</span>
+                      <span className="text-[#0A0A0A]">{ACTION_LABEL[entry.action] ?? entry.action}{note ? ` — ${note}` : ""}</span>
+                      <span className="text-[#8A8A8A]">{entry.actor}</span>
                     </li>
                   );
                 })}
               </ol>
-            ) : <p className="text-sm text-[#777168]">No actions recorded yet.</p>}
+            ) : <p className="text-sm text-[#8A8A8A]">No actions recorded yet.</p>}
           </section>
         </>
       )}
