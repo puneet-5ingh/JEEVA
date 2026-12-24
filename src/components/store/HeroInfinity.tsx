@@ -24,13 +24,13 @@ const CURVES: [number, number][][] = [
   [[100, 50], [116, 28], [136, 18], [154, 18]], [[154, 18], [174, 18], [186, 33], [186, 50]],
   [[186, 50], [186, 67], [174, 82], [154, 82]], [[154, 82], [136, 82], [116, 72], [100, 50]],
 ];
-type Wall = { x: number; y: number; len: number; angle: number };
-const WALLS: Wall[] = (() => {
+type Wall = { x: number; y: number; len: number; angle: number; light: number };
+function buildWalls(samples: number): Wall[] {
   const centre: { x: number; y: number; nx: number; ny: number }[] = [];
   for (const c of CURVES) {
     const [p0, p1, p2, p3] = c as [[number, number], [number, number], [number, number], [number, number]];
-    for (let i = 0; i < 16; i += 1) {
-      const t = i / 16;
+    for (let i = 0; i < samples; i += 1) {
+      const t = i / samples;
       const m = 1 - t;
       const x = m * m * m * p0[0] + 3 * m * m * t * p1[0] + 3 * m * t * t * p2[0] + t * t * t * p3[0];
       const y = m * m * m * p0[1] + 3 * m * m * t * p1[1] + 3 * m * t * t * p2[1] + t * t * t * p3[1];
@@ -47,11 +47,17 @@ const WALLS: Wall[] = (() => {
       const a = pts[i]!;
       const b = pts[(i + 1) % pts.length]!;
       const len = Math.hypot(b.x - a.x, b.y - a.y);
-      walls.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, len: len + 0.6, angle: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI });
+      const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+      // Light from the upper left: walls facing it are brighter, the far ones darker, so the edge reads as a solid form.
+      const facing = Math.cos(((angle + (side > 0 ? 90 : -90)) - 225) * (Math.PI / 180));
+      walls.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, len: len + 1.2, angle, light: 0.78 + 0.32 * facing });
     }
   }
-  return walls.map((w) => ({ x: Math.round(w.x * 100) / 100, y: Math.round(w.y * 100) / 100, len: Math.round(w.len * 100) / 100, angle: Math.round(w.angle * 10) / 10 }));
-})();
+  return walls.map((w) => ({ x: Math.round(w.x * 100) / 100, y: Math.round(w.y * 100) / 100, len: Math.round(w.len * 100) / 100, angle: Math.round(w.angle * 10) / 10, light: Math.round(w.light * 100) / 100 }));
+}
+// Phones get a lighter build (fewer plates) so the spin stays smooth; computers get the fine one.
+const WALLS_LIGHT = buildWalls(12);
+const WALLS_FINE = buildWalls(24);
 const ENGRAVING = "JEEVA · ".repeat(6);
 
 /**
@@ -68,6 +74,10 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
   const floatEl = useRef<HTMLDivElement>(null);
   const s = useRef({ angle: 24, velocity: SPIN, pitch: 0, pitchVelocity: 0, dragging: false, lastX: 0, lastY: 0, lastT: 0 });
   const [hint, setHint] = useState(HAND);
+  const [fine, setFine] = useState(false);
+  useEffect(() => {
+    setFine(window.matchMedia("(min-width: 768px)").matches && (navigator.hardwareConcurrency ?? 4) > 4);
+  }, []);
   const sky = useRef<HTMLDivElement>(null);
   const lastStar = useRef(0);
   const starBudget = useRef(0);
@@ -79,20 +89,22 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
     const box = host.getBoundingClientRect();
     for (let i = 0; i < count; i += 1) {
       const star = document.createElement("span");
-      const size = 6 + Math.random() * 12;
+      // Two kinds: four-point stars, and tiny round glitter that flies further.
+      const glitter = Math.random() < 0.45;
+      const size = glitter ? 2.5 + Math.random() * 3.5 : 7 + Math.random() * 13;
       const a = Math.random() * Math.PI * 2;
-      const dist = (30 + Math.random() * 70) * force;
-      star.className = "jeeva-star";
+      const dist = (glitter ? 140 + Math.random() * 220 : 90 + Math.random() * 170) * force;
+      star.className = glitter ? "jeeva-star jeeva-glitter" : "jeeva-star";
       star.style.color = Math.random() < 0.5 ? "#F3D27A" : "#FFFFFF";
       star.style.left = `${clientX - box.left}px`;
       star.style.top = `${clientY - box.top}px`;
       star.style.width = `${size}px`;
       star.style.height = `${size}px`;
       star.style.setProperty("--tx", `${Math.cos(a) * dist}px`);
-      star.style.setProperty("--ty", `${Math.sin(a) * dist - 20}px`);
+      star.style.setProperty("--ty", `${Math.sin(a) * dist - 30}px`);
       star.style.setProperty("--r", `${(Math.random() - 0.5) * 220}deg`);
-      star.style.setProperty("--d", `${700 + Math.random() * 700}ms`);
-      star.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 0C12.8 7.6 16.4 11.2 24 12C16.4 12.8 12.8 16.4 12 24C11.2 16.4 7.6 12.8 0 12C7.6 11.2 11.2 7.6 12 0Z" fill="currentColor"/></svg>';
+      star.style.setProperty("--d", `${1400 + Math.random() * 1300}ms`);
+      if (!glitter) star.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 0C12.8 7.6 16.4 11.2 24 12C16.4 12.8 12.8 16.4 12 24C11.2 16.4 7.6 12.8 0 12C7.6 11.2 11.2 7.6 12 0Z" fill="currentColor"/></svg>';
       star.addEventListener("animationend", () => star.remove(), { once: true });
       host.appendChild(star);
     }
@@ -188,10 +200,11 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
   };
 
   const depth = 17;
-  const layers = 14; // inner fill; the side walls make the outside solid
+  const layers = fine ? 22 : 12; // inner fill; the side walls make the outside solid
+  const walls = fine ? WALLS_FINE : WALLS_LIGHT;
 
   return (
-    <div ref={wrap} className="relative mx-auto w-[170px] sm:w-[220px]">
+    <div ref={wrap} className="relative mx-auto w-[140px] sm:w-[220px]">
       <div
         onPointerDown={down}
         onPointerMove={move}
@@ -216,9 +229,9 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
           </defs>
         </svg>
         <div className="absolute inset-0">
-        <div ref={floatEl} className="absolute inset-0" style={{ perspective: "1200px" }}>
+        <div ref={floatEl} className="absolute inset-0" style={{ perspective: "1200px", willChange: "transform" }}>
           <div className="absolute -bottom-5 left-1/2 h-5 w-2/3 -translate-x-1/2 rounded-[50%] blur-xl" style={{ background: dark ? "rgba(0,0,0,0.7)" : "rgba(0,0,0,0.25)" }} />
-          <div ref={body} className="absolute inset-0" style={{ transformStyle: "preserve-3d" }}>
+          <div ref={body} className="absolute inset-0" style={{ transformStyle: "preserve-3d", willChange: "transform" }}>
             {/* thickness: the same ribbon repeated in depth, darker in the middle like a chrome edge */}
             {Array.from({ length: layers }, (_, i) => {
               const f = i / (layers - 1);
@@ -231,7 +244,7 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
               );
             })}
             {/* side walls: chrome plates standing on both edges of the ribbon */}
-            {WALLS.map((w, i) => (
+            {walls.map((w, i) => (
               <div key={i} className="absolute" style={{
                 left: `${w.x / 2}%`,
                 top: `${w.y}%`,
@@ -239,6 +252,7 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
                 height: `${depth}px`,
                 transform: `translate(-50%, -50%) rotateZ(${w.angle}deg) rotateX(90deg)`,
                 background: "linear-gradient(180deg, #5A5A5A 0%, #DADADA 30%, #FFFFFF 46%, #9A9A9A 62%, #3E3E3E 100%)",
+                filter: `brightness(${w.light})`,
               }} />
             ))}
             <SideLabel depth={depth} side="left" />
@@ -249,7 +263,7 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
         </div>
         </div>
       </div>
-      <div ref={sky} aria-hidden="true" className="pointer-events-none absolute -inset-16 overflow-visible" />
+      <div ref={sky} aria-hidden="true" className="pointer-events-none absolute -inset-40 overflow-visible" />
       {hint && (
         <span aria-hidden="true" className={`pointer-events-none absolute -bottom-4 -right-7 block h-10 w-10 ${dark ? "text-white" : "text-[#0A0A0A]"}`}>
           {/* a curved arrow shows the turn; the hand presses and sweeps along it */}
