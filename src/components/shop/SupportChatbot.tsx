@@ -533,9 +533,9 @@ export function SupportChatbot() {
           aria-modal="false"
           aria-label="JEEVA chat"
           style={keyboard ? { bottom: keyboard.bottom, height: keyboard.height, maxHeight: keyboard.height } : undefined}
-          className="jeeva-chat-lift jeeva-chat-card fixed inset-x-2 bottom-[calc(8px+env(safe-area-inset-bottom))] z-[90] flex h-[min(78svh,600px)] flex-col overflow-hidden rounded-[24px] border border-black/[0.07] bg-white text-[#0A0A0A] shadow-[0_24px_70px_-10px_rgba(0,0,0,0.28)] sm:inset-x-auto sm:bottom-[18px] sm:right-4 sm:h-[min(600px,calc(100vh-110px))] sm:w-[400px]"
+          className="jeeva-chat-lift jeeva-chat-card jeeva-liquid-panel fixed inset-x-2 bottom-[calc(8px+env(safe-area-inset-bottom))] z-[90] flex h-[min(78svh,600px)] flex-col overflow-hidden rounded-[24px] text-[#0A0A0A] sm:inset-x-auto sm:bottom-[18px] sm:right-4 sm:h-[min(600px,calc(100vh-110px))] sm:w-[400px]"
         >
-          <header className="flex items-center justify-between gap-3 border-b border-black/[0.06] px-4 py-3">
+          <header className="flex items-center justify-between gap-3 border-b border-white/50 px-4 py-3">
             <div className="flex items-center gap-3">
               <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-full bg-[#0A0A0A]"><JeevaMark tone="light" className="h-[11px] w-[22px]" /></span>
               <div>
@@ -544,12 +544,12 @@ export function SupportChatbot() {
               </div>
             </div>
             <div className="flex items-center gap-1">
-              <button type="button" onClick={() => resetChat(language === "en" ? "hi" : "en")} aria-label={t.languageLabel} className="grid h-8 min-w-8 place-items-center rounded-full px-2 text-[11px] font-semibold text-[#333] transition hover:bg-[#F2F2F2]">{language === "en" ? "हिं" : "EN"}</button>
-              {WHATSAPP && <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp JEEVA" className="grid h-8 w-8 place-items-center rounded-full text-[#0A0A0A] transition hover:bg-[#F2F2F2]"><svg viewBox="0 0 24 24" className="h-[17px] w-[17px]" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2c.2-.6.2-1.1.1-1.2l-.5-.4Z"/></svg></a>}
-              <button type="button" onClick={() => resetChat(language)} aria-label={t.startOver} title={t.startOver} className="grid h-8 w-8 place-items-center rounded-full text-[#0A0A0A] transition hover:bg-[#F2F2F2]">
+              <button type="button" onClick={() => resetChat(language === "en" ? "hi" : "en")} aria-label={t.languageLabel} className="grid h-8 min-w-8 place-items-center rounded-full px-2 text-[11px] font-semibold text-[#333] transition hover:bg-white/60">{language === "en" ? "हिं" : "EN"}</button>
+              {WHATSAPP && <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp JEEVA" className="grid h-8 w-8 place-items-center rounded-full text-[#0A0A0A] transition hover:bg-white/60"><svg viewBox="0 0 24 24" className="h-[17px] w-[17px]" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2c.2-.6.2-1.1.1-1.2l-.5-.4Z"/></svg></a>}
+              <button type="button" onClick={() => resetChat(language)} aria-label={t.startOver} title={t.startOver} className="grid h-8 w-8 place-items-center rounded-full text-[#0A0A0A] transition hover:bg-white/60">
                 <svg viewBox="0 0 24 24" className="h-[17px] w-[17px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l3 2" /></svg>
               </button>
-              <button type="button" onClick={() => setOpen(false)} aria-label={t.closeChat} className="grid h-8 w-8 place-items-center rounded-full text-[#0A0A0A] transition hover:bg-[#F2F2F2]">
+              <button type="button" onClick={() => setOpen(false)} aria-label={t.closeChat} className="grid h-8 w-8 place-items-center rounded-full text-[#0A0A0A] transition hover:bg-white/60">
                 <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
               </button>
             </div>
@@ -558,7 +558,7 @@ export function SupportChatbot() {
           <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3" aria-live="polite">
             {messages.map((message) => (
               <div key={message.id} className={message.from === "user" ? "flex justify-end" : "flex justify-start"}>
-                <div className={message.from === "user" ? "max-w-[82%] rounded-[16px] rounded-br-[6px] bg-[#0A0A0A] px-4 py-2.5 text-[14px] leading-6 text-white" : "max-w-[90%] rounded-[16px] rounded-bl-[6px] bg-[#F2F2F2] px-4 py-3 text-[14px] leading-6 text-[#0A0A0A] shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_1px_2px_rgba(0,0,0,.05)]"}>
+                <div className={message.from === "user" ? "max-w-[82%] rounded-[16px] rounded-br-[6px] bg-[#0A0A0A] px-4 py-2.5 text-[14px] leading-6 text-white" : "max-w-[90%] rounded-[16px] rounded-bl-[6px] bg-white/70 px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] text-[14px] leading-6 text-[#0A0A0A] shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_1px_2px_rgba(0,0,0,.05)]"}>
                   <p>{message.text}</p>
                   {message.products && message.products.length > 0 && (
                     <ul className="mt-3 space-y-2">
@@ -579,16 +579,16 @@ export function SupportChatbot() {
                   {message.chips && message.chips.length > 0 && (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {message.chips.map((chip) => (
-                        <button key={chip.label} type="button" onClick={() => ask(chip.q)} className="inline-flex h-9 items-center rounded-full border border-black/[0.12] bg-white px-4 text-[13px] text-[#0A0A0A] transition hover:border-[#0A0A0A]">{chip.label}</button>
+                        <button key={chip.label} type="button" onClick={() => ask(chip.q)} className="inline-flex h-9 items-center rounded-full border border-white/70 bg-white/65 px-4 text-[13px] text-[#0A0A0A] transition hover:border-[#0A0A0A]">{chip.label}</button>
                       ))}
                     </div>
                   )}
                   {(message.links?.length || message.search) && (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {message.links?.map((link) => (
-                        <Link key={link.href} href={link.href} className="inline-flex h-9 items-center rounded-full border border-black/[0.12] bg-white px-4 text-[13px] text-[#0A0A0A] transition hover:border-[#0A0A0A]">{link.label}</Link>
+                        <Link key={link.href} href={link.href} className="inline-flex h-9 items-center rounded-full border border-white/70 bg-white/65 px-4 text-[13px] text-[#0A0A0A] transition hover:border-[#0A0A0A]">{link.label}</Link>
                       ))}
-                      {message.search && <Link href={`/search?q=${encodeURIComponent(message.search)}`} className="inline-flex h-9 items-center rounded-full border border-black/[0.12] bg-white px-4 text-[13px] text-[#0A0A0A] transition hover:border-[#0A0A0A]">{t.searchLink} “{message.search}”</Link>}
+                      {message.search && <Link href={`/search?q=${encodeURIComponent(message.search)}`} className="inline-flex h-9 items-center rounded-full border border-white/70 bg-white/65 px-4 text-[13px] text-[#0A0A0A] transition hover:border-[#0A0A0A]">{t.searchLink} “{message.search}”</Link>}
                     </div>
                   )}
                   {message.form && <ChatMessageForm language={language} />}
@@ -597,7 +597,7 @@ export function SupportChatbot() {
             ))}
             {typing && (
               <div className="flex justify-start" aria-label={t.typing}>
-                <div className="flex gap-1.5 rounded-[16px] bg-[#F2F2F2] px-4 py-3.5">
+                <div className="flex gap-1.5 rounded-[16px] bg-white/70 px-4 py-3.5">
                   <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0A0A0A] [animation-delay:-0.3s]" />
                   <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0A0A0A] [animation-delay:-0.15s]" />
                   <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0A0A0A]" />
@@ -609,7 +609,7 @@ export function SupportChatbot() {
           {showSuggestions && !orderFlow && (
             <div className="flex flex-wrap justify-end gap-2 px-4 pb-2 pt-1">
               {actions.map((action) => (
-                <button key={action.label} type="button" onClick={() => ask(action.q)} className="inline-flex h-9 items-center gap-2 rounded-full border border-black/[0.12] bg-white px-3.5 text-[13px] text-[#0A0A0A] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:border-[#0A0A0A]">
+                <button key={action.label} type="button" onClick={() => ask(action.q)} className="inline-flex h-9 items-center gap-2 rounded-full border border-white/70 bg-white/65 px-3.5 text-[13px] text-[#0A0A0A] shadow-[0_1px_2px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] transition hover:border-[#0A0A0A]">
                   <ActionIcon name={action.icon} />{action.label}
                 </button>
               ))}
@@ -617,7 +617,7 @@ export function SupportChatbot() {
           )}
 
           <form onSubmit={onSubmit} className="px-3 pb-2 pt-1">
-            <div className="rounded-[18px] border border-black/[0.14] bg-white px-3.5 pb-2 pt-2.5 transition focus-within:border-[#0A0A0A]">
+            <div className="rounded-[18px] border border-white/70 bg-white/75 px-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] pb-2 pt-2.5 transition focus-within:border-[#0A0A0A]">
               <label htmlFor="jeeva-chat-input" className="sr-only">{t.placeholder}</label>
               <textarea
                 id="jeeva-chat-input"
