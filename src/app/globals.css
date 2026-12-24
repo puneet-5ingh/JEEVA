@@ -438,3 +438,27 @@ html { scrollbar-color: #8A8A8A transparent; }
 @keyframes jeeva-tick-draw { from { stroke-dasharray: 16; stroke-dashoffset: 16; } to { stroke-dasharray: 16; stroke-dashoffset: 0; } }
 .jeeva-tick path { animation: jeeva-tick-draw 0.35s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .jeeva-tick path { animation: none; } }
+
+/* ── Glass header (Monochrome Atelier) ── */
+.jeeva-wordmark { font-family: var(--font-wordmark-web), var(--font-sans); font-weight: 800; letter-spacing: 0.06em; font-stretch: expanded; }
+.jeeva-glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.40));
+  -webkit-backdrop-filter: blur(5px) saturate(1.4); backdrop-filter: blur(5px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  /* bright curved rim on top, soft rim at the bottom, hairline lift */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.35), inset 0 0 0 0.5px rgba(255, 255, 255, 0.4), 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 22px -14px rgba(0, 0, 0, 0.25);
+}
+.jeeva-glass-panel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.62));
+  -webkit-backdrop-filter: blur(11px) saturate(1.4); backdrop-filter: blur(11px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 30px 60px -30px rgba(0, 0, 0, 0.35);
+}
+.jeeva-glass-pill { background: rgba(255, 255, 255, 0.7); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(0, 0, 0, 0.05); }
+@keyframes jeeva-menu-drop-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes jeeva-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.jeeva-menu-drop { animation: jeeva-menu-drop-in 0.25s ease-out both; }
+.jeeva-menu-fade { animation: jeeva-fade-in 0.2s ease-out both; }
+.jeeva-menu-scrim { animation: jeeva-fade-in 0.25s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .jeeva-menu-drop, .jeeva-menu-fade, .jeeva-menu-scrim { animation: none; } }
+.jeeva-glass-header[data-festival-active="true"] .jeeva-glass { background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.62)); }

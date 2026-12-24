@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import CategoryCard from "@/components/shop/CategoryCard";
+import { PRODUCT_GRID_CLASS } from "@/components/shop/CategoryProductCard";
 import type { CategoryCardData } from "@/lib/category-products";
 
 // Pages already loaded in this visit, per category: coming back does not load them again.
@@ -54,7 +55,7 @@ export default function CategoryInfiniteGrid({ slug, initial, total, displayType
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">
+      <div className={PRODUCT_GRID_CLASS}>
         {cards.map((product) => <CategoryCard key={product.id} product={product} displayType={displayType} />)}
       </div>
       <div ref={sentinel} className="mt-10 flex min-h-12 flex-col items-center justify-center gap-3 text-xs text-neutral-500">

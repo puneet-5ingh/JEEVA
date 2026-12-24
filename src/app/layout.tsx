@@ -4,12 +4,13 @@ import { siteUrl } from "@/lib/seo";
 import { StoreChrome } from "@/components/store/StoreChrome";
 import { getOwnerSession } from "@/lib/owner-auth";
 import { absoluteUrl, jsonLd } from "@/lib/seo";
-import { Cormorant_Garamond, Instrument_Sans } from "next/font/google";
+import { Cormorant_Garamond, Instrument_Sans, Syne } from "next/font/google";
 import "./globals.css";
 
 // Brand typefaces, bundled with the site at build time (no font requests to other sites from shoppers' browsers).
 const displayFont = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], display: "swap", variable: "--font-display-web" });
 const sansFont = Instrument_Sans({ subsets: ["latin"], display: "swap", variable: "--font-sans-web" });
+const wordmarkFont = Syne({ subsets: ["latin"], weight: ["800"], display: "swap", variable: "--font-wordmark-web" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -49,5 +50,5 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       },
     ],
   });
-  return <html lang="en" className={`${displayFont.variable} ${sansFont.variable} jeeva-fonts`}><body className="font-sans"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} /><StoreChrome isOwner={Boolean(owner)}>{children}</StoreChrome></body></html>;
+  return <html lang="en" className={`${displayFont.variable} ${sansFont.variable} ${wordmarkFont.variable} jeeva-fonts`}><body className="font-sans"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} /><StoreChrome isOwner={Boolean(owner)}>{children}</StoreChrome></body></html>;
 }
