@@ -132,7 +132,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
     },
   };
 
-  return <main className="min-h-screen bg-[#faf9f6] text-[#171717]">
+  return <main className="min-h-screen bg-ivory text-onyx">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(productJsonLd) }} />
     <ProductPageEntrance>
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
@@ -148,10 +148,10 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
         </section>
         <section id="buy-box" className="scroll-mt-28 lg:sticky lg:top-24 lg:h-fit">
           <div className="mb-5 flex flex-wrap gap-2">
-            {product.isNewArrival&&<span className="bg-black px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white">New Arrival</span>}
-            {product.isBestSeller&&<span className="border border-[#b89b62] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8a6b34]">Best Seller</span>}
-            {product.isFeatured&&<span className="border border-neutral-300 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]">Featured</span>}
-            {product.badge&&<span className="border border-neutral-300 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]">{product.badge}</span>}
+            {product.isNewArrival&&<span className="rounded-full bg-onyx px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white">New Arrival</span>}
+            {product.isBestSeller&&<span className="rounded-full border border-[#b89b62] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8a6b34]">Best Seller</span>}
+            {product.isFeatured&&<span className="rounded-full border border-neutral-300 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]">Featured</span>}
+            {product.badge&&<span className="rounded-full border border-neutral-300 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]">{product.badge}</span>}
             {rich.badges&&<BuyBoxBadges items={rich.badges.items}/>}
           </div>
           {brand&&<p className="mb-2 text-xs font-semibold uppercase tracking-[0.24em] text-[#9a7b46]">{brand.name}</p>}

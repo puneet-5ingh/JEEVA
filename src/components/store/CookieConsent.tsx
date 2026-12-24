@@ -31,7 +31,7 @@ export function CookieConsent() {
       aria-labelledby="jeeva-consent-title"
       className={`fixed inset-x-3 bottom-3 z-[70] mx-auto max-w-2xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:inset-x-auto sm:bottom-6 sm:left-6 sm:mx-0 ${leaving ? "translate-y-6 opacity-0" : "animate-[jeeva-consent-in_.8s_cubic-bezier(0.22,1,0.36,1)_both]"}`}
     >
-      <div className="relative overflow-hidden border border-gold/45 bg-gradient-to-br from-[#1a1712]/95 via-[#0b0a09]/95 to-[#16130e]/95 p-[clamp(1rem,2vw,1.5rem)] shadow-[0_40px_90px_-24px_rgba(0,0,0,.95),0_0_0_1px_rgba(212,175,114,.06)] backdrop-blur-md">
+      <div className="relative overflow-hidden border border-gold/45 bg-gradient-to-br from-[#12352B]/95 via-onyx/95 to-[#0E2921]/95 p-[clamp(1rem,2vw,1.5rem)] shadow-[0_40px_90px_-24px_rgba(0,0,0,.95),0_0_0_1px_rgba(212,175,114,.06)] backdrop-blur-md">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-gold/[0.06] to-transparent animate-[jeeva-hint-shine_6s_ease-in-out_infinite]" />
 
@@ -52,7 +52,7 @@ export function CookieConsent() {
             <button type="button" onClick={() => choose("declined")} className="border border-white/20 px-5 py-3 text-[10px] uppercase tracking-[0.22em] text-ivory/70 transition duration-500 hover:border-gold/60 hover:text-gold">
               Decline
             </button>
-            <button type="button" onClick={() => choose("accepted")} className="group relative overflow-hidden border border-gold bg-gradient-to-b from-[#e3c48a] to-gold px-6 py-3 text-[10px] font-medium uppercase tracking-[0.22em] text-[#0b0a09] shadow-[0_14px_30px_-12px_rgba(212,175,114,.6)] transition duration-500 hover:shadow-[0_18px_40px_-10px_rgba(212,175,114,.8)]">
+            <button type="button" onClick={() => choose("accepted")} className="group relative overflow-hidden border border-gold bg-gradient-to-b from-[#e3c48a] to-gold px-6 py-3 text-[10px] font-medium uppercase tracking-[0.22em] text-onyx shadow-[0_14px_30px_-12px_rgba(212,175,114,.6)] transition duration-500 hover:shadow-[0_18px_40px_-10px_rgba(212,175,114,.8)]">
               <span className="relative z-10">Accept</span>
               <span aria-hidden="true" className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
             </button>

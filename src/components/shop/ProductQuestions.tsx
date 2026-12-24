@@ -58,7 +58,7 @@ export function ProductQuestions({ productId }: { productId: string }) {
             <textarea required minLength={5} maxLength={500} rows={4} value={text} onChange={(e) => setText(e.target.value)} className="mt-2 w-full border border-neutral-200 p-3" />
           </label>
           {message ? <p role="status" className="mt-3 text-xs text-[#80602D]">{message}</p> : null}
-          <button disabled={busy} className="mt-4 w-full bg-black px-5 py-3 text-[10px] uppercase tracking-widest text-white disabled:opacity-50">{busy ? "Sending…" : "Send question"}</button>
+          <button disabled={busy} className="mt-4 w-full rounded-full bg-onyx px-5 py-3 text-[10px] uppercase tracking-widest text-white disabled:opacity-50">{busy ? "Sending…" : "Send question"}</button>
         </form>
       </div>
     </section>

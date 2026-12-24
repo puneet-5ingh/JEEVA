@@ -6,11 +6,13 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        onyx: "#090909", // primary
-        charcoal: "#171717", // secondary
-        gold: { DEFAULT: "#D4AF72", soft: "#E6CDA3", deep: "#B58E4F" }, // champagne accent
-        ivory: "#F8F6F1", // background
-        mist: "#A5A5A5", // secondary text
+        // Storefront palette comes from CSS variables (globals.css), so the whole look changes in one place.
+        onyx: "rgb(var(--jeeva-onyx) / <alpha-value>)", // ink and deep surfaces
+        charcoal: "rgb(var(--jeeva-charcoal) / <alpha-value>)", // secondary deep surface
+        gold: { DEFAULT: "rgb(var(--jeeva-gold) / <alpha-value>)", soft: "rgb(var(--jeeva-gold-soft) / <alpha-value>)", deep: "rgb(var(--jeeva-gold-deep) / <alpha-value>)" },
+        ivory: "rgb(var(--jeeva-ivory) / <alpha-value>)", // page background
+        mist: "rgb(var(--jeeva-mist) / <alpha-value>)", // secondary text
+        emerald: { DEFAULT: "rgb(var(--jeeva-emerald) / <alpha-value>)", soft: "rgb(var(--jeeva-emerald-soft) / <alpha-value>)" },
       },
       fontFamily: {
         display: ["var(--font-display)", "Georgia", "serif"],

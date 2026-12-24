@@ -71,7 +71,7 @@ export function CardColorSwatches() {
                 className="h-[18px] w-[18px] rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,.08),inset_0_-3px_6px_rgba(0,0,0,.12)]"
                 style={{ background: shade ?? "conic-gradient(#e74c3c, #f1c40f, #2ecc71, #3498db, #9b59b6, #e74c3c)" }}
               />
-              {!color.inStock && <span aria-hidden="true" className="pointer-events-none absolute h-px w-[22px] rotate-45 bg-[#171717]/70" />}
+              {!color.inStock && <span aria-hidden="true" className="pointer-events-none absolute h-px w-[22px] rotate-45 bg-charcoal/70" />}
             </button>
           );
         })}

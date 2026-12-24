@@ -90,9 +90,9 @@ export default function ProductPreviewClient({ estimate }: { estimate: DeliveryE
 
   if (!data || !view) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#faf9f6] p-8 text-center">
+      <main className="grid min-h-screen place-items-center bg-ivory p-8 text-center">
         <div>
-          <p className="font-serif text-3xl tracking-[0.3em] text-[#171717]">JEEVA</p>
+          <p className="font-serif text-3xl tracking-[0.3em] text-onyx">JEEVA</p>
           <p className="mt-4 text-xs uppercase tracking-[0.2em] text-neutral-500">Live preview appears here as you fill in the product form.</p>
         </div>
       </main>
@@ -102,8 +102,8 @@ export default function ProductPreviewClient({ estimate }: { estimate: DeliveryE
   const { rich } = view;
   const title = data.title.trim() || "Your product title";
   return (
-    <main className="min-h-screen bg-[#faf9f6] text-[#171717]">
-      <header className="jeeva-store-header sticky top-0 z-40 border-b border-[#b99a68]/40 bg-[#0b0a09] text-[#f5f0e7]">
+    <main className="min-h-screen bg-ivory text-onyx">
+      <header className="jeeva-store-header sticky top-0 z-40 border-b border-[#b99a68]/40 bg-onyx text-[#f5f0e7]">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <span className="text-[9px] uppercase tracking-[0.24em] text-[#d9bd8d]/80">Preview</span>
           <span className="font-serif text-2xl tracking-[0.32em]">JEEVA</span>
@@ -128,7 +128,7 @@ export default function ProductPreviewClient({ estimate }: { estimate: DeliveryE
           </section>
           <section id="buy-box" className="scroll-mt-28 lg:sticky lg:top-24 lg:h-fit">
             <div className="mb-5 flex flex-wrap gap-2">
-              {data.isNewArrival && <span className="bg-black px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white">New Arrival</span>}
+              {data.isNewArrival && <span className="rounded-full bg-onyx px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white">New Arrival</span>}
               {data.isBestSeller && <span className="border border-[#b89b62] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8a6b34]">Best Seller</span>}
               {data.isFeatured && <span className="border border-neutral-300 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]">Featured</span>}
               {data.badge.trim() && <span className="border border-neutral-300 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]">{data.badge.trim()}</span>}

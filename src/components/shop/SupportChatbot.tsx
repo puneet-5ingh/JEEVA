@@ -336,14 +336,14 @@ export function SupportChatbot() {
           role="dialog"
           aria-modal="false"
           aria-label="JEEVA chat"
-          className="jeeva-chat-lift fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-[60] flex max-h-[min(72vh,560px)] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden border border-gold/50 bg-[#0b0a09] text-ivory shadow-[0_40px_90px_-24px_rgba(0,0,0,.9)] sm:bottom-24 sm:right-6"
+          className="jeeva-chat-lift fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-[60] flex max-h-[min(72vh,560px)] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden border border-gold/50 bg-onyx text-ivory shadow-[0_40px_90px_-24px_rgba(0,0,0,.9)] sm:bottom-24 sm:right-6"
         >
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent" />
-          <header className="flex items-center justify-between gap-3 border-b border-gold/15 bg-gradient-to-b from-[#1a1712] to-[#0e0d0b] px-5 py-4">
+          <header className="flex items-center justify-between gap-3 border-b border-gold/15 bg-gradient-to-b from-[#12352B] to-[#0e0d0b] px-5 py-4">
             <div className="flex items-center gap-3">
-              <span aria-hidden="true" className="relative flex h-11 w-11 items-center justify-center border border-gold/70 bg-[#0b0a09] font-serif text-xl text-gold shadow-[inset_0_0_18px_rgba(212,175,114,.18)]">
+              <span aria-hidden="true" className="relative flex h-11 w-11 items-center justify-center border border-gold/70 bg-onyx font-serif text-xl text-gold shadow-[inset_0_0_18px_rgba(212,175,114,.18)]">
                 J
-                <span className="absolute -bottom-1 -right-1 h-2.5 w-2.5 rounded-full border border-[#0b0a09] bg-gold" />
+                <span className="absolute -bottom-1 -right-1 h-2.5 w-2.5 rounded-full border border-onyx bg-gold" />
               </span>
               <div>
                 <p className="font-serif text-xl font-light leading-none tracking-wide">{BOT_NAME}</p>
@@ -352,8 +352,8 @@ export function SupportChatbot() {
             </div>
             <div className="flex items-center gap-2">
               <div role="group" aria-label={t.languageLabel} className="flex border border-gold/30 text-[9px] uppercase tracking-[0.16em]">
-                <button type="button" onClick={() => resetChat("en")} aria-pressed={language === "en"} className={`px-2.5 py-1.5 transition ${language === "en" ? "bg-gold text-[#0b0a09]" : "text-ivory/60 hover:text-gold"}`}>EN</button>
-                <button type="button" onClick={() => resetChat("hi")} aria-pressed={language === "hi"} className={`px-2.5 py-1.5 transition ${language === "hi" ? "bg-gold text-[#0b0a09]" : "text-ivory/60 hover:text-gold"}`}>HI</button>
+                <button type="button" onClick={() => resetChat("en")} aria-pressed={language === "en"} className={`px-2.5 py-1.5 transition ${language === "en" ? "bg-gold text-onyx" : "text-ivory/60 hover:text-gold"}`}>EN</button>
+                <button type="button" onClick={() => resetChat("hi")} aria-pressed={language === "hi"} className={`px-2.5 py-1.5 transition ${language === "hi" ? "bg-gold text-onyx" : "text-ivory/60 hover:text-gold"}`}>HI</button>
               </div>
               <button type="button" onClick={() => setOpen(false)} aria-label={t.closeChat} className="flex h-8 w-8 items-center justify-center border border-white/15 text-ivory/70 transition hover:border-gold hover:text-gold">×</button>
             </div>
@@ -366,13 +366,13 @@ export function SupportChatbot() {
           <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto px-5 py-4" aria-live="polite">
             {messages.map((message) => (
               <div key={message.id} className={message.from === "user" ? "flex justify-end" : "flex justify-start"}>
-                <div className={message.from === "user" ? "max-w-[85%] bg-gradient-to-br from-[#e3c48a] to-gold px-4 py-2.5 text-sm text-[#0b0a09]" : "max-w-[92%] border border-gold/15 bg-gradient-to-b from-white/[0.06] to-white/[0.02] px-4 py-3 text-sm leading-6 text-ivory/90"}>
+                <div className={message.from === "user" ? "max-w-[85%] bg-gradient-to-br from-[#e3c48a] to-gold px-4 py-2.5 text-sm text-onyx" : "max-w-[92%] border border-gold/15 bg-gradient-to-b from-white/[0.06] to-white/[0.02] px-4 py-3 text-sm leading-6 text-ivory/90"}>
                   {message.from === "bot" && <p className="mb-1.5 text-[8px] uppercase tracking-[0.26em] text-gold">{BOT_NAME}</p>}
                   <p>{message.text}</p>
                   {(message.links?.length || message.search) && (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {message.links?.map((link) => (
-                        <Link key={link.href} href={link.href} onClick={() => setOpen(true)} className="border border-gold/60 px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-gold transition hover:bg-gold hover:text-[#0b0a09]">
+                        <Link key={link.href} href={link.href} onClick={() => setOpen(true)} className="border border-gold/60 px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-gold transition hover:bg-gold hover:text-onyx">
                           {link.label}
                         </Link>
                       ))}
@@ -425,7 +425,7 @@ export function SupportChatbot() {
               placeholder={t.placeholder}
               className="min-w-0 flex-1 border border-white/15 bg-transparent px-3 py-2.5 text-sm text-ivory placeholder:text-ivory/35 focus:border-gold focus:outline-none"
             />
-            <button type="submit" disabled={!draft.trim()} className="border border-gold bg-gradient-to-b from-[#e3c48a] to-gold px-4 py-2.5 text-[10px] uppercase tracking-[0.2em] text-[#0b0a09] transition disabled:opacity-40">
+            <button type="submit" disabled={!draft.trim()} className="border border-gold bg-gradient-to-b from-[#e3c48a] to-gold px-4 py-2.5 text-[10px] uppercase tracking-[0.2em] text-onyx transition disabled:opacity-40">
               {t.send}
             </button>
           </form>
@@ -434,12 +434,12 @@ export function SupportChatbot() {
 
       {!open && hint && (
         <div role="tooltip" className="jeeva-chat-lift pointer-events-none fixed bottom-[calc(1.75rem+env(safe-area-inset-bottom))] right-[calc(5.5rem)] z-[60] w-[clamp(190px,19vw,300px)] max-w-[calc(100vw-7.5rem)] sm:right-28 animate-[jeeva-hint-in_.6s_cubic-bezier(0.22,1,0.36,1)_both] sm:bottom-9 sm:right-28">
-          <div className="relative overflow-hidden border border-gold/50 bg-gradient-to-br from-[#16130e] via-[#0b0a09] to-[#16130e] px-[clamp(0.75rem,1.2vw,1.25rem)] py-[clamp(0.5rem,0.9vw,0.9rem)] shadow-[0_24px_60px_-18px_rgba(0,0,0,.9),0_0_0_1px_rgba(212,175,114,.08)]">
+          <div className="relative overflow-hidden border border-gold/50 bg-gradient-to-br from-[#0E2921] via-onyx to-[#0E2921] px-[clamp(0.75rem,1.2vw,1.25rem)] py-[clamp(0.5rem,0.9vw,0.9rem)] shadow-[0_24px_60px_-18px_rgba(0,0,0,.9),0_0_0_1px_rgba(212,175,114,.08)]">
             <div aria-hidden="true" className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent" />
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-gold/10 to-transparent animate-[jeeva-hint-shine_3.2s_ease-in-out_infinite]" />
             <p className="relative font-serif font-light italic leading-snug tracking-wide text-ivory text-[clamp(0.8rem,1.05vw,1.125rem)]">{t.bubble}</p>
             <p className="relative mt-1 uppercase leading-relaxed tracking-[0.2em] text-gold/80 text-[clamp(0.5rem,0.65vw,0.6875rem)]">{t.bubbleSub}</p>
-            <span aria-hidden="true" className="absolute -right-1.5 top-1/2 h-3 w-3 -translate-y-1/2 rotate-45 border-r border-t border-gold/50 bg-[#0b0a09]" />
+            <span aria-hidden="true" className="absolute -right-1.5 top-1/2 h-3 w-3 -translate-y-1/2 rotate-45 border-r border-t border-gold/50 bg-onyx" />
           </div>
         </div>
       )}
@@ -455,7 +455,7 @@ export function SupportChatbot() {
           onBlur={() => setHint(false)}
           aria-expanded={open}
           aria-label={open ? t.closeChat : t.open}
-          className="relative flex h-14 w-14 items-center justify-center border border-gold/70 bg-gradient-to-b from-[#1a1712] to-[#0b0a09] text-gold shadow-[0_18px_40px_-12px_rgba(212,175,114,.5),inset_0_0_18px_rgba(212,175,114,.12)] transition duration-500 hover:scale-105 hover:border-gold hover:bg-gradient-to-b hover:from-[#e3c48a] hover:to-gold hover:text-[#0b0a09]"
+          className="relative flex h-14 w-14 items-center justify-center border border-gold/70 bg-gradient-to-b from-[#12352B] to-onyx text-gold shadow-[0_18px_40px_-12px_rgba(212,175,114,.5),inset_0_0_18px_rgba(212,175,114,.12)] transition duration-500 hover:scale-105 hover:border-gold hover:bg-gradient-to-b hover:from-[#e3c48a] hover:to-gold hover:text-onyx"
         >
           <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
             <path d="M4 5h16v11H9l-4 3v-3H4Z" strokeLinejoin="round" />

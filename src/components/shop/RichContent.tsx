@@ -81,7 +81,7 @@ function Block({ block, index, productTitle }: { block: ContentBlock; index: num
             {block.items.map((item, i) => (
               <div key={i} className="bg-[#fbf9f5] p-7 text-center">
                 <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-[#b89b62]/50 font-serif text-sm text-[#8a6b34]">{i + 1}</span>
-                <p className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-[#171512]">{item.title}</p>
+                <p className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-[#0E2921]">{item.title}</p>
                 {item.text && <p className="mt-2 text-sm leading-6 text-neutral-600">{item.text}</p>}
               </div>
             ))}
@@ -188,7 +188,7 @@ function Block({ block, index, productTitle }: { block: ContentBlock; index: num
           {block.eyebrow && <p className="text-[10px] uppercase tracking-[0.3em] text-[#6f5426]">{block.eyebrow}</p>}
           <h3 className="mx-auto mt-3 max-w-2xl font-serif text-3xl leading-tight sm:text-5xl">{block.title}</h3>
           {block.text && <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-neutral-700">{block.text}</p>}
-          <a href="#buy-box" className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#090909] px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-[#8a6b34]">
+          <a href="#buy-box" className="mt-8 inline-flex items-center gap-3 rounded-full bg-onyx px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-[#8a6b34]">
             {block.buttonLabel} <span aria-hidden="true">↗</span>
           </a>
         </div>

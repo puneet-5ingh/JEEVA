@@ -45,7 +45,7 @@ export default function BeforeAfterSlider({ beforeUrl, afterUrl, beforeLabel, af
           if (event.key === "ArrowLeft") setPos((p) => Math.max(0, p - 5));
           if (event.key === "ArrowRight") setPos((p) => Math.min(100, p + 5));
         }}
-        className="absolute top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full border border-white/80 bg-white/90 text-[#171512] shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-[#9a7b46]"
+        className="absolute top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full border border-white/80 bg-white/90 text-[#0E2921] shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-[#9a7b46]"
         style={{ left: `${pos}%` }}
       >
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="m9 6-6 6 6 6M15 6l6 6-6 6" /></svg>

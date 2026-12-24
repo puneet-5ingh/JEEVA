@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: brand.name, locale: "en_IN", url: absoluteUrl("/"), title: brand.seo.ogTitle, description: brand.seo.ogDescription },
   twitter: { card: "summary_large_image", title: brand.seo.ogTitle, description: brand.seo.ogDescription },
 };
-export const viewport: Viewport = { themeColor: "#090909", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#0E2921", width: "device-width", initialScale: 1 };
 
 // The Admin Portal link is shown only to a fully signed-in owner; everyone else sees no admin link.
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

@@ -31,7 +31,7 @@ export default function ProductGallery({ images }: { images: Img[] }) {
     return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = overflow; };
   }, [full, go]);
 
-  if (!count) return <div className="aspect-[4/5]"><ImagePlaceholder size="large" label="Product photos coming soon" /></div>;
+  if (!count) return <div className="aspect-[4/5] overflow-hidden rounded-2xl"><ImagePlaceholder size="large" label="Product photos coming soon" /></div>;
   const current = images[index]!;
   const swipe = {
     onTouchStart: (e: React.TouchEvent) => { touchX.current = e.touches[0]?.clientX ?? null; },
@@ -53,7 +53,7 @@ export default function ProductGallery({ images }: { images: Img[] }) {
           onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 }); }}
           onMouseLeave={() => setZoom(null)}
           {...swipe}
-          className="group block w-full cursor-zoom-in overflow-hidden bg-[#f0eee9]"
+          className="group block w-full cursor-zoom-in overflow-hidden rounded-2xl bg-white"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

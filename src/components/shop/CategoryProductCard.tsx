@@ -63,7 +63,7 @@ export function CategoryProductCard({
       <CardColorProvider colors={product.colors ?? []}>
       <span className="jeeva-hanger-hook" aria-hidden="true" />
       <CardLink href={`/products/${product.slug}`} className="block">
-        <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-[#eeece7]">
+        <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-white shadow-[0_18px_40px_-30px_rgba(14,41,33,.5)]">
           {gallery.length ? (
             <CardImages images={gallery} title={product.title} imageClassName={hanger ? "hanger-product-image" : ""} dots={product.inStock ? "center" : "right"} />
           ) : (
@@ -72,24 +72,24 @@ export function CategoryProductCard({
 
           <div className={`absolute left-3 top-3 flex flex-wrap gap-2 ${action ? "pr-10" : ""}`}>
             {product.isNewArrival && (
-              <span className="bg-[#D4AF72] px-2 py-1 text-[10px] font-semibold uppercase text-[#090909]">
-                New Arrival
+              <span className="rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-medium text-onyx shadow-[0_4px_12px_-6px_rgba(14,41,33,.35)]">
+                New arrival
               </span>
             )}
             {discount > 0 && (
-              <span className="bg-white px-2 py-1 text-[10px] font-semibold text-[#090909]">
-                -{discount}%
+              <span className="rounded-full bg-emerald px-2.5 py-1 text-[10px] font-semibold text-white">
+                {discount}% off
               </span>
             )}
             {product.badge && (
-              <span className="bg-[#090909]/85 px-2 py-1 text-[10px] uppercase tracking-wider text-white">
+              <span className="rounded-full bg-gold-soft/95 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-onyx">
                 {product.badge}
               </span>
             )}
           </div>
 
           {!product.inStock && (
-            <span className="absolute bottom-3 left-3 bg-black/80 px-3 py-2 text-[10px] uppercase tracking-wider text-white">
+            <span className="absolute bottom-3 left-3 rounded-full bg-onyx/85 px-3 py-1.5 text-[10px] uppercase tracking-wider text-white">
               Out of stock
             </span>
           )}
@@ -99,7 +99,7 @@ export function CategoryProductCard({
           <p className="text-[10px] uppercase tracking-[0.18em] text-[#8A8175]">
             {product.brandName ?? "JEEVA"}
           </p>
-          <h3 className="mt-1 line-clamp-2 text-sm text-[#171717] transition group-hover:text-[#A17A3F]">
+          <h3 className="mt-1 line-clamp-2 text-sm font-medium text-onyx transition group-hover:text-gold-deep">
             {product.title}
           </h3>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">

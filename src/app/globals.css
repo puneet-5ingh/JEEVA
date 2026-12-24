@@ -4,6 +4,17 @@
 
 :root {
   color-scheme: light;
+  /* Theme "Ivory & Royal Emerald": ivory pages, deep emerald ink and surfaces, antique gold details.
+     (Previous "Noir & Gold": onyx 9 9 9 · charcoal 23 23 23 · ivory 248 246 241 · gold 212 175 114 / 230 205 163 / 181 142 79 · mist 165 165 165) */
+  --jeeva-onyx: 14 41 33;
+  --jeeva-charcoal: 22 58 47;
+  --jeeva-ivory: 246 243 235;
+  --jeeva-gold: 201 162 94;
+  --jeeva-gold-soft: 230 210 166;
+  --jeeva-gold-deep: 146 112 56;
+  --jeeva-mist: 128 138 131;
+  --jeeva-emerald: 20 72 57;
+  --jeeva-emerald-soft: 228 237 230;
   --font-display: var(--font-display-web), "Iowan Old Style", "Baskerville", Georgia, serif;
   --font-sans: var(--font-sans-web), "Avenir Next", "Segoe UI", Arial, sans-serif;
 }
@@ -367,3 +378,11 @@ body { @apply bg-ivory text-onyx antialiased; text-rendering: optimizeLegibility
   .jeeva-aurora-a, .jeeva-aurora-b, .jeeva-orbit, .jeeva-gold-text, .jeeva-hero-float, .jeeva-scroll-line::after { animation: none; }
   .jeeva-tilt { transition: none; }
 }
+
+/* Light header by default. While a festival decoration runs (it paints a night sky), the header turns deep emerald
+   so the decoration and the wordmark stay readable. */
+.jeeva-store-header[data-festival-active="true"] { background-color: rgb(var(--jeeva-onyx)); border-bottom-color: rgba(212, 175, 114, 0.45); }
+.jeeva-store-header[data-festival-active="true"] .jeeva-header-logo { color: #f5f0e7; }
+.jeeva-store-header[data-festival-active="true"] .jeeva-nav-link { color: rgba(245, 240, 231, 0.82); }
+.jeeva-store-header[data-festival-active="true"] .jeeva-nav-link:hover { color: #e6d2a6; }
+.jeeva-store-header[data-festival-active="true"] nav[aria-label="Main navigation"] { border-top-color: rgba(255, 255, 255, 0.1); }

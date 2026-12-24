@@ -190,7 +190,7 @@ export default function CartClient() {
 
   if (loading) {
     return (
-      <main className="min-h-[65vh] bg-[#faf9f6] px-4 py-24 text-neutral-900">
+      <main className="min-h-[65vh] bg-ivory px-4 py-24 text-neutral-900">
         <div className="mx-auto max-w-6xl animate-pulse">
           <div className="h-3 w-28 bg-neutral-200" />
           <div className="mt-5 h-12 w-72 max-w-full bg-neutral-200" />
@@ -204,7 +204,7 @@ export default function CartClient() {
   }
 
   return (
-    <main className="min-h-screen bg-[#faf9f6] px-4 py-8 text-neutral-900 sm:px-6 sm:py-12 lg:px-8">
+    <main className="min-h-screen bg-ivory px-4 py-8 text-neutral-900 sm:px-6 sm:py-12 lg:px-8">
       <div className="mx-auto max-w-[1320px]">
         <div className="flex flex-wrap items-end justify-between gap-5 border-b border-neutral-200 pb-7 sm:pb-9">
           <div>
@@ -216,7 +216,7 @@ export default function CartClient() {
         </div>
 
         <div className="mt-6 grid grid-cols-3 border border-neutral-200 bg-white/70 text-center">
-          <div className="border-r border-neutral-200 bg-[#171512] px-2 py-3 text-white"><span className="block text-[9px] uppercase tracking-[0.18em] text-[#d7bd8d]">01</span><span className="mt-1 block text-[10px] font-semibold uppercase tracking-wider">Bag</span></div>
+          <div className="border-r border-neutral-200 bg-[#0E2921] px-2 py-3 text-white"><span className="block text-[9px] uppercase tracking-[0.18em] text-[#d7bd8d]">01</span><span className="mt-1 block text-[10px] font-semibold uppercase tracking-wider">Bag</span></div>
           <div className="border-r border-neutral-200 px-2 py-3"><span className="block text-[9px] uppercase tracking-[0.18em] text-neutral-400">02</span><span className="mt-1 block text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Delivery</span></div>
           <div className="px-2 py-3"><span className="block text-[9px] uppercase tracking-[0.18em] text-neutral-400">03</span><span className="mt-1 block text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Payment</span></div>
         </div>
@@ -230,7 +230,7 @@ export default function CartClient() {
             <p className="mt-7 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#9a7b46]">A little room for something special</p>
             <h2 className="mt-3 font-serif text-3xl sm:text-4xl">Your bag is waiting.</h2>
             <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-neutral-500">Explore considered pieces, find your favourites and they will be waiting here for you.</p>
-            <Link href="/categories" className="mt-8 inline-flex bg-[#171512] px-9 py-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-[#9a7b46]">Explore the collection</Link>
+            <Link href="/categories" className="mt-8 inline-flex bg-[#0E2921] px-9 py-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-[#9a7b46]">Explore the collection</Link>
           </section>
         ) : (
           <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px] xl:gap-14">
@@ -287,7 +287,7 @@ export default function CartClient() {
                 <div className="my-6 border-t border-neutral-200" />
                 <div className="flex items-end justify-between gap-4"><span className="text-sm font-semibold">Items subtotal</span><span className="font-serif text-2xl tabular-nums">{formatINR(cart.subtotal)}</span></div>
                 <p className="mt-2 text-[10px] leading-5 text-neutral-400">Final payable amount, delivery charges and any eligible offers are confirmed at checkout.</p>
-                {cart.checkoutReady ? <Link href="/checkout" className="mt-7 flex w-full items-center justify-center gap-3 bg-[#171512] px-5 py-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-[#9a7b46]">Proceed to checkout <span aria-hidden="true">↗</span></Link> : <button type="button" disabled className="mt-7 w-full cursor-not-allowed bg-neutral-300 px-5 py-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-500">Resolve bag items to continue</button>}
+                {cart.checkoutReady ? <Link href="/checkout" className="mt-7 flex w-full items-center justify-center gap-3 bg-[#0E2921] px-5 py-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-[#9a7b46]">Proceed to checkout <span aria-hidden="true">↗</span></Link> : <button type="button" disabled className="mt-7 w-full cursor-not-allowed bg-neutral-300 px-5 py-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-500">Resolve bag items to continue</button>}
                 <div className="mt-5 flex items-center justify-center gap-2 text-[10px] text-neutral-500"><span className="text-[#9a7b46]">✦</span> Secure checkout · Trusted payment options</div>
                 <Link href="/categories" className="mt-6 block text-center text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-600 underline underline-offset-4 hover:text-[#9a7b46]">Continue shopping</Link>
               </div>

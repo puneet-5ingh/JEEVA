@@ -90,7 +90,7 @@ export function ProductReviews({ productId }: { productId: string }) {
     }
   }
 
-  const chip = (active: boolean) => `border px-3 py-1.5 text-[10px] uppercase tracking-[0.14em] transition ${active ? "border-[#171512] bg-[#171512] text-white" : "border-neutral-300 text-neutral-600 hover:border-neutral-500"}`;
+  const chip = (active: boolean) => `border px-3 py-1.5 text-[10px] uppercase tracking-[0.14em] transition ${active ? "border-[#0E2921] bg-[#0E2921] text-white" : "border-neutral-300 text-neutral-600 hover:border-neutral-500"}`;
 
   return (
     <section className="mt-16 border-t border-neutral-200 pt-10">
@@ -203,7 +203,7 @@ export function ProductReviews({ productId }: { productId: string }) {
             </div>
           </div>
           {message && <p role="status" className="mt-3 text-xs text-[#80602D]">{message}</p>}
-          <button disabled={busy || uploading} className="mt-4 w-full bg-black px-5 py-3 text-[10px] uppercase tracking-widest text-white disabled:opacity-50">{busy ? "Submitting…" : "Submit review"}</button>
+          <button disabled={busy || uploading} className="mt-4 w-full rounded-full bg-onyx px-5 py-3 text-[10px] uppercase tracking-widest text-white disabled:opacity-50">{busy ? "Submitting…" : "Submit review"}</button>
         </form>
       </div>
 

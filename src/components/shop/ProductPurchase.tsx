@@ -227,9 +227,9 @@ export function ProductPurchase({
                   setQuantity(1);
                   setMessage("");
                 }}
-                className={`min-w-12 border px-4 py-3 text-xs transition ${
+                className={`min-w-12 rounded-full border px-4 py-3 text-xs transition ${
                   selectedSize === size
-                    ? "border-[#B58E4F] bg-[#090909] text-white"
+                    ? "border-[#B58E4F] bg-onyx text-white"
                     : "border-black/15"
                 } disabled:cursor-not-allowed disabled:opacity-30`}
               >
@@ -256,9 +256,9 @@ export function ProductPurchase({
                     setQuantity(1);
                     setMessage("");
                   }}
-                  className={`flex items-center gap-2 border px-3 py-2 text-xs ${
+                  className={`flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs ${
                     selectedColor === color
-                      ? "border-[#B58E4F] bg-[#090909] text-white"
+                      ? "border-[#B58E4F] bg-onyx text-white"
                       : "border-black/15"
                   } disabled:cursor-not-allowed disabled:opacity-30`}
                 >
@@ -294,7 +294,7 @@ export function ProductPurchase({
           value={quantity}
           disabled={!selected}
           onChange={(event) => setQuantity(Number(event.target.value))}
-          className="border border-black/15 bg-white px-4 py-3 text-sm"
+          className="rounded-full border border-black/15 bg-white px-4 py-3 text-sm"
         >
           {Array.from({ length: Math.min(10, available) }, (_, index) => index + 1).map((number) => (
             <option key={number} value={number}>{number}</option>
@@ -307,7 +307,7 @@ export function ProductPurchase({
         type="button"
         disabled={busy || !selected || available < 1}
         onClick={(event) => void addToCart(event)}
-        className="jeeva-gold-sweep relative w-full overflow-hidden bg-[#0d0c0a] px-6 py-4 text-xs uppercase tracking-[0.22em] text-[#f5f0e7] shadow-[0_18px_40px_-24px_rgba(13,12,10,.9)] transition duration-500 hover:shadow-[0_22px_44px_-18px_rgba(154,123,70,.75)] disabled:cursor-not-allowed disabled:opacity-40"
+        className="jeeva-gold-sweep relative w-full overflow-hidden rounded-full bg-onyx px-6 py-4 text-xs uppercase tracking-[0.22em] text-[#f5f0e7] shadow-[0_18px_40px_-24px_rgba(13,12,10,.9)] transition duration-500 hover:shadow-[0_22px_44px_-18px_rgba(154,123,70,.75)] disabled:cursor-not-allowed disabled:opacity-40"
       >
         <span className="relative z-10 inline-flex items-center justify-center gap-3"><BagIcon className="h-4 w-4 text-[#d9bd8d]" />{busy ? "Adding..." : "Add to bag"}</span>
       </button>
@@ -319,10 +319,10 @@ export function ProductPurchase({
     {canPortal && createPortal(<>
     {/* Desktop: floating capsule, centred above the page. */}
     <div aria-hidden={!showBar} className="pointer-events-none fixed inset-x-0 bottom-5 z-[45] hidden justify-center px-6 md:flex">
-      <div className={`jeeva-buybar pointer-events-auto relative flex w-full max-w-3xl items-center gap-4 overflow-hidden rounded-full border border-[#d9bd8d]/35 bg-[#0d0c0a]/90 p-2 text-[#f5f0e7] shadow-[0_32px_64px_-24px_rgba(0,0,0,.7),inset_0_1px_0_rgba(255,255,255,.06)] backdrop-blur-xl transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${showBar ? "translate-y-0 opacity-100" : "translate-y-[160%] opacity-0"}`}>
+      <div className={`jeeva-buybar pointer-events-auto relative flex w-full max-w-3xl items-center gap-4 overflow-hidden rounded-full border border-[#d9bd8d]/35 bg-onyx/90 p-2 text-[#f5f0e7] shadow-[0_32px_64px_-24px_rgba(0,0,0,.7),inset_0_1px_0_rgba(255,255,255,.06)] backdrop-blur-xl transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${showBar ? "translate-y-0 opacity-100" : "translate-y-[160%] opacity-0"}`}>
         <span aria-hidden="true" className="jeeva-buybar-shine" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {imageUrl ? <img src={imageUrl} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-[#d9bd8d]/50" /> : <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#1b1813] font-serif text-lg text-[#d9bd8d] ring-1 ring-[#d9bd8d]/40">J</span>}
+        {imageUrl ? <img src={imageUrl} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-[#d9bd8d]/50" /> : <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#12352B] font-serif text-lg text-[#d9bd8d] ring-1 ring-[#d9bd8d]/40">J</span>}
         <div className="min-w-0 flex-1">
           <p className="truncate font-serif text-[17px] leading-tight">{title}</p>
           <p className="mt-0.5 truncate text-[10px] uppercase tracking-[0.2em] text-[#d9bd8d]/85">{choice || "Choose your option"}</p>
@@ -345,7 +345,7 @@ export function ProductPurchase({
     </div>
     {/* Phone: floating card above the bottom edge. */}
     <div aria-hidden={!showMobileBar} className="pointer-events-none fixed inset-x-3 z-[45] md:hidden" style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
-      <div className={`jeeva-buybar pointer-events-auto relative flex items-center gap-3 overflow-hidden rounded-2xl border border-[#d9bd8d]/35 bg-[#0d0c0a]/92 p-2 pl-4 text-[#f5f0e7] shadow-[0_24px_50px_-18px_rgba(0,0,0,.75),inset_0_1px_0_rgba(255,255,255,.06)] backdrop-blur-xl transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${showMobileBar ? "translate-y-0 opacity-100" : "translate-y-[150%] opacity-0"}`}>
+      <div className={`jeeva-buybar pointer-events-auto relative flex items-center gap-3 overflow-hidden rounded-2xl border border-[#d9bd8d]/35 bg-onyx/92 p-2 pl-4 text-[#f5f0e7] shadow-[0_24px_50px_-18px_rgba(0,0,0,.75),inset_0_1px_0_rgba(255,255,255,.06)] backdrop-blur-xl transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${showMobileBar ? "translate-y-0 opacity-100" : "translate-y-[150%] opacity-0"}`}>
         <span aria-hidden="true" className="jeeva-buybar-shine" />
         <div className="min-w-0 shrink-0 leading-tight">
           <p className="max-w-[9.5rem] truncate text-[9px] uppercase tracking-[0.2em] text-[#d9bd8d]/85">{choice || "Price"}</p>

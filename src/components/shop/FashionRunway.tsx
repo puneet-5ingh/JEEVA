@@ -137,7 +137,7 @@ function RunwayStep({
             <motion.div
               onPointerMove={handleTilt}
               onPointerLeave={resetTilt}
-              className="relative aspect-[3/4] max-h-[48svh] overflow-hidden border border-[#c8a875]/30 bg-[#171512] shadow-[0_35px_90px_rgba(0,0,0,.65)] sm:max-h-[61svh]"
+              className="relative aspect-[3/4] max-h-[48svh] overflow-hidden border border-[#c8a875]/30 bg-[#0E2921] shadow-[0_35px_90px_rgba(0,0,0,.65)] sm:max-h-[61svh]"
               style={reduce ? { transformStyle: "preserve-3d" } : { rotateX: rotX, rotateY: rotY, transformStyle: "preserve-3d", perspective: 900 }}
             >
               {product.image ? (
@@ -149,7 +149,7 @@ function RunwayStep({
                   loading={index === 0 ? "eager" : "lazy"}
                 />
               ) : (
-                <div className="flex h-full items-center justify-center bg-gradient-to-b from-[#30291f] to-[#0d0c0b] font-serif text-7xl text-[#c8a875]/70">
+                <div className="flex h-full items-center justify-center bg-gradient-to-b from-[#1D4A3B] to-[#0d0c0b] font-serif text-7xl text-[#c8a875]/70">
                   J.
                 </div>
               )}
@@ -255,8 +255,8 @@ export function FashionRunway({
 
       <div ref={trackRef} style={{ height: `${Math.max(total, 1) * 100}svh` }} className="relative">
         <div className="sticky top-0 h-[100svh] min-h-[620px] overflow-hidden">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(232,212,168,.18),transparent_48%),linear-gradient(110deg,#090909,#201c16_52%,#090909)]" />
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#1a1714] to-transparent" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(232,212,168,.18),transparent_48%),linear-gradient(110deg,#0E2921,#143A2F_52%,#0E2921)]" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#12352B] to-transparent" />
           <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 hidden h-full w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-[#c8a875]/25 to-transparent sm:block" />
 
           {safeProducts.map((product, index) => (

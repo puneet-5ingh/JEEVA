@@ -53,7 +53,7 @@ export default async function CategoryPage({ params }: PageProps) {
   const displayClass = DISPLAY_CLASSES[effectiveDisplayType] ?? "experience-grid";
   const railProducts = curatedNewArrivals.map((product) => ({ id: product.id, title: product.title, slug: product.slug, price: product.price, compareAtPrice: product.compareAtPrice, image: product.image, brandName: product.brandName, inStock: product.inStock }));
 
-  return <main className="min-h-screen bg-[#faf9f6] text-neutral-950">
+  return <main className="min-h-screen bg-ivory text-neutral-950">
     
     {studio.categoryHero.enabled && <section className="relative overflow-hidden border-b border-neutral-200 bg-[#f0eee8]">
       {category.bannerUrl && <div className="absolute inset-0 bg-cover bg-center opacity-20" style={{ backgroundImage: `url("${category.bannerUrl}")` }} />}

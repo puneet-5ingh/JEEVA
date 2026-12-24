@@ -82,7 +82,7 @@ const RailItem = memo(function RailItem({ product, index, packed }: { product: R
         <div
           data-part="shadow"
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-[12%] bottom-[3%] top-[58px] rounded-t-[30px] bg-[#3a3126] blur-xl will-change-transform"
+          className="pointer-events-none absolute inset-x-[12%] bottom-[3%] top-[58px] rounded-t-[30px] bg-[#245A48] blur-xl will-change-transform"
           style={{ transformOrigin: "50% 0", opacity: 0.26, transform: `translate3d(10px, 16px, 0) scaleX(${packed ? COS_REST.toFixed(3) : 1})` }}
         />
 

@@ -89,7 +89,7 @@ function Gallery({ images, title, imageClassName = "", dots = "center", fade = f
     swiped.current = false;
   };
 
-  const arrowClass = "absolute top-1/2 z-[2] grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-[#171717] shadow-[0_6px_16px_-8px_rgba(0,0,0,.5)] opacity-0 backdrop-blur transition duration-300 hover:bg-white group-hover:opacity-100 [@media(hover:none)]:hidden";
+  const arrowClass = "absolute top-1/2 z-[2] grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-onyx shadow-[0_6px_16px_-8px_rgba(0,0,0,.5)] opacity-0 backdrop-blur transition duration-300 hover:bg-white group-hover:opacity-100 [@media(hover:none)]:hidden";
 
   return (
     <div

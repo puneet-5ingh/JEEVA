@@ -149,7 +149,7 @@ export function ShowcaseRail3D({
   const current = items[active];
 
   return (
-    <section aria-roledescription="carousel" aria-label={title} className="relative overflow-hidden bg-[radial-gradient(ellipse_at_50%_35%,#2a241b_0%,#0d0c0a_55%,#060606_100%)] py-16 text-ivory sm:py-24">
+    <section aria-roledescription="carousel" aria-label={title} className="relative overflow-hidden bg-[radial-gradient(ellipse_at_50%_35%,#184235_0%,#0E2921_55%,#060606_100%)] py-16 text-ivory sm:py-24">
       <div className="mx-auto max-w-7xl px-5">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>

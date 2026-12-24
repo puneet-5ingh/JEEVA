@@ -50,7 +50,7 @@ export default function ReportButton({ targetType, targetId, label = "Report" }:
           {message && <span className="mt-2 block text-[11px] text-red-700">{message}</span>}
           <span className="mt-2 flex justify-end gap-2">
             <button type="button" onClick={() => setOpen(false)} className="px-3 py-1.5 text-[11px] text-neutral-600">Cancel</button>
-            <button type="button" disabled={busy} onClick={send} className="bg-black px-3 py-1.5 text-[11px] uppercase tracking-wider text-white disabled:opacity-50">{busy ? "Sending…" : "Send report"}</button>
+            <button type="button" disabled={busy} onClick={send} className="rounded-full bg-onyx px-3.5 py-1.5 text-[11px] uppercase tracking-wider text-white disabled:opacity-50">{busy ? "Sending…" : "Send report"}</button>
           </span>
         </span>
       )}

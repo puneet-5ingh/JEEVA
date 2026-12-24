@@ -47,7 +47,7 @@ export default async function CategoriesPage() {
             {categories.map((category) => (
               <article key={category.id} className="group overflow-hidden border border-black/10 bg-white">
                 <Link href={`/category/${category.slug}`} className="block">
-                  <div className="relative aspect-[5/3] overflow-hidden bg-[#171717]">
+                  <div className="relative aspect-[5/3] overflow-hidden bg-charcoal">
                     {category.bannerUrl || category.imageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
