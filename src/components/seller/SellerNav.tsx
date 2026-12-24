@@ -79,7 +79,7 @@ export function LanguageToggle({ value, onChange }: { value: SellerLang; onChang
     <div role="group" aria-label={copy[value].Language} className="mx-4 mb-4 flex border border-[#0A0A0A]/30">
       {options.map((option) => (
         <button key={option.code} type="button" aria-pressed={value === option.code} onClick={() => onChange(option.code)}
-          className={`flex-1 px-3 py-2 text-[11px] tracking-wide transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] ${value === option.code ? "bg-[#0A0A0A] font-semibold text-[#FFFFFF]" : "text-[#333333] hover:bg-black/5 hover:text-white"}`}>
+          className={`flex-1 px-3 py-2 text-[11px] tracking-wide transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] ${value === option.code ? "bg-[#0A0A0A] font-semibold text-[#FFFFFF]" : "text-[#333333] hover:bg-black/5 hover:text-[#0A0A0A]"}`}>
           {option.label}
         </button>
       ))}
@@ -129,7 +129,7 @@ export default function SellerNav({ collapsed = false, counts = {}, onNavigate }
                     return (
                       <li key={link.href}>
                         <Link href={link.href} aria-current={active ? "page" : undefined} title={collapsed ? (t[link.label] ?? link.label) : undefined} onClick={onNavigate}
-                          className={`relative flex items-center gap-3 rounded-sm px-3 py-2.5 text-xs transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] ${active ? "bg-[#0A0A0A]/15 text-[#0A0A0A]" : "text-[#333333] hover:bg-black/5 hover:text-white"} ${collapsed ? "justify-center" : ""}`}>
+                          className={`relative flex items-center gap-3 rounded-sm px-3 py-2.5 text-xs transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] ${active ? "bg-[#0A0A0A]/15 text-[#0A0A0A]" : "text-[#333333] hover:bg-black/5 hover:text-[#0A0A0A]"} ${collapsed ? "justify-center" : ""}`}>
                           {active && <span aria-hidden="true" className="absolute inset-y-1.5 left-0 w-0.5 bg-[#0A0A0A]" />}
                           <span aria-hidden="true" className="w-4 text-center text-base">{link.icon}</span>
                           <span className={collapsed ? "sr-only" : "flex-1 whitespace-nowrap"}>{t[link.label] ?? link.label}</span>

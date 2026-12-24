@@ -513,7 +513,7 @@ export default function AdminCategoriesPage() {
                 <button
                   type="button"
                   onClick={() => startCreate()}
-                  className="text-xs text-neutral-400 hover:text-white"
+                  className="text-xs text-neutral-400 hover:text-[#0A0A0A]"
                 >
                   Cancel edit
                 </button>

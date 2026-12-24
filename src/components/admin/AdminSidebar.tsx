@@ -159,7 +159,7 @@ export default function AdminSidebar({ staffPaths = null }: { staffPaths?: strin
                       href={link.href}
                       aria-current={active ? "page" : undefined}
                       className={`relative flex items-center gap-3 whitespace-nowrap rounded-sm px-3 py-2.5 text-xs transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] ${
-                        active ? "bg-[#0A0A0A]/15 text-[#0A0A0A]" : "text-[#333333] hover:bg-black/5 hover:text-white"
+                        active ? "bg-[#0A0A0A]/15 text-[#0A0A0A]" : "text-[#333333] hover:bg-black/5 hover:text-[#0A0A0A]"
                       }`}
                     >
                       {active && <span aria-hidden="true" className="absolute inset-y-1.5 left-0 w-0.5 bg-[#0A0A0A]" />}

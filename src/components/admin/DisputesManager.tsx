@@ -151,7 +151,7 @@ export default function DisputesManager() {
                   Buyer {selected.user.name || selected.user.email} · Seller {selected.seller ? selected.seller.businessName || selected.seller.name : "JEEVA store"} · Seller reply due {when(selected.respondBy)}
                 </p>
               </div>
-              <button type="button" onClick={() => setSelectedId(null)} className="text-[#5C5C5C] hover:text-white" aria-label="Close">✕</button>
+              <button type="button" onClick={() => setSelectedId(null)} className="text-[#5C5C5C] hover:text-[#0A0A0A]" aria-label="Close">✕</button>
             </div>
 
             <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">

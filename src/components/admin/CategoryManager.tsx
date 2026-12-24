@@ -284,7 +284,7 @@ export default function CategoryManager() {
                   </div>
                   <div className="flex gap-2">
                     <button type="button" onClick={() => editCategory(category)} className="border border-[#0A0A0A]/40 px-3 py-2 text-[10px] uppercase tracking-wider text-[#0A0A0A] hover:border-[#0A0A0A]">Edit</button>
-                    <button type="button" onClick={() => toggleActive(category)} className="border border-[#0A0A0A]/20 px-3 py-2 text-[10px] uppercase tracking-wider text-[#5C5C5C] hover:text-white">
+                    <button type="button" onClick={() => toggleActive(category)} className="border border-[#0A0A0A]/20 px-3 py-2 text-[10px] uppercase tracking-wider text-[#5C5C5C] hover:text-[#0A0A0A]">
                       {category.isActive ? "Deactivate" : "Activate"}
                     </button>
                   </div>
