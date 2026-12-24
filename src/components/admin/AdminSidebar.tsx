@@ -62,6 +62,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
       { href: "/admin/customers", label: "Customers", icon: "♙" },
       { href: "/admin/support", label: "Support", icon: "✉" },
       { href: "/admin/faqs", label: "Help & FAQ", icon: "ⓘ" },
+      { href: "/admin/chat-answers", label: "Chat answers", icon: "✉" },
     ],
   },
   {

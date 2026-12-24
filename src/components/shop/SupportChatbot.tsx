@@ -428,7 +428,6 @@ export function SupportChatbot() {
     }
 
     const sm = SMART_TEXT[language];
-    const normalized = normalizeQuestion(trimmed);
 
     // Small talk.
     if (THANKS.test(trimmed) && trimmed.split(/\s+/).length <= 4) return botSay(sm.thanks);
@@ -437,6 +436,21 @@ export function SupportChatbot() {
     const pin = trimmed.match(PIN_IN_TEXT)?.[1];
     if (pin) { setTyping(true); void checkPin(pin); return; }
 
+    // The owner's saved answers (admin → Chat answers) win over the built-in ones.
+    setTyping(true);
+    void fetch("/api/support/answer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: trimmed, lang: language }) })
+      .then((r) => (r.ok ? r.json() : { answer: null }))
+      .then((d: { answer?: { text: string; link: { label: string; href: string } | null } | null }) => {
+        if (d.answer) { setTyping(false); pushBot(d.answer.text, d.answer.link ? { links: [d.answer.link] } : undefined); return; }
+        setTyping(false);
+        builtIn(trimmed);
+      })
+      .catch(() => { setTyping(false); builtIn(trimmed); });
+  }
+
+  function builtIn(trimmed: string) {
+    const sm = SMART_TEXT[language];
+    const normalized = normalizeQuestion(trimmed);
     // Questions about the product on screen.
     if (productCtx) {
       if (DELIVERY_ASK.test(normalized)) return botSay(sm.askPin);
@@ -485,6 +499,8 @@ export function SupportChatbot() {
       } else if (similarTo) {
         pushBot(sm.noSimilar, { links: [{ label: language === "hi" ? "पूरा स्टोर" : "Shop all", href: "/categories" }] });
       } else if (fallback) {
+        // Neither the owner's answers, the built-in ones nor products fit: let the owner know.
+        void fetch("/api/support/unanswered", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: query }) }).catch(() => undefined);
         pushBot(fallback.text, { links: fallback.links, form: true });
       } else {
         pushBot(sm.noneWithFilters, { links: [{ label: language === "hi" ? "पूरा स्टोर" : "Shop all", href: "/categories" }] });
@@ -619,7 +635,7 @@ export function SupportChatbot() {
           )}
 
           <form onSubmit={onSubmit} className="px-3 pb-2 pt-1">
-            <div className="rounded-[18px] border border-white/70 bg-white/75 px-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] pb-2 pt-2.5 transition focus-within:border-[#0A0A0A]">
+            <div className="rounded-[18px] border border-white/70 bg-white/75 px-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] pb-2 pt-2.5 transition focus-within:border-white focus-within:bg-white/90 focus-within:shadow-[0_0_0_3px_rgba(255,255,255,0.45),inset_0_1px_0_rgba(255,255,255,0.95)]">
               <label htmlFor="jeeva-chat-input" className="sr-only">{t.placeholder}</label>
               <textarea
                 id="jeeva-chat-input"
@@ -633,7 +649,7 @@ export function SupportChatbot() {
                 enterKeyHint="send"
                 onFocus={() => setFocused(true)}
                 onBlur={() => setFocused(false)}
-                className="block max-h-24 w-full resize-none border-0 bg-transparent p-0 text-[15px] leading-6 text-[#0A0A0A] outline-none placeholder:text-[#8A8A8A]"
+                className="block max-h-24 w-full resize-none border-0 bg-transparent p-0 shadow-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none text-[15px] leading-6 text-[#0A0A0A] outline-none placeholder:text-[#8A8A8A]"
               />
               <div className="mt-1 flex items-center justify-between">
                 <span className="hidden text-[10px] text-[#8A8A8A] sm:inline">{t.hint}</span><span className="sm:hidden" />
