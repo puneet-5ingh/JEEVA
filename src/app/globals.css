@@ -576,3 +576,12 @@ span[class*="border-alert"][class*="text-alert"]::before {
 span[class*="border-alert"][class*="text-alert"]::before { animation: jeeva-alert-pulse 1.8s ease-in-out infinite; }
 @keyframes jeeva-alert-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(var(--jeeva-alert) / 0.45); } 50% { box-shadow: 0 0 0 4px rgb(var(--jeeva-alert) / 0); } }
 @media (prefers-reduced-motion: reduce) { span[class*="border-alert"][class*="text-alert"]::before { animation: none; } }
+
+/* Phone, 3-per-row grid: one small tag, compact text, smaller bag button so the photo stays visible. */
+@media (max-width: 639px) {
+  .jeeva-grid-dense .jeeva-card-tags { left: 0.35rem; top: 0.35rem; padding-right: 0; gap: 0.25rem; }
+  .jeeva-grid-dense .jeeva-card-tags > span { padding: 1px 6px; font-size: 9.5px; }
+  .jeeva-grid-dense .jeeva-card-tags > span:nth-child(n + 2) { display: none; }
+  .jeeva-grid-dense h3, .jeeva-grid-dense p { font-size: 11.5px; }
+  .jeeva-grid-dense button[class*="h-9"][class*="rounded-full"] { transform: scale(0.8); transform-origin: bottom right; }
+}

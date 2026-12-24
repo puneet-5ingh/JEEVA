@@ -38,7 +38,7 @@ function maskRef(value: string | null) {
 function tone(status: string) {
   if (status === "CAPTURED" || status === "COD_COLLECTED") return "border-ok/40 text-ok";
   if (status === "FAILED") return "border-alert/40 text-alert";
-  if (status === "REFUNDED" || status === "PARTIALLY_REFUNDED") return "border-[#0A0A0A]/25 text-[#333333]";
+  if (status === "REFUNDED" || status === "PARTIALLY_REFUNDED") return "border-warn/40 text-warn";
   return "border-warn/40 text-warn";
 }
 const cardCls = "border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5";

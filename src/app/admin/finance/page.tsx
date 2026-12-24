@@ -17,10 +17,10 @@ const STATUS_TONE: Record<string, string> = {
   PENDING: "border-warn/40 text-warn",
   COD_PENDING: "border-warn/40 text-warn",
   PROCESSING: "border-warn/40 text-warn",
-  APPROVED: "border-[#0A0A0A]/25 text-[#333333]",
+  APPROVED: "border-ok/40 text-ok",
   FAILED: "border-alert/40 text-alert",
-  REFUNDED: "border-[#0A0A0A]/25 text-[#5C5C5C]",
-  PARTIALLY_REFUNDED: "border-[#0A0A0A]/25 text-[#5C5C5C]",
+  REFUNDED: "border-warn/40 text-warn",
+  PARTIALLY_REFUNDED: "border-warn/40 text-warn",
   DRAFT: "border-[#0A0A0A]/25 text-[#5C5C5C]",
 };
 const DEFAULT_TONE = "border-[#0A0A0A]/25 text-[#5C5C5C]";
@@ -120,9 +120,11 @@ const validDate = (value?: string) => { if (!value || !/^\d{4}-\d{2}-\d{2}$/.tes
 
    <section aria-label="Key totals" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
     {totals.map(([label, value, hint], index) => (
-      <article key={label} className={`${cardCls} ${index === 3 ? "border-[#0A0A0A]/50" : ""}`}>
+      <article key={label} className={`${cardCls} relative overflow-hidden ${index === 3 ? "border-ok/40 bg-ok-soft" : ""}`}>
+        {/* Money in = green, money going back (refunds) = amber. */}
+        <span aria-hidden="true" className={`absolute inset-y-3 left-0 w-[3px] rounded-r-full ${index === 2 ? "bg-warn" : "bg-ok"}`} />
         <p className="text-[10px] uppercase tracking-[0.16em] text-[#5C5C5C]">{label}</p>
-        <p className="mt-3 font-display text-3xl tabular-nums text-[#0A0A0A]">{value}</p>
+        <p className={`mt-3 font-display text-3xl tabular-nums ${index === 2 ? "text-warn" : "text-ok"}`}>{value}</p>
         <p className="mt-2 text-[11px] text-[#8A8A8A]">{hint}</p>
       </article>
     ))}

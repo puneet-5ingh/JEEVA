@@ -58,7 +58,7 @@ export function CategoryProductCard({
           <CardLink href={href} className="block">
             <div className="relative aspect-[3/4] overflow-hidden rounded-[14px] bg-[#F5F5F5]">
               {gallery.length ? <CardPhoto images={gallery} title={product.title} /> : <ImagePlaceholder />}
-              <div className={`absolute left-2.5 top-2.5 z-[2] flex flex-wrap gap-1.5 ${action ? "pr-10" : ""}`}>
+              <div className={`jeeva-card-tags absolute left-2.5 top-2.5 z-[2] flex flex-wrap gap-1.5 ${action ? "pr-10" : ""}`}>
                 {product.isNewArrival && <span className="rounded-full bg-white/90 px-2.5 py-[3px] text-[12px] text-[#0A0A0A]">New in</span>}
                 {discount > 0 && <span className="rounded-full bg-[#0A0A0A] px-2.5 py-[3px] text-[12px] text-white">{discount}% off</span>}
                 {product.badge && <span className="rounded-full bg-white/90 px-2.5 py-[3px] text-[12px] text-[#0A0A0A]">{product.badge}</span>}

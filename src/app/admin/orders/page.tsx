@@ -13,7 +13,7 @@ function label(value: string) {
 }
 const STATUS_TONE: Record<string, string> = {
   DELIVERED: "border-ok/40 text-ok",
-  CONFIRMED: "border-[#0A0A0A]/25 text-[#333333]",
+  CONFIRMED: "border-ok/40 text-ok",
   PROCESSING: "border-[#0A0A0A]/25 text-[#333333]",
   PACKING: "border-[#0A0A0A]/25 text-[#333333]",
   SHIPPED: "border-[#0A0A0A]/25 text-[#333333]",
@@ -28,7 +28,7 @@ const STATUS_TONE: Record<string, string> = {
   RETURN_REQUESTED: "border-warn/40 text-warn",
   CANCELLED: "border-alert/40 text-alert",
   RETURNED: "border-[#0A0A0A]/25 text-[#5C5C5C]",
-  REFUNDED: "border-[#0A0A0A]/25 text-[#5C5C5C]",
+  REFUNDED: "border-warn/40 text-warn",
 };
 function money(value: { toString(): string } | number) {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number(value.toString()));

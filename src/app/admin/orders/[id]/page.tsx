@@ -305,7 +305,7 @@ export default async function AdminOrderDetailPage({
               {order.payments.map((payment) => (
                 <div key={payment.id} className="mt-4 border-t border-[#0A0A0A]/15 pt-4">
                   <p className="text-xs text-[#5C5C5C]">{payment.provider} · {payment.method || "Method unavailable"}</p>
-                  <p className="mt-1 text-sm text-[#0A0A0A]">{label(payment.status)}</p>
+                  <p className="mt-1 text-sm"><span className={`border px-2 py-0.5 text-[10px] uppercase tracking-wider ${payment.status === "CAPTURED" || payment.status === "COD_COLLECTED" ? "border-ok/40 text-ok" : payment.status === "FAILED" ? "border-alert/40 text-alert" : "border-warn/40 text-warn"}`}>{label(payment.status)}</span></p>
                   <p className="mt-1 text-sm">{money(payment.amount)}</p>
                 </div>
               ))}

@@ -7,6 +7,7 @@ const PALETTE = ["#0A0A0A", "#5C5C5C", "#8A8A8A", "#B5B5B5", "#333333", "#D9D9D9
 export function signalColor(name: string, index: number): string {
   const n = name.toLowerCase();
   if (/cancel|fail|return|refund|reject|exception|rto|dispute|lost/.test(n)) return "#C2362B";
+  if (/^confirmed|accepted/.test(n)) return "#1E7B4F";
   if (/pending|hold|await|unpaid|review|confirm|draft/.test(n)) return "#B7791F";
   if (/deliver|paid|complete|success|fulfil|approved|active|live/.test(n)) return "#1E7B4F";
   return PALETTE[index % PALETTE.length]!;

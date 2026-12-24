@@ -26,7 +26,7 @@ const plural = (value: number, one: string, many = `${one}s`) => `${value.toLoca
 const statusTone = (status: string) =>
   /CANCEL|FAIL|EXCEPTION|RETURN|REFUND|RTO|LOST/.test(status) ? "border-alert/40 text-alert"
     : /PENDING|HOLD|AWAIT/.test(status) ? "border-warn/40 text-warn"
-    : /DELIVERED|COMPLETED|PAID/.test(status) ? "border-ok/40 text-ok"
+    : /DELIVERED|COMPLETED|PAID|CONFIRMED/.test(status) && !/PENDING/.test(status) ? "border-ok/40 text-ok"
     : "border-[#0A0A0A]/25 text-[#333333]";
 const label = (value: string) => value.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
 function dateKey(date: Date) {
@@ -73,7 +73,7 @@ function barColor(name: string, signal: boolean) {
   const n = name.toLowerCase();
   if (/cancel|fail|exception|return|refund|rto|lost/.test(n)) return "bg-alert";
   if (/pending|hold|await/.test(n)) return "bg-warn";
-  if (/deliver|complete|paid/.test(n)) return "bg-ok";
+  if (/deliver|complete|paid|confirmed/.test(n) && !/pending/.test(n)) return "bg-ok";
   return "bg-[#0A0A0A]";
 }
 function BarList({ rows, total, signal = false }: { rows: { name: string; value: number }[]; total: number; signal?: boolean }) {
@@ -510,8 +510,8 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
         <div>
           <div className="mb-3 flex flex-wrap items-end justify-between gap-2"><h2 className="font-display text-2xl">Key metrics</h2><span className="text-[10px] uppercase tracking-widest text-[#8A8A8A]">{period} · changes with the period tabs</span></div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <Stat title="Order value (GMV)" value={money(periodGmv)} hint={`${plural(nonCancelledOrderCount, "non-cancelled order")}${delta(periodGmv, previousGmv)}`} href={orderHref} tone={trendTone(Number(periodGmv), Number(previousGmv))}/>
-            <Stat title="Money collected" value={money(grossCollected)} hint={`Online captured + COD collected${delta(grossCollected, previousCollected)}`} href="/admin/finance" tone={trendTone(Number(grossCollected), Number(previousCollected))}/>
+            <Stat title="Order value (GMV)" value={money(periodGmv)} hint={`${plural(nonCancelledOrderCount, "non-cancelled order")}${delta(periodGmv, previousGmv)}`} href={orderHref} tone={trendTone(Number(periodGmv), Number(previousGmv)) ?? (Number(periodGmv) > 0 ? "ok" : undefined)}/>
+            <Stat title="Money collected" value={money(grossCollected)} hint={`Online captured + COD collected${delta(grossCollected, previousCollected)}`} href="/admin/finance" tone={trendTone(Number(grossCollected), Number(previousCollected)) ?? (Number(grossCollected) > 0 ? "ok" : undefined)}/>
             <Stat title="Orders" value={count(nonCancelledOrderCount)} hint={`${count(periodOrders)} placed, ${count(cancelledInPeriod)} cancelled${delta(nonCancelledOrderCount, previousOrders)}`} href={orderHref}/>
             <Stat title="Average order value" value={nonCancelledOrderCount ? money(averageOrderValue) : "No orders"} hint="Order value ÷ non-cancelled orders" href={orderHref}/>
             <Stat title="Cancellation rate" value={cancellationRate === null ? "No orders" : `${cancellationRate.toFixed(1)}%`} hint={`${count(cancelledInPeriod)} of ${count(periodOrders)} orders placed`} href={`${orderHref}?status=CANCELLED`} tone={cancellationRate === null ? undefined : cancellationRate > 20 ? "alert" : cancellationRate > 8 ? "warn" : "ok"}/>

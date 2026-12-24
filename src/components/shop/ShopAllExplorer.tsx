@@ -42,14 +42,16 @@ function readUrl(): Filters {
   };
 }
 
-function writeUrl(f: Filters, view: "compact" | "large") {
+type GridView = "nine" | "sixteen";
+
+function writeUrl(f: Filters, view: GridView) {
   const q = new URLSearchParams();
   const put = (key: string, values: string[]) => { if (values.length) q.set(key, values.join(",")); };
   put("category", f.category); put("for", f.gender); put("size", f.size); put("color", f.color); put("type", f.type); put("fit", f.fit); put("availability", f.avail);
   if (f.min !== null) q.set("min", String(f.min));
   if (f.max !== null) q.set("max", String(f.max));
   if (f.sort !== "featured") q.set("sort", f.sort);
-  if (view === "large") q.set("view", "large");
+  q.set("view", view);
   const text = q.toString();
   window.history.replaceState(window.history.state, "", text ? `${window.location.pathname}?${text}` : window.location.pathname);
 }
@@ -90,13 +92,14 @@ function sortItems(items: ShopItem[], sort: string) {
  */
 export default function ShopAllExplorer({ items, showCategories = true }: { items: ShopItem[]; showCategories?: boolean }) {
   const [f, setF] = useState<Filters>(EMPTY);
-  const [view, setView] = useState<"compact" | "large">("compact");
+  const [view, setView] = useState<GridView>("sixteen");
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     setF(readUrl());
-    setView(new URLSearchParams(window.location.search).get("view") === "large" ? "large" : "compact");
+    const asked = new URLSearchParams(window.location.search).get("view");
+    setView(asked === "nine" || asked === "large" ? "nine" : asked === "sixteen" ? "sixteen" : window.matchMedia("(max-width: 639px)").matches ? "nine" : "sixteen");
     setReady(true);
   }, []);
   useEffect(() => { if (ready) writeUrl(f, view); }, [f, view, ready]);
@@ -194,7 +197,8 @@ export default function ShopAllExplorer({ items, showCategories = true }: { item
     return { ...cur, min: a <= options.priceMin ? null : a, max: b >= options.priceMax ? null : b };
   });
 
-  const gridClass = view === "compact" ? "grid grid-cols-2 gap-x-1 gap-y-7 md:grid-cols-4 lg:grid-cols-6" : "grid grid-cols-1 gap-x-1 gap-y-7 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4";
+  // 9-grid: 3 per row (2 on a phone). 16-grid: 4 per row (3 on a phone: 4 would be too small to read or tap).
+  const gridClass = view === "nine" ? "grid grid-cols-2 gap-x-1 gap-y-7 sm:grid-cols-3" : "jeeva-grid-dense grid grid-cols-3 gap-x-1 gap-y-6 sm:grid-cols-4";
   const topButton = "inline-flex h-9 items-center gap-2 rounded-full bg-white px-4 text-[13px] text-[#0A0A0A] shadow-[0_1px_2px_rgba(0,0,0,.06)] transition-colors duration-200 hover:bg-[#F5F5F5]";
 
   return (
@@ -203,12 +207,17 @@ export default function ShopAllExplorer({ items, showCategories = true }: { item
         <p className="text-[13px] text-[#5C5C5C]" aria-live="polite">{results.length} {results.length === 1 ? "item" : "items"}</p>
         <div className="flex items-center gap-2">
           <div className="flex rounded-full bg-white p-1 shadow-[0_1px_2px_rgba(0,0,0,.06)]" role="group" aria-label="Grid size">
-            <button type="button" aria-pressed={view === "compact"} aria-label="Small cards" onClick={() => setView("compact")} className={`grid h-7 w-8 place-items-center rounded-full transition-colors duration-200 ${view === "compact" ? "bg-[#0A0A0A] text-white" : "text-[#0A0A0A] hover:bg-[#F5F5F5]"}`}>
-              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">{[0, 5.5, 11].flatMap((x) => [0, 5.5, 11].map((y) => <rect key={`${x}-${y}`} x={x} y={y} width="4.5" height="4.5" rx="1" />))}</svg>
-            </button>
-            <button type="button" aria-pressed={view === "large"} aria-label="Large cards" onClick={() => setView("large")} className={`grid h-7 w-8 place-items-center rounded-full transition-colors duration-200 ${view === "large" ? "bg-[#0A0A0A] text-white" : "text-[#0A0A0A] hover:bg-[#F5F5F5]"}`}>
-              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="7" height="7" rx="1.4" /><rect x="9" y="0" width="7" height="7" rx="1.4" /><rect x="0" y="9" width="7" height="7" rx="1.4" /><rect x="9" y="9" width="7" height="7" rx="1.4" /></svg>
-            </button>
+            {(["nine", "sixteen"] as const).map((v) => {
+              const n = v === "nine" ? 3 : 4;
+              const cell = (16 - (n - 1) * 1.6) / n;
+              return (
+                <button key={v} type="button" aria-pressed={view === v} aria-label={v === "nine" ? "3 per row (2 on phone)" : "4 per row (3 on phone)"} title={v === "nine" ? "Bigger cards" : "More cards"} onClick={() => setView(v)} className={`grid h-7 w-8 place-items-center rounded-full transition-colors duration-200 ${view === v ? "bg-[#0A0A0A] text-white" : "text-[#5C5C5C] hover:text-[#0A0A0A]"}`}>
+                  <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+                    {Array.from({ length: n * n }, (_, i) => <rect key={i} x={(i % n) * (cell + 1.6)} y={Math.floor(i / n) * (cell + 1.6)} width={cell} height={cell} rx={0.8} />)}
+                  </svg>
+                </button>
+              );
+            })}
           </div>
           <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className={topButton}>
             <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M2 4h12M4.5 8h7M7 12h2" /></svg>

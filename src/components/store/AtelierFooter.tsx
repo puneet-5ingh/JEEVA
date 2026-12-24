@@ -11,12 +11,9 @@ import SpinningBag from "@/components/store/SpinningBag";
 type FooterLink = { label: string; href: string };
 type NavCategory = { id: string; name: string; slug: string; children: { id: string; name: string; slug: string }[] };
 
-const COLOURS = ["Black", "White", "Ivory", "Beige", "Grey", "Navy", "Olive", "Brown"];
 
 /**
- * Monochrome footer: a white "Read more" box with four tabs (popular searches, shop, categories,
- * colours), then a large white-to-grey panel with link columns, an email signup, the big JEEVA
- * wordmark and a slowly turning 3D bag. On a phone: wordmark first, links in two columns, bag last.
+ * Monochrome footer: wordmark + About JEEVA button, link columns, contact, signup, a small turning bag.
  */
 const WHATSAPP = (process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? "").replace(/[^0-9]/g, "");
 const ic = (d: string) => <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
@@ -35,20 +32,11 @@ export function AtelierFooter(props: {
   isSeller: boolean;
   isOwner: boolean;
 }) {
-  const [tab, setTab] = useState<"searches" | "shop" | "categories" | "colours">("searches");
   const [more, setMore] = useState(false);
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "busy" | "done" | "error">("idle");
   const [message, setMessage] = useState("");
 
-  const searches = [...new Set([...props.categories.flatMap((c) => c.children.map((child) => child.name)), ...props.categories.map((c) => c.name)])].slice(0, 14);
-  const tabs = [
-    { key: "searches" as const, label: "Popular searches", items: searches.map((q) => ({ label: q, href: `/search?q=${encodeURIComponent(q)}` })) },
-    { key: "shop" as const, label: "Shop", items: props.discoverLinks },
-    { key: "categories" as const, label: "Categories", items: props.categories.map((c) => ({ label: c.name, href: `/category/${c.slug}` })) },
-    { key: "colours" as const, label: "Colours", items: COLOURS.map((c) => ({ label: c, href: `/search?q=${encodeURIComponent(c)}` })) },
-  ];
-  const current = tabs.find((t) => t.key === tab) ?? tabs[0]!;
 
   async function subscribe(event: React.FormEvent) {
     event.preventDefault();
@@ -71,30 +59,24 @@ export function AtelierFooter(props: {
   );
 
   return (
-    <footer className="bg-[#EFEFEF] px-2 pb-0 pt-10 sm:px-4">
-      {/* Read more + tabs */}
-      <section className="rounded-[14px] bg-white px-5 py-6 sm:px-8">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="max-w-2xl">
-            <h2 className="text-[14px] font-bold text-[#0A0A0A]">About JEEVA</h2>
-            <p className={`mt-2 text-[13px] leading-6 text-[#5C5C5C] ${more ? "" : "line-clamp-2"}`}>{props.description} JEEVA brings together independent Indian sellers and considered pieces in one calm, carefully checked marketplace: clear prices, honest delivery dates and easy returns.</p>
-            <button type="button" onClick={() => setMore((v) => !v)} aria-expanded={more} className="mt-1 text-[13px] font-medium text-[#0A0A0A] underline underline-offset-4">{more ? "Read less" : "Read more"}</button>
-          </div>
-        </div>
-        <div role="tablist" aria-label="Explore JEEVA" className="mt-5 flex flex-wrap gap-2">
-          {tabs.map((t) => (
-            <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={`rounded-full px-3.5 py-1.5 text-[12px] transition-colors duration-200 ${tab === t.key ? "bg-[#0A0A0A] text-white" : "bg-[#F5F5F5] text-[#333333] hover:bg-[#E6E6E6]"}`}>{t.label}</button>
-          ))}
-        </div>
-        <div role="tabpanel" className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-          {current.items.length ? current.items.map((item, i) => <Link key={i} href={item.href} className={link}>{item.label}</Link>) : <p className="text-[13px] text-[#8A8A8A]">Coming soon.</p>}
-        </div>
-      </section>
+    <footer className="bg-[#EFEFEF] px-2 pb-0 pt-6 sm:px-4">
 
       {/* Big panel */}
-      <section className="mt-2 rounded-t-[24px] bg-gradient-to-b from-white to-[#EFEFEF] px-5 pb-6 pt-10 sm:px-8">
-        <p aria-hidden="true" className="jeeva-wordmark mb-8 text-[32px] leading-none text-[#8A8A8A] md:hidden">JEEVA</p>
-        <div className="grid grid-cols-2 gap-x-6 gap-y-9 md:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_1.25fr_1.35fr]">
+      <section className="rounded-t-[24px] bg-gradient-to-b from-white to-[#EFEFEF] px-5 pb-4 pt-7 sm:px-8">
+        <div className="mb-7 flex flex-wrap items-start justify-between gap-4 border-b border-[#D9D9D9] pb-6">
+          <p aria-hidden="true" className="jeeva-wordmark pt-1.5 text-[26px] leading-none text-[#0A0A0A]">JEEVA</p>
+          <div className="w-full max-w-xl sm:w-auto sm:text-right">
+            <button type="button" onClick={() => setMore((v) => !v)} aria-expanded={more} aria-controls="footer-about" className={`inline-flex h-10 items-center gap-3 rounded-full border px-5 text-[13px] font-semibold transition-colors duration-200 ${more ? "border-[#0A0A0A] bg-[#0A0A0A] text-white" : "border-[#0A0A0A]/15 bg-[#F5F5F5] text-[#0A0A0A] hover:border-[#0A0A0A]"}`}>
+              About JEEVA
+              <svg viewBox="0 0 16 16" className={`h-3 w-3 transition-transform duration-300 ${more ? "rotate-45" : ""}`} aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+            </button>
+            <div id="footer-about" hidden={!more} className="mt-3 rounded-[14px] bg-[#F5F5F5] px-4 py-3 text-left">
+              <p className="text-[13px] leading-6 text-[#5C5C5C]">{props.description} JEEVA brings together independent Indian sellers and considered pieces in one calm, carefully checked marketplace: clear prices, honest delivery dates and easy returns.</p>
+              <Link href="/about" className="mt-2 inline-block text-[12px] font-medium text-[#0A0A0A] underline underline-offset-4">Our story</Link>
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-7 md:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_1.25fr_1.35fr]">
           {column(props.discoverHeading, props.discoverLinks)}
           {column(props.customerHeading, props.customerLinks)}
           {column(props.houseHeading, [...props.houseLinks, { label: props.isSeller ? "Seller panel" : "Sell on JEEVA", href: props.isSeller ? "/seller" : "/sell" }])}
@@ -125,15 +107,14 @@ export function AtelierFooter(props: {
               <button type="submit" disabled={status === "busy"} className="pb-2 text-[13px] font-semibold text-[#0A0A0A] underline-offset-4 hover:underline disabled:opacity-50">{status === "busy" ? "…" : "Sign up"}</button>
             </form>
             {message && <p role={status === "error" ? "alert" : "status"} className={`mt-2 text-[12px] ${status === "error" ? "text-[#B42318]" : "text-[#333333]"}`}>{message}</p>}
+            <div className="mt-4 flex justify-end">
+              <div className="h-[119px] w-[105px]"><div className="h-[170px] w-[150px] origin-top-left scale-[0.7]"><SpinningBag /></div></div>
+            </div>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center gap-6 md:flex-row md:items-end md:justify-between">
-          <p aria-hidden="true" className="jeeva-wordmark hidden leading-none text-[#8A8A8A] md:block md:text-[clamp(32px,5vw,56px)]">JEEVA</p>
-          <SpinningBag />
-        </div>
 
-        <div className="mt-6 flex flex-col gap-3 border-t border-[#D9D9D9] pt-5 text-[12px] text-[#8A8A8A] md:flex-row md:items-center md:justify-between">
+        <div className="mt-4 flex flex-col gap-3 border-t border-[#D9D9D9] pt-4 text-[12px] text-[#8A8A8A] md:flex-row md:items-center md:justify-between">
           <span>© {new Date().getFullYear()} {brand.name}. {props.bottomNote}</span>
           <nav aria-label="Policies" className="flex flex-wrap gap-x-4 gap-y-2">
             <Link href="/policies/privacy-policy" className="hover:text-[#0A0A0A] hover:underline underline-offset-4">Privacy</Link>
