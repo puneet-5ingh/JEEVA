@@ -632,9 +632,9 @@ span[class*="border-alert"][class*="text-alert"]::before { animation: jeeva-aler
 @keyframes jeeva-medallion-shadow { 0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); } 50% { opacity: 0.6; transform: translateX(-50%) scale(0.86); } }
 @media (prefers-reduced-motion: reduce) { .jeeva-medallion-float, .jeeva-medallion-shadow { animation: none; } }
 
-/* Hero infinity: same size as the chrome coin's symbol mode (coin 152 px, 120 px on phones). */
-.jeeva-infinity { --coin: 152px; width: calc(var(--coin) * 1.75); margin-block: calc(var(--coin) * -0.4); }
-@media (max-width: 749px) { .jeeva-infinity { --coin: 120px; } }
+/* Hero infinity: the coin symbol-mode footprint, 20% smaller (base 122 px, 96 px on phones). */
+.jeeva-infinity { --coin: 122px; width: calc(var(--coin) * 1.75); margin-block: calc(var(--coin) * -0.4); }
+@media (max-width: 749px) { .jeeva-infinity { --coin: 96px; } }
 
 /* Hand hint over the infinity: presses, sweeps left with a light trail, lifts. Gone once it is turned. */
 .coin-hand { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; transition: opacity .25s ease; }
@@ -659,21 +659,23 @@ span[class*="border-alert"][class*="text-alert"]::before { animation: jeeva-aler
 @keyframes coin-trail { 0%, 22% { opacity: .9; transform: scaleX(0); } 58% { opacity: .9; transform: scaleX(1); } 70%, 100% { opacity: 0; transform: scaleX(1); } }
 @keyframes coin-tap { 0%, 16% { opacity: 0; transform: scale(.3); } 22% { opacity: 1; } 36%, 100% { opacity: 0; transform: scale(1.3); } }
 
-/* Stars that fly out while the infinity is spun: pop, twinkle twice, drift and fade. */
+/* Stars that fly out while the infinity is spun: one smooth flight outward that slows as it goes,
+   with the pop, the fade and the twinkle as separate layers so nothing interrupts the motion. */
 .jeeva-star {
   position: absolute; z-index: 5; pointer-events: none; color: #FFFFFF;
-  transform: translate(-50%, -50%) scale(0);
-  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 10px rgba(210, 210, 210, 0.6));
-  animation: jeeva-star var(--d, 1000ms) cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  translate: -50% -50%;
+  animation:
+    jeeva-star-fly var(--d, 1800ms) cubic-bezier(0.12, 0.7, 0.3, 1) forwards,
+    jeeva-star-life var(--d, 1800ms) linear forwards,
+    jeeva-star-glow var(--d, 1800ms) ease-out forwards;
 }
-.jeeva-star svg { display: block; width: 100%; height: 100%; }
-.jeeva-glitter { border-radius: 999px; background: currentColor; filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 8px rgba(255, 255, 255, 0.7)); }
-@keyframes jeeva-star {
-  0% { transform: translate(-50%, -50%) scale(0) rotate(0deg); opacity: 0; }
-  14% { transform: translate(calc(-50% + var(--tx) * 0.25), calc(-50% + var(--ty) * 0.25)) scale(1.15) rotate(calc(var(--r) * 0.25)); opacity: 1; }
-  30% { opacity: 0.35; }
-  44% { transform: translate(calc(-50% + var(--tx) * 0.6), calc(-50% + var(--ty) * 0.6)) scale(0.8) rotate(calc(var(--r) * 0.6)); opacity: 1; }
-  60% { opacity: 0.4; }
-  74% { opacity: 0.95; }
-  100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0) rotate(var(--r)); opacity: 0; }
+.jeeva-star svg { display: block; width: 100%; height: 100%; animation: jeeva-star-twinkle 0.45s ease-in-out infinite alternate; }
+@keyframes jeeva-star-fly { from { transform: translate(0, 0) rotate(0deg); } to { transform: translate(var(--tx), var(--ty)) rotate(var(--r)); } }
+@keyframes jeeva-star-life { 0% { opacity: 0; scale: 0.3; } 10% { opacity: 1; scale: 1; } 65% { opacity: 0.95; scale: 0.85; } 100% { opacity: 0; scale: 0.2; } }
+@keyframes jeeva-star-twinkle { from { opacity: 0.5; } to { opacity: 1; } }
+/* The glow is strongest at the start and dies away as the star travels out. */
+@keyframes jeeva-star-glow {
+  0% { filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 16px rgba(255, 255, 255, 0.85)); }
+  100% { filter: drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent); }
 }
+.jeeva-glitter { border-radius: 999px; background: currentColor; }

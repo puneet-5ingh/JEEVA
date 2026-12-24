@@ -263,7 +263,7 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
         const glitter = Math.random() < 0.45;
         const size = glitter ? 2.5 + Math.random() * 3.5 : 7 + Math.random() * 13;
         const a = Math.random() * Math.PI * 2;
-        const dist = (glitter ? 140 + Math.random() * 220 : 90 + Math.random() * 170) * force;
+        const dist = (glitter ? 180 + Math.random() * 280 : 130 + Math.random() * 230) * force;
         star.className = glitter ? "jeeva-star jeeva-glitter" : "jeeva-star";
         star.style.color = Math.random() < 0.5 ? "#F3D27A" : "#FFFFFF";
         star.style.left = `${clientX - box.left}px`;
@@ -273,7 +273,7 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
         star.style.setProperty("--tx", `${Math.cos(a) * dist}px`);
         star.style.setProperty("--ty", `${Math.sin(a) * dist - 30}px`);
         star.style.setProperty("--r", `${(Math.random() - 0.5) * 220}deg`);
-        star.style.setProperty("--d", `${1400 + Math.random() * 1300}ms`);
+        star.style.setProperty("--d", `${1800 + Math.random() * 1400}ms`);
         if (!glitter) star.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 0C12.8 7.6 16.4 11.2 24 12C16.4 12.8 12.8 16.4 12 24C11.2 16.4 7.6 12.8 0 12C7.6 11.2 11.2 7.6 12 0Z" fill="currentColor"/></svg>';
         star.addEventListener("animationend", () => star.remove(), { once: true });
         skyEl.appendChild(star);
