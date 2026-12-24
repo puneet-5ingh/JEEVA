@@ -8,11 +8,12 @@ import { useEffect, useRef, type PointerEvent } from "react";
  */
 export default function SpinningBag() {
   const bag = useRef<HTMLDivElement>(null);
-  const state = useRef({ angle: -24, velocity: 360 / 14, dragging: false, lastX: 0, lastT: 0 });
+  const state = useRef({ angle: -24, velocity: -360 / 14, dragging: false, lastX: 0, lastT: 0 });
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const base = reduced ? 0 : 360 / 14;
+    // Negative = clockwise when seen from above.
+    const base = reduced ? 0 : -360 / 14;
     let frame = 0;
     let last = performance.now();
     const tick = (now: number) => {
