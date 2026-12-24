@@ -6,10 +6,10 @@ import { colorShade } from "@/lib/card-colors";
 import type { ShopItem } from "@/lib/shop-catalogue";
 
 type Avail = "in" | "out";
-type Filters = { gender: string[]; size: string[]; color: string[]; type: string[]; fit: string[]; avail: Avail[]; min: number | null; max: number | null; sort: string };
-type ListFacet = "gender" | "size" | "color" | "type" | "fit" | "avail";
+type Filters = { category: string[]; gender: string[]; size: string[]; color: string[]; type: string[]; fit: string[]; avail: Avail[]; min: number | null; max: number | null; sort: string };
+type ListFacet = "category" | "gender" | "size" | "color" | "type" | "fit" | "avail";
 
-const EMPTY: Filters = { gender: [], size: [], color: [], type: [], fit: [], avail: [], min: null, max: null, sort: "featured" };
+const EMPTY: Filters = { category: [], gender: [], size: [], color: [], type: [], fit: [], avail: [], min: null, max: null, sort: "featured" };
 const SORTS = [
   { key: "featured", label: "Featured" },
   { key: "newest", label: "Newest" },
@@ -36,7 +36,7 @@ function readUrl(): Filters {
   const list = (key: string) => (q.get(key) ?? "").split(",").map((v) => v.trim()).filter(Boolean).slice(0, 40);
   const num = (key: string) => { const v = Number(q.get(key)); return q.get(key) && Number.isFinite(v) ? v : null; };
   return {
-    gender: list("for"), size: list("size"), color: list("color"), type: list("type"), fit: list("fit"),
+    category: list("category"), gender: list("for"), size: list("size"), color: list("color"), type: list("type"), fit: list("fit"),
     avail: list("availability").filter((v): v is Avail => v === "in" || v === "out"),
     min: num("min"), max: num("max"), sort: SORTS.some((s) => s.key === q.get("sort")) ? (q.get("sort") as string) : "featured",
   };
@@ -45,7 +45,7 @@ function readUrl(): Filters {
 function writeUrl(f: Filters, view: "compact" | "large") {
   const q = new URLSearchParams();
   const put = (key: string, values: string[]) => { if (values.length) q.set(key, values.join(",")); };
-  put("for", f.gender); put("size", f.size); put("color", f.color); put("type", f.type); put("fit", f.fit); put("availability", f.avail);
+  put("category", f.category); put("for", f.gender); put("size", f.size); put("color", f.color); put("type", f.type); put("fit", f.fit); put("availability", f.avail);
   if (f.min !== null) q.set("min", String(f.min));
   if (f.max !== null) q.set("max", String(f.max));
   if (f.sort !== "featured") q.set("sort", f.sort);
@@ -57,6 +57,7 @@ function writeUrl(f: Filters, view: "compact" | "large") {
 /** Does this product match every filter except `skip`? Size, colour and availability must hold on the same variant. */
 function matches(item: ShopItem, f: Filters, skip?: ListFacet | "price") {
   if (skip !== "gender" && f.gender.length && !f.gender.some((g) => item.gender === g || item.gender === "UNISEX")) return false;
+  if (skip !== "category" && f.category.length && !f.category.includes(item.category)) return false;
   if (skip !== "type" && f.type.length && !f.type.includes(item.type)) return false;
   if (skip !== "fit" && f.fit.length && !item.fits.some((fit) => f.fit.includes(fit))) return false;
   if (skip !== "price" && f.min !== null && item.price < f.min) return false;
@@ -87,7 +88,7 @@ function sortItems(items: ShopItem[], sort: string) {
  * option shows how many products it would give (size excepted), size + colour must exist on the same
  * variant, a chosen colour switches card photos to that colour, and the filters live in the link.
  */
-export default function ShopAllExplorer({ items }: { items: ShopItem[] }) {
+export default function ShopAllExplorer({ items, showCategories = true }: { items: ShopItem[]; showCategories?: boolean }) {
   const [f, setF] = useState<Filters>(EMPTY);
   const [view, setView] = useState<"compact" | "large">("compact");
   const [open, setOpen] = useState(false);
@@ -113,6 +114,7 @@ export default function ShopAllExplorer({ items }: { items: ShopItem[] }) {
     const sizes = new Set<string>();
     const colors = new Map<string, string>();
     const types = new Set<string>();
+    const categories = new Set<string>();
     const fits = new Set<string>();
     const genders = new Set<string>();
     let lo = Infinity;
@@ -120,6 +122,7 @@ export default function ShopAllExplorer({ items }: { items: ShopItem[] }) {
     for (const item of items) {
       item.variants.forEach((v) => { if (v.size) sizes.add(v.size); if (v.color && !colors.has(lc(v.color))) colors.set(lc(v.color), v.color); });
       types.add(item.type);
+      categories.add(item.category);
       item.fits.forEach((fit) => fits.add(fit));
       if (item.gender === "MEN" || item.gender === "UNISEX") genders.add("MEN");
       if (item.gender === "WOMEN" || item.gender === "UNISEX") genders.add("WOMEN");
@@ -133,6 +136,7 @@ export default function ShopAllExplorer({ items }: { items: ShopItem[] }) {
       sizes: [...sizes].sort(sizeOrder),
       colors: [...colors.values()].sort((a, b) => a.localeCompare(b)).map((name) => ({ name, shade: hexByColor.get(lc(name)) ?? colorShade(name, null) })),
       types: [...types].sort((a, b) => a.localeCompare(b)),
+      categories: [...categories].sort((a, b) => a.localeCompare(b)),
       fits: [...fits].sort((a, b) => a.localeCompare(b)),
       priceMin: Number.isFinite(lo) ? Math.floor(lo / 100) * 100 : 0,
       priceMax: hi > 0 ? Math.ceil(hi / 100) * 100 : 100,
@@ -145,13 +149,14 @@ export default function ShopAllExplorer({ items }: { items: ShopItem[] }) {
     const list = cur[facet] as string[];
     return { ...cur, [facet]: list.includes(value) ? list.filter((v) => v !== value) : [...list, value] };
   });
-  const activeCount = f.gender.length + f.size.length + f.color.length + f.type.length + f.fit.length + f.avail.length + (f.min !== null || f.max !== null ? 1 : 0);
+  const activeCount = f.category.length + f.gender.length + f.size.length + f.color.length + f.type.length + f.fit.length + f.avail.length + (f.min !== null || f.max !== null ? 1 : 0);
   const removeAll = () => setF((cur) => ({ ...EMPTY, sort: cur.sort }));
   const colorHint = f.color.length === 1 ? f.color[0]! : null;
 
   const genderLabel = (g: string) => (g === "MEN" ? "Men" : "Women");
   const availLabel = (a: string) => (a === "in" ? "In stock" : "Sold out");
   const chips = [
+    ...f.category.map((v) => ({ key: `k${v}`, label: v, clear: () => toggle("category", v) })),
     ...f.gender.map((v) => ({ key: `g${v}`, label: genderLabel(v), clear: () => toggle("gender", v) })),
     ...f.type.map((v) => ({ key: `t${v}`, label: v, clear: () => toggle("type", v) })),
     ...f.size.map((v) => ({ key: `s${v}`, label: `Size ${v}`, clear: () => toggle("size", v) })),
@@ -246,10 +251,11 @@ export default function ShopAllExplorer({ items }: { items: ShopItem[] }) {
               </button>
             </div>
             <div className="flex-1 overflow-y-auto overscroll-contain px-6 pb-4">
+              {showCategories && options.categories.length > 1 && section("Category", options.categories.map((c) => option("category", c, c)))}
               {options.genders.length > 0 && section("For", options.genders.map((g) => option("gender", g, genderLabel(g))))}
               {options.sizes.length > 0 && section("Size", options.sizes.map((s) => option("size", s, s, { showCount: false })))}
               {options.colors.length > 0 && section("Colour", options.colors.map((c) => option("color", c.name, c.name, { dot: c.shade })))}
-              {options.types.length > 0 && section("Type", options.types.map((t) => option("type", t, t)))}
+              {options.types.length > 0 && section("Type", options.types.filter((t) => !f.category.length || f.type.includes(t) || items.some((i) => i.type === t && f.category.includes(i.category))).map((t) => option("type", t, t)))}
               {section("Price", (
                 <div className="w-full">
                   <div className="flex justify-between text-[13px] text-[#0A0A0A]"><span>₹{lo.toLocaleString("en-IN")}</span><span>₹{hi.toLocaleString("en-IN")}</span></div>

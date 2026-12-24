@@ -10,6 +10,9 @@ export type ShopItem = {
   title: string;
   price: number;
   gender: "MEN" | "WOMEN" | "UNISEX" | null;
+  /** Top-level category (Fashion, Electronics …). */
+  category: string;
+  /** The product's own category (Shirts, Bags …). */
   type: string;
   fits: string[];
   variants: { size: string | null; color: string | null; stock: number }[];
@@ -22,15 +25,15 @@ export const SHOP_ALL_LIMIT = 600;
 
 const titleCase = (text: string) => text.trim().replace(/\s+/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
 
-export async function loadShopCatalogue(): Promise<ShopItem[]> {
+export async function loadShopCatalogue(options: { categoryIds?: string[] } = {}): Promise<ShopItem[]> {
   const rows = await db.product.findMany({
-    where: publicProductWhere,
+    where: options.categoryIds ? { ...publicProductWhere, categoryId: { in: options.categoryIds } } : publicProductWhere,
     orderBy: [{ isFeatured: "desc" }, { salesCount: "desc" }, { createdAt: "desc" }, { id: "asc" }],
     take: SHOP_ALL_LIMIT,
     include: {
       media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 12, select: { url: true, colorName: true } },
       brand: { select: { name: true } },
-      category: { select: { name: true } },
+      category: { select: { name: true, parent: { select: { name: true, parent: { select: { name: true } } } } } },
       variants: { where: { isActive: true }, select: { size: true, colorName: true, colorHex: true, stock: true } },
     },
   });
@@ -45,6 +48,7 @@ export async function loadShopCatalogue(): Promise<ShopItem[]> {
     title: row.title,
     price: Number(row.price),
     gender: row.gender ?? null,
+    category: row.category?.parent?.parent?.name ?? row.category?.parent?.name ?? row.category?.name ?? "Other",
     type: row.category?.name ?? "Other",
     fits: [...new Set(row.tags.filter((tag) => /\bfit\b/i.test(tag)).map(titleCase))],
     variants: row.variants.map((v) => ({ size: v.size?.trim() || null, color: v.colorName?.trim() || null, stock: v.stock })),
