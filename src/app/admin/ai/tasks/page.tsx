@@ -24,9 +24,12 @@ async function load() {
       take: 300,
       include: { agent: { select: { name: true, department: { select: { name: true } } } }, _count: { select: { evidence: true } } },
     }),
-    db.aiAgent.findMany({ orderBy: [{ departmentId: "asc" }, { kind: "asc" }, { name: "asc" }], select: { id: true, name: true, maxLevel: true, department: { select: { code: true, name: true } } } }),
+    db.aiAgent.findMany({ select: { id: true, name: true, kind: true, maxLevel: true, department: { select: { code: true, name: true } } } }),
   ]);
-  const options: AgentOption[] = agents.map((a) => ({ id: a.id, name: a.name, department: `${a.department.code} ${a.department.name}`, maxLevel: a.maxLevel }));
+  const kindOrder: Record<string, number> = { CEO: 0, DIRECTOR: 1, SPECIALIST: 2 };
+  const options: AgentOption[] = agents
+    .sort((a, b) => a.department.code.localeCompare(b.department.code) || (kindOrder[a.kind] ?? 3) - (kindOrder[b.kind] ?? 3) || a.name.localeCompare(b.name))
+    .map((a) => ({ id: a.id, name: a.name, department: `${a.department.code} ${a.department.name}`, maxLevel: a.maxLevel }));
   return { tasks, options };
 }
 
