@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import JeevaLogo from "@/components/store/JeevaLogo";
+import JeevaMark from "@/components/store/JeevaMark";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SearchSuggest } from "@/components/store/SearchSuggest";
 
@@ -102,7 +102,7 @@ export function GlassHeader(props: {
             <span aria-hidden="true" className={`absolute h-[1.5px] w-[13px] rounded-full bg-[#0A0A0A] transition-transform duration-[250ms] ease-out ${open ? "rotate-45" : "-translate-y-[3px]"}`} />
             <span aria-hidden="true" className={`absolute h-[1.5px] w-[13px] rounded-full bg-[#0A0A0A] transition-transform duration-[250ms] ease-out ${open ? "-rotate-45" : "translate-y-[3px]"}`} />
           </button>
-          <Link href="/" aria-label="JEEVA home" className="text-[15px] text-[#0A0A0A]"><JeevaLogo /></Link>
+          <Link href="/" aria-label="JEEVA home" className="jeeva-wordmark group/logo inline-flex items-center gap-1.5 text-[15px] leading-none text-[#0A0A0A]"><JeevaMark className="h-[13px] w-[26px] transition-transform duration-500 group-hover/logo:rotate-180" />JEEVA</Link>
         </div>
 
         {/* Right capsule: search, account, bag */}
@@ -155,7 +155,7 @@ export function GlassHeader(props: {
           {/* Phone and tablet: full-screen sheet */}
           <div className="jeeva-drawer-slide jeeva-liquid-sheet flex h-full flex-col overflow-y-auto overscroll-contain rounded-[24px] px-5 pb-6 pt-4 lg:hidden">
             <div className="flex items-center justify-between">
-              <span className="text-[15px] text-[#0A0A0A]"><JeevaLogo /></span>
+              <span className="jeeva-wordmark group/logo inline-flex items-center gap-1.5 text-[15px] text-[#0A0A0A]"><JeevaMark className="h-[13px] w-[26px] transition-transform duration-500 group-hover/logo:rotate-180" />JEEVA</span>
               <button type="button" onClick={close} aria-label="Close menu" className="grid h-8 w-8 place-items-center rounded-full bg-white/80 text-[#0A0A0A]">
                 <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
               </button>

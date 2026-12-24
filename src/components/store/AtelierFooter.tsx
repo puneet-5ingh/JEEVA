@@ -103,7 +103,7 @@ export function AtelierFooter(props: {
           </nav>
           <div className="relative col-span-2 flex min-h-[220px] flex-col items-center justify-end border-t border-[#E3E3E3] pt-6 md:col-span-3 md:items-end lg:col-span-1 lg:border-t-0 lg:pt-0">
             <div className="flex w-full items-center justify-center gap-4 md:justify-end">
-              <JeevaLogo className="text-[clamp(40px,5vw,64px)] text-[#1A1A1A]" />
+              <JeevaLogo engraved className="text-[clamp(40px,5vw,64px)] text-[#1A1A1A]" />
               <div className="relative">
                 <SpinningBag />
                 <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-1/2 h-3 w-24 -translate-x-1/2 rounded-full bg-black/20 blur-md" />
