@@ -42,7 +42,7 @@ export default function OwnerDashboardActions() {
       >
         {loading ? "Signing out..." : "Sign out"}
       </button>
-      {error && <p role="alert" className="text-xs text-red-800">{error}</p>}
+      {error && <p role="alert" className="text-xs text-alert">{error}</p>}
     </div>
   );
 }

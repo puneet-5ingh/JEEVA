@@ -10,7 +10,7 @@ export const metadata = { title: "Reconciliation" };
 export const dynamic = "force-dynamic";
 
 const ORDER_OF: Record<Severity, number> = { HIGH: 0, MEDIUM: 1, LOW: 2 };
-const TONE: Record<Severity, string> = { HIGH: "text-red-800", MEDIUM: "text-[#0A0A0A]", LOW: "text-[#5C5C5C]" };
+const TONE: Record<Severity, string> = { HIGH: "text-alert", MEDIUM: "text-[#0A0A0A]", LOW: "text-[#5C5C5C]" };
 
 export default async function ReconciliationPage() {
   if (!await getOwnerSession()) redirect("/admin/login?next=%2Fadmin%2Freconciliation");
@@ -32,7 +32,7 @@ export default async function ReconciliationPage() {
         description={`Read-only check of payments, refunds, shipments and the supplier ledger. Covers ${orders.length} orders from the last 90 days and ${remittances.length} COD remittances from the last 180 days. Nothing here changes money or status: fix each item from its order page.`}
       />
 
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${bySeverity("HIGH") ? "border-red-500/30 bg-red-50/20 text-red-800" : bySeverity("MEDIUM") ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${bySeverity("HIGH") ? "border-alert/30 bg-alert-soft text-alert" : bySeverity("MEDIUM") ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
         <span>{bySeverity("HIGH") ? `${bySeverity("HIGH")} high-severity mismatches need review` : bySeverity("MEDIUM") ? `${bySeverity("MEDIUM")} medium-severity findings to check` : "Payments, shipments and ledger agree for the checked period"}</span>
         <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · reconciliation</span>
       </section>

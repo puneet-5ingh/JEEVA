@@ -10,20 +10,20 @@ export const dynamic="force-dynamic";
 const money=(v:unknown)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2}).format(Number(v??0));
 const date=(v:Date)=>istDateTime(v);
 const STATUS_TONE: Record<string, string> = {
-  CAPTURED: "border-emerald-600/40 text-emerald-800",
-  COD_COLLECTED: "border-emerald-600/40 text-emerald-800",
-  PROCESSED: "border-emerald-600/40 text-emerald-800",
-  PAID: "border-emerald-600/40 text-emerald-800",
-  PENDING: "border-amber-500/40 text-amber-800",
-  COD_PENDING: "border-amber-500/40 text-amber-800",
-  PROCESSING: "border-amber-500/40 text-amber-800",
-  APPROVED: "border-sky-500/40 text-sky-800",
-  FAILED: "border-red-500/40 text-red-800",
-  REFUNDED: "border-stone-500/40 text-stone-300",
-  PARTIALLY_REFUNDED: "border-stone-500/40 text-stone-300",
-  DRAFT: "border-stone-500/40 text-stone-300",
+  CAPTURED: "border-ok/40 text-ok",
+  COD_COLLECTED: "border-ok/40 text-ok",
+  PROCESSED: "border-ok/40 text-ok",
+  PAID: "border-ok/40 text-ok",
+  PENDING: "border-warn/40 text-warn",
+  COD_PENDING: "border-warn/40 text-warn",
+  PROCESSING: "border-warn/40 text-warn",
+  APPROVED: "border-[#0A0A0A]/25 text-[#333333]",
+  FAILED: "border-alert/40 text-alert",
+  REFUNDED: "border-[#0A0A0A]/25 text-[#5C5C5C]",
+  PARTIALLY_REFUNDED: "border-[#0A0A0A]/25 text-[#5C5C5C]",
+  DRAFT: "border-[#0A0A0A]/25 text-[#5C5C5C]",
 };
-const DEFAULT_TONE = "border-stone-500/40 text-stone-300";
+const DEFAULT_TONE = "border-[#0A0A0A]/25 text-[#5C5C5C]";
 const labelCls = "grid gap-1.5 text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]";
 const fieldCls = "border border-[#0A0A0A]/25 bg-[#EFEFEF] px-3 py-2.5 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A] [color-scheme:dark]";
 const cardCls = "border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5";
@@ -109,7 +109,7 @@ const validDate = (value?: string) => { if (!value || !/^\d{4}-\d{2}-\d{2}$/.tes
     <p className="mt-3 text-[11px] text-[#5C5C5C]">Showing {date(from)} – {date(to)}</p>
    </section>
 
-   <section aria-live="polite" className={`mb-4 flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${pendingRefunds.length ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+   <section aria-live="polite" className={`mb-4 flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${pendingRefunds.length ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
     <span>{pendingRefunds.length ? `${pendingRefunds.length} refunds (${money(pendingRefundTotal)}) awaiting reconciliation` : "No refund is waiting for reconciliation"}</span>
     <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · finance</span>
    </section>
@@ -129,9 +129,9 @@ const validDate = (value?: string) => { if (!value || !/^\d{4}-\d{2}-\d{2}$/.tes
    </section>
 
    <section aria-label="Items needing attention" className="mt-3 grid gap-3 sm:grid-cols-3">
-    <article className="border border-amber-500/30 bg-[#FFFFFF] p-5">
+    <article className="border border-warn/30 bg-[#FFFFFF] p-5">
       <p className="text-[10px] uppercase tracking-[0.16em] text-[#5C5C5C]">Refunds awaiting reconciliation</p>
-      <p className="mt-3 font-display text-2xl tabular-nums text-amber-800">{money(pendingRefundTotal)}</p>
+      <p className="mt-3 font-display text-2xl tabular-nums text-warn">{money(pendingRefundTotal)}</p>
       <p className="mt-2 text-[11px] text-[#8A8A8A]">{pendingRefunds.length} pending records</p>
     </article>
     <article className={cardCls}>
@@ -165,7 +165,7 @@ const validDate = (value?: string) => { if (!value || !/^\d{4}-\d{2}-\d{2}$/.tes
            <h3 className="truncate text-lg">{seller.businessName || seller.name}</h3>
            <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#5C5C5C]">
             Settlement policy:
-            {seller.settlementMode ? <StatusBadge value={seller.settlementMode} /> : <span className="border border-amber-500/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-800">Not configured</span>}
+            {seller.settlementMode ? <StatusBadge value={seller.settlementMode} /> : <span className="border border-warn/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-warn">Not configured</span>}
            </p>
           </div>
           <div className="text-right">

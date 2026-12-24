@@ -164,14 +164,14 @@ export default function InventoryOperationsClient({ variants: initial }: { varia
               className={`min-w-0 border bg-[#FFFFFF] p-4 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] disabled:cursor-default sm:p-5 ${active ? "border-[#0A0A0A]" : "border-[#0A0A0A]/20 hover:border-[#0A0A0A]/50"}`}
             >
               <p className="truncate text-[10px] uppercase tracking-[0.14em] text-[#5C5C5C]">{c.label}</p>
-              <p className={`mt-2 font-display text-2xl tabular-nums sm:text-3xl ${c.key === "OUT" && out ? "text-red-800" : c.key === "LOW" && low ? "text-amber-800" : "text-[#0A0A0A]"}`}>{c.value}</p>
+              <p className={`mt-2 font-display text-2xl tabular-nums sm:text-3xl ${c.key === "OUT" && out ? "text-alert" : c.key === "LOW" && low ? "text-warn" : "text-[#0A0A0A]"}`}>{c.value}</p>
               <p className="mt-1.5 truncate text-[11px] text-[#8A8A8A]">{active ? "Showing this view" : c.hint}</p>
             </button>
           );
         })}
       </section>
 
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${out + low ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${out + low ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
         <span>{out + low ? `${units(out)} variants out of stock and ${units(low)} low on stock` : "All tracked variants are healthy"}</span>
         <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · stock control</span>
       </section>
@@ -184,7 +184,7 @@ export default function InventoryOperationsClient({ variants: initial }: { varia
       </section>
 
       {pageMessage && (
-        <div role="status" aria-live="polite" className={`mt-4 flex items-center justify-between gap-4 border px-4 py-3 text-sm ${pageMessage.tone === "ok" ? "border-emerald-700/40 bg-emerald-50/20 text-emerald-800" : "border-red-500/30 bg-red-50/20 text-red-800"}`}>
+        <div role="status" aria-live="polite" className={`mt-4 flex items-center justify-between gap-4 border px-4 py-3 text-sm ${pageMessage.tone === "ok" ? "border-ok/40 bg-ok-soft text-ok" : "border-alert/30 bg-alert-soft text-alert"}`}>
           <span>{pageMessage.text}</span>
           <button type="button" onClick={() => setPageMessage(null)} className="text-xs underline underline-offset-4 opacity-80 hover:opacity-100">Dismiss</button>
         </div>
@@ -243,7 +243,7 @@ export default function InventoryOperationsClient({ variants: initial }: { varia
                     <td className="px-3 py-3 text-right font-medium tabular-nums sm:px-4">{v.stock}</td>
                     <td className="hidden px-4 py-3 text-right tabular-nums text-[#5C5C5C] xl:table-cell">{v.threshold}</td>
                     <td className="px-3 py-3 sm:px-4">
-                      <span className={`inline-block whitespace-nowrap border px-2 py-0.5 text-[10px] uppercase tracking-wider ${state === "OUT" ? "border-red-500/40 text-red-800" : state === "LOW" ? "border-amber-500/40 text-amber-800" : "border-emerald-600/40 text-emerald-800"}`}>
+                      <span className={`inline-block whitespace-nowrap border px-2 py-0.5 text-[10px] uppercase tracking-wider ${state === "OUT" ? "border-alert/40 text-alert" : state === "LOW" ? "border-warn/40 text-warn" : "border-ok/40 text-ok"}`}>
                         {state === "OUT" ? "Out" : state === "LOW" ? "Low" : "Healthy"}
                       </span>
                     </td>
@@ -295,7 +295,7 @@ export default function InventoryOperationsClient({ variants: initial }: { varia
             <div className="grid grid-cols-3 gap-px bg-[#0A0A0A]/15 text-center">
               <div className="bg-[#FFFFFF] px-3 py-4"><p className="text-[10px] uppercase tracking-wider text-[#5C5C5C]">Available</p><p className="mt-1.5 font-display text-2xl tabular-nums text-[#0A0A0A]">{current.stock}</p></div>
               <div className="bg-[#FFFFFF] px-3 py-4"><p className="text-[10px] uppercase tracking-wider text-[#5C5C5C]">Threshold</p><p className="mt-1.5 font-display text-2xl tabular-nums">{current.threshold}</p></div>
-              <div className="bg-[#FFFFFF] px-3 py-4"><p className="text-[10px] uppercase tracking-wider text-[#5C5C5C]">Health</p><p className={`mt-2 text-xs uppercase tracking-wider ${stockState(current) === "OUT" ? "text-red-800" : stockState(current) === "LOW" ? "text-amber-800" : "text-emerald-800"}`}>{stockState(current) === "OUT" ? "Out" : stockState(current) === "LOW" ? "Low" : "Healthy"}</p></div>
+              <div className="bg-[#FFFFFF] px-3 py-4"><p className="text-[10px] uppercase tracking-wider text-[#5C5C5C]">Health</p><p className={`mt-2 text-xs uppercase tracking-wider ${stockState(current) === "OUT" ? "text-alert" : stockState(current) === "LOW" ? "text-warn" : "text-ok"}`}>{stockState(current) === "OUT" ? "Out" : stockState(current) === "LOW" ? "Low" : "Healthy"}</p></div>
             </div>
 
             {mode === "adjust" && (
@@ -311,11 +311,11 @@ export default function InventoryOperationsClient({ variants: initial }: { varia
               </label>
               <div className="flex items-center justify-between border border-[#0A0A0A]/15 bg-[#EFEFEF] px-4 py-3 text-xs">
                 <span className="text-[#5C5C5C]">New stock will be</span>
-                <strong className={`font-display text-lg tabular-nums ${projected !== null && projected < 0 ? "text-red-800" : "text-[#0A0A0A]"}`}>{projected ?? "—"}</strong>
+                <strong className={`font-display text-lg tabular-nums ${projected !== null && projected < 0 ? "text-alert" : "text-[#0A0A0A]"}`}>{projected ?? "—"}</strong>
               </div>
-              {adjustProblem && <p className="text-xs text-amber-800" aria-live="polite">{adjustProblem}</p>}
+              {adjustProblem && <p className="text-xs text-warn" aria-live="polite">{adjustProblem}</p>}
               {drawerMessage && (
-                <p role="status" aria-live="polite" className={`border px-3 py-2 text-xs ${drawerMessage.tone === "ok" ? "border-emerald-700/40 bg-emerald-50/20 text-emerald-800" : "border-red-500/30 bg-red-50/20 text-red-800"}`}>{drawerMessage.text}</p>
+                <p role="status" aria-live="polite" className={`border px-3 py-2 text-xs ${drawerMessage.tone === "ok" ? "border-ok/40 bg-ok-soft text-ok" : "border-alert/30 bg-alert-soft text-alert"}`}>{drawerMessage.text}</p>
               )}
               <button
                 type="button"
@@ -342,7 +342,7 @@ export default function InventoryOperationsClient({ variants: initial }: { varia
                         <p className="truncate text-[#0A0A0A]">{m.reason.replaceAll("_", " ").toLowerCase()}</p>
                         <p className="mt-0.5 text-xs text-[#8A8A8A]">{date(m.createdAt)}</p>
                       </div>
-                      <strong className={`shrink-0 tabular-nums ${m.delta >= 0 ? "text-emerald-800" : "text-red-800"}`}>{m.delta > 0 ? "+" : ""}{m.delta}</strong>
+                      <strong className={`shrink-0 tabular-nums ${m.delta >= 0 ? "text-ok" : "text-alert"}`}>{m.delta > 0 ? "+" : ""}{m.delta}</strong>
                     </li>
                   ))}
                   {!movements.length && <li className="py-6 text-sm text-[#8A8A8A]">No movement history recorded yet.</li>}

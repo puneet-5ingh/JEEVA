@@ -34,7 +34,7 @@ export default async function SlaMonitorPage() {
         description={`Orders, returns and seller orders that have stayed too long in one status. Checked ${checkedOrders} orders, ${checkedReturns} returns and ${checkedSellerOrders} seller orders at load time.`}
       />
 
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${sorted.length ? "border-red-500/30 bg-red-50/20 text-red-800" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${sorted.length ? "border-alert/30 bg-alert-soft text-alert" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
         <span>{sorted.length ? `${sorted.length} orders or returns are past their status time limit` : "Every order and return is within its time limit"}</span>
         <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · SLA</span>
       </section>
@@ -52,7 +52,7 @@ export default async function SlaMonitorPage() {
           return (
             <div key={rule.id} className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-4">
               <p className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">{rule.label}</p>
-              <p className={`mt-2 text-3xl font-semibold ${count > 0 ? "text-red-800" : "text-[#0A0A0A]"}`}>{count}</p>
+              <p className={`mt-2 text-3xl font-semibold ${count > 0 ? "text-alert" : "text-[#0A0A0A]"}`}>{count}</p>
               <p className="mt-1 text-xs text-[#5C5C5C]">Limit {rule.limitHours} hours</p>
             </div>
           );
@@ -90,7 +90,7 @@ export default async function SlaMonitorPage() {
                     </td>
                     <td className="px-4 py-3 text-[#333333]">{b.status.replaceAll("_", " ").toLowerCase()}</td>
                     <td className="px-4 py-3 text-[#333333]">{fmt(b.enteredAt)}</td>
-                    <td className="px-4 py-3 text-right font-medium text-red-800">{b.hoursOver} h</td>
+                    <td className="px-4 py-3 text-right font-medium text-alert">{b.hoursOver} h</td>
                   </tr>
                 ))}
               </tbody>

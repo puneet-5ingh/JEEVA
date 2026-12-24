@@ -53,11 +53,11 @@ export default function QuestionsManager() {
           </button>
         ))}
       </nav>
-      {error && <p role="alert" className="border border-red-500/30 bg-red-50/20 p-3 text-sm text-red-800">{error}</p>}
+      {error && <p role="alert" className="border border-alert/30 bg-alert-soft p-3 text-sm text-alert">{error}</p>}
       {questions.length === 0 ? <p className="text-sm text-[#5C5C5C]">No {status === "OPEN" ? "unanswered" : status.toLowerCase()} questions.</p> : questions.map((q, i) => {
         const late = q.status === "OPEN" && hoursSince(q.createdAt) > 48;
         return (
-          <article key={q.id} className={`border bg-[#FFFFFF] p-4 ${late ? "border-amber-500/40" : "border-[#0A0A0A]/20"}`}>
+          <article key={q.id} className={`border bg-[#FFFFFF] p-4 ${late ? "border-warn/40" : "border-[#0A0A0A]/20"}`}>
             <p className="text-xs text-[#5C5C5C]"><span className="mr-2 tabular-nums text-[#8A8A8A]">#{i + 1}</span><Link href={`/products/${q.product.slug}`} target="_blank" className="text-[#0A0A0A] hover:underline">{q.product.title}</Link> · {q.seller ? q.seller.businessName || q.seller.name : "JEEVA store (you answer)"} · {when(q.createdAt)}{late ? " · waiting more than 48 hours" : ""}</p>
             <p className="mt-2 text-sm text-[#0A0A0A]">Q: {q.question}</p>
             <p className="text-[11px] text-[#8A8A8A]">Asked by {q.askerName || "a customer"}</p>
@@ -69,7 +69,7 @@ export default function QuestionsManager() {
               </div>
             )}
             <div className="mt-2 flex gap-2">
-              {q.status !== "HIDDEN" ? <button type="button" className="border border-red-500/40 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-red-800" disabled={busy === q.id} onClick={() => act(q.id, { action: "hide" })}>Hide</button>
+              {q.status !== "HIDDEN" ? <button type="button" className="border border-alert/40 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-alert" disabled={busy === q.id} onClick={() => act(q.id, { action: "hide" })}>Hide</button>
                 : <button type="button" className={ghost} disabled={busy === q.id} onClick={() => act(q.id, { action: "restore" })}>Restore</button>}
             </div>
           </article>

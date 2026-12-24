@@ -100,7 +100,7 @@ export default function OrderStatusControl({ orderId, currentStatus }: { orderId
             return (
               <label
                 key={value}
-                className={`flex cursor-pointer items-start gap-3 border p-3.5 transition ${selected ? (cancel ? "border-red-500/60 bg-red-50/20" : "border-[#0A0A0A] bg-[#0A0A0A]/10") : "border-[#0A0A0A]/20 hover:border-[#0A0A0A]/50"}`}
+                className={`flex cursor-pointer items-start gap-3 border p-3.5 transition ${selected ? (cancel ? "border-alert/60 bg-alert-soft" : "border-[#0A0A0A] bg-[#0A0A0A]/10") : "border-[#0A0A0A]/20 hover:border-[#0A0A0A]/50"}`}
               >
                 <input
                   type="radio"
@@ -111,7 +111,7 @@ export default function OrderStatusControl({ orderId, currentStatus }: { orderId
                   className="mt-1 accent-[#0A0A0A]"
                 />
                 <span className="min-w-0">
-                  <span className={`block text-sm font-medium ${cancel ? "text-red-800" : "text-[#0A0A0A]"}`}>{label(value)}</span>
+                  <span className={`block text-sm font-medium ${cancel ? "text-alert" : "text-[#0A0A0A]"}`}>{label(value)}</span>
                   {DESCRIPTIONS[value] && <span className="mt-1 block text-xs leading-5 text-[#5C5C5C]">{DESCRIPTIONS[value]}</span>}
                 </span>
               </label>
@@ -138,26 +138,26 @@ export default function OrderStatusControl({ orderId, currentStatus }: { orderId
           </label>
 
           {isCancel && (
-            <div className="space-y-3 border border-red-500/30 bg-red-50/20 p-4">
-              <p className="text-xs leading-5 text-red-800">
+            <div className="space-y-3 border border-alert/30 bg-alert-soft p-4">
+              <p className="text-xs leading-5 text-alert">
                 Cancelling restores ordered quantities to stock. Orders with a captured payment cannot be cancelled here; they need the refund flow.
               </p>
-              <label className="flex items-start gap-2 text-xs text-red-800">
-                <input type="checkbox" checked={confirmCancel} onChange={(event) => setConfirmCancel(event.target.checked)} className="mt-0.5 accent-red-500" />
+              <label className="flex items-start gap-2 text-xs text-alert">
+                <input type="checkbox" checked={confirmCancel} onChange={(event) => setConfirmCancel(event.target.checked)} className="mt-0.5 accent-alert" />
                 I understand this cancels order and restores stock.
               </label>
-              {cancelNeedsReason && <p className="text-[11px] text-red-800">Add a reason of at least 3 characters.</p>}
+              {cancelNeedsReason && <p className="text-[11px] text-alert">Add a reason of at least 3 characters.</p>}
             </div>
           )}
 
-          {error && <p role="alert" className="border border-red-500/30 bg-red-50/20 px-3 py-2 text-xs text-red-800">{error}</p>}
-          {message && <p role="status" className="border border-emerald-700/40 bg-emerald-50/20 px-3 py-2 text-xs text-emerald-800">{message}</p>}
+          {error && <p role="alert" className="border border-alert/30 bg-alert-soft px-3 py-2 text-xs text-alert">{error}</p>}
+          {message && <p role="status" className="border border-ok/40 bg-ok-soft px-3 py-2 text-xs text-ok">{message}</p>}
 
           <button
             type="button"
             disabled={!canSubmit}
             onClick={updateStatus}
-            className={`w-full px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] transition disabled:cursor-not-allowed disabled:opacity-40 ${isCancel ? "bg-red-600 text-white hover:bg-red-500" : "bg-[#0A0A0A] text-[#FFFFFF] hover:bg-[#0A0A0A]"}`}
+            className={`w-full px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] transition disabled:cursor-not-allowed disabled:opacity-40 ${isCancel ? "bg-alert text-white hover:bg-alert" : "bg-[#0A0A0A] text-[#FFFFFF] hover:bg-[#0A0A0A]"}`}
           >
             {loading ? "Updating…" : status ? `Move to ${label(status)}` : "Select a next step"}
           </button>

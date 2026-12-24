@@ -41,7 +41,7 @@ export default function SellerStoreForm({ initial }: { initial: { businessName: 
       </div>
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" disabled={busy} className={button}>{busy ? "Saving…" : "Save store details"}</button>
-        {message && <p role="status" className={`text-sm ${message.tone === "ok" ? "text-emerald-800" : "text-rose-800"}`}>{message.text}</p>}
+        {message && <p role="status" className={`text-sm ${message.tone === "ok" ? "text-ok" : "text-alert"}`}>{message.text}</p>}
       </div>
     </form>
   );

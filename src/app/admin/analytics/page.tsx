@@ -125,9 +125,9 @@ export default async function VisitorAnalyticsPage({ searchParams }: { searchPar
           </div>
         </header>
 
-        {capped && <p className="border border-amber-500/40 bg-[#F5F5F5] px-4 py-3 text-xs text-[#0A0A0A]">This period has more than {count(SESSION_CAP)} visits. Figures are based on the latest {count(SESSION_CAP)}; choose a shorter period for an exact count.</p>}
+        {capped && <p className="border border-warn/40 bg-[#F5F5F5] px-4 py-3 text-xs text-[#0A0A0A]">This period has more than {count(SESSION_CAP)} visits. Figures are based on the latest {count(SESSION_CAP)}; choose a shorter period for an exact count.</p>}
 
-        <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${buyerRate >= 1 ? "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800" : "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]"}`}>
+        <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${buyerRate >= 1 ? "border-ok/40 bg-[#F5F5F5] text-ok" : "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]"}`}>
           <span>{count(nonBuyers)} visitors browsed without buying in this period · conversion {percent(buyerRate)}</span>
           <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · traffic</span>
         </section>

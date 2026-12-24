@@ -463,7 +463,7 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
         <form action="/admin" className="flex flex-wrap items-end gap-2"><input type="hidden" name="range" value="all"/><label className="text-[10px] text-[#5C5C5C]">From<input aria-label="From date" type="date" name="from" className="mt-1 block border border-black/15 bg-[#EFEFEF] px-3 py-2 text-xs text-white" defaultValue={params.from}/></label><label className="text-[10px] text-[#5C5C5C]">To<input aria-label="To date" type="date" name="to" className="mt-1 block border border-black/15 bg-[#EFEFEF] px-3 py-2 text-xs text-white" defaultValue={params.to}/></label><button className="bg-[#0A0A0A] px-4 py-2.5 text-xs font-semibold text-white">Apply custom range</button></form>
       </section>
 
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${attentionTotal ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${attentionTotal ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <span>{attentionTotal ? `${plural(attentionTotal, "item")} need${attentionTotal === 1 ? "s" : ""} your attention across ${plural(attentionAreas, "area")}` : "Nothing needs your attention right now"}</span>
           {[...alerts].filter((alert) => alert.value > 0).sort((a, b) => b.value - a.value).slice(0, 4).map((alert) => (
@@ -526,10 +526,10 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
               <td className="py-2.5 text-[#0A0A0A]">{row.name}</td>
               <td className="py-2.5 text-right tabular-nums">{row.key === ownerKey ? "—" : money(row.sales)}</td>
               <td className="py-2.5 text-right tabular-nums">{row.key === ownerKey ? "—" : count(row.units)}</td>
-              <td className={`py-2.5 text-right tabular-nums ${row.ops?.overdue ? "text-amber-800" : ""}`}>{count(row.ops?.overdue ?? 0)}</td>
+              <td className={`py-2.5 text-right tabular-nums ${row.ops?.overdue ? "text-warn" : ""}`}>{count(row.ops?.overdue ?? 0)}</td>
               <td className="py-2.5 text-right tabular-nums">{row.ops?.avgHours == null ? "—" : `${row.ops.avgHours.toFixed(1)} h`}</td>
               <td className="py-2.5 text-right tabular-nums">{count(row.ops?.returns ?? 0)}</td>
-              <td className={`py-2.5 text-right tabular-nums ${row.disputes ? "text-amber-800" : ""}`}>{count(row.disputes)}</td>
+              <td className={`py-2.5 text-right tabular-nums ${row.disputes ? "text-warn" : ""}`}>{count(row.disputes)}</td>
             </tr>)}</tbody>
           </table></div> : <p className="text-sm text-[#8A8A8A]">No seller activity yet.</p>}
           <p className="mt-3 text-[10px] text-[#8A8A8A]">Commission, bank details and payouts are not shown here. See Supplier settlements for payables.</p>
@@ -561,8 +561,8 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
           </Panel>
           <Panel title="Dispatch & returns" eyebrow="Operations SLA · all sellers">
             <div className="space-y-3">
-              <div className="flex justify-between border-b border-black/10 pb-2 text-sm"><span className="text-[#0A0A0A]">Orders unconfirmed over 24h <span className="text-[9px] uppercase tracking-wider text-[#8A8A8A]">live</span></span><span className={awaitingConfirm ? "text-amber-800" : "text-[#0A0A0A]"}>{count(awaitingConfirm)}</span></div>
-              <div className="flex justify-between border-b border-black/10 pb-2 text-sm"><span className="text-[#0A0A0A]">Shipments not dispatched after 48h <span className="text-[9px] uppercase tracking-wider text-[#8A8A8A]">live</span></span><span className={overdueTotal ? "text-amber-800" : "text-[#0A0A0A]"}>{count(overdueTotal)}</span></div>
+              <div className="flex justify-between border-b border-black/10 pb-2 text-sm"><span className="text-[#0A0A0A]">Orders unconfirmed over 24h <span className="text-[9px] uppercase tracking-wider text-[#8A8A8A]">live</span></span><span className={awaitingConfirm ? "text-warn" : "text-[#0A0A0A]"}>{count(awaitingConfirm)}</span></div>
+              <div className="flex justify-between border-b border-black/10 pb-2 text-sm"><span className="text-[#0A0A0A]">Shipments not dispatched after 48h <span className="text-[9px] uppercase tracking-wider text-[#8A8A8A]">live</span></span><span className={overdueTotal ? "text-warn" : "text-[#0A0A0A]"}>{count(overdueTotal)}</span></div>
               <div className="flex justify-between border-b border-black/10 pb-2 text-sm"><span className="text-[#0A0A0A]">Average dispatch time</span><span>{avgDispatchHours === null ? "No dispatches in this period" : `${avgDispatchHours.toFixed(1)} hrs`}</span></div>
               <div className="flex justify-between border-b border-black/10 pb-2 text-sm"><span className="text-[#0A0A0A]">Return rate</span><span>{returnRate === null ? "No orders in this period" : `${returnRate.toFixed(1)}%`}</span></div>
               <div className="flex justify-between text-sm"><span className="text-[#0A0A0A]">Refund amount created</span><span>{money(refundTotal)}</span></div>
@@ -607,7 +607,7 @@ export default async function OwnerDashboardPage({ searchParams }: { searchParam
               <div className="min-w-0"><p className="text-sm text-[#0A0A0A]">{alert.title}</p><p className="text-[10px] text-[#8A8A8A]">{alert.detail}</p></div>
               <span className="shrink-0 border border-[#0A0A0A]/40 px-2.5 py-1 text-sm tabular-nums text-[#0A0A0A]">{count(alert.value)}</span>
             </Link>
-          ))}</div> : <p className="text-sm text-emerald-800">Everything is handled.</p>}
+          ))}</div> : <p className="text-sm text-ok">Everything is handled.</p>}
           {alerts.some((alert) => alert.value === 0) && (
             <p className="mt-4 text-[10px] leading-5 text-[#8A8A8A]">All clear: {alerts.filter((alert) => alert.value === 0).map((alert) => alert.title.toLowerCase()).join(" · ")}.</p>
           )}

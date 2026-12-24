@@ -19,8 +19,8 @@ function when(value: string | null) {
 
 function Pill({ tone, children }: { tone: "ok" | "warn" | "off" | "gold"; children: React.ReactNode }) {
   const tones = {
-    ok: "border-emerald-500/40 bg-emerald-500/10 text-emerald-800",
-    warn: "border-amber-500/40 bg-amber-500/10 text-amber-800",
+    ok: "border-ok/40 bg-ok/10 text-ok",
+    warn: "border-warn/40 bg-warn/10 text-warn",
     off: "border-black/15 bg-black/5 text-[#5C5C5C]",
     gold: "border-[#0A0A0A]/60 bg-[#0A0A0A]/15 text-[#0A0A0A]",
   } as const;
@@ -69,11 +69,11 @@ function GatewayTile({ card, selected, saved, canSwitch, connection, onSelect }:
       </div>
 
       <div className="mt-5 flex-1">
-        <Row label="Configuration">{card.configured ? <span className="text-emerald-800">Complete</span> : <span className="text-amber-800">Missing {card.missing.length} item{card.missing.length === 1 ? "" : "s"}</span>}</Row>
-        <Row label="Launch flag">{card.launchFlag ? <span className="text-emerald-800">Enabled</span> : <span className="text-amber-800">RAZORPAY_ENABLED ≠ true</span>}</Row>
-        <Row label="Webhook secret">{card.webhookConfigured ? <span className="text-emerald-800">Set</span> : <span className="text-amber-800">Not set</span>}</Row>
+        <Row label="Configuration">{card.configured ? <span className="text-ok">Complete</span> : <span className="text-warn">Missing {card.missing.length} item{card.missing.length === 1 ? "" : "s"}</span>}</Row>
+        <Row label="Launch flag">{card.launchFlag ? <span className="text-ok">Enabled</span> : <span className="text-warn">RAZORPAY_ENABLED ≠ true</span>}</Row>
+        <Row label="Webhook secret">{card.webhookConfigured ? <span className="text-ok">Set</span> : <span className="text-warn">Not set</span>}</Row>
         <Row label="Connection">
-          {!connection ? <span className="text-[#8A8A8A]">Not tested</span> : connection.connected === true ? <span className="text-emerald-800">Reachable</span> : connection.connected === false ? <span className="text-red-800">Failed</span> : <span className="text-[#8A8A8A]">Credentials missing</span>}
+          {!connection ? <span className="text-[#8A8A8A]">Not tested</span> : connection.connected === true ? <span className="text-ok">Reachable</span> : connection.connected === false ? <span className="text-alert">Failed</span> : <span className="text-[#8A8A8A]">Credentials missing</span>}
         </Row>
         <Row label="Last successful payment">{when(card.lastSuccessAt)}</Row>
         <Row label="Captured payments">{card.capturedCount.toLocaleString("en-IN")}</Row>
@@ -81,7 +81,7 @@ function GatewayTile({ card, selected, saved, canSwitch, connection, onSelect }:
 
       {connection?.detail && <p className="mt-3 text-[11px] leading-5 text-[#8A8A8A]">{connection.detail}</p>}
       {!card.configured && card.missing.length > 0 && (
-        <p className="mt-3 border-t border-black/5 pt-3 text-[11px] leading-5 text-amber-800/80">Server .env needs: {card.missing.join(", ")}</p>
+        <p className="mt-3 border-t border-black/5 pt-3 text-[11px] leading-5 text-warn/80">Server .env needs: {card.missing.join(", ")}</p>
       )}
     </button>
   );
@@ -156,7 +156,7 @@ export default function PaymentGatewaySelector({ initial, canSwitch }: { initial
         </div>
       </header>
 
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${choice === null ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${choice === null ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
         <span>{choice === null ? "Online payments are switched OFF. Only Cash on Delivery is accepted." : `Online payments run through ${NAME[choice]}`}</span>
         <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · gateway</span>
       </section>
@@ -185,7 +185,7 @@ export default function PaymentGatewaySelector({ initial, canSwitch }: { initial
       </section>
 
       {!canSwitch && (
-        <p className="border border-amber-500/30 bg-amber-500/5 p-4 text-xs text-amber-800">View only. Only the Super Admin can change the active payment gateway.</p>
+        <p className="border border-warn/30 bg-warn/5 p-4 text-xs text-warn">View only. Only the Super Admin can change the active payment gateway.</p>
       )}
 
       <section role="radiogroup" aria-label="Online payment gateway" className="grid gap-5 lg:grid-cols-2">
@@ -218,7 +218,7 @@ export default function PaymentGatewaySelector({ initial, canSwitch }: { initial
       )}
 
       {toast && (
-        <div role="status" className={`border p-4 text-sm ${toast.tone === "ok" ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-800" : "border-red-500/40 bg-red-500/10 text-red-800"}`}>{toast.text}</div>
+        <div role="status" className={`border p-4 text-sm ${toast.tone === "ok" ? "border-ok/40 bg-ok/10 text-ok" : "border-alert/40 bg-alert/10 text-alert"}`}>{toast.text}</div>
       )}
 
       <section className="border border-black/10">

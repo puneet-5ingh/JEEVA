@@ -17,7 +17,7 @@ type Report = {
 };
 
 const ghost = "border border-[#0A0A0A]/40 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-[#0A0A0A] transition hover:bg-[#0A0A0A]/10 disabled:opacity-40";
-const danger = "border border-red-500/40 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-red-800 transition hover:bg-red-50/30 disabled:opacity-40";
+const danger = "border border-alert/40 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-alert transition hover:bg-alert-soft disabled:opacity-40";
 const primary = "bg-[#0A0A0A] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FFFFFF] transition hover:bg-[#0A0A0A] disabled:opacity-40";
 const when = (value: string) => new Date(value).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" });
 const stars = (n: number) => "★".repeat(n) + "☆".repeat(Math.max(0, 5 - n));
@@ -91,7 +91,7 @@ export default function ModerationManager() {
           <button key={key} type="button" onClick={() => setTab(key)} aria-pressed={tab === key} className={`border px-4 py-2 text-[10px] uppercase tracking-[0.18em] ${tab === key ? "border-[#0A0A0A] bg-[#0A0A0A]/10 text-[#0A0A0A]" : "border-[#0A0A0A]/25 text-[#5C5C5C]"}`}>{label}</button>
         ))}
       </nav>
-      {error && <p role="alert" className="border border-red-500/30 bg-red-50/20 p-3 text-sm text-red-800">{error}</p>}
+      {error && <p role="alert" className="border border-alert/30 bg-alert-soft p-3 text-sm text-alert">{error}</p>}
 
       {tab === "reviews" ? (
         <section className="space-y-3">

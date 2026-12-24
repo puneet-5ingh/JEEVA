@@ -54,7 +54,7 @@ export default async function SellerApprovalsPage() {
   return (
     <main className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 text-[#0A0A0A] sm:px-6 lg:px-8">
       <AdminPageHeader eyebrow="Supplier catalogue" title="Seller approvals" description="Products submitted by sellers wait here. Approving makes them live on the storefront. Rejecting sends them back to the seller with your reason." />
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${rows.length ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${rows.length ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
         <span>{rows.length ? `${rows.length} seller products are waiting for your approval` : "No seller product is waiting for approval"}</span>
         <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · approvals</span>
       </section>

@@ -22,7 +22,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   if (!schema.ok) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#EFEFEF] p-6 text-[#0A0A0A]">
-        <div className="max-w-xl border border-amber-500/30 bg-[#FFFFFF] p-8">
+        <div className="max-w-xl border border-warn/30 bg-[#FFFFFF] p-8">
           <p className="text-[10px] uppercase tracking-[0.28em] text-[#0A0A0A]">JEEVA admin</p>
           <h1 className="mt-3 font-display text-3xl">Database update required</h1>
           <p className="mt-3 text-sm text-[#5C5C5C]">The code was updated but the database has not received its new migrations yet. Your data is safe; nothing has been changed.</p>

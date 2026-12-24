@@ -30,7 +30,7 @@ export default async function StaffHomePage({ searchParams }: { searchParams: Pr
         <h1 className="mt-2 font-display text-4xl">Welcome{actor.name ? `, ${actor.name}` : ""}</h1>
         <p className="mt-2 text-sm text-[#5C5C5C]">You can open the areas below. Finance, suppliers and settings are owner-only.</p>
       </header>
-      {denied && <p role="alert" className="border border-amber-400/30 bg-amber-50/30 px-4 py-3 text-sm text-amber-800">You don&apos;t have access to that page. Ask the owner if you need it.</p>}
+      {denied && <p role="alert" className="border border-warn/30 bg-warn-soft px-4 py-3 text-sm text-warn">You don&apos;t have access to that page. Ask the owner if you need it.</p>}
       <section className="grid gap-3 sm:grid-cols-2">
         {pages.map((page) => (
           <Link key={page.prefix} href={page.prefix} className="border border-[#0A0A0A]/25 bg-[#FFFFFF] p-5 transition hover:border-[#0A0A0A]">

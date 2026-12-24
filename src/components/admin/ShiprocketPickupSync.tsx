@@ -90,7 +90,7 @@ export default function ShiprocketPickupSync() {
     }
   }
 
-  const tone = { ok: "text-emerald-800", warn: "text-amber-800", error: "text-rose-800" } as const;
+  const tone = { ok: "text-ok", warn: "text-warn", error: "text-alert" } as const;
 
   return (
     <section aria-label="Shiprocket pickup locations" className="mb-8 space-y-6 border border-[#0A0A0A]/20 bg-[#FFFFFF] p-6">
@@ -153,8 +153,8 @@ export default function ShiprocketPickupSync() {
                     <td className="py-3 pr-4 text-xs text-[#5C5C5C]">{address.sellerId ? "Seller" : "Store"}</td>
                     <td className="py-3 pr-4 font-mono text-xs text-[#5C5C5C]">{address.shiprocketPickupLocation ?? "—"}</td>
                     <td className="py-3 pr-4">
-                      <span className={`inline-flex items-center gap-2 border px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] ${ready ? "border-emerald-400/40 text-emerald-800" : "border-amber-400/40 text-amber-800"}`}>
-                        <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${ready ? "bg-emerald-300" : "bg-amber-300"}`} />
+                      <span className={`inline-flex items-center gap-2 border px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] ${ready ? "border-ok/40 text-ok" : "border-warn/40 text-warn"}`}>
+                        <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${ready ? "bg-ok" : "bg-warn"}`} />
                         {ready ? "Ready" : "Needs setup"}
                       </span>
                     </td>

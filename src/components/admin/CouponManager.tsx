@@ -24,10 +24,10 @@ function statusOf(c: Coupon, now: number): Status {
   return c.isActive ? "ACTIVE" : "PAUSED";
 }
 const STATUS_TONE: Record<Status, string> = {
-  ACTIVE: "border-emerald-600/40 text-emerald-800",
-  SCHEDULED: "border-sky-500/40 text-sky-800",
-  PAUSED: "border-amber-500/40 text-amber-800",
-  EXPIRED: "border-stone-500/40 text-stone-400",
+  ACTIVE: "border-ok/40 text-ok",
+  SCHEDULED: "border-[#0A0A0A]/25 text-[#333333]",
+  PAUSED: "border-warn/40 text-warn",
+  EXPIRED: "border-[#0A0A0A]/25 text-[#5C5C5C]",
 };
 const STATUS_LABEL: Record<Status, string> = { ACTIVE: "Active", SCHEDULED: "Scheduled", PAUSED: "Paused", EXPIRED: "Expired" };
 
@@ -109,7 +109,7 @@ export default function CouponManager({ coupons }: { coupons: Coupon[] }) {
         description="Discounts are always recalculated on the server at checkout. Coupons are paused, never deleted, so past orders keep their history."
       />
 
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${counts.PAUSED ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${counts.PAUSED ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
         <span>{counts.PAUSED ? `${counts.PAUSED} coupons paused and not usable by customers` : "No coupon is paused"}</span>
         <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · offers</span>
       </section>
@@ -123,9 +123,9 @@ export default function CouponManager({ coupons }: { coupons: Coupon[] }) {
 
       <section aria-label="Coupon summary" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          { label: "Active now", value: counts.ACTIVE, tone: "text-emerald-800", hint: "Usable by customers today" },
-          { label: "Scheduled", value: counts.SCHEDULED, tone: "text-sky-800", hint: "Starts on a future date" },
-          { label: "Paused", value: counts.PAUSED, tone: "text-amber-800", hint: "Switched off by the owner" },
+          { label: "Active now", value: counts.ACTIVE, tone: "text-ok", hint: "Usable by customers today" },
+          { label: "Scheduled", value: counts.SCHEDULED, tone: "text-[#333333]", hint: "Starts on a future date" },
+          { label: "Paused", value: counts.PAUSED, tone: "text-warn", hint: "Switched off by the owner" },
           { label: "Total redemptions", value: redemptions, tone: "text-[#0A0A0A]", hint: "Orders where a coupon was used" },
         ].map((card) => (
           <article key={card.label} className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
@@ -136,7 +136,7 @@ export default function CouponManager({ coupons }: { coupons: Coupon[] }) {
         ))}
       </section>
 
-      {msg && <p role="status" aria-live="polite" className={`mt-4 border px-4 py-3 text-sm ${msg.ok ? "border-emerald-700/40 bg-emerald-50/20 text-emerald-800" : "border-red-500/30 bg-red-50/20 text-red-800"}`}>{msg.text}</p>}
+      {msg && <p role="status" aria-live="polite" className={`mt-4 border px-4 py-3 text-sm ${msg.ok ? "border-ok/40 bg-ok-soft text-ok" : "border-alert/30 bg-alert-soft text-alert"}`}>{msg.text}</p>}
 
       <section aria-labelledby="new-coupon" className="mt-8 border border-[#0A0A0A]/20 bg-[#FFFFFF] p-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -170,7 +170,7 @@ export default function CouponManager({ coupons }: { coupons: Coupon[] }) {
         </div>
 
         {problems.length > 0 && (
-          <ul className="mt-4 space-y-1 text-xs text-amber-800" aria-live="polite">{problems.map((p) => <li key={p}>• {p}</li>)}</ul>
+          <ul className="mt-4 space-y-1 text-xs text-warn" aria-live="polite">{problems.map((p) => <li key={p}>• {p}</li>)}</ul>
         )}
         <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#0A0A0A]/15 pt-5">
           <button type="button" className="bg-[#0A0A0A] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-40" disabled={!canCreate} onClick={() => void create()}>

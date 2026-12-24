@@ -230,7 +230,7 @@ export default function PickupAddressManager() {
                     <td className="px-4 py-3">{address.gstin || "—"}</td>
                     <td className="px-4 py-3">{address.shiprocketPickupLocation || <span className="text-[#0A0A0A]">Not linked</span>}</td>
                     <td className="px-4 py-3">
-                      <span className={`border px-2 py-1 text-[9px] uppercase tracking-[0.14em] ${address.isActive ? "border-emerald-900/70 text-emerald-800" : "border-red-900/70 text-red-800"}`}>
+                      <span className={`border px-2 py-1 text-[9px] uppercase tracking-[0.14em] ${address.isActive ? "border-ok/70 text-ok" : "border-alert/70 text-alert"}`}>
                         {address.isActive ? "Active" : "Inactive"}
                       </span>
                     </td>

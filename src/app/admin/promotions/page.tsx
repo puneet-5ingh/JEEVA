@@ -48,7 +48,7 @@ export default async function AdminPromotionsPage() {
         <span className="text-[#333333]">Seller promotions</span>
       </nav>
       <AdminPageHeader eyebrow="Sellers" title="Seller promotions" description="Approve or reject offers that sellers submit. Approved offers apply at checkout: automatically, or when the buyer enters the offer's coupon code. The seller funds them: the discount and any waived delivery are deducted from the seller's payable." />
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${all.filter((r) => r.status === "PENDING_APPROVAL").length ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${all.filter((r) => r.status === "PENDING_APPROVAL").length ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
         <span>{all.filter((r) => r.status === "PENDING_APPROVAL").length ? `${all.filter((r) => r.status === "PENDING_APPROVAL").length} seller promotions waiting for your approval` : "No seller promotion is waiting for approval"}</span>
         <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · seller offers</span>
       </section>

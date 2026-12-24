@@ -92,7 +92,7 @@ export default function TwoFactorClient({ enrolled, email, next }: { enrolled: b
       <div className="space-y-5">
         <h1 className="font-display text-3xl">Turn on two-step verification</h1>
         <p className="text-sm text-[#5C5C5C]">The owner account requires an authenticator app (Google Authenticator, Microsoft Authenticator, Authy or 1Password) on every sign-in for <span className="text-[#0A0A0A]">{email}</span>.</p>
-        {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
+        {error && <p role="alert" className="text-sm text-alert">{error}</p>}
         <button type="button" className={btn} disabled={busy} onClick={() => void startSetup()}>{busy ? "Preparing…" : "Set up authenticator"}</button>
       </div>
     );
@@ -122,7 +122,7 @@ export default function TwoFactorClient({ enrolled, email, next }: { enrolled: b
         autoFocus
         required
       />
-      {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
+      {error && <p role="alert" className="text-sm text-alert">{error}</p>}
       <button type="submit" className={btn} disabled={busy || (mode === "code" || !enrolled ? code.length !== 6 : code.replace(/[^A-Z2-7]/g, "").length < 10)}>{busy ? "Checking…" : "Verify"}</button>
       {enrolled && (
         <button type="button" className={link} onClick={() => { setMode(mode === "code" ? "recovery" : "code"); setCode(""); setError(""); }}>

@@ -52,11 +52,11 @@ const TRACK_STEPS = [
 ];
 
 const STATUS_TONE: Record<string, string> = {
-  DELIVERED: "bg-emerald-50 text-emerald-800 border-emerald-200",
-  CANCELLED: "bg-red-50 text-red-800 border-red-200",
-  RETURNED: "bg-stone-100 text-stone-700 border-stone-300",
-  REFUNDED: "bg-stone-100 text-stone-700 border-stone-300",
-  RETURN_REQUESTED: "bg-amber-50 text-amber-800 border-amber-200",
+  DELIVERED: "bg-ok-soft text-ok border-ok/40",
+  CANCELLED: "bg-alert-soft text-alert border-alert/40",
+  RETURNED: "bg-[#F5F5F5] text-[#5C5C5C] border-[#0A0A0A]/25",
+  REFUNDED: "bg-[#F5F5F5] text-[#5C5C5C] border-[#0A0A0A]/25",
+  RETURN_REQUESTED: "bg-warn-soft text-warn border-warn/40",
 };
 
 const money = (value: number) =>
@@ -212,7 +212,7 @@ export default function AccountDashboard({ customer, profile, activeOrder, order
             { href: "#addresses", label: "Addresses" },
             { href: "#privacy", label: "Privacy" },
           ].map((item) => (
-            <a key={item.href} href={item.href} className="whitespace-nowrap px-4 py-2.5 text-onyx/70 transition hover:bg-stone-100 hover:text-onyx focus:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+            <a key={item.href} href={item.href} className="whitespace-nowrap px-4 py-2.5 text-onyx/70 transition hover:bg-[#F5F5F5] hover:text-onyx focus:outline-none focus-visible:ring-2 focus-visible:ring-gold">
               {item.label}
             </a>
           ))}
@@ -220,8 +220,8 @@ export default function AccountDashboard({ customer, profile, activeOrder, order
 
         {(error || message) && (
           <div className="mt-4" aria-live="polite">
-            {error && <p role="alert" className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
-            {message && !error && <p role="status" className="border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{message}</p>}
+            {error && <p role="alert" className="border border-alert/40 bg-alert-soft px-4 py-3 text-sm text-alert">{error}</p>}
+            {message && !error && <p role="status" className="border border-ok/40 bg-ok-soft px-4 py-3 text-sm text-ok">{message}</p>}
           </div>
         )}
 
@@ -290,7 +290,7 @@ export default function AccountDashboard({ customer, profile, activeOrder, order
                 ))}
               </ul>
             ) : (
-              <p className="mt-5 text-sm text-green-800">Everything is in place. Checkout will be quick.</p>
+              <p className="mt-5 text-sm text-ok">Everything is in place. Checkout will be quick.</p>
             )}
           </section>
         </div>
@@ -307,7 +307,7 @@ export default function AccountDashboard({ customer, profile, activeOrder, order
             <ul className="mt-5 divide-y divide-onyx/10">
               {orders.map((order) => (
                 <li key={order.id}>
-                  <Link href={`/account/orders/${order.id}`} className="flex flex-wrap items-center justify-between gap-3 py-4 transition hover:bg-stone-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+                  <Link href={`/account/orders/${order.id}`} className="flex flex-wrap items-center justify-between gap-3 py-4 transition hover:bg-[#F5F5F5] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold">
                     <div>
                       <p className="font-medium">Order {order.orderNumber}</p>
                       <p className="mt-1 text-xs text-onyx/50">{shortDate(order.placedAt)}</p>
@@ -337,20 +337,20 @@ export default function AccountDashboard({ customer, profile, activeOrder, order
               <label className="block text-xs font-medium">
                 Full name
                 <input required minLength={2} maxLength={80} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} className={input} />
-                {name.trim().length > 0 && name.trim().length < 2 && <span className="mt-1 block text-[11px] text-red-700">Enter at least 2 characters.</span>}
+                {name.trim().length > 0 && name.trim().length < 2 && <span className="mt-1 block text-[11px] text-alert">Enter at least 2 characters.</span>}
               </label>
               <label className="block text-xs font-medium">
                 Email address
-                <span className="mt-2 flex items-center justify-between gap-3 border border-onyx/10 bg-stone-100 px-4 py-3 text-sm text-onyx/60">
+                <span className="mt-2 flex items-center justify-between gap-3 border border-onyx/10 bg-[#F5F5F5] px-4 py-3 text-sm text-onyx/60">
                   <span className="truncate">{customer.email}</span>
-                  <span className={`shrink-0 text-[10px] uppercase tracking-[.14em] ${emailVerified ? "text-green-700" : "text-amber-700"}`}>{emailVerified ? "Verified" : "Not verified"}</span>
+                  <span className={`shrink-0 text-[10px] uppercase tracking-[.14em] ${emailVerified ? "text-ok" : "text-warn"}`}>{emailVerified ? "Verified" : "Not verified"}</span>
                 </span>
                 <span className="mt-1 block text-[11px] text-onyx/45">Email is used for sign-in and cannot be changed here.</span>
               </label>
               <label className="block text-xs font-medium">
                 Mobile number
                 <input inputMode="numeric" autoComplete="tel" maxLength={10} value={phone} onChange={(event) => setPhone(event.target.value.replace(/\D/g, "").slice(0, 10))} placeholder="10-digit mobile number" className={input} />
-                {phone !== "" && !PHONE.test(phone) && <span className="mt-1 block text-[11px] text-red-700">Enter a valid 10-digit number starting with 6 to 9.</span>}
+                {phone !== "" && !PHONE.test(phone) && <span className="mt-1 block text-[11px] text-alert">Enter a valid 10-digit number starting with 6 to 9.</span>}
                 <span className="mt-1 block text-[11px] text-onyx/45">Used for delivery updates and courier calls.</span>
               </label>
               <div className="flex flex-wrap items-center gap-3">

@@ -175,8 +175,8 @@ export default function CategoryManager() {
           )}
         </div>
 
-        {error && <p role="alert" className="mb-4 border border-red-500/30 bg-red-50/20 p-3 text-sm text-red-800">{error}</p>}
-        {notice && <p role="status" className="mb-4 border border-emerald-700/30 bg-emerald-50/20 p-3 text-sm text-emerald-800">{notice}</p>}
+        {error && <p role="alert" className="mb-4 border border-alert/30 bg-alert-soft p-3 text-sm text-alert">{error}</p>}
+        {notice && <p role="status" className="mb-4 border border-ok/30 bg-ok-soft p-3 text-sm text-ok">{notice}</p>}
 
         <form onSubmit={submit} className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -275,7 +275,7 @@ export default function CategoryManager() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="font-medium text-[#0A0A0A]">{category.name}</h3>
-                      <span className={`text-[9px] uppercase tracking-wider ${category.isActive ? "text-emerald-400" : "text-red-800"}`}>
+                      <span className={`text-[9px] uppercase tracking-wider ${category.isActive ? "text-ok" : "text-alert"}`}>
                         {category.isActive ? "Active" : "Inactive"}
                       </span>
                     </div>

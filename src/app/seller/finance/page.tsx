@@ -58,7 +58,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                       <td className="py-2 pr-4 text-[#5C5C5C]">{dayLabel(e.createdAt)}</td>
                       <td className="py-2 pr-4 text-[#0A0A0A]">{ENTRY_LABEL[e.entryType] ?? label(e.entryType)}</td>
                       <td className="py-2 pr-4 text-[#8A8A8A]">{e.description ?? "—"}</td>
-                      <td className={`py-2 text-right tabular-nums ${Number(e.amount) < 0 ? "text-rose-800" : "text-emerald-800"}`}>{inr(Number(e.amount))}</td>
+                      <td className={`py-2 text-right tabular-nums ${Number(e.amount) < 0 ? "text-alert" : "text-ok"}`}>{inr(Number(e.amount))}</td>
                     </tr>
                   ))}
                 </tbody>

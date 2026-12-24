@@ -12,23 +12,23 @@ function label(value: string) {
   return value.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 const STATUS_TONE: Record<string, string> = {
-  DELIVERED: "border-emerald-600/40 text-emerald-800",
-  CONFIRMED: "border-sky-500/40 text-sky-800",
-  PROCESSING: "border-sky-500/40 text-sky-800",
-  PACKING: "border-sky-500/40 text-sky-800",
-  SHIPPED: "border-violet-500/40 text-violet-800",
-  OUT_FOR_DELIVERY: "border-violet-500/40 text-violet-800",
-  ON_HOLD: "border-amber-500/50 text-amber-800",
-  EXCEPTION: "border-red-500/50 text-red-800",
-  PAYMENT_PENDING: "border-amber-500/30 text-amber-800",
-  PARTIALLY_FULFILLED: "border-sky-400/40 text-sky-800",
-  FULFILLED: "border-sky-400/40 text-sky-800",
-  PENDING_CONFIRMATION: "border-amber-500/40 text-amber-800",
-  ORDER_PLACED: "border-amber-500/40 text-amber-800",
-  RETURN_REQUESTED: "border-amber-500/40 text-amber-800",
-  CANCELLED: "border-red-500/40 text-red-800",
-  RETURNED: "border-stone-500/40 text-stone-300",
-  REFUNDED: "border-stone-500/40 text-stone-300",
+  DELIVERED: "border-ok/40 text-ok",
+  CONFIRMED: "border-[#0A0A0A]/25 text-[#333333]",
+  PROCESSING: "border-[#0A0A0A]/25 text-[#333333]",
+  PACKING: "border-[#0A0A0A]/25 text-[#333333]",
+  SHIPPED: "border-[#0A0A0A]/25 text-[#333333]",
+  OUT_FOR_DELIVERY: "border-[#0A0A0A]/25 text-[#333333]",
+  ON_HOLD: "border-warn/50 text-warn",
+  EXCEPTION: "border-alert/50 text-alert",
+  PAYMENT_PENDING: "border-warn/30 text-warn",
+  PARTIALLY_FULFILLED: "border-[#0A0A0A]/25 text-[#333333]",
+  FULFILLED: "border-[#0A0A0A]/25 text-[#333333]",
+  PENDING_CONFIRMATION: "border-warn/40 text-warn",
+  ORDER_PLACED: "border-warn/40 text-warn",
+  RETURN_REQUESTED: "border-warn/40 text-warn",
+  CANCELLED: "border-alert/40 text-alert",
+  RETURNED: "border-[#0A0A0A]/25 text-[#5C5C5C]",
+  REFUNDED: "border-[#0A0A0A]/25 text-[#5C5C5C]",
 };
 function money(value: { toString(): string } | number) {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number(value.toString()));
@@ -109,7 +109,7 @@ export default async function AdminOrdersPage({ searchParams }: {
           description="All orders · Live database records · INR"
         />
 
-        <section aria-live="polite" className={`mt-8 flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${(counts.get("PENDING_CONFIRMATION") ?? 0) + (counts.get("RETURN_REQUESTED") ?? 0) ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+        <section aria-live="polite" className={`mt-8 flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${(counts.get("PENDING_CONFIRMATION") ?? 0) + (counts.get("RETURN_REQUESTED") ?? 0) ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
           <span>{(counts.get("PENDING_CONFIRMATION") ?? 0) + (counts.get("RETURN_REQUESTED") ?? 0) ? `${(counts.get("PENDING_CONFIRMATION") ?? 0) + (counts.get("RETURN_REQUESTED") ?? 0)} orders need confirmation or a return decision` : "No order needs confirmation or a return decision"}</span>
           <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · orders</span>
         </section>
@@ -152,12 +152,12 @@ export default async function AdminOrdersPage({ searchParams }: {
               const names = actor.isOwner ? [...new Set(order.items.map((item) => item.sellerBusinessNameSnapshot || item.sellerNameSnapshot).filter(Boolean))] : [];
               return <tr key={order.id} className="border-t border-[#0A0A0A]/15 hover:bg-[#FFFFFF]">
                 <td className="px-5 py-4 tabular-nums text-[#5C5C5C]">{(page - 1) * pageSize + index + 1}</td>
-                <td className="px-5 py-4"><Link href={`/admin/orders/${order.id}`} className="font-medium text-[#0A0A0A] underline-offset-4 hover:underline">{order.orderNumber}</Link>{order.isDemo && <span className="ml-2 border border-amber-500/40 px-1.5 py-0.5 text-[9px] uppercase text-amber-800">Demo</span>}</td>
+                <td className="px-5 py-4"><Link href={`/admin/orders/${order.id}`} className="font-medium text-[#0A0A0A] underline-offset-4 hover:underline">{order.orderNumber}</Link>{order.isDemo && <span className="ml-2 border border-warn/40 px-1.5 py-0.5 text-[9px] uppercase text-warn">Demo</span>}</td>
                 <td className="px-5 py-4 text-[#333333]"><div>{order.email}</div>{order.phone && <div className="mt-1 text-xs text-[#8A8A8A]">{order.phone}</div>}</td>
                 <td className="px-5 py-4 text-xs text-[#5C5C5C]">{names.length ? names.join(", ") : "—"}</td>
                 <td className="px-5 py-4 text-[#5C5C5C]">{new Intl.DateTimeFormat("en-IN",{dateStyle:"medium"}).format(order.placedAt)}</td>
                 <td className="px-5 py-4 text-xs text-[#5C5C5C]">{order.paymentMethodLabel || "Not specified"}</td>
-                <td className="px-5 py-4"><span className={`border px-2 py-0.5 text-[10px] uppercase tracking-wider ${STATUS_TONE[order.status] ?? "border-stone-500/40 text-stone-300"}`}>{label(order.status)}</span></td>
+                <td className="px-5 py-4"><span className={`border px-2 py-0.5 text-[10px] uppercase tracking-wider ${STATUS_TONE[order.status] ?? "border-[#0A0A0A]/25 text-[#5C5C5C]"}`}>{label(order.status)}</span></td>
                 <td className="px-5 py-4 text-right tabular-nums">{money(order.grandTotal)}</td>
                 <td className="px-5 py-4 text-right"><Link href={`/admin/orders/${order.id}`} aria-label={`Manage order ${order.orderNumber}`} className="inline-flex items-center gap-2 border border-[#0A0A0A]/50 px-3.5 py-2 text-[10px] uppercase tracking-[0.14em] text-[#0A0A0A] transition hover:border-[#0A0A0A] hover:bg-[#0A0A0A]/10">Manage <span aria-hidden="true">→</span></Link></td>
               </tr>;

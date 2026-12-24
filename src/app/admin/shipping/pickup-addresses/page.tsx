@@ -48,7 +48,7 @@ export default async function PickupAddressesPage() {
 
       <section
         aria-live="polite"
-        className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${needsSetup ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}
+        className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${needsSetup ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}
       >
         <span>
           {needsSetup

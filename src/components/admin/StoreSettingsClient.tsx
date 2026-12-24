@@ -47,7 +47,7 @@ export default function StoreSettingsClient({ pins, pinCount, methods, policies,
         <h1 className="mt-2 font-display text-4xl">Delivery & policies</h1>
         <p className="mt-2 max-w-3xl text-sm text-[#5C5C5C]">Checkout delivers only to PIN codes listed here (unless live Shiprocket serviceability is switched on). Add your serviceable PIN codes before launch.</p>
       </header>
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${pinCount === 0 || activeMethods === 0 ? "border-amber-600/40 bg-[#FFFFFF] text-amber-800" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${pinCount === 0 || activeMethods === 0 ? "border-warn/40 bg-[#FFFFFF] text-warn" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
         <span>
           {pinCount === 0
             ? "No delivery PIN codes yet. Customers cannot check out until you add the areas you deliver to."
@@ -65,11 +65,11 @@ export default function StoreSettingsClient({ pins, pinCount, methods, policies,
         </p>
       </section>
 
-      {msg && <p role="status" className={`text-sm ${msg.ok ? "text-emerald-800" : "text-red-800"}`}>{msg.text}</p>}
+      {msg && <p role="status" className={`text-sm ${msg.ok ? "text-ok" : "text-alert"}`}>{msg.text}</p>}
 
       <section className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
         <h2 className="font-display text-xl">Serviceable PIN codes <span className="text-sm text-[#5C5C5C]">({pinCount})</span></h2>
-        {pinCount === 0 && <p className="mt-2 border border-amber-500/30 bg-amber-500/[.06] p-3 text-xs text-amber-800">No PIN codes yet. Customers cannot check out until you add the areas you deliver to.</p>}
+        {pinCount === 0 && <p className="mt-2 border border-warn/30 bg-warn/[.06] p-3 text-xs text-warn">No PIN codes yet. Customers cannot check out until you add the areas you deliver to.</p>}
         <label className="mt-3 block text-[10px] uppercase tracking-wider text-[#5C5C5C]">Add or update PIN codes (paste many: separated by commas, spaces or new lines)
           <textarea rows={4} className={input} value={bulk.pins} onChange={(e) => setBulk({ ...bulk, pins: e.target.value })} placeholder="110001, 110002, 400001&#10;560001" />
         </label>
@@ -111,11 +111,11 @@ export default function StoreSettingsClient({ pins, pinCount, methods, policies,
 
       <section className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
         <h2 className="font-display text-xl">Shipping methods</h2>
-        {methods.length === 0 && <p className="mt-2 border border-amber-500/30 bg-amber-500/[.06] p-3 text-xs text-amber-800">No shipping method yet. Checkout needs at least one active method.</p>}
+        {methods.length === 0 && <p className="mt-2 border border-warn/30 bg-warn/[.06] p-3 text-xs text-warn">No shipping method yet. Checkout needs at least one active method.</p>}
         <div className="mt-3 space-y-2">
           {methods.map((m, index) => (
             <div key={m.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-black/5 pt-2 text-sm">
-              <span><span className="mr-2 text-xs tabular-nums text-[#8A8A8A]">#{index + 1}</span>{m.name} · ₹{m.price}{m.freeAbove ? ` (free above ₹${m.freeAbove})` : ""} · {m.minDays}–{m.maxDays} days {m.isActive ? "" : <span className="text-amber-800">· off</span>}</span>
+              <span><span className="mr-2 text-xs tabular-nums text-[#8A8A8A]">#{index + 1}</span>{m.name} · ₹{m.price}{m.freeAbove ? ` (free above ₹${m.freeAbove})` : ""} · {m.minDays}–{m.maxDays} days {m.isActive ? "" : <span className="text-warn">· off</span>}</span>
               <button type="button" className={btn} onClick={() => setMethodForm({ id: m.id, name: m.name, price: m.price, freeAbove: m.freeAbove ?? "", minDays: String(m.minDays), maxDays: String(m.maxDays), isActive: m.isActive })}>Edit</button>
             </div>
           ))}

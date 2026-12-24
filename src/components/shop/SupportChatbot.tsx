@@ -437,15 +437,17 @@ export function SupportChatbot() {
         </section>
       )}
 
-      <button
-        type="button"
-        onClick={() => { setOpen((value) => !value); setHint(false); }}
-        aria-expanded={open}
-        aria-label={open ? t.closeChat : t.open}
-        className={`jeeva-chat-lift fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-[90] grid h-11 w-11 place-items-center rounded-full border-2 border-white bg-[#0A0A0A] text-white shadow-[0_10px_26px_-10px_rgba(0,0,0,.6)] transition-transform duration-200 hover:scale-105 sm:bottom-6 sm:right-6 sm:h-12 sm:w-12 ${open ? "max-sm:hidden" : ""}`}
-      >
-        {open ? <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg> : <span aria-hidden="true" className="font-serif text-[19px] leading-none">J</span>}
-      </button>
+      {!open && (
+        <button
+          type="button"
+          onClick={() => { setOpen(true); setHint(false); }}
+          aria-expanded={false}
+          aria-label={t.open}
+          className="jeeva-chat-lift jeeva-chat-button fixed bottom-[calc(18px+env(safe-area-inset-bottom))] right-4 z-[90] grid h-11 w-11 place-items-center rounded-full border border-white bg-[#0A0A0A] shadow-[0_8px_22px_rgba(0,0,0,0.35)] sm:h-12 sm:w-12"
+        >
+          <JeevaChatIcon />
+        </button>
+      )}
     </>
   );
 }
@@ -474,5 +476,16 @@ function ChatMessageForm({ language }: { language: ChatLanguage }) {
       {error && <p role="alert" className="text-[12px] text-[#B42318]">{error}</p>}
       <button type="submit" disabled={state === "busy"} className="h-9 rounded-full bg-[#0A0A0A] px-4 text-[13px] text-white disabled:opacity-50">{state === "busy" ? "…" : hi ? "भेजें" : "Send message"}</button>
     </form>
+  );
+}
+
+
+/** JEEVA chat mark: a white speech bubble (tail bottom-left) with a bold straight-stroke J. 27px on a 48px button. */
+function JeevaChatIcon() {
+  return (
+    <svg viewBox="0 0 27 27" className="h-[25px] w-[25px] sm:h-[27px] sm:w-[27px]" aria-hidden="true">
+      <path d="M13.5 2.5c6.08 0 11 4.25 11 9.5s-4.92 9.5-11 9.5c-1.2 0-2.36-.17-3.44-.48L4.2 23.9a.6.6 0 0 1-.83-.68l1.02-4.06C3.24 17.6 2.5 15.88 2.5 14v-2c0-5.25 4.92-9.5 11-9.5Z" fill="#FFFFFF" />
+      <path d="M11.2 7.8h5.6M15.1 7.8v6.4c0 1.75-1.05 2.8-2.65 2.8-1.2 0-2.05-.55-2.45-1.55" fill="none" stroke="#0A0A0A" strokeWidth="2.2" strokeLinecap="square" strokeLinejoin="miter" />
+    </svg>
   );
 }

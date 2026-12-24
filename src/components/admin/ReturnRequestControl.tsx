@@ -129,7 +129,7 @@ export default function ReturnRequestControl({ orderId, returnId, status, demo, 
           <p className="text-[11px] leading-5 text-[#5C5C5C]">Only the quantity you enter as restock goes back to sellable stock. Damaged units stay in the warehouse and are never sold.</p>
           <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={2} aria-label="Inspection note"
             placeholder={damagedPreview > 0 || condition !== "GOOD" ? "Required inspection note" : "Optional inspection note"} className={field} />
-          {error && <p role="alert" className="border border-red-500/30 bg-red-50/20 px-3 py-2 text-xs text-red-800">{error}</p>}
+          {error && <p role="alert" className="border border-alert/30 bg-alert-soft px-3 py-2 text-xs text-alert">{error}</p>}
           <button type="button" disabled={busy} onClick={saveInspection}
             className="bg-[#0A0A0A] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-40">
             {busy ? "Saving…" : "Record inspection and complete return"}
@@ -146,7 +146,7 @@ export default function ReturnRequestControl({ orderId, returnId, status, demo, 
           </label>
           <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={2} aria-label="Decision note"
             placeholder={nextStatus === "REJECTED" ? "Required rejection reason" : "Internal decision note"} className={field} />
-          {error && <p role="alert" className="border border-red-500/30 bg-red-50/20 px-3 py-2 text-xs text-red-800">{error}</p>}
+          {error && <p role="alert" className="border border-alert/30 bg-alert-soft px-3 py-2 text-xs text-alert">{error}</p>}
           <button type="button" disabled={busy || !nextStatus} onClick={saveStatus}
             className="bg-[#0A0A0A] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-40">
             {busy ? "Saving…" : "Save return update"}

@@ -72,7 +72,7 @@ const EMPTY_FORM: FormState = {
 };
 
 const inputClass =
-  "mt-2 w-full rounded-xl border border-neutral-700 bg-neutral-950 px-4 py-3 text-sm text-white outline-none transition focus:border-amber-500";
+  "mt-2 w-full rounded-xl border border-neutral-700 bg-neutral-950 px-4 py-3 text-sm text-white outline-none transition focus:border-warn/40";
 
 const labelClass = "block text-sm font-medium text-neutral-300";
 
@@ -310,7 +310,7 @@ export default function AdminCategoriesPage() {
           </button>
         </header>
 
-        <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${allCategories.length - activeCount ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+        <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${allCategories.length - activeCount ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
           <span>{allCategories.length - activeCount ? `${allCategories.length - activeCount} categories hidden from the storefront` : "Every category is visible on the storefront"}</span>
           <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · catalogue</span>
         </section>
@@ -362,13 +362,13 @@ export default function AdminCategoriesPage() {
             </div>
 
             <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_180px]">
-              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search category name or URL slug…" className="w-full rounded-xl border border-neutral-700 bg-neutral-950 px-4 py-3 text-sm text-white outline-none focus:border-amber-500" />
+              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search category name or URL slug…" className="w-full rounded-xl border border-neutral-700 bg-neutral-950 px-4 py-3 text-sm text-white outline-none focus:border-warn/40" />
               <select value={activeFilter} onChange={(event) => setActiveFilter(event.target.value)} className="rounded-xl border border-neutral-700 bg-neutral-950 px-4 py-3 text-sm text-white"><option value="ALL">All visibility</option><option value="ACTIVE">Active only</option><option value="INACTIVE">Inactive only</option></select>
             </div>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-800 bg-neutral-900 p-3">
               <label className="flex items-center gap-2 text-xs text-neutral-300"><input type="checkbox" checked={visibleIds.length > 0 && visibleIds.every((id) => selectedIds.includes(id))} onChange={(event) => setSelectedIds(event.target.checked ? Array.from(new Set([...selectedIds, ...visibleIds])).slice(0, 100) : selectedIds.filter((id) => !visibleIds.includes(id)))} /> Select filtered ({visibleIds.length})</label>
               <span className="text-xs text-neutral-500">{selectedIds.length} selected · max 100</span>
-              <div className="flex gap-2"><button type="button" disabled={!selectedIds.length || bulkBusy} onClick={() => void runBulkAction("ACTIVATE")} className="rounded-lg border border-emerald-800 px-3 py-2 text-xs text-emerald-800 disabled:opacity-40">Activate</button><button type="button" disabled={!selectedIds.length || bulkBusy} onClick={() => void runBulkAction("DEACTIVATE")} className="rounded-lg border border-neutral-700 px-3 py-2 text-xs text-neutral-300 disabled:opacity-40">Deactivate</button></div>
+              <div className="flex gap-2"><button type="button" disabled={!selectedIds.length || bulkBusy} onClick={() => void runBulkAction("ACTIVATE")} className="rounded-lg border border-ok/40 px-3 py-2 text-xs text-ok disabled:opacity-40">Activate</button><button type="button" disabled={!selectedIds.length || bulkBusy} onClick={() => void runBulkAction("DEACTIVATE")} className="rounded-lg border border-neutral-700 px-3 py-2 text-xs text-neutral-300 disabled:opacity-40">Deactivate</button></div>
             </div>
             {loading ? (
               <div className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-8 text-sm text-neutral-400">
@@ -380,7 +380,7 @@ export default function AdminCategoriesPage() {
                 <button
                   type="button"
                   onClick={() => startCreate()}
-                  className="mt-4 text-sm text-amber-400 hover:text-amber-800"
+                  className="mt-4 text-sm text-warn hover:text-warn"
                 >
                   Create your first category
                 </button>
@@ -400,12 +400,12 @@ export default function AdminCategoriesPage() {
                       <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <input aria-label={`Select ${category.name}`} type="checkbox" checked={selectedIds.includes(category.id)} onChange={(event) => setSelectedIds((current) => event.target.checked ? (current.length < 100 ? [...current, category.id] : current) : current.filter((id) => id !== category.id))} className="h-4 w-4 accent-amber-500" />
+                            <input aria-label={`Select ${category.name}`} type="checkbox" checked={selectedIds.includes(category.id)} onChange={(event) => setSelectedIds((current) => event.target.checked ? (current.length < 100 ? [...current, category.id] : current) : current.filter((id) => id !== category.id))} className="h-4 w-4 accent-warn" />
                             <span className="tabular-nums text-xs text-[#8A8A8A]">#{index + 1}</span>
                             <h3 className="font-semibold">{category.name}</h3>
                             <span className={`rounded-full px-2 py-1 text-[10px] font-semibold ${
                               category.isActive
-                                ? "bg-emerald-50 text-emerald-400"
+                                ? "bg-ok-soft text-ok"
                                 : "bg-neutral-800 text-neutral-400"
                             }`}>
                               {category.isActive ? "ACTIVE" : "INACTIVE"}
@@ -430,7 +430,7 @@ export default function AdminCategoriesPage() {
                           <button
                             type="button"
                             onClick={() => startEdit(category)}
-                            className="rounded-lg border border-amber-700/60 px-3 py-2 text-xs text-amber-400 hover:bg-amber-50/40"
+                            className="rounded-lg border border-warn/60 px-3 py-2 text-xs text-warn hover:bg-warn-soft"
                           >
                             Edit
                           </button>
@@ -456,7 +456,7 @@ export default function AdminCategoriesPage() {
                                 className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-800 px-3 py-3"
                               >
                                 <div className="flex items-start gap-2">
-                                  <input aria-label={`Select ${child.name}`} type="checkbox" checked={selectedIds.includes(child.id)} onChange={(event) => setSelectedIds((current) => event.target.checked ? (current.length < 100 ? [...current, child.id] : current) : current.filter((id) => id !== child.id))} className="mt-1 h-4 w-4 accent-amber-500" />
+                                  <input aria-label={`Select ${child.name}`} type="checkbox" checked={selectedIds.includes(child.id)} onChange={(event) => setSelectedIds((current) => event.target.checked ? (current.length < 100 ? [...current, child.id] : current) : current.filter((id) => id !== child.id))} className="mt-1 h-4 w-4 accent-warn" />
                                   <div><p className="text-sm font-medium">{child.name}</p>
                                   <p className="mt-1 text-xs text-neutral-500">
                                     /{child.slug} · {child._count?.products ?? 0} products
@@ -465,7 +465,7 @@ export default function AdminCategoriesPage() {
                                 </div>
                                 <div className="flex items-center gap-2">
                                   <span className={`text-[10px] ${
-                                    child.isActive ? "text-emerald-400" : "text-neutral-500"
+                                    child.isActive ? "text-ok" : "text-neutral-500"
                                   }`}>
                                     {child.isActive ? "ACTIVE" : "INACTIVE"}
                                   </span>
@@ -499,7 +499,7 @@ export default function AdminCategoriesPage() {
           <section className="h-fit border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5 sm:p-6">
             <div className="mb-6 flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-amber-500">
+                <p className="text-xs font-semibold uppercase tracking-wider text-warn">
                   Catalogue setup
                 </p>
                 <h2 className="mt-2 text-xl font-semibold">
@@ -521,13 +521,13 @@ export default function AdminCategoriesPage() {
             </div>
 
             {error && (
-              <div role="alert" className="mb-4 rounded-xl border border-red-900 bg-red-50/40 p-3 text-sm text-red-800">
+              <div role="alert" className="mb-4 rounded-xl border border-alert/40 bg-alert-soft p-3 text-sm text-alert">
                 {error}
               </div>
             )}
 
             {message && (
-              <div role="status" className="mb-4 rounded-xl border border-emerald-900 bg-emerald-50/40 p-3 text-sm text-emerald-800">
+              <div role="status" className="mb-4 rounded-xl border border-ok/40 bg-ok-soft p-3 text-sm text-ok">
                 {message}
               </div>
             )}
@@ -673,7 +673,7 @@ export default function AdminCategoriesPage() {
                 }} />
               </label>
               {form.bannerUrl && <img src={form.bannerUrl} alt="Category banner preview" className="aspect-[16/5] w-full rounded-xl border border-neutral-700 object-cover" />}
-              {uploadingMedia && <p className="text-xs text-amber-800">Uploading category {uploadingMedia}…</p>}
+              {uploadingMedia && <p className="text-xs text-warn">Uploading category {uploadingMedia}…</p>}
 
               <label className={labelClass}>
                 Hero title
@@ -714,7 +714,7 @@ export default function AdminCategoriesPage() {
                     type="checkbox"
                     checked={form.isActive}
                     onChange={(event) => updateField("isActive", event.target.checked)}
-                    className="h-4 w-4 accent-amber-500"
+                    className="h-4 w-4 accent-warn"
                   />
                   Active on storefront
                 </label>
@@ -723,7 +723,7 @@ export default function AdminCategoriesPage() {
               <button
                 type="submit"
                 disabled={saving || uploadingMedia !== null}
-                className="w-full rounded-xl bg-amber-500 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-xl bg-warn px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-warn disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {saving
                   ? "Saving..."

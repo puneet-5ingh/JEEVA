@@ -91,15 +91,15 @@ export default function SellerInventoryClient() {
         <h1 className="mt-2 font-display text-4xl text-[#0A0A0A]">Inventory</h1>
         <p className="mt-2 max-w-3xl text-sm text-[#5C5C5C]">Stock for your own products. Every change is saved in the stock ledger. Reserved units from open orders cannot be taken away.</p>
       </div>
-      <span className="mt-8 inline-flex shrink-0 items-center gap-2 self-start border border-emerald-400/50 bg-emerald-400/10 px-4 py-2 text-[10px] uppercase tracking-[0.22em] text-emerald-800">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+      <span className="mt-8 inline-flex shrink-0 items-center gap-2 self-start border border-ok/50 bg-ok/10 px-4 py-2 text-[10px] uppercase tracking-[0.22em] text-ok">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-ok" />
             Approved seller
           </span>
       </div>
 
       {loading && <p className="text-sm text-[#5C5C5C]">Loading inventory…</p>}
-      {loadError && <p className="border border-rose-400/30 px-4 py-3 text-sm text-rose-800">{loadError}</p>}
-      {message && <p className={`border px-4 py-3 text-sm ${message.tone === "ok" ? "border-emerald-400/30 text-emerald-800" : "border-rose-400/30 text-rose-800"}`}>{message.text}</p>}
+      {loadError && <p className="border border-alert/30 px-4 py-3 text-sm text-alert">{loadError}</p>}
+      {message && <p className={`border px-4 py-3 text-sm ${message.tone === "ok" ? "border-ok/30 text-ok" : "border-alert/30 text-alert"}`}>{message.text}</p>}
 
       {!loading && !loadError && (
         <>
@@ -154,10 +154,10 @@ export default function SellerInventoryClient() {
                         <td className="py-2 pr-6 text-[#0A0A0A]">{v.productTitle}<span className="block text-[10px] text-[#8A8A8A]">{STATUS[v.productStatus] ?? v.productStatus}{v.isActive ? "" : " · variant off"}</span></td>
                         <td className="py-2 pr-6 text-[#5C5C5C]">{v.sku}</td>
                         <td className="py-2 pr-6 text-[#5C5C5C]">{[v.size, v.colorName].filter(Boolean).join(" · ") || "—"}</td>
-                        <td className={`py-2 pr-6 text-right tabular-nums ${low ? "text-amber-800" : "text-[#0A0A0A]"}`}>{v.onHand}</td>
+                        <td className={`py-2 pr-6 text-right tabular-nums ${low ? "text-warn" : "text-[#0A0A0A]"}`}>{v.onHand}</td>
                         <td className="py-2 pr-6 text-right tabular-nums">{v.reserved}</td>
                         <td className="py-2 pr-6 text-right tabular-nums text-[#5C5C5C]">{v.lowStockThreshold}</td>
-                        <td className={`py-2 pr-6 ${v.onHand === 0 ? "text-rose-800" : low ? "text-amber-800" : "text-emerald-800"}`}>{v.onHand === 0 ? "Out of stock" : low ? "Low" : "In stock"}</td>
+                        <td className={`py-2 pr-6 ${v.onHand === 0 ? "text-alert" : low ? "text-warn" : "text-ok"}`}>{v.onHand === 0 ? "Out of stock" : low ? "Low" : "In stock"}</td>
                         <td className="py-2 pr-6">
                           <div className="flex min-w-[260px] flex-col gap-1.5">
                             <div className="flex gap-2">
@@ -188,7 +188,7 @@ export default function SellerInventoryClient() {
                         <td className="py-2 pr-6 text-[#5C5C5C]">{dateTime(row.createdAt)}</td>
                         <td className="py-2 pr-6 text-[#5C5C5C]">{row.sku}</td>
                         <td className="py-2 pr-6 text-[#5C5C5C]">{row.type.replace(/_/g, " ").toLowerCase()}</td>
-                        <td className={`py-2 pr-6 text-right tabular-nums ${row.delta < 0 ? "text-rose-800" : "text-emerald-800"}`}>{row.delta > 0 ? `+${row.delta}` : row.delta}</td>
+                        <td className={`py-2 pr-6 text-right tabular-nums ${row.delta < 0 ? "text-alert" : "text-ok"}`}>{row.delta > 0 ? `+${row.delta}` : row.delta}</td>
                         <td className="py-2 pr-6 text-right tabular-nums">{row.previousOnHand} → {row.newOnHand}</td>
                         <td className="py-2 pr-6 text-[#0A0A0A]">{row.reason || "—"}</td>
                       </tr>

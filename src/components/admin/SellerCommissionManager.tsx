@@ -298,7 +298,7 @@ export default function SellerCommissionManager() {
 
   return (
     <div className="space-y-6">
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${summary.changed > 0 ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : summary.unset > 0 ? "border-amber-600/40 bg-[#FFFFFF] text-amber-800" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${summary.changed > 0 ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : summary.unset > 0 ? "border-warn/40 bg-[#FFFFFF] text-warn" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
         <span>
           {summary.changed > 0
             ? `${summary.changed} unsaved commission change(s). Save to apply them to new supplier products.`
@@ -330,8 +330,8 @@ export default function SellerCommissionManager() {
         ))}
       </section>
 
-      {error && <p role="alert" className="border border-red-500/30 bg-red-50/20 p-3 text-sm text-red-800">{error}</p>}
-      {notice && <p role="status" className="border border-emerald-700/30 bg-emerald-50/20 p-3 text-sm text-emerald-800">{notice}</p>}
+      {error && <p role="alert" className="border border-alert/30 bg-alert-soft p-3 text-sm text-alert">{error}</p>}
+      {notice && <p role="status" className="border border-ok/30 bg-ok-soft p-3 text-sm text-ok">{notice}</p>}
 
       <section className="grid gap-6 lg:grid-cols-2">
         <div className="border border-[#0A0A0A]/25 bg-[#FFFFFF] p-5">
@@ -357,7 +357,7 @@ export default function SellerCommissionManager() {
               <dd className="text-right text-[#0A0A0A]">{formatInr(calcResult.commission)}</dd>
               <dt className="text-[#5C5C5C]">Supplier share (before shipping)</dt>
               <dd className="text-right text-[#0A0A0A]">{formatInr(calcResult.payout)}</dd>
-              {calcResult.usesDefault && <dd className="col-span-2 text-xs text-amber-800">This category has no commission set, so it is 0%.</dd>}
+              {calcResult.usesDefault && <dd className="col-span-2 text-xs text-warn">This category has no commission set, so it is 0%.</dd>}
             </dl>
           ) : (
             <p className="mt-4 text-xs text-[#5C5C5C]">Pick a category and enter a price to see the split.</p>
@@ -450,7 +450,7 @@ export default function SellerCommissionManager() {
                       </td>
                       <td className="py-3 pr-4">
                         {draft.cleared ? (
-                          <span className="text-xs text-red-800">Will be cleared</span>
+                          <span className="text-xs text-alert">Will be cleared</span>
                         ) : (
                           <select className={inputClass} value={draft.commissionType} onChange={(event) => patchDraft(row, { commissionType: event.target.value as "PERCENTAGE" | "FIXED" })}>
                             <option value="PERCENTAGE">%</option>
@@ -464,12 +464,12 @@ export default function SellerCommissionManager() {
                           min="0"
                           step="0.01"
                           disabled={draft.cleared}
-                          className={`${inputClass} w-32 ${rowError ? "border-red-400" : ""}`}
+                          className={`${inputClass} w-32 ${rowError ? "border-alert/40" : ""}`}
                           value={draft.cleared ? "" : draft.commissionValue}
                           placeholder="—"
                           onChange={(event) => patchDraft(row, { commissionValue: event.target.value })}
                         />
-                        {rowError && <p className="mt-1 text-[11px] text-red-800">{rowError}</p>}
+                        {rowError && <p className="mt-1 text-[11px] text-alert">{rowError}</p>}
                       </td>
                       <td className="py-3 pr-4">
                         <input type="checkbox" className="h-4 w-4 accent-[#0A0A0A]" disabled={draft.cleared} checked={draft.isActive} onChange={(event) => patchDraft(row, { isActive: event.target.checked })} aria-label={`Rule active for ${row.name}`} />

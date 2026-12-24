@@ -7,6 +7,9 @@ const config: Config = {
     extend: {
       colors: {
         // Storefront palette comes from CSS variables (globals.css), so the whole look changes in one place.
+        ok: { DEFAULT: "rgb(var(--jeeva-ok) / <alpha-value>)", soft: "rgb(var(--jeeva-ok-soft) / <alpha-value>)" },
+        warn: { DEFAULT: "rgb(var(--jeeva-warn) / <alpha-value>)", soft: "rgb(var(--jeeva-warn-soft) / <alpha-value>)" },
+        alert: { DEFAULT: "rgb(var(--jeeva-alert) / <alpha-value>)", soft: "rgb(var(--jeeva-alert-soft) / <alpha-value>)" },
         onyx: "rgb(var(--jeeva-onyx) / <alpha-value>)", // ink and deep surfaces
         charcoal: "rgb(var(--jeeva-charcoal) / <alpha-value>)", // secondary deep surface
         gold: { DEFAULT: "rgb(var(--jeeva-gold) / <alpha-value>)", soft: "rgb(var(--jeeva-gold-soft) / <alpha-value>)", deep: "rgb(var(--jeeva-gold-deep) / <alpha-value>)" },

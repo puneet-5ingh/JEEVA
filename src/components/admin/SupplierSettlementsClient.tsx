@@ -54,7 +54,7 @@ export default function SupplierSettlementsClient({ suppliers, payouts, entries,
         </div>
         <button type="button" className={btn} disabled={busy} onClick={() => void act({ action: "accrue" })}>Record due payables now</button>
       </header>
-      {msg && <p role="status" className={`text-sm ${msg.ok ? "text-emerald-800" : "text-red-800"}`}>{msg.text}</p>}
+      {msg && <p role="status" className={`text-sm ${msg.ok ? "text-ok" : "text-alert"}`}>{msg.text}</p>}
 
       <section className="grid gap-3 lg:grid-cols-2">
         {suppliers.map((s) => {
@@ -65,7 +65,7 @@ export default function SupplierSettlementsClient({ suppliers, payouts, entries,
                 <div>
                   <h2 className="text-lg">{s.name}</h2>
                   <p className="mt-1 text-xs text-[#5C5C5C]">
-                    {s.settlementMode === "FULL_ACTUAL_COST" ? "Full actual cost" : s.settlementMode === "DEDUCT_SHIPPING_AND_COMMISSION" ? "Cost − commission − shipping" : <span className="text-amber-800">Policy not set: no payables recorded</span>}
+                    {s.settlementMode === "FULL_ACTUAL_COST" ? "Full actual cost" : s.settlementMode === "DEDUCT_SHIPPING_AND_COMMISSION" ? "Cost − commission − shipping" : <span className="text-warn">Policy not set: no payables recorded</span>}
                     {" · "}{s.entries} entries
                   </p>
                 </div>
@@ -160,7 +160,7 @@ export default function SupplierSettlementsClient({ suppliers, payouts, entries,
                   <td className="p-2">{e.supplier}</td>
                   <td className="p-2 text-xs uppercase text-[#0A0A0A]">{e.entryType.replaceAll("_", " ")}</td>
                   <td className="p-2 text-xs text-[#5C5C5C]">{e.orderId ? <a className="underline" href={`/admin/orders/${e.orderId}`}>{e.description ?? e.reference}</a> : e.description ?? e.reference}</td>
-                  <td className={`p-2 text-right tabular-nums ${e.amountPaise < 0 ? "text-red-800" : "text-[#0A0A0A]"}`}>{inr(e.amountPaise)}</td>
+                  <td className={`p-2 text-right tabular-nums ${e.amountPaise < 0 ? "text-alert" : "text-[#0A0A0A]"}`}>{inr(e.amountPaise)}</td>
                 </tr>
               ))}
               {entries.length === 0 && <tr><td colSpan={5} className="p-6 text-center text-[#5C5C5C]">No ledger entries yet.</td></tr>}

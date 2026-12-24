@@ -81,8 +81,8 @@ export default function OrderDisputes({ orderId, items, eligible, ineligibleReas
         )}
       </div>
       {!eligible && ineligibleReason && <p className="mt-2 text-xs text-neutral-500">{ineligibleReason}</p>}
-      {notice && <p role="status" className="mt-3 border border-emerald-600/40 bg-emerald-50 p-3 text-sm text-emerald-900">{notice}</p>}
-      {error && <p role="alert" className="mt-3 border border-red-300 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+      {notice && <p role="status" className="mt-3 border border-ok/40 bg-ok-soft p-3 text-sm text-ok">{notice}</p>}
+      {error && <p role="alert" className="mt-3 border border-alert/40 bg-alert-soft p-3 text-sm text-alert">{error}</p>}
 
       {formOpen && (
         <div className="mt-4 space-y-3">
@@ -101,7 +101,7 @@ export default function OrderDisputes({ orderId, items, eligible, ineligibleReas
           )}
           <label className="block text-[11px] uppercase tracking-[0.12em] text-neutral-600">Describe the problem
             <textarea className={field} rows={4} maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What happened, and what would you like us to do?" />
-            <span className={`mt-1 block text-[11px] ${description.trim().length >= 20 ? "text-emerald-700" : "text-neutral-500"}`}>At least 20 characters</span>
+            <span className={`mt-1 block text-[11px] ${description.trim().length >= 20 ? "text-ok" : "text-neutral-500"}`}>At least 20 characters</span>
           </label>
           <p className="text-xs text-neutral-500">The seller has 48 hours to reply, then JEEVA reviews both sides and decides. For a return of a delivered item, use the return option above.</p>
           <div className="flex gap-2">
@@ -121,7 +121,7 @@ export default function OrderDisputes({ orderId, items, eligible, ineligibleReas
             </div>
             <ol className="mt-3 space-y-2">
               {d.messages.map((m) => (
-                <li key={m.id} className={`border-l-2 pl-3 text-sm ${m.authorRole === "ADMIN" ? "border-[#B99A68]" : m.authorRole === "SELLER" ? "border-sky-400" : "border-neutral-300"}`}>
+                <li key={m.id} className={`border-l-2 pl-3 text-sm ${m.authorRole === "ADMIN" ? "border-[#B99A68]" : m.authorRole === "SELLER" ? "border-[#0A0A0A]/25" : "border-neutral-300"}`}>
                   <p className="text-[10px] uppercase tracking-wider text-neutral-500">{roleLabel[m.authorRole] ?? m.authorRole} · {when(m.createdAt)}</p>
                   <p className="mt-0.5 whitespace-pre-wrap">{m.body}</p>
                 </li>

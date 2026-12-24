@@ -38,7 +38,7 @@ export default function DashboardRefresh() {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <span className="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-[#5C5C5C]">
-        <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${auto ? "animate-pulse bg-emerald-400" : "bg-[#0A0A0A]"}`} />
+        <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${auto ? "animate-pulse bg-ok" : "bg-[#0A0A0A]"}`} />
         Live · Asia/Kolkata{updated ? ` · updated ${updated}` : ""}
       </span>
       <button

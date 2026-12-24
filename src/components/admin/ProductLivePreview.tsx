@@ -107,7 +107,7 @@ export default function ProductLivePreview({ data }: { data: ProductPreviewData 
       className={`fixed z-[70] flex flex-col overflow-hidden border border-[#0A0A0A]/35 bg-[#EFEFEF] shadow-[0_40px_90px_-30px_rgba(0,0,0,.95)] ${full ? "inset-0" : "inset-0 sm:inset-auto sm:bottom-4 sm:right-4 sm:top-4 sm:w-[440px] sm:rounded-2xl"}`}
     >
       <div className="flex items-center gap-3 border-b border-[#0A0A0A]/25 px-4 py-3">
-        <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" /></span>
+        <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ok opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-ok" /></span>
         <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#0A0A0A]">Live preview</p>
         <div className="ml-auto flex items-center gap-1 rounded-full border border-black/10 p-0.5" role="group" aria-label="Preview size">
           {(Object.keys(DEVICES) as Device[]).map((key) => (

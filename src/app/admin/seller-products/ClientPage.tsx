@@ -184,7 +184,7 @@ export default function SellerProductsPage() {
     <main className="mx-auto min-h-screen max-w-[1600px] space-y-8 bg-transparent px-4 py-7 text-[#0A0A0A] sm:px-6 lg:px-8">
       <div className="space-y-8">
         <header>
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-amber-800">JEEVA / ADMIN</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-warn">JEEVA / ADMIN</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">Product–Seller Mapping</h1>
           <p className="mt-2 text-sm text-[#5C5C5C]">Assign each product to its seller and exact dispatch location.</p>
         </header>
@@ -243,7 +243,7 @@ export default function SellerProductsPage() {
                     <option value="">Select seller pickup address</option>
                     {addresses.map((address) => <option key={address.id} value={address.id}>{address.label}{address.isDefault ? " (Default)" : ""} — {address.city}</option>)}
                   </select>
-                  {selectedSeller && addresses.length === 0 && <p className="mt-1 text-xs text-rose-800">This seller has no active pickup address. Add one in Seller Management.</p>}
+                  {selectedSeller && addresses.length === 0 && <p className="mt-1 text-xs text-alert">This seller has no active pickup address. Add one in Seller Management.</p>}
                 </div>
                 <div>
                   <label className={labelClass}>Actual seller cost price (₹) *</label>

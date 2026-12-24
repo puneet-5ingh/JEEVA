@@ -47,17 +47,17 @@ export default function SellerDisputesClient({ disputes }: { disputes: SellerDis
 
   return (
     <div className="space-y-3">
-      {error && <p role="alert" className="border border-red-500/30 bg-red-50/20 p-3 text-sm text-red-800">{error}</p>}
+      {error && <p role="alert" className="border border-alert/30 bg-alert-soft p-3 text-sm text-alert">{error}</p>}
       {disputes.map((d) => {
         const expanded = openId === d.id;
         return (
-          <article key={d.id} className={`border p-4 ${d.overdue ? "border-amber-400/50" : "border-[#0A0A0A]/20"} bg-[#FFFFFF]`}>
+          <article key={d.id} className={`border p-4 ${d.overdue ? "border-warn/50" : "border-[#0A0A0A]/20"} bg-[#FFFFFF]`}>
             <button type="button" onClick={() => setOpenId(expanded ? null : d.id)} aria-expanded={expanded} className="flex w-full flex-wrap items-center justify-between gap-3 text-left">
               <span>
                 <span className="block font-display text-lg">{d.reasonLabel} · {d.orderNumber}</span>
                 <span className="block text-xs text-[#5C5C5C]">{d.itemLabel} · opened {when(d.createdAt)}</span>
               </span>
-              <span className={`text-[10px] uppercase tracking-[0.16em] ${d.overdue ? "text-amber-800" : d.open ? "text-[#0A0A0A]" : "text-[#5C5C5C]"}`}>
+              <span className={`text-[10px] uppercase tracking-[0.16em] ${d.overdue ? "text-warn" : d.open ? "text-[#0A0A0A]" : "text-[#5C5C5C]"}`}>
                 {d.overdue ? "Reply overdue" : d.statusLabel}
               </span>
             </button>
@@ -66,7 +66,7 @@ export default function SellerDisputesClient({ disputes }: { disputes: SellerDis
                 {d.open && <p className="text-xs text-[#5C5C5C]">Please reply by {when(d.respondBy)}. Share what you sent, packing details or tracking proof. JEEVA decides after reading both sides.</p>}
                 <ol className="space-y-2">
                   {d.messages.map((m) => (
-                    <li key={m.id} className={`border p-3 text-sm ${m.authorRole === "SELLER" ? "border-sky-700/30 bg-sky-50/20" : m.authorRole === "ADMIN" ? "border-[#0A0A0A]/30 bg-[#0A0A0A]/5" : "border-black/10"}`}>
+                    <li key={m.id} className={`border p-3 text-sm ${m.authorRole === "SELLER" ? "border-[#0A0A0A]/25 bg-[#F5F5F5]" : m.authorRole === "ADMIN" ? "border-[#0A0A0A]/30 bg-[#0A0A0A]/5" : "border-black/10"}`}>
                       <p className="text-[10px] uppercase tracking-[0.14em] text-[#5C5C5C]">{roleLabel[m.authorRole] ?? m.authorRole} · {when(m.createdAt)}</p>
                       <p className="mt-1 whitespace-pre-wrap">{m.body}</p>
                     </li>

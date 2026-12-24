@@ -140,11 +140,11 @@ export default function SellerFulfilmentClient() {
       </div>
 
       {notice && (
-        <p className={`text-sm ${notice.tone === "ok" ? "text-[#0A0A0A]" : "text-red-800"}`} role="status">{notice.text}</p>
+        <p className={`text-sm ${notice.tone === "ok" ? "text-[#0A0A0A]" : "text-alert"}`} role="status">{notice.text}</p>
       )}
 
       {loading && <p className="text-sm text-[#5C5C5C]">Loading orders...</p>}
-      {!loading && loadError && <p className="text-sm text-red-800">{loadError}</p>}
+      {!loading && loadError && <p className="text-sm text-alert">{loadError}</p>}
       {!loading && !loadError && data && data.subOrders.length === 0 && (
         <p className="text-sm text-[#5C5C5C]">No orders in this view yet.</p>
       )}

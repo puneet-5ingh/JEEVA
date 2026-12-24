@@ -10,7 +10,7 @@ type Draft = { id?: string; name: string; discountPercent: string; startsAt: str
 const input = "mt-2 w-full border border-[#0A0A0A]/25 bg-[#EFEFEF] px-3 py-2.5 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A] [color-scheme:dark]";
 const primary = "bg-[#0A0A0A] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FFFFFF] transition hover:bg-[#0A0A0A] disabled:opacity-40";
 const ghost = "border border-[#0A0A0A]/40 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-[#0A0A0A] hover:bg-[#0A0A0A]/10 disabled:opacity-40";
-const tone: Record<Deal["status"], string> = { LIVE: "text-emerald-800", SCHEDULED: "text-sky-800", ENDED: "text-[#8A8A8A]", PAUSED: "text-amber-800" };
+const tone: Record<Deal["status"], string> = { LIVE: "text-ok", SCHEDULED: "text-[#333333]", ENDED: "text-[#8A8A8A]", PAUSED: "text-warn" };
 const when = (v: string) => new Date(v).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 // <input type="datetime-local"> works in the browser's local time; values are sent to the server as exact moments.
 const toLocalInput = (iso: string) => { const d = new Date(iso); const off = d.getTimezoneOffset(); return new Date(d.getTime() - off * 60000).toISOString().slice(0, 16); };
@@ -72,8 +72,8 @@ export default function DealsManager() {
         <p className="text-sm text-[#5C5C5C]">{deals.filter((d) => d.status === "LIVE").length} live · {deals.filter((d) => d.status === "SCHEDULED").length} scheduled · {deals.length} in total</p>
         {!draft && <button type="button" className={primary} onClick={() => { setDraft(emptyDraft()); setNotice(""); }}>+ New deal</button>}
       </div>
-      {error && <p role="alert" className="border border-red-500/30 bg-red-50/20 p-3 text-sm text-red-800">{error}</p>}
-      {notice && <p role="status" className="border border-emerald-700/30 bg-emerald-50/20 p-3 text-sm text-emerald-800">{notice}</p>}
+      {error && <p role="alert" className="border border-alert/30 bg-alert-soft p-3 text-sm text-alert">{error}</p>}
+      {notice && <p role="status" className="border border-ok/30 bg-ok-soft p-3 text-sm text-ok">{notice}</p>}
 
       {draft && (
         <section className="space-y-5 border border-[#0A0A0A]/30 bg-[#FFFFFF] p-5">
@@ -91,10 +91,10 @@ export default function DealsManager() {
             renderExtra={(p) => {
               const price = dealPrice(p.price, pct);
               const low = p.sellerCostPrice && price < Number(p.sellerCostPrice);
-              return <span className={low ? "text-amber-800" : "text-[#8A8A8A]"}>₹{Number(p.price).toLocaleString("en-IN")} → ₹{price.toLocaleString("en-IN")}{low ? ` · below seller cost ₹${Number(p.sellerCostPrice).toLocaleString("en-IN")}` : ""}</span>;
+              return <span className={low ? "text-warn" : "text-[#8A8A8A]"}>₹{Number(p.price).toLocaleString("en-IN")} → ₹{price.toLocaleString("en-IN")}{low ? ` · below seller cost ₹${Number(p.sellerCostPrice).toLocaleString("en-IN")}` : ""}</span>;
             }}
           />
-          {belowCost.length > 0 && <p className="border border-amber-500/40 bg-amber-50/20 p-3 text-xs text-amber-800">{belowCost.length} product{belowCost.length > 1 ? "s" : ""} would sell below the seller&apos;s cost. Seller payouts follow each seller&apos;s settlement policy, so JEEVA may fund the difference.</p>}
+          {belowCost.length > 0 && <p className="border border-warn/40 bg-warn-soft p-3 text-xs text-warn">{belowCost.length} product{belowCost.length > 1 ? "s" : ""} would sell below the seller&apos;s cost. Seller payouts follow each seller&apos;s settlement policy, so JEEVA may fund the difference.</p>}
           <p className="text-xs text-[#5C5C5C]">Deal prices are rounded to whole rupees and apply to the cart, checkout, product pages and listings while the deal runs. Orders already placed keep their price.</p>
           <div className="flex gap-2">
             <button type="button" className={primary} disabled={busy || draft.name.trim().length < 3 || draft.products.length === 0} onClick={save}>{busy ? "Saving…" : "Save deal"}</button>
@@ -122,7 +122,7 @@ export default function DealsManager() {
                       {d.status === "LIVE" && <button type="button" className={ghost} disabled={busy} onClick={() => call(`/api/admin/deals/${d.id}`, "PATCH", { action: "pause" }, "Deal paused.")}>Pause</button>}
                       {d.status === "PAUSED" && <button type="button" className={ghost} disabled={busy} onClick={() => call(`/api/admin/deals/${d.id}`, "PATCH", { action: "resume" }, "Deal resumed.")}>Resume</button>}
                       {(d.status === "LIVE" || d.status === "PAUSED") && <button type="button" className={ghost} disabled={busy} onClick={() => { if (window.confirm(`End "${d.name}" now? Prices go back to normal immediately.`)) void call(`/api/admin/deals/${d.id}`, "PATCH", { action: "end" }, "Deal ended."); }}>End now</button>}
-                      {d.status === "SCHEDULED" && <button type="button" className="border border-red-500/40 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-red-800 disabled:opacity-40" disabled={busy} onClick={() => { if (window.confirm(`Delete "${d.name}"? It has not started yet.`)) void call(`/api/admin/deals/${d.id}`, "DELETE", undefined, "Deal deleted."); }}>Delete</button>}
+                      {d.status === "SCHEDULED" && <button type="button" className="border border-alert/40 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-alert disabled:opacity-40" disabled={busy} onClick={() => { if (window.confirm(`Delete "${d.name}"? It has not started yet.`)) void call(`/api/admin/deals/${d.id}`, "DELETE", undefined, "Deal deleted."); }}>Delete</button>}
                     </div>
                   </td>
                 </tr>

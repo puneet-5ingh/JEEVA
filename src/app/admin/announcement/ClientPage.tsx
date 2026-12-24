@@ -85,7 +85,7 @@ export default function AnnouncementSettingsPage() {
             <label className={label + " mt-5"} htmlFor="announcement-messages">Announcement content</label>
             <textarea id="announcement-messages" className={field + " min-h-36 resize-y leading-7"} value={messagesText} maxLength={720} disabled={loading} onChange={event => update("messages", event.target.value.split("\n").slice(0, 5))} />
             <div className="mt-2 flex justify-between text-[10px] text-[#8A8A8A]"><span>{messages.reduce((sum, item) => sum + item.length, 0)} / 700 characters</span><span>{messages.length} / 5 messages</span></div>
-            {messages.some(item => item.length > 140) && <p className="mt-2 text-xs text-red-800">Each message must be 140 characters or fewer.</p>}
+            {messages.some(item => item.length > 140) && <p className="mt-2 text-xs text-alert">Each message must be 140 characters or fewer.</p>}
           </section>
 
           <section className="border border-black/10 bg-[#FFFFFF] p-4 sm:p-6">

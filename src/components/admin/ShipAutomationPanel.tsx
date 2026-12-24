@@ -69,7 +69,7 @@ export default function ShipAutomationPanel() {
 
   return (
     <div className="space-y-8">
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${data.waiting ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${data.waiting ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
         <span>{data.waiting ? `${data.waiting} seller parcels waiting for a courier booking` : "No seller parcel is waiting for a booking"}</span>
         <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · shipping</span>
       </section>
@@ -182,7 +182,7 @@ export default function ShipAutomationPanel() {
             {data.recent.map((row, index) => (
               <li key={`${row.shipmentId}-${row.createdAt}-${index}`} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
                 <span className="tabular-nums text-xs text-[#8A8A8A]">#{index + 1}</span>
-                <span className={row.action.endsWith("FAILED") ? "text-[#0A0A0A]" : "text-[#0A0A0A]"}>{ACTION_LABEL[row.action] ?? row.action}</span>
+                <span className={row.action.endsWith("FAILED") ? "text-alert" : "text-[#0A0A0A]"}>{ACTION_LABEL[row.action] ?? row.action}</span>
                 <span className="text-xs text-[#5C5C5C]">{new Date(row.createdAt).toLocaleString("en-IN")}</span>
                 {row.message && <span className="w-full text-xs text-[#333333]">{row.message}</span>}
               </li>

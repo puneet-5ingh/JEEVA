@@ -18,7 +18,7 @@ function Delta({ current, previous }: { current: number; previous: number }) {
   if (previous <= 0) return <span className="text-[#8A8A8A]">No earlier data to compare</span>;
   const change = ((current - previous) / previous) * 100;
   const up = change >= 0;
-  return <span className={up ? "text-emerald-800" : "text-rose-800"}>{up ? "▲" : "▼"} {Math.abs(change).toFixed(0)}% vs previous period</span>;
+  return <span className={up ? "text-ok" : "text-alert"}>{up ? "▲" : "▼"} {Math.abs(change).toFixed(0)}% vs previous period</span>;
 }
 
 function Kpi({ label: title, value, footer, href }: { label: string; value: string; footer: React.ReactNode; href?: string }) {
@@ -88,8 +88,8 @@ export default async function SellerDashboard({ days }: { days: number }) {
             <h1 className="mt-2 font-display text-4xl text-[#0A0A0A]">Dashboard</h1>
             <p className="mt-2 max-w-3xl text-sm text-[#5C5C5C]">Your sales, orders and earnings for the selected period. Commission rates and bank details are not shown.</p>
           </div>
-          <span className="mt-8 inline-flex shrink-0 items-center gap-2 self-start border border-emerald-400/50 bg-emerald-400/10 px-4 py-2 text-[10px] uppercase tracking-[0.22em] text-emerald-800">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+          <span className="mt-8 inline-flex shrink-0 items-center gap-2 self-start border border-ok/50 bg-ok/10 px-4 py-2 text-[10px] uppercase tracking-[0.22em] text-ok">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-ok" />
             Approved seller
           </span>
         </div>
@@ -163,8 +163,8 @@ export default async function SellerDashboard({ days }: { days: number }) {
             </div>
             <div className="mt-4">
               <LineChart id="sales-overview" title="Daily sales, this period against the previous period" labels={trendLabels} format={inr} series={[
-                { name: "This period", color: "#D4AF72", values: data.trend.sales },
-                { name: "Previous period", color: "#8C7B63", values: data.trend.prevSales, dashed: true },
+                { name: "This period", color: "#1E7B4F", values: data.trend.sales },
+                { name: "Previous period", color: "#A3A3A3", values: data.trend.prevSales, dashed: true },
               ]} />
             </div>
           </div>
@@ -173,7 +173,7 @@ export default async function SellerDashboard({ days }: { days: number }) {
             <p className="mt-2 font-display text-2xl">{inr(k.totalSales)} <span className="text-xs text-[#8A8A8A]">running total</span></p>
             <div className="mt-4">
               <LineChart id="revenue-trend" title="Running revenue for the selected period" labels={trendLabels} format={inr} series={[
-                { name: "Running revenue", color: "#E7C990", values: data.trend.cumulativeRevenue },
+                { name: "Running revenue", color: "#1E7B4F", values: data.trend.cumulativeRevenue },
               ]} />
             </div>
           </div>
@@ -220,8 +220,8 @@ export default async function SellerDashboard({ days }: { days: number }) {
             <p className="mt-2 text-xs text-[#5C5C5C]">{k.cancelled} cancelled · {k.returns} return requests · return rate {Math.round(data.health.returnRate * 100)}% of units sold</p>
             <div className="mt-4">
               <LineChart id="returns-cancellations" title="Daily cancellations and return requests" labels={trendLabels} format={(v) => `${v}`} series={[
-                { name: "Cancelled orders", color: "#E3A08A", values: data.trend.cancelled },
-                { name: "Return requests", color: "#D4AF72", values: data.trend.returns, dashed: true },
+                { name: "Cancelled orders", color: "#C2362B", values: data.trend.cancelled },
+                { name: "Return requests", color: "#B7791F", values: data.trend.returns, dashed: true },
               ]} />
             </div>
           </div>
@@ -260,7 +260,7 @@ export default async function SellerDashboard({ days }: { days: number }) {
             <p className="text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]">Low stock alerts</p>
             {data.lowStockList.length ? (
               <div className="mt-4 space-y-2">
-                {data.lowStockList.map((row) => <div key={row.id} className="flex items-center justify-between gap-3 border-b border-black/10 pb-2 text-sm"><span className="text-[#0A0A0A]">{row.title} <span className="text-[10px] text-[#8A8A8A]">{row.sku}</span></span><span className="tabular-nums text-amber-800">{row.stock} left · alert at {row.threshold}</span></div>)}
+                {data.lowStockList.map((row) => <div key={row.id} className="flex items-center justify-between gap-3 border-b border-black/10 pb-2 text-sm"><span className="text-[#0A0A0A]">{row.title} <span className="text-[10px] text-[#8A8A8A]">{row.sku}</span></span><span className="tabular-nums text-warn">{row.stock} left · alert at {row.threshold}</span></div>)}
               </div>
             ) : <p className="mt-4 text-sm text-[#8A8A8A]">Nothing is low on stock.</p>}
           </div>
@@ -299,7 +299,7 @@ export default async function SellerDashboard({ days }: { days: number }) {
           <div className={panel}>
             <p className="text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]">Account health</p>
             <div className="mt-4 flex items-end gap-4">
-              <p className={`font-display text-5xl ${data.health.score >= 80 ? "text-emerald-800" : data.health.score >= 60 ? "text-amber-800" : "text-rose-800"}`}>{data.health.score}</p>
+              <p className={`font-display text-5xl ${data.health.score >= 80 ? "text-ok" : data.health.score >= 60 ? "text-warn" : "text-alert"}`}>{data.health.score}</p>
               <p className="pb-2 text-xs text-[#8A8A8A]">out of 100</p>
             </div>
             <div className="mt-4 space-y-2 text-xs text-[#5C5C5C]">

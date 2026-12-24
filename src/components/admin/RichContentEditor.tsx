@@ -254,7 +254,7 @@ export default function RichContentEditor({ value, onChange, uploadUrl, allowUrl
             <div className="flex gap-1.5">
               <button type="button" className={ghost} disabled={disabled || index === 0} onClick={() => move(index, -1)} aria-label="Move up">↑</button>
               <button type="button" className={ghost} disabled={disabled || index === value.length - 1} onClick={() => move(index, 1)} aria-label="Move down">↓</button>
-              <button type="button" className={`${ghost} hover:text-red-800`} disabled={disabled} onClick={() => onChange(value.filter((_, i) => i !== index))}>Remove</button>
+              <button type="button" className={`${ghost} hover:text-alert`} disabled={disabled} onClick={() => onChange(value.filter((_, i) => i !== index))}>Remove</button>
             </div>
           </div>
           <p className="mb-3 text-[11px] leading-5 text-[#5C5C5C]">{LABELS[block.type].hint}</p>
@@ -443,7 +443,7 @@ export default function RichContentEditor({ value, onChange, uploadUrl, allowUrl
         </div>
       ))}
 
-      {error && <p role="alert" className="text-xs text-amber-800">{error}</p>}
+      {error && <p role="alert" className="text-xs text-warn">{error}</p>}
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2"><span className={small}>Next to Add to bag:</span>{addButtons(BUYBOX)}</div>
         <div className="flex flex-wrap items-center gap-2"><span className={small}>Below the product:</span>{addButtons(BELOW)}</div>

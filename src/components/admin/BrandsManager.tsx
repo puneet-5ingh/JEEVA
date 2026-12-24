@@ -66,12 +66,12 @@ export default function BrandsManager() {
           <div className="mt-2 flex items-center gap-3">
             {form.logoUrl ? <img src={form.logoUrl} alt="" className="h-14 w-14 border border-black/10 bg-white object-contain" /> : <span className="flex h-14 w-14 items-center justify-center border border-dashed border-black/20 text-[10px] text-[#8A8A8A]">None</span>}
             <label className={`${ghost} cursor-pointer`}>{uploading ? "Uploading…" : "Upload"}<input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); }} /></label>
-            {form.logoUrl && <button type="button" className="text-xs text-red-800" onClick={() => setForm({ ...form, logoUrl: "" })}>Remove</button>}
+            {form.logoUrl && <button type="button" className="text-xs text-alert" onClick={() => setForm({ ...form, logoUrl: "" })}>Remove</button>}
           </div>
           <input className={input} value={form.logoUrl} onChange={(e) => setForm({ ...form, logoUrl: e.target.value })} placeholder="or paste an https image link" />
         </div>
         <label className="flex items-center gap-2 text-sm text-[#333333]"><input type="checkbox" className="accent-[#0A0A0A]" checked={form.isFeatured} onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })} />Featured brand</label>
-        {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
+        {error && <p role="alert" className="text-sm text-alert">{error}</p>}
         <div className="flex gap-2">
           <button type="button" className={primary} disabled={busy || form.name.trim().length < 2} onClick={() => send(form.id ? `/api/admin/brands/${form.id}` : "/api/admin/brands", form.id ? "PATCH" : "POST", { name: form.name, logoUrl: form.logoUrl, isFeatured: form.isFeatured })}>{form.id ? "Save changes" : "Add brand"}</button>
           {form.id && <button type="button" className={ghost} onClick={() => setForm({ name: "", logoUrl: "", isFeatured: false })}>Cancel</button>}
@@ -94,7 +94,7 @@ export default function BrandsManager() {
                   <td className="py-2.5 pr-3 text-xs">{b.isFeatured ? <span className="text-[#0A0A0A]">Featured</span> : "—"}</td>
                   <td className="py-2.5"><div className="flex gap-1.5">
                     <button type="button" className={ghost} onClick={() => setForm({ id: b.id, name: b.name, logoUrl: b.logoUrl ?? "", isFeatured: b.isFeatured })}>Edit</button>
-                    <button type="button" className="border border-red-500/40 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-red-800 disabled:opacity-30" disabled={busy || b.productCount > 0} title={b.productCount > 0 ? "Used by products" : undefined} onClick={() => { if (window.confirm(`Delete brand "${b.name}"?`)) void send(`/api/admin/brands/${b.id}`, "DELETE"); }}>Delete</button>
+                    <button type="button" className="border border-alert/40 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-alert disabled:opacity-30" disabled={busy || b.productCount > 0} title={b.productCount > 0 ? "Used by products" : undefined} onClick={() => { if (window.confirm(`Delete brand "${b.name}"?`)) void send(`/api/admin/brands/${b.id}`, "DELETE"); }}>Delete</button>
                   </div></td>
                 </tr>
               ))}

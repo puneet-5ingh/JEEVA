@@ -24,20 +24,20 @@ const next: Record<string, string[]> = {
 const PARCEL_STATUSES = ["CREATED", "LOST", "DAMAGED", "PICKED_UP", "IN_TRANSIT", "OUT_FOR_DELIVERY", "NDR", "DELIVERED", "RTO_INITIATED", "RTO_IN_TRANSIT", "RTO_DELIVERED", "RETURNED_TO_SENDER", "FAILED", "CANCELLED"];
 
 const TONE: Record<string, string> = {
-  CREATED: "border-stone-500/40 text-stone-300",
-  PICKED_UP: "border-sky-500/40 text-sky-800",
-  IN_TRANSIT: "border-sky-500/40 text-sky-800",
-  OUT_FOR_DELIVERY: "border-violet-500/40 text-violet-800",
-  DELIVERED: "border-emerald-600/40 text-emerald-800",
-  NDR: "border-amber-500/40 text-amber-800",
-  FAILED: "border-red-500/40 text-red-800",
-  LOST: "border-red-500/40 text-red-800",
-  DAMAGED: "border-red-500/40 text-red-800",
-  CANCELLED: "border-red-500/40 text-red-800",
-  RTO_INITIATED: "border-amber-500/40 text-amber-800",
-  RTO_IN_TRANSIT: "border-amber-500/40 text-amber-800",
-  RTO_DELIVERED: "border-amber-500/40 text-amber-800",
-  RETURNED_TO_SENDER: "border-amber-500/40 text-amber-800",
+  CREATED: "border-[#0A0A0A]/25 text-[#5C5C5C]",
+  PICKED_UP: "border-[#0A0A0A]/25 text-[#333333]",
+  IN_TRANSIT: "border-[#0A0A0A]/25 text-[#333333]",
+  OUT_FOR_DELIVERY: "border-[#0A0A0A]/25 text-[#333333]",
+  DELIVERED: "border-ok/40 text-ok",
+  NDR: "border-warn/40 text-warn",
+  FAILED: "border-alert/40 text-alert",
+  LOST: "border-alert/40 text-alert",
+  DAMAGED: "border-alert/40 text-alert",
+  CANCELLED: "border-alert/40 text-alert",
+  RTO_INITIATED: "border-warn/40 text-warn",
+  RTO_IN_TRANSIT: "border-warn/40 text-warn",
+  RTO_DELIVERED: "border-warn/40 text-warn",
+  RETURNED_TO_SENDER: "border-warn/40 text-warn",
 };
 
 const when = (v: string) => new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(v));
@@ -123,7 +123,7 @@ export default function ShippingOperationsClient({ initial }: { initial: Parcel[
         }
       />
 
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${attention ? "border-amber-500/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${attention ? "border-warn/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
         <span>{attention ? `${attention} parcels failed, have an NDR or are returning to origin` : "No parcel needs attention right now"}</span>
         <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · fulfilment</span>
       </section>
@@ -139,9 +139,9 @@ export default function ShippingOperationsClient({ initial }: { initial: Parcel[
           <p className="mt-3 font-display text-3xl tabular-nums text-[#0A0A0A]">{inTransit}</p>
           <p className="mt-2 text-[11px] text-[#8A8A8A]">Picked up, in transit or out for delivery</p>
         </article>
-        <article className={`border bg-[#FFFFFF] p-5 ${attention ? "border-amber-500/40" : "border-[#0A0A0A]/20"}`}>
+        <article className={`border bg-[#FFFFFF] p-5 ${attention ? "border-warn/40" : "border-[#0A0A0A]/20"}`}>
           <p className="text-[10px] uppercase tracking-[0.16em] text-[#5C5C5C]">Needs attention</p>
-          <p className={`mt-3 font-display text-3xl tabular-nums ${attention ? "text-amber-800" : "text-[#0A0A0A]"}`}>{attention}</p>
+          <p className={`mt-3 font-display text-3xl tabular-nums ${attention ? "text-warn" : "text-[#0A0A0A]"}`}>{attention}</p>
           <p className="mt-2 text-[11px] text-[#8A8A8A]">Failed, NDR or return-to-origin parcels</p>
         </article>
         <article className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
@@ -178,8 +178,8 @@ export default function ShippingOperationsClient({ initial }: { initial: Parcel[
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="tabular-nums text-xs text-[#8A8A8A]">#{index + 1}</span>
                     <Link href={"/admin/orders/" + r.orderId} className="font-medium text-[#0A0A0A] underline underline-offset-4">{r.orderNumber}</Link>
-                    <span className={`border px-2 py-0.5 text-[10px] uppercase tracking-wider ${TONE[r.status] ?? "border-stone-500/40 text-stone-300"}`}>{label(r.status)}</span>
-                    {r.isDemo && <span className="border border-amber-500/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-800">Demo · read only</span>}
+                    <span className={`border px-2 py-0.5 text-[10px] uppercase tracking-wider ${TONE[r.status] ?? "border-[#0A0A0A]/25 text-[#5C5C5C]"}`}>{label(r.status)}</span>
+                    {r.isDemo && <span className="border border-warn/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-warn">Demo · read only</span>}
                   </div>
                   <p className="mt-2 text-xs text-[#5C5C5C]">{r.email} · Internal supplier: {r.supplier}</p>
                   <p className="mt-1 text-xs text-[#5C5C5C]">Pickup origin: {r.pickup}</p>
@@ -237,7 +237,7 @@ export default function ShippingOperationsClient({ initial }: { initial: Parcel[
                       <input value={x.location} onChange={(e) => set(r, { location: e.target.value })} placeholder="Current location (optional)" aria-label="Location" className={`${field} mt-2`} />
                       <input value={x.note} onChange={(e) => set(r, { note: e.target.value })} placeholder="Event note / failure reason" aria-label="Event note" className={`${field} mt-2`} />
                       {x.nextStatus === "DELIVERED" && (
-                        <label className="mt-3 flex items-start gap-2 text-xs text-amber-800">
+                        <label className="mt-3 flex items-start gap-2 text-xs text-warn">
                           <input type="checkbox" checked={x.confirmed} onChange={(e) => set(r, { confirmed: e.target.checked })} className="mt-0.5 accent-[#0A0A0A]" />
                           I confirm the courier has verified actual delivery.
                         </label>

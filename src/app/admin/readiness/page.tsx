@@ -24,9 +24,9 @@ const stateLabel: Record<State, string> = {
   UNKNOWN: "Unable to verify",
 };
 const stateClass: Record<State, string> = {
-  READY: "border-emerald-500/25 bg-emerald-500/[.06] text-emerald-800",
-  ACTION_REQUIRED: "border-red-500/25 bg-red-500/[.06] text-red-800",
-  MANUAL: "border-amber-500/25 bg-amber-500/[.06] text-amber-800",
+  READY: "border-ok/25 bg-ok/[.06] text-ok",
+  ACTION_REQUIRED: "border-alert/25 bg-alert/[.06] text-alert",
+  MANUAL: "border-warn/25 bg-warn/[.06] text-warn",
   UNKNOWN: "border-black/15 bg-black/[.03] text-[#333333]",
 };
 
@@ -103,7 +103,7 @@ export default async function ProductionReadinessPage() {
     <div className="mx-auto max-w-[1600px] space-y-8">
       <AdminPageHeader eyebrow={"JEEVA · System control"} title={"System health"} description={"Live configuration and database checks, plus clearly identified tasks that still require human or provider verification."} />
 
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${actionRequired ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${actionRequired ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
         <span>{actionRequired ? `${actionRequired} launch checks need action before go-live` : "No launch check is failing right now"}</span>
         <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · launch</span>
       </section>
@@ -117,12 +117,12 @@ export default async function ProductionReadinessPage() {
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <article className="border border-[#0A0A0A]/25 bg-[#FFFFFF] p-5"><p className="text-[10px] uppercase tracking-wider text-[#5C5C5C]">Readiness indicator</p><p className="mt-2 font-display text-4xl text-[#0A0A0A]">{score}%</p><p className="mt-2 text-[10px] text-[#8A8A8A]">Share of checks currently verified as ready; not a certification.</p></article>
-        <article className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5"><p className="text-[10px] uppercase tracking-wider text-[#5C5C5C]">Verified ready</p><p className="mt-2 text-3xl text-emerald-800">{ready}</p><p className="mt-2 text-[10px] text-[#8A8A8A]">Checks that passed an automated check.</p></article>
-        <article className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5"><p className="text-[10px] uppercase tracking-wider text-[#5C5C5C]">Action required</p><p className="mt-2 text-3xl text-red-800">{actionRequired}</p><p className="mt-2 text-[10px] text-[#8A8A8A]">Known configuration or implementation gaps.</p></article>
-        <article className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5"><p className="text-[10px] uppercase tracking-wider text-[#5C5C5C]">Manual / unknown</p><p className="mt-2 text-3xl text-amber-800">{manual}</p><p className="mt-2 text-[10px] text-[#8A8A8A]">Must be verified outside this read-only screen.</p></article>
+        <article className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5"><p className="text-[10px] uppercase tracking-wider text-[#5C5C5C]">Verified ready</p><p className="mt-2 text-3xl text-ok">{ready}</p><p className="mt-2 text-[10px] text-[#8A8A8A]">Checks that passed an automated check.</p></article>
+        <article className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5"><p className="text-[10px] uppercase tracking-wider text-[#5C5C5C]">Action required</p><p className="mt-2 text-3xl text-alert">{actionRequired}</p><p className="mt-2 text-[10px] text-[#8A8A8A]">Known configuration or implementation gaps.</p></article>
+        <article className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5"><p className="text-[10px] uppercase tracking-wider text-[#5C5C5C]">Manual / unknown</p><p className="mt-2 text-3xl text-warn">{manual}</p><p className="mt-2 text-[10px] text-[#8A8A8A]">Must be verified outside this read-only screen.</p></article>
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border border-amber-500/20 bg-amber-500/[.04] p-4 text-xs leading-5 text-amber-800/80">
+      <div className="flex flex-wrap items-center justify-between gap-2 border border-warn/20 bg-warn/[.04] p-4 text-xs leading-5 text-warn/80">
         <span>This page never sends test payments, messages, shipments or payouts. Credentials are never displayed.</span>
         <span>Checked: {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date())} IST</span>
       </div>

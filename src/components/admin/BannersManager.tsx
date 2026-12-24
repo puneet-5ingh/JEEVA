@@ -13,9 +13,9 @@ const placementLabel: Record<string, string> = { HOME_PROMO: "Homepage promo row
 function liveState(b: Banner) {
   const now = Date.now();
   if (!b.isActive) return { text: "hidden", tone: "text-[#8A8A8A]" };
-  if (b.startsAt && new Date(b.startsAt).getTime() > now) return { text: "scheduled", tone: "text-sky-800" };
+  if (b.startsAt && new Date(b.startsAt).getTime() > now) return { text: "scheduled", tone: "text-[#333333]" };
   if (b.endsAt && new Date(b.endsAt).getTime() <= now) return { text: "ended", tone: "text-[#8A8A8A]" };
-  return { text: "live", tone: "text-emerald-800" };
+  return { text: "live", tone: "text-ok" };
 }
 
 export default function BannersManager() {
@@ -37,7 +37,7 @@ export default function BannersManager() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between"><p className="text-sm text-[#5C5C5C]">{items.filter((b) => liveState(b).text === "live").length} live · {items.length} in total. Up to three live banners show per placement.</p>{!draft && <button type="button" className={primaryBtn} onClick={() => setDraft({ ...blank })}>+ New banner</button>}</div>
-      {error && <p role="alert" className="border border-red-500/30 bg-red-50/20 p-3 text-sm text-red-800">{error}</p>}
+      {error && <p role="alert" className="border border-alert/30 bg-alert-soft p-3 text-sm text-alert">{error}</p>}
       {draft && (
         <section className="grid gap-5 border border-[#0A0A0A]/30 bg-[#FFFFFF] p-5 lg:grid-cols-2">
           <div className="space-y-4">

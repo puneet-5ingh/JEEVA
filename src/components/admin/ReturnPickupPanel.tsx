@@ -58,7 +58,7 @@ export default function ReturnPickupPanel({ orderId, returnId, returnStatus, pic
           {pickup.providerStatus ? ` · ${pickup.providerStatus}` : ""}
         </p>
       )}
-      {pickup?.lastProviderError && <p className="mt-2 text-xs text-red-800">{pickup.lastProviderError}</p>}
+      {pickup?.lastProviderError && <p className="mt-2 text-xs text-alert">{pickup.lastProviderError}</p>}
       <div className="mt-3 flex flex-wrap gap-2">
         {canBook && (
           <button type="button" className={btn} disabled={busy !== null} onClick={() => void call("book")}>
@@ -76,7 +76,7 @@ export default function ReturnPickupPanel({ orderId, returnId, returnStatus, pic
           </button>
         )}
       </div>
-      {msg && <p role="status" className={`mt-2 text-xs ${msg.ok ? "text-emerald-800" : "text-red-800"}`}>{msg.text}</p>}
+      {msg && <p role="status" className={`mt-2 text-xs ${msg.ok ? "text-ok" : "text-alert"}`}>{msg.text}</p>}
     </div>
   );
 }

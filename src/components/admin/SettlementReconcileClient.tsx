@@ -51,13 +51,13 @@ export default function SettlementReconcileClient() {
           <button type="button" disabled={busy} onClick={run} className="bg-[#0A0A0A] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#0A0A0A] disabled:opacity-40">
             {busy ? "Checking…" : "Check settlement"}
           </button>
-          {error && <p role="alert" className="mt-3 border border-red-500/30 bg-red-50/20 px-3 py-2 text-xs text-red-800">{error}</p>}
+          {error && <p role="alert" className="mt-3 border border-alert/30 bg-alert-soft px-3 py-2 text-xs text-alert">{error}</p>}
         </div>
       </div>
 
       {result && (
         <div className="space-y-4">
-          <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${result.summary.high ? "border-red-500/30 bg-red-50/20 text-red-800" : result.summary.medium ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+          <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${result.summary.high ? "border-alert/30 bg-alert-soft text-alert" : result.summary.medium ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
             <span>{result.summary.high ? `${result.summary.high} high-severity mismatches need review` : result.summary.medium ? `${result.summary.medium} medium-severity findings to check` : "Settlement agrees with the shop records"}</span>
             <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · settlement</span>
           </section>

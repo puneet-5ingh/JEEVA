@@ -1,7 +1,16 @@
 import React from "react";
 
 // Dependency-free SVG charts for the seller dashboard. Values come from the server; nothing is generated here.
-const PALETTE = ["#E7C990", "#B99A68", "#8C7B63", "#D4AF72", "#6B5E4D", "#A7A198"];
+const PALETTE = ["#0A0A0A", "#5C5C5C", "#8A8A8A", "#B5B5B5", "#333333", "#D9D9D9"];
+
+/** Status-aware colour: green for done, amber for waiting, red for problems, greys for everything else. */
+export function signalColor(name: string, index: number): string {
+  const n = name.toLowerCase();
+  if (/cancel|fail|return|refund|reject|exception|rto|dispute|lost/.test(n)) return "#C2362B";
+  if (/pending|hold|await|unpaid|review|confirm|draft/.test(n)) return "#B7791F";
+  if (/deliver|paid|complete|success|fulfil|approved|active|live/.test(n)) return "#1E7B4F";
+  return PALETTE[index % PALETTE.length]!;
+}
 
 export type LineSeries = { name: string; color: string; values: number[]; dashed?: boolean };
 
@@ -33,27 +42,27 @@ export function LineChart({ id, title, labels, series, format }: { id: string; t
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title} className="mt-3 h-52 w-full overflow-visible">
         <defs>
           <linearGradient id={`${id}-fill`} x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#D4AF72" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#D4AF72" stopOpacity="0" />
+            <stop offset="0%" stopColor={primary?.color ?? "#0A0A0A"} stopOpacity="0.22" />
+            <stop offset="100%" stopColor={primary?.color ?? "#0A0A0A"} stopOpacity="0" />
           </linearGradient>
         </defs>
         {[0, 1, 2, 3].map((g) => {
           const gy = P + (g * (H - 2 * P)) / 3;
-          return <line key={g} x1={P} x2={W - P} y1={gy} y2={gy} stroke="rgba(255,255,255,0.06)" />;
+          return <line key={g} x1={P} x2={W - P} y1={gy} y2={gy} stroke="#E5E5E5" strokeDasharray={g === 3 ? undefined : "3 4"} />;
         })}
         {areaPath && <path d={areaPath} fill={`url(#${id}-fill)`} />}
         {series.map((s) => (
           <g key={s.name}>
             <path d={linePath(s.values)} fill="none" stroke={s.color} strokeWidth={2} strokeDasharray={s.dashed ? "6 5" : undefined} strokeLinejoin="round" strokeLinecap="round" />
             {showDots && s.values.map((v, i) => (
-              <circle key={i} cx={x(i)} cy={y(v)} r={2.5} fill={s.color}>
+              <circle key={i} cx={x(i)} cy={y(v)} r={2.5} fill={s.color} stroke="#FFFFFF" strokeWidth={1}>
                 <title>{`${labels[i] ?? ""} · ${s.name}: ${format(v)}`}</title>
               </circle>
             ))}
           </g>
         ))}
         {tickIdx.map((i) => (
-          <text key={i} x={x(i)} y={H - 4} textAnchor={anchor(i)} fill="#777168" fontSize="11">{labels[i] ?? ""}</text>
+          <text key={i} x={x(i)} y={H - 4} textAnchor={anchor(i)} fill="#8A8A8A" fontSize="11">{labels[i] ?? ""}</text>
         ))}
       </svg>
     </div>
@@ -70,23 +79,23 @@ export function Donut({ title, center, rows, format }: { title: string; center: 
     <div className="flex flex-wrap items-center gap-6">
       <svg viewBox="0 0 140 140" role="img" aria-label={title} className="h-36 w-36 shrink-0">
         <g transform="rotate(-90 70 70)">
-          <circle cx="70" cy="70" r={R} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth={18} />
+          <circle cx="70" cy="70" r={R} fill="none" stroke="#F0F0F0" strokeWidth={18} />
           {rows.map((row, i) => {
             const len = lengths[i] ?? 0;
             return (
-              <circle key={row.name} cx="70" cy="70" r={R} fill="none" stroke={PALETTE[i % PALETTE.length]} strokeWidth={18} strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-(offsets[i] ?? 0)}>
+              <circle key={row.name} cx="70" cy="70" r={R} fill="none" stroke={signalColor(row.name, i)} strokeWidth={18} strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-(offsets[i] ?? 0)}>
                 <title>{`${row.name}: ${format(row.value)}`}</title>
               </circle>
             );
           })}
         </g>
-        <text x="70" y="75" textAnchor="middle" fill="#F5F0E7" fontSize="14">{center}</text>
+        <text x="70" y="75" textAnchor="middle" fill="#0A0A0A" fontSize="16" fontWeight="600">{center}</text>
       </svg>
       <ul className="min-w-0 flex-1 space-y-2 text-xs">
         {rows.map((row, i) => (
           <li key={row.name} className="flex items-center justify-between gap-3">
             <span className="flex min-w-0 items-center gap-2 text-[#0A0A0A]">
-              <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0" style={{ background: PALETTE[i % PALETTE.length] }} />
+              <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: signalColor(row.name, i) }} />
               <span className="truncate">{row.name}</span>
             </span>
             <span className="tabular-nums text-[#5C5C5C]">{total ? Math.round((row.value / total) * 100) : 0}%</span>

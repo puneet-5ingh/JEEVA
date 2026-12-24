@@ -46,7 +46,7 @@ export default function SellerApprovalList({ products }: { products: PendingProd
 
   return (
     <div className="space-y-4">
-      {message && <p className="text-xs text-amber-800">{message}</p>}
+      {message && <p className="text-xs text-warn">{message}</p>}
       {products.map((product, index) => (
         <div key={product.id} className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -54,18 +54,18 @@ export default function SellerApprovalList({ products }: { products: PendingProd
               <p className="font-display text-xl text-[#0A0A0A]"><span className="mr-2 tabular-nums text-xs text-[#8A8A8A]">#{index + 1}</span>{product.title}</p>
               <p className="mt-1 text-xs text-[#5C5C5C]">Seller: {product.seller} · Submitted {new Date(product.createdAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</p>
               <p className="mt-2 text-xs text-[#333333]">Price {inr(product.price)} · Cost {inr(product.sellerCostPrice)} · {product.variantCount} variants · {product.totalStock} units · {product.mediaCount} images</p>
-              {product.mediaCount === 0 && <p className="mt-2 text-xs text-amber-800">No images yet. Add images before approving, or approval will go live without photos.</p>}
+              {product.mediaCount === 0 && <p className="mt-2 text-xs text-warn">No images yet. Add images before approving, or approval will go live without photos.</p>}
               {product.issues.length > 0 && (
                 <ul className="mt-3 space-y-1 text-xs" aria-label="Automatic listing checks">
                   {product.issues.map((issue) => (
-                    <li key={issue.code + issue.message} className={issue.level === "block" ? "text-red-800" : "text-amber-800"}>
+                    <li key={issue.code + issue.message} className={issue.level === "block" ? "text-alert" : "text-warn"}>
                       <span className="mr-2 uppercase tracking-[0.12em]">{issue.level === "block" ? "Blocked" : "Check"}</span>
                       {issue.message}
                     </li>
                   ))}
                 </ul>
               )}
-              {product.issues.length === 0 && <p className="mt-2 text-xs text-emerald-800">Auto-checks passed.</p>}
+              {product.issues.length === 0 && <p className="mt-2 text-xs text-ok">Auto-checks passed.</p>}
             </div>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-2">

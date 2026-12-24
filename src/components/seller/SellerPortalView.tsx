@@ -41,16 +41,16 @@ function Metric({ label, value, sub, delta = null, warn = false, href }: { label
   return (
     <Link href={href} title={`Open ${label.toLowerCase()}`} className="group block focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]"><div className="relative overflow-hidden border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5 transition duration-300 hover:-translate-y-1 hover:border-[#0A0A0A]/70 hover:bg-[#F5F5F5] hover:shadow-[0_18px_40px_-20px_rgba(231,201,144,0.55)]">
       <p className="text-[10px] uppercase tracking-[0.18em] text-[#5C5C5C]">{label}</p>
-      <p className={`mt-3 break-words font-display text-3xl ${warn ? "text-amber-800" : "text-[#0A0A0A]"}`}>{value}</p>
+      <p className={`mt-3 break-words font-display text-3xl ${warn ? "text-warn" : "text-[#0A0A0A]"}`}>{value}</p>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-[#8A8A8A]">
-        {delta !== null ? <span className={delta >= 0 ? "text-emerald-800" : "text-rose-800"}>{delta >= 0 ? "▲" : "▼"} {Math.abs(delta).toFixed(0)}%</span> : null}
+        {delta !== null ? <span className={delta >= 0 ? "text-ok" : "text-alert"}>{delta >= 0 ? "▲" : "▼"} {Math.abs(delta).toFixed(0)}%</span> : null}
         <span>{sub}</span>
       </div>
     </div></Link>
   );
 }
 
-const TONE: Record<"gold" | "alert" | "muted", string> = { gold: "bg-[#0A0A0A]", alert: "bg-amber-300", muted: "bg-[#E6E6E6]" };
+const TONE: Record<"gold" | "alert" | "muted", string> = { gold: "bg-[#0A0A0A]", alert: "bg-warn", muted: "bg-[#E6E6E6]" };
 
 function Signal({ href, label, value, tone }: { href: string; label: string; value: string; tone: "gold" | "alert" | "muted" }) {
   return (
@@ -186,8 +186,8 @@ export default async function SellerPortalView({ only }: { only?: string }) {
           <h1 className="mt-2 font-display text-4xl text-[#0A0A0A]">{pageTitles[only ?? "overview"] ?? "Dashboard"}</h1>
           <p className="mt-2 max-w-3xl text-sm text-[#5C5C5C]">{pageDescriptions[only ?? "overview"] ?? pageDescriptions.overview}</p>
         </div>
-        <span className="mt-8 inline-flex shrink-0 items-center gap-2 self-start border border-emerald-400/50 bg-emerald-400/10 px-4 py-2 text-[10px] uppercase tracking-[0.22em] text-emerald-800">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+        <span className="mt-8 inline-flex shrink-0 items-center gap-2 self-start border border-ok/50 bg-ok/10 px-4 py-2 text-[10px] uppercase tracking-[0.22em] text-ok">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-ok" />
             Approved seller
           </span>
 
@@ -269,7 +269,7 @@ export default async function SellerPortalView({ only }: { only?: string }) {
                     {pendingShipments.slice(0, 15).map((shipment) => {
                       const ageHours = Math.max(0, Math.round((now - shipment.createdAt.getTime()) / 3600000));
                       const sla = ageHours >= 48 ? "Overdue" : ageHours >= 24 ? "Due soon" : "On time";
-                      const tone = sla === "Overdue" ? "border-rose-400/40 text-rose-800" : sla === "Due soon" ? "border-amber-400/40 text-amber-800" : "border-emerald-400/40 text-emerald-800";
+                      const tone = sla === "Overdue" ? "border-alert/40 text-alert" : sla === "Due soon" ? "border-warn/40 text-warn" : "border-ok/40 text-ok";
                       return (
                         <tr key={shipment.id} className="border-t border-black/10 align-middle transition hover:bg-black/[0.03]">
                           <td className="py-3 pr-4 text-[#0A0A0A]">{shipment.order?.orderNumber ?? "Order"}</td>
@@ -329,7 +329,7 @@ export default async function SellerPortalView({ only }: { only?: string }) {
                         <td className="py-2 text-[#0A0A0A]">{variant.product.title}</td>
                         <td className="py-2 text-[#5C5C5C]">{[variant.size, variant.colorName].filter(Boolean).join(" · ") || "Standard"}</td>
                         <td className="py-2 text-[#8A8A8A]">{variant.sku}</td>
-                        <td className={`py-2 text-right tabular-nums ${low ? "text-amber-800" : "text-[#0A0A0A]"}`}>{variant.stock}</td>
+                        <td className={`py-2 text-right tabular-nums ${low ? "text-warn" : "text-[#0A0A0A]"}`}>{variant.stock}</td>
                       </tr>
                     );
                   })}

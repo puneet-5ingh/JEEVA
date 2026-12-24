@@ -8,10 +8,10 @@ type Ticket = { id: string; email: string; subject: string; orderRef: string | n
 
 const STATUSES = ["OPEN", "PENDING_CUSTOMER", "RESOLVED", "CLOSED"];
 const TONE: Record<string, string> = {
-  OPEN: "border-amber-500/40 text-amber-800",
-  PENDING_CUSTOMER: "border-sky-500/40 text-sky-800",
-  RESOLVED: "border-emerald-600/40 text-emerald-800",
-  CLOSED: "border-stone-500/40 text-stone-300",
+  OPEN: "border-warn/40 text-warn",
+  PENDING_CUSTOMER: "border-[#0A0A0A]/25 text-[#333333]",
+  RESOLVED: "border-ok/40 text-ok",
+  CLOSED: "border-[#0A0A0A]/25 text-[#5C5C5C]",
 };
 const when = (v: string) => new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(v));
 const label = (v: string) => v.replaceAll("_", " ").toLowerCase();
@@ -105,7 +105,7 @@ export default function SupportOperationsClient({ initial }: { initial: Ticket[]
         description="Reply to customers, control ticket status and keep an owner audit trail."
       />
 
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${open ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${open ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
         <span>{open ? `${open} customer tickets need a reply or are waiting on the customer` : "No open customer tickets right now"}</span>
         <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · customer care</span>
       </section>
@@ -132,7 +132,7 @@ export default function SupportOperationsClient({ initial }: { initial: Ticket[]
       </section>
 
       {message && (
-        <div role="status" aria-live="polite" className={`mt-4 border px-4 py-3 text-sm ${messageTone === "ok" ? "border-emerald-700/40 bg-emerald-50/20 text-emerald-800" : "border-red-500/30 bg-red-50/20 text-red-800"}`}>
+        <div role="status" aria-live="polite" className={`mt-4 border px-4 py-3 text-sm ${messageTone === "ok" ? "border-ok/40 bg-ok-soft text-ok" : "border-alert/30 bg-alert-soft text-alert"}`}>
           {message}
         </div>
       )}
@@ -165,7 +165,7 @@ export default function SupportOperationsClient({ initial }: { initial: Ticket[]
                       <span className="shrink-0 tabular-nums text-xs text-[#8A8A8A]">#{index + 1}</span>
                       <strong className="truncate text-sm font-medium">{t.subject}</strong>
                     </span>
-                    <span className={`border px-2 py-0.5 text-[10px] uppercase tracking-wider ${TONE[t.status] ?? "border-stone-500/40 text-stone-300"}`}>{label(t.status)}</span>
+                    <span className={`border px-2 py-0.5 text-[10px] uppercase tracking-wider ${TONE[t.status] ?? "border-[#0A0A0A]/25 text-[#5C5C5C]"}`}>{label(t.status)}</span>
                   </div>
                   <p className="mt-1 text-xs text-[#5C5C5C]">{t.email}{t.orderRef ? ` · Order ${t.orderRef}` : ""}</p>
                   <p className="mt-2 line-clamp-2 text-xs text-[#8A8A8A]">{t.messages[t.messages.length - 1]?.body.slice(0, 140) || "No message"}</p>
@@ -185,7 +185,7 @@ export default function SupportOperationsClient({ initial }: { initial: Ticket[]
                   <h2 className="mt-2 font-display text-2xl">{selected.subject}</h2>
                   <p className="mt-2 text-xs text-[#5C5C5C]">{selected.email} · {selected.orderRef || "No order reference"}</p>
                 </div>
-                <span className={`border px-2 py-0.5 text-[10px] uppercase tracking-wider ${TONE[selected.status] ?? "border-stone-500/40 text-stone-300"}`}>{label(selected.status)}</span>
+                <span className={`border px-2 py-0.5 text-[10px] uppercase tracking-wider ${TONE[selected.status] ?? "border-[#0A0A0A]/25 text-[#5C5C5C]"}`}>{label(selected.status)}</span>
               </div>
 
               <div className="mt-5 max-h-[420px] space-y-3 overflow-y-auto pr-1">

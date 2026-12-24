@@ -21,7 +21,7 @@ export default function AccountAuthClient(){
  <label className="block text-xs">Email address<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} readOnly={mode==="reset"} className={field+" mt-2"}/></label>
  {(mode==="login"||mode==="register"||mode==="reset")&&<label className="block text-xs">{mode==="reset"?"New password":"Password"}<input required type="password" minLength={mode==="register"||mode==="reset"?8:1} value={password} onChange={e=>setPassword(e.target.value)} className={field+" mt-2"} autoComplete={mode==="login"?"current-password":"new-password"}/></label>}
  {(mode==="verify"||mode==="reset")&&<label className="block text-xs">Six-digit code<input required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,"").slice(0,6))} className={field+" mt-2"} /></label>}
- {error&&<p role="alert" className="text-sm text-red-700">{error}</p>}{notice&&<p role="status" className="text-sm text-green-700">{notice}</p>}
+ {error&&<p role="alert" className="text-sm text-alert">{error}</p>}{notice&&<p role="status" className="text-sm text-ok">{notice}</p>}
  <button disabled={busy} className="w-full bg-onyx px-5 py-4 text-[10px] uppercase tracking-[.2em] text-ivory disabled:opacity-50">{busy?"Please wait…":mode==="login"?"Sign in":mode==="register"?"Create account":mode==="verify"?"Verify email":mode==="forgot"?"Send reset code":"Reset password"}</button>
  </form>
  {mode==="verify"&&<button type="button" onClick={()=>void resend()} disabled={busy} className="mt-4 w-full text-xs underline">Resend verification code</button>}

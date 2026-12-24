@@ -69,7 +69,7 @@ function bucketOf(parcel: WarehouseParcel): Bucket {
 const input = "w-full border border-[#0A0A0A]/25 bg-[#EFEFEF] px-3 py-2 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A]";
 const button = "border border-[#0A0A0A] bg-[#0A0A0A] px-4 py-2 text-[11px] font-medium uppercase tracking-[0.14em] text-white transition hover:bg-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-40";
 const ghost = "border border-[#0A0A0A]/30 px-4 py-2 text-[11px] uppercase tracking-[0.14em] text-[#0A0A0A] transition hover:bg-[#0A0A0A]/10 disabled:cursor-not-allowed disabled:opacity-40";
-const danger = "border border-red-500/50 px-4 py-2 text-[11px] uppercase tracking-[0.14em] text-red-800 transition hover:bg-red-50/30 disabled:cursor-not-allowed disabled:opacity-40";
+const danger = "border border-alert/50 px-4 py-2 text-[11px] uppercase tracking-[0.14em] text-alert transition hover:bg-alert-soft disabled:cursor-not-allowed disabled:opacity-40";
 
 export default function WarehouseClient({ parcels, isOwner }: { parcels: WarehouseParcel[]; isOwner: boolean }) {
   const router = useRouter();
@@ -141,14 +141,14 @@ export default function WarehouseClient({ parcels, isOwner }: { parcels: Warehou
             onClick={() => setFilter(filter === bucket ? "ALL" : bucket)}
             className={`border p-4 text-left transition ${filter === bucket ? "border-[#0A0A0A] bg-[#0A0A0A]/10" : "border-[#0A0A0A]/20 bg-[#FFFFFF] hover:border-[#0A0A0A]/50"}`}
           >
-            <p className={`text-[10px] uppercase tracking-[0.16em] ${bucket === "EXCEPTION" && counts[bucket] > 0 ? "text-amber-800" : "text-[#8A8A8A]"}`}>{BUCKET_LABEL[bucket]}</p>
+            <p className={`text-[10px] uppercase tracking-[0.16em] ${bucket === "EXCEPTION" && counts[bucket] > 0 ? "text-warn" : "text-[#8A8A8A]"}`}>{BUCKET_LABEL[bucket]}</p>
             <p className="mt-2 font-serif text-3xl text-[#0A0A0A]">{counts[bucket]}</p>
           </button>
         ))}
       </div>
 
       {message && (
-        <p role="status" className={`border px-4 py-3 text-sm ${message.tone === "ok" ? "border-emerald-500/30 text-emerald-800" : "border-red-500/40 text-red-800"}`}>
+        <p role="status" className={`border px-4 py-3 text-sm ${message.tone === "ok" ? "border-ok/30 text-ok" : "border-alert/40 text-alert"}`}>
           {message.text}
         </p>
       )}
@@ -317,8 +317,8 @@ function ParcelCard({
                 <tr key={line.id}>
                   <td className="py-2 pr-3 font-mono text-xs text-[#0A0A0A]">{line.sku}</td>
                   <td className="py-2 pr-3 text-[#0A0A0A]">{line.title}</td>
-                  <td className={`py-2 pr-3 ${done ? "text-emerald-800" : "text-[#5C5C5C]"}`}>{line.pickedQty} / {line.expectedQty}</td>
-                  <td className={`py-2 pr-3 ${line.shortQty > 0 ? "text-amber-800" : "text-[#8A8A8A]"}`}>{line.shortQty > 0 ? line.shortQty : "—"}</td>
+                  <td className={`py-2 pr-3 ${done ? "text-ok" : "text-[#5C5C5C]"}`}>{line.pickedQty} / {line.expectedQty}</td>
+                  <td className={`py-2 pr-3 ${line.shortQty > 0 ? "text-warn" : "text-[#8A8A8A]"}`}>{line.shortQty > 0 ? line.shortQty : "—"}</td>
                 </tr>
               );
             })}
@@ -327,8 +327,8 @@ function ParcelCard({
       </div>
 
       {parcel.exceptions.length > 0 && (
-        <div className="mt-5 space-y-3 border border-amber-500/30 bg-amber-50/10 p-4">
-          <p className="text-[10px] uppercase tracking-[0.16em] text-amber-800">Missing items</p>
+        <div className="mt-5 space-y-3 border border-warn/30 bg-warn-soft p-4">
+          <p className="text-[10px] uppercase tracking-[0.16em] text-warn">Missing items</p>
           {parcel.exceptions.map((exception) => {
             const open = exception.status !== "RESOLVED";
             return (
@@ -336,8 +336,8 @@ function ParcelCard({
                 <p className="text-sm text-[#0A0A0A]">
                   {exception.shortQty} × {exception.title} <span className="font-mono text-xs text-[#0A0A0A]">({exception.sku})</span>
                   <span className="text-[#5C5C5C]"> · {REASON_LABEL[exception.reason] ?? exception.reason}</span>
-                  {exception.status === "WAITING_STOCK" && <span className="text-amber-800"> · waiting for stock</span>}
-                  {!open && <span className="text-emerald-800"> · resolved: {exception.resolution?.replaceAll("_", " ").toLowerCase()}</span>}
+                  {exception.status === "WAITING_STOCK" && <span className="text-warn"> · waiting for stock</span>}
+                  {!open && <span className="text-ok"> · resolved: {exception.resolution?.replaceAll("_", " ").toLowerCase()}</span>}
                 </p>
                 {open && (
                   <div className="flex flex-wrap gap-2">
@@ -352,7 +352,7 @@ function ParcelCard({
                   </div>
                 )}
                 {open && isOwner && (
-                  <div className="space-y-2 border-t border-amber-500/20 pt-3">
+                  <div className="space-y-2 border-t border-warn/20 pt-3">
                     <p className="text-[10px] uppercase tracking-[0.14em] text-[#8A8A8A]">Owner decision (money or stock)</p>
                     <input
                       value={decisionNote}
@@ -409,7 +409,7 @@ function ParcelCard({
                 Finish picking
               </button>
               {!allPicked && openExceptions.length === 0 && <span className="text-xs text-[#5C5C5C]">Scan every unit to finish, or report what is missing.</span>}
-              {openExceptions.length > 0 && <span className="text-xs text-amber-800">Resolve the missing item first.</span>}
+              {openExceptions.length > 0 && <span className="text-xs text-warn">Resolve the missing item first.</span>}
               <button type="button" onClick={() => setShowShort((value) => !value)} disabled={disabled || pickable.length === 0} className={ghost}>
                 {showShort ? "Cancel missing report" : "Report missing item"}
               </button>
@@ -464,7 +464,7 @@ function ParcelCard({
         )}
 
         {parcel.pickStatus === "PICKED" && openExceptions.length > 0 && (
-          <p className="text-sm text-amber-800">Resolve the missing item before packing.</p>
+          <p className="text-sm text-warn">Resolve the missing item before packing.</p>
         )}
 
         {parcel.pickStatus === "PACKED" && (

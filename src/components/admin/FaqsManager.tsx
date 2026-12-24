@@ -32,7 +32,7 @@ export default function FaqsManager() {
           <label className="flex items-center gap-2"><input type="checkbox" className="accent-[#0A0A0A]" checked={draft.isActive} onChange={(e) => setDraft({ ...draft, isActive: e.target.checked })} />Show on Help page</label>
           <label className="flex items-center gap-2">Order<input type="number" min={0} className="w-20 border border-[#0A0A0A]/25 bg-[#EFEFEF] px-2 py-1" value={draft.sortOrder} onChange={(e) => setDraft({ ...draft, sortOrder: Number(e.target.value) || 0 })} /></label>
         </div>
-        {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
+        {error && <p role="alert" className="text-sm text-alert">{error}</p>}
         <div className="flex gap-2">
           <button type="button" className={primaryBtn} disabled={busy || draft.question.trim().length < 5 || draft.answer.trim().length < 5} onClick={async () => { const { id, ...body } = draft; if (await run(id ? `/api/admin/faqs/${id}` : "/api/admin/faqs", id ? "PATCH" : "POST", body)) setDraft({ question: "", answer: "", sortOrder: 0, isActive: true }); }}>{draft.id ? "Save changes" : "Add question"}</button>
           {draft.id && <button type="button" className={ghostBtn} onClick={() => setDraft({ question: "", answer: "", sortOrder: 0, isActive: true })}>Cancel</button>}

@@ -103,7 +103,7 @@ export default async function AdminOrderDetailPage({
               <h1 className="mt-2 font-display text-3xl sm:text-4xl">{order.orderNumber}</h1>
               <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-[#5C5C5C]">
                 Placed {new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeStyle: "short" }).format(order.placedAt)}
-                {order.isDemo && <span className="border border-amber-500/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-800">Demo · not a live sale</span>}
+                {order.isDemo && <span className="border border-warn/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-warn">Demo · not a live sale</span>}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -190,7 +190,7 @@ export default async function AdminOrderDetailPage({
                 <div className="flex justify-between border-t border-[#0A0A0A]/20 pt-4 text-lg font-medium text-[#0A0A0A]">
                   <span>Order total</span><span>{money(order.grandTotal)}</span>
                 </div>
-                {totalsMismatch && <p className="pt-2 text-xs text-amber-800">Check totals: line items add up to {new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(expectedTotal)}, but the recorded total differs. Verify before refunding or invoicing.</p>}
+                {totalsMismatch && <p className="pt-2 text-xs text-warn">Check totals: line items add up to {new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(expectedTotal)}, but the recorded total differs. Verify before refunding or invoicing.</p>}
               </div>
             </section>
 

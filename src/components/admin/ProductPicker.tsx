@@ -49,7 +49,7 @@ export default function ProductPicker({ value, onChange, renderExtra }: { value:
           {value.map((p) => (
             <li key={p.id} className="flex items-center justify-between gap-3 p-2.5 text-xs">
               <span className="min-w-0"><span className="block truncate text-[#0A0A0A]">{p.title}</span>{renderExtra?.(p)}</span>
-              <button type="button" onClick={() => onChange(value.filter((x) => x.id !== p.id))} className="shrink-0 px-2 text-red-800 hover:text-red-800" aria-label={`Remove ${p.title}`}>✕</button>
+              <button type="button" onClick={() => onChange(value.filter((x) => x.id !== p.id))} className="shrink-0 px-2 text-alert hover:text-alert" aria-label={`Remove ${p.title}`}>✕</button>
             </li>
           ))}
         </ul>

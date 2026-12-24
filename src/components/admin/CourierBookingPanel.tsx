@@ -97,13 +97,13 @@ export default function CourierBookingPanel(props: Props) {
       </div>
 
       {!props.shiprocketConfigured && (
-        <p className="mt-3 text-xs text-amber-800">
+        <p className="mt-3 text-xs text-warn">
           Shiprocket is not configured. Add SHIPROCKET_EMAIL / SHIPROCKET_PASSWORD (API user) to enable automated booking. Manual dispatch is still available.
         </p>
       )}
 
       {props.lastProviderError && (
-        <p className="mt-3 border border-red-400/30 bg-red-50/30 px-3 py-2 text-xs text-red-800">{props.lastProviderError}</p>
+        <p className="mt-3 border border-alert/30 bg-alert-soft px-3 py-2 text-xs text-alert">{props.lastProviderError}</p>
       )}
 
       {(props.trackingNumber || props.providerStatus || props.pickupScheduledAt) && (
@@ -180,8 +180,8 @@ export default function CourierBookingPanel(props: Props) {
       )}
 
       {props.shipmentStatus === "NDR" && (
-        <div className="mt-4 border-t border-amber-400/30 pt-3">
-          <p className="text-xs text-amber-800">
+        <div className="mt-4 border-t border-warn/30 pt-3">
+          <p className="text-xs text-warn">
             Delivery failed{props.ndrAttempts ? ` (attempt ${props.ndrAttempts})` : ""}: {props.ndrReason || "reason not provided"}
           </p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -216,7 +216,7 @@ export default function CourierBookingPanel(props: Props) {
       )}
 
       {message && (
-        <p role="status" className={`mt-3 text-xs ${message.ok ? "text-emerald-800" : "text-red-800"}`}>
+        <p role="status" className={`mt-3 text-xs ${message.ok ? "text-ok" : "text-alert"}`}>
           {message.text}
         </p>
       )}

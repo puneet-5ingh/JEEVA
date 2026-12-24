@@ -33,17 +33,17 @@ const transitions: Record<string, string[]> = {
   COMPLETED: [],
 };
 const STATUS_TONE: Record<string, string> = {
-  REQUESTED: "border-amber-500/40 text-amber-800",
-  APPROVED: "border-sky-500/40 text-sky-800",
-  IN_TRANSIT: "border-sky-500/40 text-sky-800",
-  RECEIVED: "border-violet-500/40 text-violet-800",
-  COMPLETED: "border-emerald-600/40 text-emerald-800",
-  REJECTED: "border-red-500/40 text-red-800",
+  REQUESTED: "border-warn/40 text-warn",
+  APPROVED: "border-[#0A0A0A]/25 text-[#333333]",
+  IN_TRANSIT: "border-[#0A0A0A]/25 text-[#333333]",
+  RECEIVED: "border-[#0A0A0A]/25 text-[#333333]",
+  COMPLETED: "border-ok/40 text-ok",
+  REJECTED: "border-alert/40 text-alert",
 };
 const REFUND_TONE: Record<string, string> = {
-  PROCESSED: "text-emerald-800",
-  PENDING: "text-amber-800",
-  FAILED: "text-red-800",
+  PROCESSED: "text-ok",
+  PENDING: "text-warn",
+  FAILED: "text-alert",
 };
 const money = (v: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(v);
 const when = (v: string) => new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date(v));
@@ -152,7 +152,7 @@ export default function ReturnsOperationsClient({ initial }: { initial: Row[] })
         }
       />
 
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${rows.filter((r) => r.status === "REQUESTED").length ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${rows.filter((r) => r.status === "REQUESTED").length ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
         <span>{rows.filter((r) => r.status === "REQUESTED").length ? `${rows.filter((r) => r.status === "REQUESTED").length} return requests waiting for a decision` : "No return request is waiting for a decision"}</span>
         <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · after-sales</span>
       </section>
@@ -213,8 +213,8 @@ export default function ReturnsOperationsClient({ initial }: { initial: Row[] })
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <a href={"/admin/orders/" + r.orderId} className="font-medium text-[#0A0A0A] underline underline-offset-4">{r.orderNumber}</a>
-                    <span className={`border px-2 py-0.5 text-[10px] uppercase tracking-wider ${STATUS_TONE[r.status] ?? "border-stone-500/40 text-stone-300"}`}>{label(r.status)}</span>
-                    {r.isDemo && <span className="border border-amber-500/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-800">Demo · read only</span>}
+                    <span className={`border px-2 py-0.5 text-[10px] uppercase tracking-wider ${STATUS_TONE[r.status] ?? "border-[#0A0A0A]/25 text-[#5C5C5C]"}`}>{label(r.status)}</span>
+                    {r.isDemo && <span className="border border-warn/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-warn">Demo · read only</span>}
                   </div>
                   <h2 className="mt-2 text-lg">{r.product}</h2>
                   <p className="mt-1 text-xs text-[#5C5C5C]">{r.sku} · Qty {r.quantity} · {r.customerName || r.email} · {when(r.createdAt)}</p>

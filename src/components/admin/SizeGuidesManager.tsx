@@ -26,7 +26,7 @@ export default function SizeGuidesManager() {
 
   return (
     <div className="space-y-6">
-      {error && <p role="alert" className="border border-red-500/30 bg-red-50/20 p-3 text-sm text-red-800">{error}</p>}
+      {error && <p role="alert" className="border border-alert/30 bg-alert-soft p-3 text-sm text-alert">{error}</p>}
       {draft && (
         <section className="space-y-4 border border-[#0A0A0A]/30 bg-[#FFFFFF] p-5">
           <h2 className="font-display text-2xl">Size guide · {categories.find((c) => c.id === draft.categoryId)?.name}</h2>
@@ -37,7 +37,7 @@ export default function SizeGuidesManager() {
           <div className="overflow-x-auto">
             <table className="text-sm">
               <thead><tr>{draft.columns.map((col, c) => <th key={c} className="p-1"><input value={col} onChange={(e) => setDraft({ ...draft, columns: draft.columns.map((x, j) => (j === c ? e.target.value : x)) })} className="w-28 border border-[#0A0A0A]/40 bg-[#FFFFFF] px-2 py-1.5 text-xs font-semibold text-[#0A0A0A]" /></th>)}<th /></tr></thead>
-              <tbody>{draft.rows.map((row, r) => <tr key={r}>{draft.columns.map((_, c) => <td key={c} className="p-1"><input value={row[c] ?? ""} onChange={(e) => setCell(r, c, e.target.value)} className="w-28 border border-black/10 bg-[#EFEFEF] px-2 py-1.5 text-xs text-[#0A0A0A]" /></td>)}<td><button type="button" className="px-2 text-red-800" aria-label="Remove row" onClick={() => setDraft({ ...draft, rows: draft.rows.filter((_, i) => i !== r) })}>✕</button></td></tr>)}</tbody>
+              <tbody>{draft.rows.map((row, r) => <tr key={r}>{draft.columns.map((_, c) => <td key={c} className="p-1"><input value={row[c] ?? ""} onChange={(e) => setCell(r, c, e.target.value)} className="w-28 border border-black/10 bg-[#EFEFEF] px-2 py-1.5 text-xs text-[#0A0A0A]" /></td>)}<td><button type="button" className="px-2 text-alert" aria-label="Remove row" onClick={() => setDraft({ ...draft, rows: draft.rows.filter((_, i) => i !== r) })}>✕</button></td></tr>)}</tbody>
             </table>
           </div>
           <div className="flex flex-wrap gap-2">

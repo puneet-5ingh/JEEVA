@@ -104,11 +104,11 @@ export default function DisputesManager() {
             {key === "open" ? `Open (${counts.open})` : "Decided"}
           </button>
         ))}
-        {counts.overdue > 0 && <span className="text-xs text-amber-800">{counts.overdue} waiting past the seller&apos;s 48-hour reply time</span>}
+        {counts.overdue > 0 && <span className="text-xs text-warn">{counts.overdue} waiting past the seller&apos;s 48-hour reply time</span>}
       </section>
 
-      {error && <p role="alert" className="border border-red-500/30 bg-red-50/20 p-3 text-sm text-red-800">{error}</p>}
-      {notice && <p role="status" className="border border-emerald-700/30 bg-emerald-50/20 p-3 text-sm text-emerald-800">{notice}</p>}
+      {error && <p role="alert" className="border border-alert/30 bg-alert-soft p-3 text-sm text-alert">{error}</p>}
+      {notice && <p role="status" className="border border-ok/30 bg-ok-soft p-3 text-sm text-ok">{notice}</p>}
 
       <section className="overflow-x-auto border border-[#0A0A0A]/25 bg-[#FFFFFF] p-4">
         {loading ? <p className="p-4 text-sm text-[#5C5C5C]">Loading disputes…</p> : disputes.length === 0 ? (
@@ -131,7 +131,7 @@ export default function DisputesManager() {
                     <td className="py-3 pr-4">{disputeReasonLabel(d.reason)}</td>
                     <td className="py-3 pr-4 text-[#333333]">{d.seller ? d.seller.businessName || d.seller.name : "JEEVA store"}</td>
                     <td className="py-3 pr-4 text-[#5C5C5C]">{when(d.createdAt)}</td>
-                    <td className={`py-3 ${overdue ? "text-amber-800" : "text-[#0A0A0A]"}`}>{DISPUTE_STATUS_LABELS[d.status]}{overdue ? " · overdue" : ""}</td>
+                    <td className={`py-3 ${overdue ? "text-warn" : "text-[#0A0A0A]"}`}>{DISPUTE_STATUS_LABELS[d.status]}{overdue ? " · overdue" : ""}</td>
                   </tr>
                 );
               })}
@@ -162,7 +162,7 @@ export default function DisputesManager() {
             <h3 className="mt-6 text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]">Conversation</h3>
             <ol className="mt-2 space-y-2">
               {selected.messages.map((m) => (
-                <li key={m.id} className={`border p-3 text-sm ${m.authorRole === "ADMIN" ? "border-[#0A0A0A]/30 bg-[#0A0A0A]/5" : m.authorRole === "SELLER" ? "border-sky-700/30 bg-sky-50/20" : "border-black/10"}`}>
+                <li key={m.id} className={`border p-3 text-sm ${m.authorRole === "ADMIN" ? "border-[#0A0A0A]/30 bg-[#0A0A0A]/5" : m.authorRole === "SELLER" ? "border-[#0A0A0A]/25 bg-[#F5F5F5]" : "border-black/10"}`}>
                   <p className="text-[10px] uppercase tracking-[0.14em] text-[#5C5C5C]">{roleLabel[m.authorRole] ?? m.authorRole} · {when(m.createdAt)}</p>
                   <p className="mt-1 whitespace-pre-wrap">{m.body}</p>
                 </li>

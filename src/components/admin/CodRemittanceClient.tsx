@@ -87,7 +87,7 @@ export default function CodRemittanceClient({ parcels, history }: { parcels: Par
         </p>
       </header>
 
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${parcels.length ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${parcels.length ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
         <span>{parcels.length ? `${parcels.length} delivered COD parcels are waiting for the courier remittance` : "No delivered COD parcel is waiting for remittance"}</span>
         <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · COD</span>
       </section>
@@ -141,7 +141,7 @@ export default function CodRemittanceClient({ parcels, history }: { parcels: Par
           <div><dt className="text-[10px] uppercase text-[#5C5C5C]">Parcels</dt><dd>{totals.count}</dd></div>
           <div><dt className="text-[10px] uppercase text-[#5C5C5C]">COD due</dt><dd>{inr(totals.expected)}</dd></div>
           <div><dt className="text-[10px] uppercase text-[#5C5C5C]">Collected − deductions</dt><dd>{inr(totals.net)}</dd></div>
-          <div><dt className="text-[10px] uppercase text-[#5C5C5C]">Bank credit</dt><dd className={matches ? "text-emerald-800" : "text-amber-800"}>{credit === null ? "—" : inr(credit)} {credit !== null && (matches ? "✓ matches" : "≠ mismatch")}</dd></div>
+          <div><dt className="text-[10px] uppercase text-[#5C5C5C]">Bank credit</dt><dd className={matches ? "text-ok" : "text-warn"}>{credit === null ? "—" : inr(credit)} {credit !== null && (matches ? "✓ matches" : "≠ mismatch")}</dd></div>
         </dl>
         <button
           type="button"
@@ -151,7 +151,7 @@ export default function CodRemittanceClient({ parcels, history }: { parcels: Par
         >
           {busy ? "Recording…" : "Record remittance"}
         </button>
-        {msg && <p role="status" className={`mt-3 text-sm ${msg.ok ? "text-emerald-800" : "text-red-800"}`}>{msg.text}</p>}
+        {msg && <p role="status" className={`mt-3 text-sm ${msg.ok ? "text-ok" : "text-alert"}`}>{msg.text}</p>}
       </section>
 
       <section className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">

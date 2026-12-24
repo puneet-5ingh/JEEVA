@@ -182,7 +182,7 @@ export default function AdminSellersPage() {
       <div className="space-y-8">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-amber-800">JEEVA / ADMIN</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-warn">JEEVA / ADMIN</p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight">Seller profiles, commission & pickup</h1>
             <p className="mt-2 text-sm text-[#5C5C5C]">Manage seller profiles, commissions and private pickup locations.</p>
           </div>
@@ -214,7 +214,7 @@ export default function AdminSellersPage() {
         </section>
 
         {addressSellerId && (
-          <section className="rounded-2xl border border-amber-400/30 bg-[#FFFFFF] p-5 shadow-sm md:p-6">
+          <section className="rounded-2xl border border-warn/30 bg-[#FFFFFF] p-5 shadow-sm md:p-6">
             <div className="mb-5 flex items-center justify-between gap-3">
               <h2 className="text-lg font-semibold">Add seller pickup address</h2>
               <button type="button" className="text-sm underline" onClick={() => setAddressSellerId(null)}>Close</button>
@@ -248,7 +248,7 @@ export default function AdminSellersPage() {
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-lg font-semibold">{seller.name}</h3>
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${seller.status === "ACTIVE" ? "bg-emerald-400/10 text-emerald-800" : "bg-black/10 text-[#5C5C5C]"}`}>{seller.status}</span>
+                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${seller.status === "ACTIVE" ? "bg-ok/10 text-ok" : "bg-black/10 text-[#5C5C5C]"}`}>{seller.status}</span>
                   </div>
                   <p className="mt-1 text-sm text-[#5C5C5C]">{seller.businessName || "Business name not set"}</p>
                   <p className="mt-2 text-sm text-[#5C5C5C]">{seller.phone || "No phone"} {seller.email ? ` · ${seller.email}` : ""}</p>
@@ -267,7 +267,7 @@ export default function AdminSellersPage() {
                   <div className="grid gap-3 md:grid-cols-2">
                     {seller.pickupAddresses.map((address) => (
                       <div key={address.id} className="rounded-xl bg-black/5 p-3 text-sm">
-                        <div className="flex flex-wrap items-center gap-2 font-semibold">{address.label}{address.isDefault && <span className="rounded-full bg-amber-400/10 px-2 py-0.5 text-[10px] text-amber-800">DEFAULT</span>}</div>
+                        <div className="flex flex-wrap items-center gap-2 font-semibold">{address.label}{address.isDefault && <span className="rounded-full bg-warn/10 px-2 py-0.5 text-[10px] text-warn">DEFAULT</span>}</div>
                         <p className="mt-1 text-[#5C5C5C]">{address.contactName} · {address.phone}</p>
                         <p className="mt-1 text-[#5C5C5C]">{address.line1}{address.line2 ? `, ${address.line2}` : ""}{address.landmark ? `, ${address.landmark}` : ""}</p>
                         <p className="text-[#5C5C5C]">{address.city}, {address.state} - {address.pincode}</p>

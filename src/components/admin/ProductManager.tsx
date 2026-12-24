@@ -314,11 +314,11 @@ function SectionHeading({ eyebrow, title, className = "mb-4" }: { eyebrow: strin
 type ProductRow = Product;
 
 const STATUS_STYLE: Record<string, string> = {
-  ACTIVE: "border-emerald-600/40 text-emerald-800",
-  DRAFT: "border-amber-500/40 text-amber-800",
-  ARCHIVED: "border-stone-500/40 text-stone-300",
+  ACTIVE: "border-ok/40 text-ok",
+  DRAFT: "border-warn/40 text-warn",
+  ARCHIVED: "border-[#0A0A0A]/25 text-[#5C5C5C]",
 };
-const STOCK_STYLE: Record<"IN" | "LOW" | "OUT", string> = { IN: "text-emerald-800", LOW: "text-amber-800", OUT: "text-red-800" };
+const STOCK_STYLE: Record<"IN" | "LOW" | "OUT", string> = { IN: "text-ok", LOW: "text-warn", OUT: "text-alert" };
 const STOCK_LABEL: Record<"IN" | "LOW" | "OUT", string> = { IN: "In stock", LOW: "Low stock", OUT: "Out of stock" };
 
 function productSummary(product: ProductRow) {
@@ -1158,7 +1158,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
           <button type="button" onClick={() => window.dispatchEvent(new Event("jeeva:open-product-form"))} className="bg-gradient-to-r from-[#0A0A0A] to-[#0A0A0A] px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FFFFFF] shadow-[0_10px_30px_-12px_rgba(231,201,144,0.6)] transition hover:brightness-110">+ Add product</button>
         </div>
       )}
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${products.filter((product) => product.status !== "ACTIVE").length ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${products.filter((product) => product.status !== "ACTIVE").length ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
         <span>{products.filter((product) => product.status !== "ACTIVE").length ? `${products.filter((product) => product.status !== "ACTIVE").length} products not live on the storefront` : "Every product is live on the storefront"}</span>
         <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · catalogue</span>
       </section>
@@ -1227,7 +1227,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
           {error && (
             <p
               role="alert"
-              className="mb-4 border border-red-500/30 bg-red-50/20 p-3 text-sm text-red-800"
+              className="mb-4 border border-alert/30 bg-alert-soft p-3 text-sm text-alert"
             >
               {error}
             </p>
@@ -1236,7 +1236,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
           {notice && (
             <p
               role="status"
-              className="mb-4 border border-emerald-700/30 bg-emerald-50/20 p-3 text-sm text-emerald-800"
+              className="mb-4 border border-ok/30 bg-ok-soft p-3 text-sm text-ok"
             >
               {notice}
             </p>
@@ -1268,7 +1268,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                   {readiness.missing.map((label) => <li key={label}>• {label}</li>)}
                 </ul>
               ) : (
-                <p className="mt-3 text-xs text-emerald-800">All readiness checks are complete.</p>
+                <p className="mt-3 text-xs text-ok">All readiness checks are complete.</p>
               )}
             </div>
 {!sellerMode && (<>
@@ -1279,7 +1279,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                   <dt>Commission (on selling price)</dt>
                   <dd className="text-right">{money(profitPreview.commission)}</dd>
                   <dt>Profit after supplier cost and commission</dt>
-                  <dd className={`text-right ${profitPreview.net < 0 ? "text-red-800" : "text-emerald-800"}`}>{money(profitPreview.net)}</dd>
+                  <dd className={`text-right ${profitPreview.net < 0 ? "text-alert" : "text-ok"}`}>{money(profitPreview.net)}</dd>
                   <dt>Margin</dt>
                   <dd className="text-right">{profitPreview.marginPercent.toFixed(1)}%</dd>
                 </dl>
@@ -1313,7 +1313,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                     <img src={url} alt={form.title.trim() || "Product preview"} className="h-full w-full object-cover" />
                     <div className="absolute inset-x-0 bottom-0 flex justify-between gap-1 bg-black/75 p-1">
                       <button type="button" disabled={index === 0} onClick={() => { const urls = form.imageUrls.split(/\r?\n/).map((v) => v.trim()).filter(Boolean); const current = urls[index] ?? ""; const previous = urls[index - 1] ?? ""; urls[index - 1] = current; urls[index] = previous; update("imageUrls", urls.join("\n")); }} className="text-[9px] text-white disabled:opacity-30">←</button>
-                      <button type="button" onClick={() => update("imageUrls", form.imageUrls.split(/\r?\n/).map((v) => v.trim()).filter(Boolean).filter((_, i) => i !== index).join("\n"))} className="text-[9px] text-rose-800">Remove</button>
+                      <button type="button" onClick={() => update("imageUrls", form.imageUrls.split(/\r?\n/).map((v) => v.trim()).filter(Boolean).filter((_, i) => i !== index).join("\n"))} className="text-[9px] text-alert">Remove</button>
                       <button type="button" disabled={index === form.imageUrls.split(/\r?\n/).map((v) => v.trim()).filter(Boolean).length - 1} onClick={() => { const urls = form.imageUrls.split(/\r?\n/).map((v) => v.trim()).filter(Boolean); const current = urls[index] ?? ""; const next = urls[index + 1] ?? ""; urls[index] = next; urls[index + 1] = current; update("imageUrls", urls.join("\n")); }} className="text-[9px] text-white disabled:opacity-30">→</button>
                     </div>
                   </div>
@@ -1470,14 +1470,14 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
               </div>
 
               {sellers.filter((seller) => seller.status === "ACTIVE").length === 0 && (
-                <p className="mt-3 text-xs text-amber-800">
+                <p className="mt-3 text-xs text-warn">
                   No active suppliers are available. Create or activate a supplier in Seller Management first.
                   <a href="/admin/sellers" className="ml-2 underline">Open Seller Management</a>
                 </p>
               )}
 
               {form.sellerId && availablePickupAddresses.length === 0 && (
-                <p className="mt-3 text-xs text-amber-800">
+                <p className="mt-3 text-xs text-warn">
                   This supplier has no active pickup address. Add one in Seller Management before saving.
                   <a href="/admin/sellers" className="ml-2 underline">Manage pickup addresses</a>
                 </p>
@@ -1590,11 +1590,11 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                         <li key={offer.id} className="flex flex-wrap items-center justify-between gap-2 border border-black/10 px-3 py-2 text-xs">
                           <span className="text-[#0A0A0A]">{offer.title}{offer.code ? ` · code ${offer.code}` : " · automatic"}{offer.minOrderAmount ? ` · min ₹${Number(offer.minOrderAmount)}` : ""}{offer.endsAt ? ` · until ${new Date(offer.endsAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}` : ""}</span>
                           <span className="flex items-center gap-2">
-                            <span className={offer.status === "ACTIVE" ? "text-emerald-800" : offer.status === "REJECTED" ? "text-red-800" : "text-amber-800"}>
+                            <span className={offer.status === "ACTIVE" ? "text-ok" : offer.status === "REJECTED" ? "text-alert" : "text-warn"}>
                               {offer.status === "PENDING_APPROVAL" ? "Waiting for approval" : offer.status === "ACTIVE" ? "Live" : offer.status === "PAUSED" ? "Paused" : `Rejected${offer.rejectionReason ? `: ${offer.rejectionReason}` : ""}`}
                             </span>
                             {offer.status !== "REJECTED" && (
-                              <button type="button" disabled={offerBusy} onClick={() => void endOffer(offer.id)} className="border border-black/15 px-2 py-1 text-[10px] uppercase tracking-wider text-[#5C5C5C] hover:text-red-800 disabled:opacity-40">End</button>
+                              <button type="button" disabled={offerBusy} onClick={() => void endOffer(offer.id)} className="border border-black/15 px-2 py-1 text-[10px] uppercase tracking-wider text-[#5C5C5C] hover:text-alert disabled:opacity-40">End</button>
                             )}
                           </span>
                         </li>
@@ -1792,7 +1792,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
               {uploadingVideos && <p className="mt-2 text-xs text-[#0A0A0A]">Uploading product video securely…</p>}
               <p className="mt-2 text-xs leading-5 text-[#5C5C5C]">Videos help customers understand fit, fabric movement, texture, product scale and real-life appearance. Keep clips short, vertical-friendly and focused on the product.</p>
 
-              {form.videoUrls.trim() && <div className="mt-3 grid gap-3 sm:grid-cols-2">{form.videoUrls.split(/\r?\n/).map((url) => url.trim()).filter((url) => validWebUrl(url)).map((url, index, list) => <div key={url} className="border border-[#0A0A0A]/20 bg-[#EFEFEF] p-2"><video src={url} controls preload="metadata" className="aspect-video w-full bg-[#F5F5F5]" /><div className="flex justify-between p-2 text-xs"><span>Video {index + 1}</span><button type="button" className="text-red-800" onClick={() => update("videoUrls", list.filter((item) => item !== url).join("\n"))}>Remove</button></div></div>)}</div>}
+              {form.videoUrls.trim() && <div className="mt-3 grid gap-3 sm:grid-cols-2">{form.videoUrls.split(/\r?\n/).map((url) => url.trim()).filter((url) => validWebUrl(url)).map((url, index, list) => <div key={url} className="border border-[#0A0A0A]/20 bg-[#EFEFEF] p-2"><video src={url} controls preload="metadata" className="aspect-video w-full bg-[#F5F5F5]" /><div className="flex justify-between p-2 text-xs"><span>Video {index + 1}</span><button type="button" className="text-alert" onClick={() => update("videoUrls", list.filter((item) => item !== url).join("\n"))}>Remove</button></div></div>)}</div>}
               </>)}
               {form.imageUrls.trim() && (
                 <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -1803,7 +1803,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                         <span>Image {index + 1}</span><span className="flex gap-2">
                           <button type="button" disabled={index === 0} onClick={() => { const next = [...list]; [next[index - 1], next[index]] = [next[index]!, next[index - 1]!]; update("imageUrls", next.join("\n")); }}>↑</button>
                           <button type="button" disabled={index === list.length - 1} onClick={() => { const next = [...list]; [next[index + 1], next[index]] = [next[index]!, next[index + 1]!]; update("imageUrls", next.join("\n")); }}>↓</button>
-                          <button type="button" className="text-red-800" onClick={() => update("imageUrls", list.filter((_, i) => i !== index).join("\n"))}>Remove</button>
+                          <button type="button" className="text-alert" onClick={() => update("imageUrls", list.filter((_, i) => i !== index).join("\n"))}>Remove</button>
                         </span>
                       </div>
                     </div>
@@ -1880,7 +1880,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                       {form.variants.length > 1 && (
                         <button
                           type="button"
-                          className="text-xs text-red-800 underline"
+                          className="text-xs text-alert underline"
                           onClick={() =>
                             update(
                               "variants",
@@ -2167,7 +2167,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                               </div>
                             </td>
                             <td className="px-3 py-3">
-                              <span className={`border px-2 py-1 text-[9px] uppercase tracking-[0.14em] ${STATUS_STYLE[product.status] ?? "border-stone-500/40 text-stone-300"}`}>{product.status}</span>
+                              <span className={`border px-2 py-1 text-[9px] uppercase tracking-[0.14em] ${STATUS_STYLE[product.status] ?? "border-[#0A0A0A]/25 text-[#5C5C5C]"}`}>{product.status}</span>
                             </td>
                             <td className="px-3 py-3 text-right tabular-nums text-[#0A0A0A]">{money(product.price)}</td>
                             <td className="px-3 py-3 text-right">
@@ -2192,7 +2192,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                                   type="button"
                                   disabled={bulkBusy}
                                   onClick={() => void setProductVisibility(product)}
-                                  className={`border px-3 py-2 text-[10px] font-semibold uppercase tracking-wider transition disabled:cursor-not-allowed disabled:opacity-50 ${isActive ? "border-amber-500/40 text-amber-800 hover:border-amber-300" : "border-emerald-600/40 text-emerald-800 hover:border-emerald-400"}`}
+                                  className={`border px-3 py-2 text-[10px] font-semibold uppercase tracking-wider transition disabled:cursor-not-allowed disabled:opacity-50 ${isActive ? "border-warn/40 text-warn hover:border-warn/40" : "border-ok/40 text-ok hover:border-ok/40"}`}
                                 >
                                   {isActive ? "Deactivate" : "Activate"}
                                 </button>
@@ -2232,7 +2232,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                           <button type="button" onClick={() => duplicateProduct(product)} className={`${buttonClass} col-span-2`}>Duplicate as draft</button>
                           <button type="button" onClick={() => adjustProductStock(product)} className={`${buttonClass} w-full`}>Adjust stock</button>
                           <button type="button" onClick={() => editProduct(product)} className={`${buttonClass} w-full`}>Edit</button>
-                          <button type="button" disabled={bulkBusy} onClick={() => void setProductVisibility(product)} className={`w-full border px-3 py-2 text-xs font-semibold uppercase tracking-wider transition disabled:cursor-not-allowed disabled:opacity-50 ${isActive ? "border-amber-500/40 text-amber-800 hover:border-amber-300" : "border-emerald-600/40 text-emerald-800 hover:border-emerald-400"}`}>
+                          <button type="button" disabled={bulkBusy} onClick={() => void setProductVisibility(product)} className={`w-full border px-3 py-2 text-xs font-semibold uppercase tracking-wider transition disabled:cursor-not-allowed disabled:opacity-50 ${isActive ? "border-warn/40 text-warn hover:border-warn/40" : "border-ok/40 text-ok hover:border-ok/40"}`}>
                             {isActive ? "Deactivate" : "Activate"}
                           </button>
                         </div>

@@ -44,7 +44,7 @@ export default async function TaxReportPage({ searchParams }: { searchParams: Pr
       <p className="text-xs text-[#5C5C5C]">{istDateKey(from)} to {istDateKey(to)} (India time) · {lines.length} sold lines · cancelled and test orders excluded.</p>
 
       {(missingHsn > 0 || zeroRate > 0) && (
-        <p className="border border-amber-500/40 bg-amber-50/20 p-3 text-sm text-amber-800">
+        <p className="border border-warn/40 bg-warn-soft p-3 text-sm text-warn">
           {missingHsn > 0 && `${missingHsn} line${missingHsn > 1 ? "s" : ""} have no HSN code. `}
           {zeroRate > 0 && `${zeroRate} line${zeroRate > 1 ? "s" : ""} have a 0% GST rate. `}
           Set HSN and GST rate on each product in Products, so the report and invoices are correct.
@@ -68,7 +68,7 @@ export default async function TaxReportPage({ searchParams }: { searchParams: Pr
         <table className="mt-4 w-full min-w-[760px] text-left text-sm">
           <thead className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]"><tr className="border-b border-[#0A0A0A]/20"><th className="py-2 pr-3 font-normal">Sr. No.</th><th className="py-2 pr-3 font-normal">HSN</th><th className="py-2 pr-3 text-right font-normal">Rate</th><th className="py-2 pr-3 text-right font-normal">Qty</th><th className="py-2 pr-3 text-right font-normal">Taxable</th><th className="py-2 pr-3 text-right font-normal">IGST</th><th className="py-2 pr-3 text-right font-normal">CGST</th><th className="py-2 text-right font-normal">SGST</th></tr></thead>
           <tbody>{byHsn.length ? byHsn.map((h, i) => (
-            <tr key={`${h.hsn}-${h.ratePercent}`} className="border-b border-black/5"><td className="py-2 pr-3 tabular-nums text-[#8A8A8A]">{i + 1}</td><td className={`py-2 pr-3 ${h.hsn === "Missing HSN" ? "text-amber-800" : ""}`}>{h.hsn}</td><td className="py-2 pr-3 text-right tabular-nums">{h.ratePercent}%</td><td className="py-2 pr-3 text-right tabular-nums">{h.quantity}</td><td className="py-2 pr-3 text-right tabular-nums">{inr(h.taxable)}</td><td className="py-2 pr-3 text-right tabular-nums">{inr(h.igst)}</td><td className="py-2 pr-3 text-right tabular-nums">{inr(h.cgst)}</td><td className="py-2 text-right tabular-nums">{inr(h.sgst)}</td></tr>
+            <tr key={`${h.hsn}-${h.ratePercent}`} className="border-b border-black/5"><td className="py-2 pr-3 tabular-nums text-[#8A8A8A]">{i + 1}</td><td className={`py-2 pr-3 ${h.hsn === "Missing HSN" ? "text-warn" : ""}`}>{h.hsn}</td><td className="py-2 pr-3 text-right tabular-nums">{h.ratePercent}%</td><td className="py-2 pr-3 text-right tabular-nums">{h.quantity}</td><td className="py-2 pr-3 text-right tabular-nums">{inr(h.taxable)}</td><td className="py-2 pr-3 text-right tabular-nums">{inr(h.igst)}</td><td className="py-2 pr-3 text-right tabular-nums">{inr(h.cgst)}</td><td className="py-2 text-right tabular-nums">{inr(h.sgst)}</td></tr>
           )) : <tr><td colSpan={8} className="py-4 text-[#8A8A8A]">No sales in this period.</td></tr>}</tbody>
         </table>
       </section>
@@ -79,7 +79,7 @@ export default async function TaxReportPage({ searchParams }: { searchParams: Pr
         <table className="mt-4 w-full min-w-[720px] text-left text-sm">
           <thead className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]"><tr className="border-b border-[#0A0A0A]/20"><th className="py-2 pr-3 font-normal">Sr. No.</th><th className="py-2 pr-3 font-normal">Seller</th><th className="py-2 pr-3 font-normal">GSTIN</th><th className="py-2 pr-3 text-right font-normal">Gross</th><th className="py-2 pr-3 text-right font-normal">Taxable value</th><th className="py-2 text-right font-normal">GST</th></tr></thead>
           <tbody>{bySeller.length ? bySeller.map((s, i) => (
-            <tr key={`${s.seller}-${s.gstin}`} className="border-b border-black/5"><td className="py-2 pr-3 tabular-nums text-[#8A8A8A]">{i + 1}</td><td className="py-2 pr-3">{s.seller}</td><td className={`py-2 pr-3 text-xs ${s.gstin ? "" : "text-amber-800"}`}>{s.gstin ?? "Not on file"}</td><td className="py-2 pr-3 text-right tabular-nums">{inr(s.gross)}</td><td className="py-2 pr-3 text-right tabular-nums">{inr(s.taxable)}</td><td className="py-2 text-right tabular-nums">{inr(s.igst + s.cgst + s.sgst)}</td></tr>
+            <tr key={`${s.seller}-${s.gstin}`} className="border-b border-black/5"><td className="py-2 pr-3 tabular-nums text-[#8A8A8A]">{i + 1}</td><td className="py-2 pr-3">{s.seller}</td><td className={`py-2 pr-3 text-xs ${s.gstin ? "" : "text-warn"}`}>{s.gstin ?? "Not on file"}</td><td className="py-2 pr-3 text-right tabular-nums">{inr(s.gross)}</td><td className="py-2 pr-3 text-right tabular-nums">{inr(s.taxable)}</td><td className="py-2 text-right tabular-nums">{inr(s.igst + s.cgst + s.sgst)}</td></tr>
           )) : <tr><td colSpan={6} className="py-4 text-[#8A8A8A]">No sales in this period.</td></tr>}</tbody>
         </table>
       </section>

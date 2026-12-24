@@ -210,7 +210,7 @@ export default function ShipmentProgressForm({
           )}
 
           {error && (
-            <p role="alert" className="text-sm text-red-400">
+            <p role="alert" className="text-sm text-alert">
               {error}
             </p>
           )}

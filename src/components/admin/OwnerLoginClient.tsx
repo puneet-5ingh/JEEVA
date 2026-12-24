@@ -106,7 +106,7 @@ export default function OwnerLoginClient({
             </div>
 
             {error && (
-              <p role="alert" className="border border-red-900/70 bg-red-50/30 px-4 py-3 text-sm text-red-800">
+              <p role="alert" className="border border-alert/70 bg-alert-soft px-4 py-3 text-sm text-alert">
                 {error}
               </p>
             )}

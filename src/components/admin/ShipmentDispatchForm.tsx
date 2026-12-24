@@ -139,7 +139,7 @@ export default function ShipmentDispatchForm({
       </label>
 
       {error && (
-        <p role="alert" className="mt-4 text-sm text-red-400">
+        <p role="alert" className="mt-4 text-sm text-alert">
           {error}
         </p>
       )}

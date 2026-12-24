@@ -57,12 +57,12 @@ export default async function MarketplaceHealthPage({ searchParams }: { searchPa
       <section className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
         <h2 className="font-display text-2xl">Fraud & risk signals</h2>
         <p className="mt-1 text-xs text-[#5C5C5C]">Signals to check by hand, not proof of fraud. Nobody is blocked automatically. Card details are never stored on JEEVA, so repeated use of one card is checked in the Razorpay dashboard.</p>
-        {signals.length === 0 ? <p className="mt-4 text-sm text-emerald-800">No risk signals right now.</p> : (
+        {signals.length === 0 ? <p className="mt-4 text-sm text-ok">No risk signals right now.</p> : (
           <ul className="mt-4 divide-y divide-black/10">
             {signals.map((s, i) => (
               <li key={`${s.kind}-${i}`} className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm">
                 <div className="min-w-0">
-                  <p className={s.severity === "high" ? "text-red-800" : "text-amber-800"}><span className="mr-2 text-[10px] uppercase tracking-[0.14em]">{s.severity}</span>{s.title}</p>
+                  <p className={s.severity === "high" ? "text-alert" : "text-warn"}><span className="mr-2 text-[10px] uppercase tracking-[0.14em]">{s.severity}</span>{s.title}</p>
                   <p className="mt-1 break-words text-xs text-[#333333]">{s.detail}</p>
                 </div>
                 {s.href && <Link href={s.href} className="text-xs text-[#0A0A0A] underline-offset-4 hover:underline">Open</Link>}
@@ -87,9 +87,9 @@ export default async function MarketplaceHealthPage({ searchParams }: { searchPa
                   <td className="py-2 pr-3">{s.name}</td>
                   <td className="py-2 pr-3 text-right tabular-nums">{inr(s.sales)}</td>
                   <td className="py-2 pr-3 text-right tabular-nums">{s.units}</td>
-                  <td className={`py-2 pr-3 text-right tabular-nums ${s.returnRate !== null && s.returnRate > 0.1 ? "text-amber-800" : ""}`}>{pct(s.returnRate)}</td>
-                  <td className={`py-2 pr-3 text-right tabular-nums ${s.disputes > 0 ? "text-amber-800" : ""}`}>{s.disputes}</td>
-                  <td className={`py-2 pr-3 text-right tabular-nums ${s.onTimeRate !== null && s.onTimeRate < 0.9 ? "text-amber-800" : ""}`}>{pct(s.onTimeRate)}</td>
+                  <td className={`py-2 pr-3 text-right tabular-nums ${s.returnRate !== null && s.returnRate > 0.1 ? "text-warn" : ""}`}>{pct(s.returnRate)}</td>
+                  <td className={`py-2 pr-3 text-right tabular-nums ${s.disputes > 0 ? "text-warn" : ""}`}>{s.disputes}</td>
+                  <td className={`py-2 pr-3 text-right tabular-nums ${s.onTimeRate !== null && s.onTimeRate < 0.9 ? "text-warn" : ""}`}>{pct(s.onTimeRate)}</td>
                   <td className="py-2 pr-3 text-right tabular-nums">{s.reviewAverage === null ? "—" : `${s.reviewAverage.toFixed(1)} ★`}</td>
                   <td className="py-2 text-xs">{s.trusted ? <span className="text-[#0A0A0A]">Trusted Seller</span> : <span className="text-[#8A8A8A]">—</span>}</td>
                 </tr>
@@ -116,7 +116,7 @@ export default async function MarketplaceHealthPage({ searchParams }: { searchPa
                   <td className="py-2 pr-3 text-right tabular-nums">{inr(c.revenue)}</td>
                   <td className="py-2 pr-3 text-right tabular-nums">{c.units}</td>
                   <td className="py-2 pr-3 text-right tabular-nums">{c.returned}</td>
-                  <td className={`py-2 text-right tabular-nums ${c.units && c.returned / c.units > 0.1 ? "text-amber-800" : ""}`}>{pct(c.units ? c.returned / c.units : null)}</td>
+                  <td className={`py-2 text-right tabular-nums ${c.units && c.returned / c.units > 0.1 ? "text-warn" : ""}`}>{pct(c.units ? c.returned / c.units : null)}</td>
                 </tr>
               ))}
             </tbody>

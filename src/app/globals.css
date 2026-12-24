@@ -17,6 +17,13 @@
   --jeeva-mist: 92 92 92;
   --jeeva-emerald: 0 0 0;
   --jeeva-emerald-soft: 245 245 245;
+  /* Signal colours: the only colour in the monochrome system. Green = done/paid, amber = waiting, red = alert/payment issue. */
+  --jeeva-ok: 30 123 79;
+  --jeeva-ok-soft: 233 245 238;
+  --jeeva-warn: 183 121 31;
+  --jeeva-warn-soft: 251 243 225;
+  --jeeva-alert: 194 54 43;
+  --jeeva-alert-soft: 251 234 232;
   --jeeva-line: 217 217 217;
   --jeeva-quiet: 138 138 138;
   --font-display: var(--font-display-web), "Iowan Old Style", "Baskerville", Georgia, serif;
@@ -304,7 +311,7 @@ body { @apply bg-ivory text-onyx antialiased; text-rendering: optimizeLegibility
 @media (prefers-reduced-motion: reduce) { .jeeva-card-fade { animation: none; } }
 
 /* Product page: the chat button moves above the floating buy bar so they never overlap. */
-.jeeva-chat-lift { transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.jeeva-chat-lift { transition: translate 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
 @media (max-width: 767px) {
   html[data-product-bar~="mobile"] .jeeva-chat-lift { translate: 0 -5rem; }
   /* Room at the end of the page so the floating bar never covers the footer. */
@@ -541,3 +548,31 @@ html { scrollbar-color: #8A8A8A transparent; }
 @keyframes jeeva-drawer-in { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: translateX(0); } }
 .jeeva-drawer-slide { animation: jeeva-drawer-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @media (prefers-reduced-motion: reduce) { .jeeva-drawer-slide { animation: none; } }
+
+/* ---------- Signal badges: a status pill (span) with a signal border + text gets a soft tint and a live dot ---------- */
+span[class*="border-ok"][class*="text-ok"],
+span[class*="border-warn"][class*="text-warn"],
+span[class*="border-alert"][class*="text-alert"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  border-radius: 999px;
+  font-weight: 600;
+}
+span[class*="border-ok"][class*="text-ok"] { background-color: rgb(var(--jeeva-ok-soft)); }
+span[class*="border-warn"][class*="text-warn"] { background-color: rgb(var(--jeeva-warn-soft)); }
+span[class*="border-alert"][class*="text-alert"] { background-color: rgb(var(--jeeva-alert-soft)); }
+span[class*="border-ok"][class*="text-ok"]::before,
+span[class*="border-warn"][class*="text-warn"]::before,
+span[class*="border-alert"][class*="text-alert"]::before {
+  content: "";
+  width: 0.5em;
+  height: 0.5em;
+  flex: none;
+  border-radius: 999px;
+  background: currentColor;
+}
+/* Alerts and payment problems pulse gently so they are noticed first. */
+span[class*="border-alert"][class*="text-alert"]::before { animation: jeeva-alert-pulse 1.8s ease-in-out infinite; }
+@keyframes jeeva-alert-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(var(--jeeva-alert) / 0.45); } 50% { box-shadow: 0 0 0 4px rgb(var(--jeeva-alert) / 0); } }
+@media (prefers-reduced-motion: reduce) { span[class*="border-alert"][class*="text-alert"]::before { animation: none; } }

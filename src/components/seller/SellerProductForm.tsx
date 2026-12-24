@@ -129,7 +129,7 @@ export default function SellerProductForm({ categories }: { categories: Category
 
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" disabled={busy || uploading || images.length === 0} className="bg-[#0A0A0A] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white disabled:opacity-50">{busy ? "Submitting…" : "Submit for approval"}</button>
-        {result && <p className={`text-xs ${result.ok ? "text-emerald-800" : "text-amber-800"}`}>{result.text}</p>}
+        {result && <p className={`text-xs ${result.ok ? "text-ok" : "text-warn"}`}>{result.text}</p>}
       </div>
       <p className="text-[10px] text-[#8A8A8A]">Your product goes live only after JEEVA approves it. At least one photo is required.</p>
     </form>

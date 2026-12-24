@@ -42,7 +42,7 @@ export default function ChangePasswordForm() {
         <input className={input} type="password" autoComplete="new-password" placeholder="Confirm new password" value={confirm} onChange={(e) => setConfirm(e.target.value)} minLength={12} required />
       </div>
       <button type="submit" disabled={busy} className="mt-3 border border-[#0A0A0A]/50 px-3 py-2 text-[11px] uppercase tracking-[0.12em] text-[#0A0A0A] disabled:opacity-40">{busy ? "Saving…" : "Change password"}</button>
-      {msg && <p role="status" className={`mt-2 text-xs ${msg.ok ? "text-emerald-800" : "text-red-800"}`}>{msg.text}</p>}
+      {msg && <p role="status" className={`mt-2 text-xs ${msg.ok ? "text-ok" : "text-alert"}`}>{msg.text}</p>}
     </form>
   );
 }

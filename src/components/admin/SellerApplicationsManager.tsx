@@ -74,9 +74,9 @@ const primaryButton =
   "bg-[#0A0A0A] px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#FFFFFF] transition hover:bg-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-50";
 
 const STATUS_STYLE: Record<StatusTab, string> = {
-  PENDING: "border-amber-400/40 text-amber-800",
-  APPROVED: "border-emerald-500/40 text-emerald-800",
-  REJECTED: "border-red-500/40 text-red-800",
+  PENDING: "border-warn/40 text-warn",
+  APPROVED: "border-ok/40 text-ok",
+  REJECTED: "border-alert/40 text-alert",
 };
 
 const ACTION_LABEL: Record<string, string> = {
@@ -301,7 +301,7 @@ export default function SellerApplicationsManager() {
 
   return (
     <div className="space-y-8">
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${counts.PENDING ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${counts.PENDING ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
         <span>{counts.PENDING ? `${counts.PENDING} seller applications are waiting for review` : "No seller application is waiting for review"}</span>
         <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · applications</span>
       </section>
@@ -338,7 +338,7 @@ export default function SellerApplicationsManager() {
         />
         <div className="ml-auto flex items-center gap-3 text-xs text-[#5C5C5C]">
           <span className="inline-flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+            <span className="h-2 w-2 rounded-full bg-ok" aria-hidden="true" />
             Live{lastUpdated ? ` · ${lastUpdated.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}` : ""}
           </span>
           <button type="button" onClick={() => void fetchList(false)} className="border border-[#0A0A0A]/40 px-3 py-1.5 uppercase tracking-[0.14em] text-[#0A0A0A] hover:bg-[#0A0A0A]/10">
@@ -350,8 +350,8 @@ export default function SellerApplicationsManager() {
         )}
       </section>
 
-      {error && <p role="alert" className="border border-red-500/30 bg-red-50/20 p-3 text-sm text-red-800">{error}</p>}
-      {notice && <p role="status" className="border border-emerald-700/30 bg-emerald-50/20 p-3 text-sm text-emerald-800">{notice}</p>}
+      {error && <p role="alert" className="border border-alert/30 bg-alert-soft p-3 text-sm text-alert">{error}</p>}
+      {notice && <p role="status" className="border border-ok/30 bg-ok-soft p-3 text-sm text-ok">{notice}</p>}
 
       <div className="grid grid-cols-1 gap-6">
         <section className="overflow-x-auto border border-[#0A0A0A]/25 bg-[#FFFFFF] p-4">
@@ -395,7 +395,7 @@ export default function SellerApplicationsManager() {
                       </td>
                       <td className="py-3 pr-4 text-xs text-[#5C5C5C]">
                         {formatDate(application.createdAt)}
-                        {waiting !== null && waiting >= 2 && <p className="text-amber-800">Waiting {waiting} days</p>}
+                        {waiting !== null && waiting >= 2 && <p className="text-warn">Waiting {waiting} days</p>}
                       </td>
                       <td className="py-3">
                         <span className={`border px-2 py-1 text-[10px] uppercase tracking-wider ${STATUS_STYLE[application.status]}`}>{application.status}</span>
@@ -426,9 +426,9 @@ export default function SellerApplicationsManager() {
             </div>
 
             {duplicateCount > 0 && (
-              <div className="border border-amber-400/40 bg-amber-50/20 p-4 text-sm text-amber-800">
+              <div className="border border-warn/40 bg-warn-soft p-4 text-sm text-warn">
                 <p className="font-semibold">Possible duplicate: {duplicateCount} record(s) share a PAN, GSTIN, phone or email.</p>
-                <ul className="mt-2 space-y-1 text-xs text-amber-800/80">
+                <ul className="mt-2 space-y-1 text-xs text-warn/80">
                   {detail?.duplicates.applications.map((item) => (
                     <li key={item.id}>Application: {item.businessName} ({item.status.toLowerCase()}, {formatDate(item.createdAt)})</li>
                   ))}
@@ -458,9 +458,9 @@ export default function SellerApplicationsManager() {
                     <span className="text-[#5C5C5C]">{label}</span>
                     <span className="flex items-center gap-3">
                       {documents[key] ? (
-                        <a href={`/api/admin/seller-applications/${selected.id}/documents/${key}`} target="_blank" rel="noopener noreferrer" className="text-emerald-800 underline">View</a>
+                        <a href={`/api/admin/seller-applications/${selected.id}/documents/${key}`} target="_blank" rel="noopener noreferrer" className="text-ok underline">View</a>
                       ) : (
-                        <span className="text-amber-800">Missing</span>
+                        <span className="text-warn">Missing</span>
                       )}
                       {documents[key] ? tickBox(`doc:${key}`, label) : null}
                     </span>
@@ -492,7 +492,7 @@ export default function SellerApplicationsManager() {
                 ) : (
                   <ul className="space-y-1 text-xs">
                     {checks.map((check) => (
-                      <li key={check.label} className={`flex justify-between gap-3 ${check.ok ? "text-emerald-800" : check.blocking ? "text-red-800" : "text-amber-800"}`}>
+                      <li key={check.label} className={`flex justify-between gap-3 ${check.ok ? "text-ok" : check.blocking ? "text-alert" : "text-warn"}`}>
                         <span>{check.label}</span>
                         <span>{check.ok ? "OK" : check.blocking ? "Fix first" : "Pending"}</span>
                       </li>
@@ -527,7 +527,7 @@ export default function SellerApplicationsManager() {
               <div className="border-t border-[#0A0A0A]/20 pt-5 text-sm text-[#5C5C5C]">
                 <p>Reviewed {formatDate(selected.reviewedAt)} by {selected.reviewedBy || "owner"}.</p>
                 {selected.adminNote && <p className="mt-2">Note: {selected.adminNote}</p>}
-                {selected.sellerId && <p className="mt-2 text-emerald-800">Supplier profile created.</p>}
+                {selected.sellerId && <p className="mt-2 text-ok">Supplier profile created.</p>}
               </div>
             )}
 

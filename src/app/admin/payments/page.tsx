@@ -36,10 +36,10 @@ function maskRef(value: string | null) {
   return value.length <= 10 ? value : `${value.slice(0, 6)}…${value.slice(-4)}`;
 }
 function tone(status: string) {
-  if (status === "CAPTURED" || status === "COD_COLLECTED") return "border-emerald-600/40 text-emerald-800";
-  if (status === "FAILED") return "border-red-500/40 text-red-800";
-  if (status === "REFUNDED" || status === "PARTIALLY_REFUNDED") return "border-sky-500/40 text-sky-800";
-  return "border-amber-500/40 text-amber-800";
+  if (status === "CAPTURED" || status === "COD_COLLECTED") return "border-ok/40 text-ok";
+  if (status === "FAILED") return "border-alert/40 text-alert";
+  if (status === "REFUNDED" || status === "PARTIALLY_REFUNDED") return "border-[#0A0A0A]/25 text-[#333333]";
+  return "border-warn/40 text-warn";
 }
 const cardCls = "border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5";
 const labelCls = "grid gap-1.5 text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]";
@@ -91,11 +91,11 @@ export default async function PaymentMonitoringPage({ searchParams }: {
   const openPending = count(STATUS_GROUPS.pending) - abandoned;
   const stats = [
     { label: "Total payments", value: totalCount.toLocaleString("en-IN") },
-    { label: "Successful", value: count(STATUS_GROUPS.success).toLocaleString("en-IN"), tone: "text-emerald-800" },
-    { label: "Pending", value: openPending.toLocaleString("en-IN"), tone: "text-amber-800" },
+    { label: "Successful", value: count(STATUS_GROUPS.success).toLocaleString("en-IN"), tone: "text-ok" },
+    { label: "Pending", value: openPending.toLocaleString("en-IN"), tone: "text-warn" },
     { label: "Closed (order cancelled)", value: abandoned.toLocaleString("en-IN") },
-    { label: "Failed", value: count(STATUS_GROUPS.failed).toLocaleString("en-IN"), tone: "text-red-800" },
-    { label: "Refunds processed", value: `${refunds._count._all} · ${money(refunds._sum.amount)}`, tone: "text-sky-800" },
+    { label: "Failed", value: count(STATUS_GROUPS.failed).toLocaleString("en-IN"), tone: "text-alert" },
+    { label: "Refunds processed", value: `${refunds._count._all} · ${money(refunds._sum.amount)}`, tone: "text-[#333333]" },
   ];
 
   const gatewayRows = PROVIDERS.map((p) => {
@@ -131,7 +131,7 @@ export default async function PaymentMonitoringPage({ searchParams }: {
         }
       />
 
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${count(STATUS_GROUPS.failed) || openPending ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${count(STATUS_GROUPS.failed) || openPending ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
         <span>{count(STATUS_GROUPS.failed) || openPending ? `${count(STATUS_GROUPS.failed)} failed and ${openPending} pending payments in this view` : "No failed or pending payment in this view"}</span>
         <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · payments</span>
       </section>
@@ -173,9 +173,9 @@ export default async function PaymentMonitoringPage({ searchParams }: {
                   <td className="px-5 py-3 tabular-nums text-[#5C5C5C]">{index + 1}</td>
                   <td className="px-5 py-3 font-medium">{NAME[g.provider]}</td>
                   <td className="px-5 py-3 text-right tabular-nums">{g.transactions}</td>
-                  <td className="px-5 py-3 text-right tabular-nums text-emerald-800">{g.successCount}</td>
+                  <td className="px-5 py-3 text-right tabular-nums text-ok">{g.successCount}</td>
                   <td className="px-5 py-3 text-right tabular-nums">{money(g.successAmount)}</td>
-                  <td className="px-5 py-3 text-right tabular-nums text-amber-800">{g.pending}</td>
+                  <td className="px-5 py-3 text-right tabular-nums text-warn">{g.pending}</td>
                 </tr>
               ))}
             </tbody>

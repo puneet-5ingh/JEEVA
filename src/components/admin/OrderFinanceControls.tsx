@@ -56,8 +56,8 @@ export default function OrderFinanceControls({ orderId, payments, returns, demo,
       </> : <p className="mt-2 text-xs text-[#8A8A8A]">{demo?"Demo order: read-only.":"No captured / collected payment is currently refundable."}</p>}
     </div>
     {delivered && payments.filter(p=>p.provider==="COD"&&p.status==="COD_PENDING").map(p=><div key={p.id} className="border border-[#0A0A0A]/25 p-3"><h3 className="text-sm font-semibold text-[#0A0A0A]">COD cash reconciliation · ₹{p.amount}</h3><label className="mt-3 flex gap-2 text-xs text-[#5C5C5C]"><input type="checkbox" checked={codConfirm} onChange={e=>setCodConfirm(e.target.checked)}/> I confirm the courier / customer cash has actually been received.</label><input value={codNote} onChange={e=>setCodNote(e.target.value)} placeholder="Settlement evidence (required): bank UTR / receipt reference" className="mt-2 w-full border border-[#0A0A0A]/25 bg-[#EFEFEF] px-3 py-2 text-sm text-white"/><button type="button" disabled={busy||!codConfirm||demo||codNote.trim().length<10} onClick={()=>collectCod(p)} className="mt-3 border border-[#0A0A0A]/40 px-3 py-2 text-xs text-[#0A0A0A] disabled:opacity-40">{busy?"Saving...":"Confirm COD collected"}</button><p className="mt-2 text-[10px] text-[#8A8A8A]">Courier-shipped orders are settled under Finance → COD remittances.</p></div>)}
-    {message&&<p role="status" className="text-xs text-emerald-800">{message}</p>}
-    {error&&<p role="alert" className="text-xs text-red-800">{error}</p>}
+    {message&&<p role="status" className="text-xs text-ok">{message}</p>}
+    {error&&<p role="alert" className="text-xs text-alert">{error}</p>}
     <p className="text-[10px] text-[#8A8A8A]">Razorpay refunds are submitted to the live gateway. COD refunds are recorded only after your manual transfer confirmation. COD collection is not inferred from delivery.</p>
   </div>;
 }

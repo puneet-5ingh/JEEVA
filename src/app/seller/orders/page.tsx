@@ -16,8 +16,8 @@ export default function Page() {
           <h1 className="mt-2 font-display text-4xl text-[#0A0A0A]">Orders</h1>
           <p className="mt-2 max-w-3xl text-sm text-[#5C5C5C]">Accept, pack and mark your orders ready for dispatch. Cancellation is a request; the store owner decides.</p>
         </div>
-        <span className="mt-8 inline-flex shrink-0 items-center gap-2 self-start border border-emerald-400/50 bg-emerald-400/10 px-4 py-2 text-[10px] uppercase tracking-[0.22em] text-emerald-800">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+        <span className="mt-8 inline-flex shrink-0 items-center gap-2 self-start border border-ok/50 bg-ok/10 px-4 py-2 text-[10px] uppercase tracking-[0.22em] text-ok">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-ok" />
             Approved seller
           </span>
         </div>

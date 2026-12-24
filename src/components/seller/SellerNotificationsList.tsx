@@ -26,7 +26,7 @@ export default function SellerNotificationsList({ unread, initial }: { unread: n
           Mark all as read
         </button>
       </div>
-      {error && <p role="alert" className="mb-3 text-xs text-rose-800">{error}</p>}
+      {error && <p role="alert" className="mb-3 text-xs text-alert">{error}</p>}
       {items.length ? (
         <ul className="divide-y divide-black/10">
           {items.map((n) => (

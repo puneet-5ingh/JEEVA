@@ -38,8 +38,8 @@ export default function ProfitSimulator() {
           <label className="text-[10px] uppercase tracking-wider text-[#5C5C5C]">Units in scenario<input className={field} type="number" min="1" max="100000" value={units} onChange={(e) => setUnits(e.target.value)} /></label>
         </div>
         <div className="mt-5 grid grid-cols-2 gap-3">
-          <div className="border border-black/10 p-3"><p className="text-[9px] uppercase text-[#8A8A8A]">Contribution / unit</p><p className={`mt-1 text-xl font-semibold ${simulation.contribution >= 0 ? "text-[#0A0A0A]" : "text-rose-800"}`}>{inr(simulation.contribution)}</p></div>
-          <div className="border border-black/10 p-3"><p className="text-[9px] uppercase text-[#8A8A8A]">Scenario total</p><p className={`mt-1 text-xl font-semibold ${simulation.total >= 0 ? "text-[#0A0A0A]" : "text-rose-800"}`}>{inr(simulation.total)}</p></div>
+          <div className="border border-black/10 p-3"><p className="text-[9px] uppercase text-[#8A8A8A]">Contribution / unit</p><p className={`mt-1 text-xl font-semibold ${simulation.contribution >= 0 ? "text-[#0A0A0A]" : "text-alert"}`}>{inr(simulation.contribution)}</p></div>
+          <div className="border border-black/10 p-3"><p className="text-[9px] uppercase text-[#8A8A8A]">Scenario total</p><p className={`mt-1 text-xl font-semibold ${simulation.total >= 0 ? "text-[#0A0A0A]" : "text-alert"}`}>{inr(simulation.total)}</p></div>
         </div>
         <p className="mt-3 text-[10px] text-[#8A8A8A]">Model margin: {simulation.margin.toFixed(1)}%. Excludes tax, payment gateway fees, discounts, returns, packaging, overhead and other costs not entered.</p>
       </div>

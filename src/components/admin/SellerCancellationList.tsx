@@ -73,9 +73,9 @@ export default function SellerCancellationList() {
 
   return (
     <section className={`${panel} space-y-4`}>
-      {notice && <p className={`text-sm ${notice.tone === "ok" ? "text-[#0A0A0A]" : "text-red-800"}`} role="status">{notice.text}</p>}
+      {notice && <p className={`text-sm ${notice.tone === "ok" ? "text-[#0A0A0A]" : "text-alert"}`} role="status">{notice.text}</p>}
       {!requests && !error && <p className="text-sm text-[#5C5C5C]">Loading requests...</p>}
-      {error && <p className="text-sm text-red-800">{error}</p>}
+      {error && <p className="text-sm text-alert">{error}</p>}
       {requests && requests.length === 0 && <p className="text-sm text-[#5C5C5C]">No open cancellation requests.</p>}
 
       {requests && requests.length > 0 && (

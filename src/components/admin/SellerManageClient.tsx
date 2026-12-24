@@ -29,7 +29,7 @@ type SortKey = "name" | "products" | "live" | "waiting" | "revenue" | "last";
 type QuickFilter = "ALL" | "ACTIVE" | "INACTIVE" | "WAITING" | "LIVE" | "NO_PRODUCTS";
 
 const STATUS_LABEL: Record<string, string> = { ACTIVE: "Live", PENDING_APPROVAL: "Waiting approval", DRAFT: "Needs changes", ARCHIVED: "Archived" };
-const STATUS_TONE: Record<string, string> = { ACTIVE: "text-emerald-800", PENDING_APPROVAL: "text-amber-800", DRAFT: "text-rose-800", ARCHIVED: "text-[#5C5C5C]" };
+const STATUS_TONE: Record<string, string> = { ACTIVE: "text-ok", PENDING_APPROVAL: "text-warn", DRAFT: "text-alert", ARCHIVED: "text-[#5C5C5C]" };
 const ACTION_LABEL: Record<string, string> = {
   SELLER_ACTIVATED: "Seller activated", SELLER_DEACTIVATED: "Seller deactivated", PRODUCT_APPROVED: "Product approved",
   PRODUCT_SENT_BACK: "Product sent back", PRODUCT_ARCHIVED: "Product archived", PRODUCT_RESTORED: "Product restored",
@@ -188,7 +188,7 @@ export default function SellerManageClient() {
 
   return (
     <div className="space-y-8">
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${totals.waiting ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${totals.waiting ? "border-[#0A0A0A]/40 bg-[#F5F5F5] text-[#0A0A0A]" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
         <span>{totals.waiting ? `${totals.waiting} products from sellers are waiting for approval` : "No seller product is waiting for approval"}</span>
         <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Live · sellers</span>
       </section>
@@ -217,7 +217,7 @@ export default function SellerManageClient() {
       </section>
 
       {message && (
-        <p className={`border px-4 py-3 text-sm ${message.tone === "ok" ? "border-emerald-400/30 text-emerald-800" : "border-rose-400/30 text-rose-800"}`}>{message.text}</p>
+        <p className={`border px-4 py-3 text-sm ${message.tone === "ok" ? "border-ok/30 text-ok" : "border-alert/30 text-alert"}`}>{message.text}</p>
       )}
 
       <section className={panel}>
@@ -259,7 +259,7 @@ export default function SellerManageClient() {
                   <td className="py-2 pr-4 tabular-nums text-[#5C5C5C]">{index + 1}</td>
                   <td className="py-2 pr-6 text-[#0A0A0A]">{sellerName(s)}<span className="block text-[10px] text-[#8A8A8A]">{s.businessName ? s.name : ""}</span></td>
                   <td className="py-2 pr-6 text-[#5C5C5C]">{s.email || "—"}<span className="block text-[10px]">{s.phone || ""}</span></td>
-                  <td className={`py-2 ${s.status === "ACTIVE" ? "text-emerald-800" : "text-rose-800"}`}>{s.status === "ACTIVE" ? "Active" : "Inactive"}</td>
+                  <td className={`py-2 ${s.status === "ACTIVE" ? "text-ok" : "text-alert"}`}>{s.status === "ACTIVE" ? "Active" : "Inactive"}</td>
                   <td className="py-2 pr-6 text-right tabular-nums">{s.counts.total}</td>
                   <td className="py-2 pr-6 text-right tabular-nums">{s.counts.ACTIVE}</td>
                   <td className="py-2 pr-6 text-right tabular-nums">{s.counts.PENDING_APPROVAL}</td>
@@ -277,7 +277,7 @@ export default function SellerManageClient() {
 
       {selectedId && !detail && (
         <section className={panel}>
-          <p className={`text-sm ${detailError ? "text-rose-800" : "text-[#5C5C5C]"}`}>{detailError ?? "Loading seller details…"}</p>
+          <p className={`text-sm ${detailError ? "text-alert" : "text-[#5C5C5C]"}`}>{detailError ?? "Loading seller details…"}</p>
         </section>
       )}
 
@@ -288,7 +288,7 @@ export default function SellerManageClient() {
               <div>
                 <p className="text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">Seller profile</p>
                 <h2 className="mt-2 font-display text-2xl text-[#0A0A0A]">{sellerName(seller)}</h2>
-                <p className={`mt-1 text-xs ${seller.status === "ACTIVE" ? "text-emerald-800" : "text-rose-800"}`}>{seller.status === "ACTIVE" ? "Active — can use the seller portal" : "Inactive — seller portal blocked"}</p>
+                <p className={`mt-1 text-xs ${seller.status === "ACTIVE" ? "text-ok" : "text-alert"}`}>{seller.status === "ACTIVE" ? "Active — can use the seller portal" : "Inactive — seller portal blocked"}</p>
               </div>
               <div className="flex flex-col items-end gap-2">
                 {seller.status === "ACTIVE" ? (
@@ -376,7 +376,7 @@ export default function SellerManageClient() {
                   {visibleProducts.map((p, index) => (
                     <tr key={p.id} className="border-t border-black/10 align-top">
                       <td className="py-2 pr-6 tabular-nums text-[#5C5C5C]">{index + 1}</td>
-                      <td className="py-2 pr-6 text-[#0A0A0A]">{p.title}{p.reviewNote && <span className="block text-[10px] text-rose-800">Note: {p.reviewNote}</span>}</td>
+                      <td className="py-2 pr-6 text-[#0A0A0A]">{p.title}{p.reviewNote && <span className="block text-[10px] text-alert">Note: {p.reviewNote}</span>}</td>
                       <td className="py-2 pr-6 text-[#5C5C5C]">{p.category || "—"}</td>
                       <td className="py-2 pr-6 text-[10px] text-[#5C5C5C]">{p.skus.slice(0, 3).join(", ")}{p.skuCount > 3 ? ` +${p.skuCount - 3}` : ""}</td>
                       <td className="py-2 pr-6 text-right tabular-nums">{p.stock}</td>

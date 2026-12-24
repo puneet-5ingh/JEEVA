@@ -34,7 +34,7 @@ export default function RecoveryCodesPanel() {
       <h2 className="font-display text-xl">Recovery codes</h2>
       {codes ? (
         <div className="mt-3 space-y-3">
-          <p className="text-sm text-amber-800">New codes. Shown only once. Old codes no longer work.</p>
+          <p className="text-sm text-warn">New codes. Shown only once. Old codes no longer work.</p>
           <ol className="grid grid-cols-2 gap-2 border border-[#0A0A0A]/30 bg-[#EFEFEF] p-4 font-mono text-sm sm:grid-cols-5">{codes.map((c) => <li key={c}>{c}</li>)}</ol>
           <button type="button" className="border border-[#0A0A0A]/50 px-3 py-2 text-xs text-[#0A0A0A]" onClick={() => void navigator.clipboard?.writeText(codes.join("\n"))}>Copy</button>
         </div>
@@ -45,7 +45,7 @@ export default function RecoveryCodesPanel() {
             <input className="block w-40 border border-black/15 bg-[#EFEFEF] px-3 py-2 text-center tracking-[0.3em] text-white" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} />
           </label>
           <button type="submit" disabled={busy || code.length !== 6} className="border border-[#0A0A0A]/50 px-3 py-2 text-[11px] uppercase tracking-[0.12em] text-[#0A0A0A] disabled:opacity-40">{busy ? "Working…" : "Regenerate codes"}</button>
-          {error && <p role="alert" className="w-full text-xs text-red-800">{error}</p>}
+          {error && <p role="alert" className="w-full text-xs text-alert">{error}</p>}
         </form>
       )}
     </section>

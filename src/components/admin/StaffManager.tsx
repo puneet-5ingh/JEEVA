@@ -48,7 +48,7 @@ export default function StaffManager({ roles, staff, catalogue }: { roles: Role[
         <h1 className="mt-2 font-display text-4xl">Staff & permissions</h1>
         <p className="mt-2 max-w-3xl text-sm text-[#5C5C5C]">Staff sign in at the same admin login. They see only what their role allows. Finance, payouts, suppliers, products, Storefront Studio, integrations and staff management always stay owner-only, and staff never see supplier names, costs or commission.</p>
       </header>
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${needsAttention ? "border-amber-600/40 bg-[#FFFFFF] text-amber-800" : "border-emerald-700/40 bg-[#F5F5F5] text-emerald-800"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${needsAttention ? "border-warn/40 bg-[#FFFFFF] text-warn" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
         <span>
           {roles.length === 0
             ? "No roles yet. Create a role before adding staff."
@@ -66,7 +66,7 @@ export default function StaffManager({ roles, staff, catalogue }: { roles: Role[
         </p>
       </section>
 
-      {msg && <p role="status" className={`text-sm ${msg.ok ? "text-emerald-800" : "text-red-800"}`}>{msg.text}</p>}
+      {msg && <p role="status" className={`text-sm ${msg.ok ? "text-ok" : "text-alert"}`}>{msg.text}</p>}
 
       <section className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
         <h2 className="font-display text-xl">Roles</h2>
