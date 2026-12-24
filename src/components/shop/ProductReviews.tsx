@@ -149,7 +149,7 @@ export function ProductReviews({ productId }: { productId: string }) {
                 <div className="flex flex-wrap items-center gap-3">
                   <Stars value={r.rating} className="text-sm" />
                   <strong className="text-sm">{r.customerName}</strong>
-                  {r.verifiedPurchase && <span className="inline-flex items-center gap-1 border border-emerald-700/30 bg-emerald-50 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-emerald-800">✓ Verified buyer</span>}
+                  {r.verifiedPurchase && <span className="inline-flex items-center gap-1 border border-ok/30 bg-ok-soft px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-ok">✓ Verified buyer</span>}
                   <span className="text-[11px] text-neutral-400">{date(r.createdAt)}</span>
                 </div>
                 {r.title && <h3 className="mt-2 text-sm font-semibold">{r.title}</h3>}

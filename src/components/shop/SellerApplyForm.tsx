@@ -75,9 +75,9 @@ function TextField({
         placeholder={placeholder}
         aria-invalid={Boolean(error)}
         aria-describedby={`${id}-msg`}
-        className={`${shell} ${uppercase ? "uppercase" : ""} ${error ? "border-red-500 bg-red-50/60 focus:ring-red-200" : "border-neutral-300 focus:border-[#8A8A8A] focus:ring-[#8A8A8A]/25"}`}
+        className={`${shell} ${uppercase ? "uppercase" : ""} ${error ? "border-alert/40 bg-alert-soft focus:ring-alert/40" : "border-neutral-300 focus:border-[#8A8A8A] focus:ring-[#8A8A8A]/25"}`}
       />
-      <p id={`${id}-msg`} className={`mt-1 min-h-[1rem] text-[11px] ${error ? "font-medium text-red-600" : "text-neutral-500"}`}>
+      <p id={`${id}-msg`} className={`mt-1 min-h-[1rem] text-[11px] ${error ? "font-medium text-alert" : "text-neutral-500"}`}>
         {error ?? hint ?? ""}
       </p>
     </div>
@@ -116,10 +116,10 @@ function DocumentRow({
   }
 
   const status = file ? "Uploaded" : saved ? "Saved" : invalid ? "Missing" : required ? "Required" : "Optional";
-  const tone = invalid ? "text-red-700" : file || saved ? "text-emerald-700" : required ? "text-amber-700" : "text-neutral-500";
+  const tone = invalid ? "text-alert" : file || saved ? "text-ok" : required ? "text-warn" : "text-neutral-500";
 
   return (
-    <div id={`seller-doc-${docKey}`} className={`border p-4 ${invalid || error ? "border-red-500 bg-red-50/40" : "border-neutral-300"}`}>
+    <div id={`seller-doc-${docKey}`} className={`border p-4 ${invalid || error ? "border-alert/40 bg-alert-soft" : "border-neutral-300"}`}>
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-medium">{label} {required ? "*" : "(optional)"}</p>
         <span className={`text-[11px] uppercase tracking-[0.12em] ${tone}`}>{status}</span>
@@ -133,7 +133,7 @@ function DocumentRow({
             <div className="flex flex-wrap gap-2 pt-1">
               <button type="button" onClick={view} className="border border-neutral-400 px-3 py-1 text-xs hover:bg-neutral-100">View</button>
               <button type="button" onClick={() => inputRef.current?.click()} className="border border-neutral-400 px-3 py-1 text-xs hover:bg-neutral-100">Replace</button>
-              <button type="button" onClick={remove} className="border border-red-300 px-3 py-1 text-xs text-red-700 hover:bg-red-50">Remove</button>
+              <button type="button" onClick={remove} className="border border-alert/40 px-3 py-1 text-xs text-alert hover:bg-alert-soft">Remove</button>
             </div>
           </div>
         </div>
@@ -142,14 +142,14 @@ function DocumentRow({
           <p className="mr-auto min-w-0 truncate text-xs text-neutral-700" title={saved.name}>{saved.name}</p>
           <a href={`/api/seller/apply/documents/${docKey}`} target="_blank" rel="noopener noreferrer" className="border border-neutral-400 px-3 py-1 text-xs hover:bg-neutral-100">View</a>
           <button type="button" onClick={() => inputRef.current?.click()} className="border border-neutral-400 px-3 py-1 text-xs hover:bg-neutral-100">Replace</button>
-          <button type="button" onClick={onRemoveSaved} className="border border-red-300 px-3 py-1 text-xs text-red-700 hover:bg-red-50">Remove</button>
+          <button type="button" onClick={onRemoveSaved} className="border border-alert/40 px-3 py-1 text-xs text-alert hover:bg-alert-soft">Remove</button>
         </div>
       ) : (
         <button type="button" onClick={() => inputRef.current?.click()} className="mt-3 w-full border border-dashed border-neutral-400 px-3 py-4 text-xs text-neutral-600 hover:bg-neutral-50">
           Choose PDF, JPG or PNG
         </button>
       )}
-      {error && <p className="mt-2 text-[11px] font-medium text-red-600">{error}</p>}
+      {error && <p className="mt-2 text-[11px] font-medium text-alert">{error}</p>}
       <input ref={inputRef} type="file" accept="application/pdf,image/jpeg,image/png" className="hidden" onChange={(event) => onPick(event.target.files?.[0] ?? null)} />
     </div>
   );
@@ -357,10 +357,10 @@ export default function SellerApplyForm({ defaults, existing }: { defaults: Defa
         <div className="space-y-2">
           <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.14em] text-neutral-600">
             <span>{editing ? "Editing application" : "Application progress"}</span>
-            <span className={readiness === 100 ? "text-emerald-700" : ""}>{readiness}% ready</span>
+            <span className={readiness === 100 ? "text-ok" : ""}>{readiness}% ready</span>
           </div>
           <div className="h-1.5 w-full bg-neutral-200" aria-hidden="true">
-            <div className={`h-full transition-all duration-500 ${readiness === 100 ? "bg-emerald-600" : "bg-[#8A8A8A]"}`} style={{ width: `${readiness}%` }} />
+            <div className={`h-full transition-all duration-500 ${readiness === 100 ? "bg-ok" : "bg-[#8A8A8A]"}`} style={{ width: `${readiness}%` }} />
           </div>
         </div>
 
@@ -369,7 +369,7 @@ export default function SellerApplyForm({ defaults, existing }: { defaults: Defa
             You are editing your submitted application. Saving sends it back for review.
           </p>
         )}
-        {error && <p role="alert" className="border border-red-300 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+        {error && <p role="alert" className="border border-alert/40 bg-alert-soft p-3 text-sm text-alert">{error}</p>}
 
         <section className="grid gap-5 sm:grid-cols-2">
           <SectionHead n="01" title="Business details" />
@@ -424,13 +424,13 @@ export default function SellerApplyForm({ defaults, existing }: { defaults: Defa
         <section className="space-y-4 border-t border-[#8A8A8A]/30 pt-6">
           <SectionHead n="06" title="Confirm" />
           <div>
-            <label className={`flex items-start gap-3 text-sm ${attempted && !values.consent ? "text-red-700" : "text-neutral-700"}`}>
+            <label className={`flex items-start gap-3 text-sm ${attempted && !values.consent ? "text-alert" : "text-neutral-700"}`}>
               <input id="seller-consent" type="checkbox" className="mt-1 accent-[#8A8A8A]" checked={values.consent} onChange={(e) => set("consent", e.target.checked)} />
               <span>I confirm these details are accurate, I accept the seller terms, and I consent to JEEVA verifying my documents and using my bank details only for payouts.</span>
             </label>
           </div>
           {attempted && problemCount > 0 && (
-            <p role="alert" className="text-sm font-medium text-red-700">
+            <p role="alert" className="text-sm font-medium text-alert">
               {problemCount} {problemCount === 1 ? "item needs" : "items need"} attention. Fix the red fields above first.
             </p>
           )}
@@ -458,7 +458,7 @@ export default function SellerApplyForm({ defaults, existing }: { defaults: Defa
               {reviewDocs.map(([label, value]) => (
                 <div key={label} className="grid gap-1 py-2 sm:grid-cols-[180px_1fr]">
                   <dt className="text-neutral-500">{label}</dt>
-                  <dd className={value === "Missing" ? "font-medium text-red-700" : "font-medium"}>{value}</dd>
+                  <dd className={value === "Missing" ? "font-medium text-alert" : "font-medium"}>{value}</dd>
                 </div>
               ))}
             </dl>

@@ -111,7 +111,7 @@ export default function ProductPreviewClient({ estimate }: { estimate: DeliveryE
         </div>
       </header>
       {view.notes.length > 0 && (
-        <details role="status" className="group border-b border-amber-300/60 bg-amber-50 px-4 py-2.5 text-xs text-amber-900 sm:px-6 lg:px-8">
+        <details role="status" className="group border-b border-warn/60 bg-warn-soft px-4 py-2.5 text-xs text-warn sm:px-6 lg:px-8">
           <summary className="mx-auto flex max-w-7xl cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
             <span><strong className="font-semibold">{view.notes.length} {view.notes.length === 1 ? "section is" : "sections are"} not shown yet</strong> — finish {view.notes.length === 1 ? "it" : "them"} in the form</span>
             <span className="shrink-0 underline underline-offset-2 group-open:hidden">Why?</span><span className="hidden shrink-0 underline underline-offset-2 group-open:inline">Hide</span>

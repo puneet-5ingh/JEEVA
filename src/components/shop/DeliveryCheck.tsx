@@ -48,7 +48,7 @@ export default function DeliveryCheck({ estimate = null, itemPrice = null }: { e
   }, []);
 
   return (
-    <section aria-label="Check delivery" className="mt-6 border border-neutral-200 bg-white p-4">
+    <section aria-label="Check delivery" className="mt-6 rounded-[16px] border border-black/[0.08] bg-white p-4 sm:p-5">
       <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-900">Delivery</p>
       {estimate && !result && (
         <div className="mt-3 grid grid-cols-2 gap-2">
@@ -70,22 +70,22 @@ export default function DeliveryCheck({ estimate = null, itemPrice = null }: { e
           </div>
         </div>
       )}
-      <form onSubmit={(event) => { event.preventDefault(); void check(pin); }} className="mt-3 flex items-stretch border border-neutral-300 focus-within:border-[#7E7E7E]">
+      <form onSubmit={(event) => { event.preventDefault(); void check(pin); }} className="mt-3 flex items-stretch overflow-hidden rounded-full border border-neutral-300 focus-within:border-[#0A0A0A]">
         <label htmlFor="delivery-pin" className="sr-only">PIN code</label>
         <input id="delivery-pin" inputMode="numeric" autoComplete="postal-code" maxLength={6} value={pin} onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="Enter PIN code" className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm tracking-[0.12em] outline-none" />
-        <button type="submit" disabled={busy || pin.length !== 6} className="border-l border-neutral-300 px-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#6E6E6E] transition hover:bg-[#F6F6F6] disabled:opacity-40">{busy ? "Checking…" : "Check"}</button>
+        <button type="submit" disabled={busy || pin.length !== 6} className="bg-[#0A0A0A] px-5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#333333] disabled:opacity-40">{busy ? "Checking…" : "Check"}</button>
       </form>
-      {error && <p role="alert" className="mt-2 text-xs text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-alert">{error}</p>}
       {result && (
         <div role="status" className="mt-3 space-y-1.5 text-xs leading-5">
           {result.serviceable ? (
             <>
-              <p className="text-neutral-900"><span className="text-emerald-700">✓</span> Delivery by <strong>{day(result.earliest)}{result.latest !== result.earliest ? ` – ${day(result.latest)}` : ""}</strong>{result.place ? ` to ${result.place}` : ""}</p>
-              <p className={result.codAvailable ? "text-neutral-700" : "text-amber-800"}>{result.codAvailable ? "✓ Cash on Delivery available" : "Cash on Delivery not available here; pay online"}</p>
+              <p className="text-neutral-900"><span className="text-ok">✓</span> Delivery by <strong>{day(result.earliest)}{result.latest !== result.earliest ? ` – ${day(result.latest)}` : ""}</strong>{result.place ? ` to ${result.place}` : ""}</p>
+              <p className={result.codAvailable ? "text-neutral-700" : "text-warn"}>{result.codAvailable ? "✓ Cash on Delivery available" : "Cash on Delivery not available here; pay online"}</p>
               <p className="text-neutral-500">{result.shippingPrice === 0 ? "Free delivery" : result.freeAbove !== null ? `Free delivery on orders over ${inr(result.freeAbove)}, otherwise ${inr(result.shippingPrice)}` : `Delivery ${inr(result.shippingPrice)}`}</p>
             </>
           ) : (
-            <p className="text-amber-800">{result.message} Try a nearby PIN code, or contact JEEVA support.</p>
+            <p className="text-warn">{result.message} Try a nearby PIN code, or contact JEEVA support.</p>
           )}
         </div>
       )}

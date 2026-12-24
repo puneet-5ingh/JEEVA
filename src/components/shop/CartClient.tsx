@@ -22,7 +22,19 @@ type CartItem = {
   offerTitle?: string | null;
   available?: boolean;
   availabilityMessage?: string | null;
+  seller?: { id: string; name: string } | null;
 };
+
+/** Items grouped by who ships them: one parcel per seller (JEEVA's own stock is one more parcel). */
+function parcelsOf(items: CartItem[]) {
+  const groups = new Map<string, { key: string; name: string; href: string | null; items: CartItem[] }>();
+  for (const item of items) {
+    const key = item.seller?.id ?? "jeeva";
+    if (!groups.has(key)) groups.set(key, { key, name: item.seller?.name ?? "JEEVA store", href: item.seller ? `/sellers/${item.seller.id}` : null, items: [] });
+    groups.get(key)!.items.push(item);
+  }
+  return [...groups.values()];
+}
 
 type CartData = {
   items: CartItem[];
@@ -221,8 +233,8 @@ export default function CartClient() {
           <div className="px-2 py-3"><span className="block text-[9px] uppercase tracking-[0.18em] text-neutral-400">03</span><span className="mt-1 block text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Payment</span></div>
         </div>
 
-        {error && <div role="alert" className="mt-6 flex flex-wrap items-center justify-between gap-3 border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"><span>{error}</span><button type="button" onClick={() => { setLoading(true); void loadCart(); }} className="text-xs font-semibold underline underline-offset-4">Try again</button></div>}
-        {notice && <p role="status" className="mt-4 border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800">{notice}</p>}
+        {error && <div role="alert" className="mt-6 flex flex-wrap items-center justify-between gap-3 border border-alert/40 bg-alert-soft px-4 py-3 text-sm text-alert"><span>{error}</span><button type="button" onClick={() => { setLoading(true); void loadCart(); }} className="text-xs font-semibold underline underline-offset-4">Try again</button></div>}
+        {notice && <p role="status" className="mt-4 border border-ok/40 bg-ok-soft px-4 py-3 text-xs text-ok">{notice}</p>}
 
         {cart.items.length === 0 ? (
           <section className="my-12 border border-neutral-200 bg-white px-5 py-16 text-center sm:my-16 sm:py-24">
@@ -235,9 +247,11 @@ export default function CartClient() {
         ) : (
           <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px] xl:gap-14">
             <section>
-              <div className="mb-2 flex items-center justify-between gap-3"><h2 className="font-serif text-2xl">Selected pieces <span className="font-sans text-sm text-neutral-400">({cart.items.length})</span></h2><button type="button" onClick={() => void clearBag()} disabled={clearing || Boolean(busyVariant)} className="text-[10px] uppercase tracking-wider text-neutral-500 underline underline-offset-4 transition hover:text-red-700 disabled:opacity-40">{clearing ? "Clearing…" : "Clear bag"}</button></div>
+              <div className="mb-2 flex items-center justify-between gap-3"><h2 className="font-serif text-2xl">Selected pieces <span className="font-sans text-sm text-neutral-400">({cart.items.length})</span></h2><button type="button" onClick={() => void clearBag()} disabled={clearing || Boolean(busyVariant)} className="text-[10px] uppercase tracking-wider text-neutral-500 underline underline-offset-4 transition hover:text-alert disabled:opacity-40">{clearing ? "Clearing…" : "Clear bag"}</button></div>
               <div className="divide-y divide-neutral-200 border-y border-neutral-200">
-                {cart.items.map((item) => {
+                {(() => {
+                  const parcels = parcelsOf(cart.items);
+                  const renderItem = (item: CartItem) => {
                   const busy = busyVariant === item.variantId || clearing;
                   const available = item.available !== false;
                   return (
@@ -255,7 +269,7 @@ export default function CartClient() {
                             {(item.offerTitle || item.dealName) && <p className="mt-1 max-w-[12rem] text-[10px] font-semibold uppercase tracking-wider text-[#7E7E7E]">{item.offerTitle ? `Offer: ${item.offerTitle}` : item.dealName}</p>}
                           </div>
                         </div>
-                        {!available && <p className="mt-3 border-l-2 border-amber-500 pl-3 text-[11px] leading-5 text-amber-800">{item.availabilityMessage || "This item needs attention before checkout."}</p>}
+                        {!available && <p className="mt-3 border-l-2 border-warn/40 pl-3 text-[11px] leading-5 text-warn">{item.availabilityMessage || "This item needs attention before checkout."}</p>}
                         <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-3 pt-5">
                           <div className="inline-flex h-9 items-center border border-neutral-300 bg-white">
                             <button type="button" aria-label={`Decrease quantity of ${item.title}`} disabled={busy || item.quantity <= 1 || !available} onClick={() => void updateQuantity(item, item.quantity - 1)} className="h-9 w-9 text-lg disabled:cursor-not-allowed disabled:opacity-30">−</button>
@@ -264,15 +278,29 @@ export default function CartClient() {
                           </div>
                           <span className="text-[10px] text-neutral-400">{item.stock > 0 ? `${item.stock} available` : "Out of stock"}</span>
                           {available && <button type="button" disabled={busy} onClick={() => void updateSaved(item, true)} className="text-[10px] text-neutral-500 underline underline-offset-4 hover:text-[#7E7E7E] disabled:opacity-40">Save for later</button>}
-                          <button type="button" disabled={busy} onClick={() => void removeItem(item)} className="text-[10px] text-neutral-500 underline underline-offset-4 transition hover:text-red-700 disabled:opacity-40">Remove</button>
+                          <button type="button" disabled={busy} onClick={() => void removeItem(item)} className="text-[10px] text-neutral-500 underline underline-offset-4 transition hover:text-alert disabled:opacity-40">Remove</button>
                         </div>
                       </div>
                       <p className="col-span-2 text-right text-sm font-semibold tabular-nums sm:col-span-1 sm:pt-1">{formatINR(item.lineTotal)}</p>
                     </article>
                   );
-                })}
+                  };
+                  if (parcels.length < 2) return cart.items.map(renderItem);
+                  return parcels.map((parcel, index) => (
+                    <div key={parcel.key} className="py-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-5">
+                        <p className="flex items-center gap-2 text-[11px] text-neutral-500">
+                          <span className="rounded-full bg-[#0A0A0A] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white">Parcel {index + 1} of {parcels.length}</span>
+                          <span>Sold and shipped by {parcel.href ? <Link href={parcel.href} className="font-semibold text-neutral-900 underline-offset-4 hover:underline">{parcel.name}</Link> : <span className="font-semibold text-neutral-900">{parcel.name}</span>}</span>
+                        </p>
+                        <span className="text-[10px] text-neutral-400">Ships on its own</span>
+                      </div>
+                      <div className="divide-y divide-neutral-200">{parcel.items.map(renderItem)}</div>
+                    </div>
+                  ));
+                })()}
               </div>
-              {(cart.unavailableCount ?? 0) > 0 && <div className="mt-5 border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-900"><strong>{cart.unavailableCount} item(s) need attention.</strong> Remove unavailable items or correct quantities before proceeding to checkout. Items are never silently removed from your bag.</div>}
+              {(cart.unavailableCount ?? 0) > 0 && <div className="mt-5 border border-warn/40 bg-warn-soft p-4 text-xs leading-5 text-warn"><strong>{cart.unavailableCount} item(s) need attention.</strong> Remove unavailable items or correct quantities before proceeding to checkout. Items are never silently removed from your bag.</div>}
             </section>
 
             <aside className="lg:sticky lg:top-24">
@@ -281,12 +309,18 @@ export default function CartClient() {
                 <h2 className="mt-2 font-serif text-2xl">Order summary</h2>
                 <div className="mt-7 space-y-4 text-sm">
                   <div className="flex justify-between gap-4"><span className="text-neutral-500">Items ({cart.itemCount})</span><span className="font-medium tabular-nums">{formatINR(cart.subtotal)}</span></div>
-                  <div className="flex justify-between gap-4"><span className="text-neutral-500">Shipping</span>{cart.freeShipping ? <span className="text-right text-xs font-semibold text-emerald-700">Free delivery (seller offer)</span> : <span className="text-right text-xs text-neutral-500">Calculated after PIN code check</span>}</div>
+                  <div className="flex justify-between gap-4"><span className="text-neutral-500">Shipping</span>{cart.freeShipping ? <span className="text-right text-xs font-semibold text-ok">Free delivery (seller offer)</span> : <span className="text-right text-xs text-neutral-500">Calculated after PIN code check</span>}</div>
                   <div className="flex justify-between gap-4"><span className="text-neutral-500">Discounts</span><span className="text-xs text-neutral-400">Applied offers at checkout</span></div>
                 </div>
                 <div className="my-6 border-t border-neutral-200" />
                 <div className="flex items-end justify-between gap-4"><span className="text-sm font-semibold">Items subtotal</span><span className="font-serif text-2xl tabular-nums">{formatINR(cart.subtotal)}</span></div>
                 <p className="mt-2 text-[10px] leading-5 text-neutral-400">Final payable amount, delivery charges and any eligible offers are confirmed at checkout.</p>
+                {parcelsOf(cart.items).length > 1 && (
+                  <div className="mt-5 flex gap-3 rounded-[12px] bg-[#F5F5F5] p-4 text-[11px] leading-5 text-neutral-600">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-neutral-900" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5zM3.5 7.5 12 12l8.5-4.5M12 12v9" /></svg>
+                    <p><strong className="text-neutral-900">Arrives in {parcelsOf(cart.items).length} parcels.</strong> Each seller packs and ships their own items, so parcels may arrive on different days. You pay the delivery charge once for the whole order.</p>
+                  </div>
+                )}
                 {cart.checkoutReady ? <Link href="/checkout" className="mt-7 flex w-full items-center justify-center gap-3 bg-[#0A0A0A] px-5 py-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-[#7E7E7E]">Proceed to checkout <span aria-hidden="true">↗</span></Link> : <button type="button" disabled className="mt-7 w-full cursor-not-allowed bg-neutral-300 px-5 py-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-500">Resolve bag items to continue</button>}
                 <div className="mt-5 flex items-center justify-center gap-2 text-[10px] text-neutral-500"><span className="text-[#7E7E7E]">✦</span> Secure checkout · Trusted payment options</div>
                 <Link href="/categories" className="mt-6 block text-center text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-600 underline underline-offset-4 hover:text-[#7E7E7E]">Continue shopping</Link>

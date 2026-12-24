@@ -239,6 +239,8 @@ export async function POST(request: NextRequest) {
       // the create-order route resolves the gateway again and ignores the client.
       onlinePaymentEnabled: onlineGateway.ok,
       onlineGateway: onlineGateway.ok ? onlineGateway.id : null,
+      // One parcel per seller (JEEVA's own stock counts as one): shown so the shopper expects separate deliveries.
+      parcels: new Set(cart.items.map((item) => item.variant.product.sellerId ?? "jeeva")).size,
       options,
     });
   } catch (error) {

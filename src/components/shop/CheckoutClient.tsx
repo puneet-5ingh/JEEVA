@@ -50,6 +50,7 @@ type Quote = {
   codAvailable: boolean;
   onlinePaymentEnabled?: boolean;
   onlineGateway?: "RAZORPAY" | null;
+  parcels?: number;
   options: ShippingOption[];
 };
 
@@ -635,7 +636,7 @@ export function CheckoutClient() {
               </Button>
 
               {error && (
-                <p role="alert" className="mt-5 border border-red-300 bg-red-50 p-4 text-sm text-red-800">
+                <p role="alert" className="mt-5 border border-alert/40 bg-alert-soft p-4 text-sm text-alert">
                   {error}
                 </p>
               )}
@@ -658,6 +659,11 @@ export function CheckoutClient() {
                   {quote.city ? ` · ${quote.city}` : ""}
                   {quote.state ? `, ${quote.state}` : ""}
                 </p>
+                {(quote.parcels ?? 1) > 1 && (
+                  <p className="mt-3 rounded-[12px] bg-[#F5F5F5] px-4 py-3 text-[12px] leading-5 text-neutral-600">
+                    <strong className="text-neutral-900">Arrives in {quote.parcels} parcels.</strong> Your items come from {quote.parcels} different sellers, so they ship separately and may arrive on different days. The delivery charge below is paid once for the whole order.
+                  </p>
+                )}
 
                 <div className="mt-6 space-y-4">
                   {quote.options.map((option) => (
@@ -721,10 +727,10 @@ export function CheckoutClient() {
                     )}
                   </div>
                   {selectedOption?.coupon?.ok && selectedOption.coupon.kind !== "SELLER" && paymentMethod === "ONLINE" && (
-                    <p className="mt-2 text-xs text-red-700">Coupons apply to Cash on Delivery only. Online payment would be charged without this discount.</p>
+                    <p className="mt-2 text-xs text-alert">Coupons apply to Cash on Delivery only. Online payment would be charged without this discount.</p>
                   )}
                   {selectedOption?.coupon && (
-                    <p role="status" className={`mt-2 text-xs ${selectedOption.coupon.ok ? "text-gold-deep" : "text-red-700"}`}>
+                    <p role="status" className={`mt-2 text-xs ${selectedOption.coupon.ok ? "text-gold-deep" : "text-alert"}`}>
                       {selectedOption.coupon.ok ? `Applied: ${selectedOption.coupon.message}` : selectedOption.coupon.message}
                     </p>
                   )}

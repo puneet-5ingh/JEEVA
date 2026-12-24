@@ -280,7 +280,7 @@ export function ProductPurchase({
       {selected ? (
         <p className="text-xs text-[#777]">{available} available</p>
       ) : (
-        <p className="text-xs text-red-700">
+        <p className="text-xs text-alert">
           This size and colour combination is unavailable.
         </p>
       )}

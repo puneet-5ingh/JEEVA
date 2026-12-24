@@ -51,6 +51,7 @@ export async function GET() {
                 include: {
                   category: { select: { isActive: true } },
                   media: { orderBy: { sortOrder: "asc" }, take: 1 },
+                  seller: { select: { id: true, name: true, businessName: true } },
                 },
               },
             },
@@ -110,6 +111,8 @@ export async function GET() {
       offerTitle: priced.offerText,
       lineTotal: price * item.quantity,
       savedForLater: item.savedForLater,
+      // Who ships it: each seller packs and sends their own parcel; no seller means JEEVA's own stock.
+      seller: product.seller ? { id: product.seller.id, name: product.seller.businessName || product.seller.name } : null,
       available,
       availabilityMessage: !productActive
         ? "This product is no longer available."

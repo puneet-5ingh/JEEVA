@@ -88,7 +88,7 @@ export default function WishlistPage() {
         <p className="text-[9px] uppercase tracking-[.3em] text-gold-deep">Your saved edit</p>
         <h1 className="mt-3 font-display text-5xl">Wishlist</h1>
         {!loading && total > 0 && <p className="mt-2 text-xs text-onyx/55">{total} {total === 1 ? "piece" : "pieces"} saved</p>}
-        {error && <p role="alert" className="mt-5 text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" className="mt-5 text-sm text-alert">{error}</p>}
         {loading ? (
           <p className="mt-10 text-sm text-onyx/50">Loading your wishlist…</p>
         ) : items.length === 0 ? (

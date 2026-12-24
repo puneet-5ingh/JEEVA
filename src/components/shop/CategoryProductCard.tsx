@@ -27,7 +27,7 @@ export type StoreProduct = {
 };
 
 /** Grid for product cards: 4 per row on a computer, 2 on a phone; 4px side gaps and 28px row gaps (magazine look). */
-export const PRODUCT_GRID_CLASS = "grid grid-cols-2 gap-x-1 gap-y-7 lg:grid-cols-4";
+export const PRODUCT_GRID_CLASS = "grid grid-cols-2 gap-x-1 gap-y-7 md:grid-cols-3 lg:grid-cols-4";
 
 /**
  * The one JEEVA product card: upright photo (14px corners, no border or shadow), "New in" tag, round

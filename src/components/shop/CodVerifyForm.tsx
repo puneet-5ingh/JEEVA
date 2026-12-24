@@ -69,7 +69,7 @@ export default function CodVerifyForm({ orderNumber, email }: { orderNumber: str
         Resend code
       </button>
       {message && <p className="mt-3 text-xs text-mist">{message}</p>}
-      {error && <p role="alert" className="mt-3 text-xs text-red-600">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-xs text-alert">{error}</p>}
     </div>
   );
 }

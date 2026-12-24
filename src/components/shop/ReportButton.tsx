@@ -47,7 +47,7 @@ export default function ReportButton({ targetType, targetId, label = "Report" }:
           <label className="mt-2 block text-[11px] text-neutral-600">Details (optional)
             <textarea value={details} onChange={(e) => setDetails(e.target.value)} maxLength={1000} rows={2} className="mt-1 w-full border border-neutral-300 p-2 text-xs" />
           </label>
-          {message && <span className="mt-2 block text-[11px] text-red-700">{message}</span>}
+          {message && <span className="mt-2 block text-[11px] text-alert">{message}</span>}
           <span className="mt-2 flex justify-end gap-2">
             <button type="button" onClick={() => setOpen(false)} className="px-3 py-1.5 text-[11px] text-neutral-600">Cancel</button>
             <button type="button" disabled={busy} onClick={send} className="rounded-full bg-onyx px-3.5 py-1.5 text-[11px] uppercase tracking-wider text-white disabled:opacity-50">{busy ? "Sending…" : "Send report"}</button>

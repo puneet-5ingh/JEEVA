@@ -114,7 +114,7 @@ export default async function SellPage({ searchParams }: SellPageProps) {
         <p className="text-[10px] uppercase tracking-[0.25em] text-[#707070]">Application received</p>
         <h1 className="mt-3 font-display text-3xl">Under review</h1>
         {params.submitted === "1" && (
-          <p className="mt-4 border border-emerald-600/40 bg-emerald-50 p-4 text-sm text-emerald-900">
+          <p className="mt-4 border border-ok/40 bg-ok-soft p-4 text-sm text-ok">
             Your application is submitted. We will email you after review. You can still edit it until a decision is made.
           </p>
         )}
@@ -170,7 +170,7 @@ export default async function SellPage({ searchParams }: SellPageProps) {
           <Link href="/sell" className="mt-3 inline-block text-sm text-[#707070] underline underline-offset-4">Back to application</Link>
         )}
         {!editing && latest?.status === "REJECTED" && (
-          <p className="mt-4 border border-red-300 bg-red-50 p-4 text-sm text-red-800">
+          <p className="mt-4 border border-alert/40 bg-alert-soft p-4 text-sm text-alert">
             Your previous application was not approved.{latest.adminNote ? ` Reason: ${latest.adminNote}` : ""} You can apply again with corrected details.
           </p>
         )}
