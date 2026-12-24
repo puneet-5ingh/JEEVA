@@ -48,9 +48,9 @@ export function Stat({ label, value, hint }: { label: string; value: ReactNode; 
 export function NotReady() {
   return (
     <section role="alert" className="border border-amber-600/40 bg-[#1a1408] px-5 py-4 text-sm leading-6 text-amber-100">
-      AI Ops ke database tables abhi nahi bane. Project folder mein ye chalao, phir page refresh karo:
+      The AI Ops database tables are not set up yet. Run these in the project folder, then refresh this page:
       <pre className="mt-3 overflow-x-auto bg-black/40 p-3 text-xs text-amber-50">npx prisma migrate deploy{"\n"}npx prisma generate</pre>
-      Uske baad dev server ek baar restart karna.
+      Then restart the dev server once.
     </section>
   );
 }

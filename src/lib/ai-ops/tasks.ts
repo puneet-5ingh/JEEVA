@@ -8,7 +8,7 @@ import { canTransition, nextRetryAt, type TaskStatus } from "./task-state";
 
 export const CreateTaskSchema = z.object({
   agentId: z.string().trim().min(3).max(80),
-  objective: z.string().trim().min(5, "Objective kam se kam 5 akshar.").max(300),
+  objective: z.string().trim().min(5, "Objective needs at least 5 characters.").max(300),
   instructions: z.string().trim().max(4000).default(""),
   priority: z.number().int().min(0).max(3).default(2),
   deadline: z.string().trim().nullable().optional(),
@@ -22,7 +22,7 @@ export type CreateTaskInput = z.input<typeof CreateTaskSchema>;
 function parseDeadline(value: string | null | undefined): Date | null {
   if (!value) return null;
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) throw new AiOpsError("Deadline ki date sahi nahi hai.", 400);
+  if (Number.isNaN(date.getTime())) throw new AiOpsError("The deadline date is invalid.", 400);
   return date;
 }
 
@@ -30,9 +30,9 @@ function parseDeadline(value: string | null | undefined): Date | null {
 export async function createAiTask(raw: CreateTaskInput, createdBy: string) {
   const input = CreateTaskSchema.parse(raw);
   const agent = await db.aiAgent.findUnique({ where: { id: input.agentId }, select: { id: true, departmentId: true, maxLevel: true } });
-  if (!agent) throw new AiOpsError("Ye agent database mein nahi hai. Pehle registry sync karo.", 409);
+  if (!agent) throw new AiOpsError("This agent is not in the database. Sync the registry first.", 409);
   if (!isLevel(agent.maxLevel) || LEVEL_RANK[input.approvalLevel] > LEVEL_RANK[agent.maxLevel]) {
-    throw new AiOpsError(`Ye agent sirf ${agent.maxLevel} tak ka kaam le sakta hai.`, 400);
+    throw new AiOpsError(`This agent can only take work up to ${agent.maxLevel}.`, 400);
   }
   const dedupeKey = input.dedupeKey || null;
   if (dedupeKey) {
@@ -68,7 +68,7 @@ export async function transitionAiTask(id: string, to: TaskStatus, actor: string
       dependsOn: { select: { dependsOn: { select: { status: true } } } },
     },
   });
-  if (!task) throw new AiOpsError("Task nahi mila.", 404);
+  if (!task) throw new AiOpsError("Task not found.", 404);
   const from = task.status as TaskStatus;
   const check = canTransition(from, to, {
     attempts: task.attempts,
@@ -90,7 +90,7 @@ export async function transitionAiTask(id: string, to: TaskStatus, actor: string
     data.leaseUntil = null;
   }
   const updated = await db.aiTask.updateMany({ where: { id, status: task.status }, data });
-  if (updated.count !== 1) throw new AiOpsError("Task beech mein badal gaya. Page refresh karo.", 409);
+  if (updated.count !== 1) throw new AiOpsError("The task changed in the meantime. Refresh the page.", 409);
   await appendAiAudit({ actor, event: "task.status_changed", entity: "AiTask", entityId: id, data: { from, to, note: note ?? null } });
   return { from, to };
 }

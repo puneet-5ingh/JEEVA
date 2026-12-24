@@ -11,10 +11,10 @@ export const metadata = { title: "AI Agents" };
 export const dynamic = "force-dynamic";
 
 function syncBadge(agent: AgentConfig, hashes: Map<string, string> | null) {
-  if (!hashes) return <span className="text-[#7d776e]">DB nahi</span>;
+  if (!hashes) return <span className="text-[#7d776e]">No DB</span>;
   const stored = hashes.get(agent.id);
-  if (!stored) return <span className="text-amber-200">Sync baaki</span>;
-  return stored === agentConfigHash(agent) ? <span className="text-emerald-200">Synced</span> : <span className="text-amber-200">Badla hua</span>;
+  if (!stored) return <span className="text-amber-200">Needs sync</span>;
+  return stored === agentConfigHash(agent) ? <span className="text-emerald-200">Synced</span> : <span className="text-amber-200">Changed</span>;
 }
 
 function AgentRow({ agent, hashes }: { agent: AgentConfig; hashes: Map<string, string> | null }) {
@@ -31,7 +31,7 @@ function AgentRow({ agent, hashes }: { agent: AgentConfig; hashes: Map<string, s
         <ul className="flex flex-wrap gap-1">
           {agent.tools.map((tool) => <li key={tool} title={isAiToolId(tool) ? AI_TOOLS[tool].label : tool} className="border border-[#B99A68]/25 px-2 py-0.5 text-[11px] text-[#E8D8BD]">{tool}</li>)}
         </ul>
-        <p className="text-[#7d776e]">Data: {agent.dataScopes.join(", ") || "—"} · Memory padh sakta: {agent.memoryRead.join(", ")}</p>
+        <p className="text-[#7d776e]">Data: {agent.dataScopes.join(", ") || "—"} · Memory read: {agent.memoryRead.join(", ")}</p>
       </div>
     </details>
   );
@@ -48,7 +48,7 @@ export default async function AiAgentsPage() {
   }
   return (
     <main className="mx-auto max-w-[1600px] space-y-6 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
-      <AdminPageHeader eyebrow="JEEVA · AI Corporate OS" title="Departments aur AI employees" description="JEEVA BOSS, 16 directors aur 123 specialists. Har agent ke tools, level aur budget code mein tay hain; badlav PR aur owner approval se." actions={hashes ? <SyncRegistryButton /> : undefined} />
+      <AdminPageHeader eyebrow="JEEVA · AI Corporate OS" title="Departments and AI employees" description="JEEVA BOSS, 16 directors and 123 specialists. Each agent's tools, level and budget are fixed in code; changes go through a PR and owner approval." actions={hashes ? <SyncRegistryButton /> : undefined} />
       <AiOpsNav active="agents" />
       <div className="grid gap-6 lg:grid-cols-2">
         {AI_DEPARTMENTS.map((dept) => {

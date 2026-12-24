@@ -48,20 +48,20 @@ export default async function AiCommandCenterPage() {
   const stats = registryStats();
   return (
     <main className="mx-auto max-w-[1600px] space-y-6 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
-      <AdminPageHeader eyebrow="JEEVA · AI Corporate OS" title="AI Command Center" description="JEEVA BOSS, 16 departments aur unke AI employees ka control room. Phase 1: neev taiyaar hai; agents abhi khud kaam nahi karte (worker Phase 2 mein aayega)." actions={data ? <PauseToggle paused={data.settings.paused} /> : undefined} />
+      <AdminPageHeader eyebrow="JEEVA · AI Corporate OS" title="AI Command Center" description="Control room for JEEVA BOSS, 16 departments and their AI employees. Phase 1: the foundation is ready; agents do not work on their own yet (the worker arrives in Phase 2)." actions={data ? <PauseToggle paused={data.settings.paused} /> : undefined} />
       <AiOpsNav active="overview" />
       {!data ? <NotReady /> : (
         <>
           <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${data.settings.paused ? "border-red-500/40 bg-[#1a0c0c] text-red-100" : "border-[#B99A68]/30 bg-[#17140F] text-[#E7DCCB]"}`}>
             <span>
-              {data.settings.paused ? `AI Ops paused hai (${istTime(data.settings.pausedAt ? new Date(data.settings.pausedAt) : null)}). Worker koi naya kaam shuru nahi karega.` : "AI Ops pause nahi hai."}
-              {" "}Worker: {workerEnabled() ? "chalu" : "band (Phase 2 mein aayega)"}.
+              {data.settings.paused ? `AI Ops is paused (since ${istTime(data.settings.pausedAt ? new Date(data.settings.pausedAt) : null)}). The worker will not start any new task.` : "AI Ops is not paused."}
+              {" "}Worker: {workerEnabled() ? "on" : "off (arrives in Phase 2)"}.
             </span>
             <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Phase 1 · foundation</span>
           </section>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-            <Stat label="Orders (din)" value={data.metric?.orders ?? "—"} hint={data.metric ? data.metric.day : "Phase 2 se bharega"} />
+            <Stat label="Orders (day)" value={data.metric?.orders ?? "—"} hint={data.metric ? data.metric.day : "Filled from Phase 2"} />
             <Stat label="GMV" value={inr(data.metric?.gmvInr)} />
             <Stat label="JEEVA revenue" value={inr(data.metric?.revenueInr)} />
             <Stat label="Payment success" value={pct(data.metric?.paymentSuccessPct)} />
@@ -75,9 +75,9 @@ export default async function AiCommandCenterPage() {
                 <Stat label="Departments" value={stats.departments} />
                 <Stat label="Directors" value={stats.directors} />
                 <Stat label="Specialists" value={stats.specialists} />
-                <Stat label="DB mein synced" value={`${data.synced}/${stats.total}`} hint={data.outOfSync ? `${data.outOfSync} sync baaki` : "Sab sync"} />
+                <Stat label="Synced to DB" value={`${data.synced}/${stats.total}`} hint={data.outOfSync ? `${data.outOfSync} need sync` : "All synced"} />
               </div>
-              <p className="mt-3 text-xs text-[#A7A198]">Registry code mein hai (PR se badalti hai). Sync sirf copy karta hai; koi agent chalu nahi karta.</p>
+              <p className="mt-3 text-xs text-[#A7A198]">The registry lives in code and changes only through a reviewed PR. Sync only copies it; it never switches an agent on.</p>
             </Panel>
             <Panel title="Task board">
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
@@ -95,10 +95,10 @@ export default async function AiCommandCenterPage() {
           <div className="grid gap-6 lg:grid-cols-2">
             <Panel title="Audit chain">
               <p className={`mb-3 text-sm ${data.chain.ok ? "text-emerald-200" : "text-red-200"}`}>
-                {data.chain.ok ? `Chain sahi hai: ${data.chain.count} events, koi chhed-chhaad nahi.` : `Chain toot gayi seq ${data.chain.brokenAtSeq} par: ${data.chain.reason}`}
+                {data.chain.ok ? `Chain intact: ${data.chain.count} events, no tampering.` : `Chain broken at seq ${data.chain.brokenAtSeq}: ${data.chain.reason}`}
               </p>
               <ul className="divide-y divide-white/5 text-sm">
-                {data.audit.length === 0 && <li className="py-2 text-[#A7A198]">Abhi koi event nahi.</li>}
+                {data.audit.length === 0 && <li className="py-2 text-[#A7A198]">No events yet.</li>}
                 {data.audit.map((e) => (
                   <li key={e.seq} className="flex flex-wrap justify-between gap-2 py-2">
                     <span><span className="text-[#B99A68]">#{e.seq}</span> {e.event} <span className="text-[#7d776e]">· {e.actor}</span></span>
@@ -109,7 +109,7 @@ export default async function AiCommandCenterPage() {
             </Panel>
             <Panel title={`Company memory (${data.memoryCount})`}>
               <ul className="space-y-2 text-sm">
-                {data.facts.length === 0 && <li className="text-[#A7A198]">Abhi koi fact nahi. Team files import karne ka script README mein hai.</li>}
+                {data.facts.length === 0 && <li className="text-[#A7A198]">No facts yet. Run npm run ai:import-memory to import the team files.</li>}
                 {data.facts.map((f) => (
                   <li key={f.id} className="border border-white/10 bg-[#0d0d0d] p-3">
                     <p className="text-[10px] uppercase tracking-[0.14em] text-[#B99A68]">{f.domain} · {f.status}</p>

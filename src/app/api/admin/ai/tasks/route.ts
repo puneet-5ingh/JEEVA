@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
   if ("response" in guard) return guard.response;
   try {
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
-    if (!body) return NextResponse.json({ error: "Input sahi nahi hai." }, { status: 400 });
+    if (!body) return NextResponse.json({ error: "Invalid input." }, { status: 400 });
     const result = await createAiTask({
       agentId: String(body.agentId ?? ""),
       objective: String(body.objective ?? ""),

@@ -38,9 +38,9 @@ export function verifyAuditChain(events: readonly StoredAuditEvent[]): ChainChec
   let prev = GENESIS_HASH;
   let expectedSeq = 1;
   for (const event of sorted) {
-    if (event.seq !== expectedSeq) return { ok: false, count: events.length, brokenAtSeq: event.seq, reason: `Seq ${expectedSeq} gayab hai.` };
-    if (event.prevHash !== prev) return { ok: false, count: events.length, brokenAtSeq: event.seq, reason: "Pichle event ka hash match nahi hua." };
-    if (auditHash(prev, event) !== event.hash) return { ok: false, count: events.length, brokenAtSeq: event.seq, reason: "Event ka data badla gaya hai." };
+    if (event.seq !== expectedSeq) return { ok: false, count: events.length, brokenAtSeq: event.seq, reason: `Seq ${expectedSeq} is missing.` };
+    if (event.prevHash !== prev) return { ok: false, count: events.length, brokenAtSeq: event.seq, reason: "Previous event hash does not match." };
+    if (auditHash(prev, event) !== event.hash) return { ok: false, count: events.length, brokenAtSeq: event.seq, reason: "Event data was changed." };
     prev = event.hash;
     expectedSeq += 1;
   }

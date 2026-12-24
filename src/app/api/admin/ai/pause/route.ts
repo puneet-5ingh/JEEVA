@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
   if ("response" in guard) return guard.response;
   try {
     const body = (await request.json().catch(() => null)) as { paused?: unknown } | null;
-    if (typeof body?.paused !== "boolean") return NextResponse.json({ error: "paused true ya false bhejo." }, { status: 400 });
+    if (typeof body?.paused !== "boolean") return NextResponse.json({ error: "Send paused as true or false." }, { status: 400 });
     const settings = await setAiOpsPaused(body.paused, `owner:${guard.owner.id}`);
     await appendAiAudit({ actor: `owner:${guard.owner.id}`, event: body.paused ? "ai_ops.paused" : "ai_ops.resumed", entity: "SiteSetting", entityId: "ai_ops" });
     return NextResponse.json(settings);

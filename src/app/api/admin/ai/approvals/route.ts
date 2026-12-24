@@ -17,9 +17,9 @@ export async function POST(request: NextRequest) {
     const created = await createApprovalRequest({
       action: "system.noop",
       payload: { purpose: "Approval Center test", createdAt: new Date().toISOString() },
-      reason: "Owner ne Approval Center aur 2FA flow test karne ke liye test request banayi.",
-      risk: "Koi risk nahi: ye action kuch nahi karta.",
-      expectedOutcome: "Approve, reject ya changes maangne ka flow chal kar dikhe.",
+      reason: "Owner created a test request to try the Approval Center and 2FA flow.",
+      risk: "No risk: this action does nothing.",
+      expectedOutcome: "The approve, reject and request-changes flow works end to end.",
       financialImpactInr: 0,
       requestedByAgentId: CEO_ID,
       departmentId: "executive",

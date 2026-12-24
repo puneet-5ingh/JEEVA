@@ -27,11 +27,11 @@ export function SyncRegistryButton() {
     setMsg({ text: "", tone: "ok" });
     const { ok, data } = await callApi("/api/admin/ai/registry/sync", "POST", {});
     setBusy(false);
-    if (!ok) return setMsg({ text: String(data.error ?? "Sync nahi hua."), tone: "error" });
-    setMsg({ text: `Sync ho gaya: ${String(data.created)} naye, ${String(data.updated)} update, ${String(data.unchanged)} same.`, tone: "ok" });
+    if (!ok) return setMsg({ text: String(data.error ?? "Sync failed."), tone: "error" });
+    setMsg({ text: `Synced: ${String(data.created)} new, ${String(data.updated)} updated, ${String(data.unchanged)} unchanged.`, tone: "ok" });
     router.refresh();
   }
-  return <div><button type="button" className={button} disabled={busy} onClick={() => void run()}>{busy ? "Sync ho raha hai…" : "Registry sync karo"}</button><Message {...msg} /></div>;
+  return <div><button type="button" className={button} disabled={busy} onClick={() => void run()}>{busy ? "Syncing…" : "Sync registry"}</button><Message {...msg} /></div>;
 }
 
 export function PauseToggle({ paused }: { paused: boolean }) {
@@ -39,18 +39,18 @@ export function PauseToggle({ paused }: { paused: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function toggle() {
-    if (!paused && !window.confirm("Saare AI kaam rok dein? Worker koi naya kaam shuru nahi karega.")) return;
+    if (!paused && !window.confirm("Pause all AI work? The worker will not start any new task.")) return;
     setBusy(true);
     setError("");
     const { ok, data } = await callApi("/api/admin/ai/pause", "POST", { paused: !paused });
     setBusy(false);
-    if (!ok) return setError(String(data.error ?? "Badlav nahi hua."));
+    if (!ok) return setError(String(data.error ?? "Could not save the change."));
     router.refresh();
   }
   return (
     <div>
       <button type="button" disabled={busy} onClick={() => void toggle()} className={paused ? button : "border border-red-400/60 px-3 py-2 text-xs text-red-100 transition hover:bg-red-500/10 disabled:opacity-50"}>
-        {paused ? "Resume karo" : "Pause all"}
+        {paused ? "Resume" : "Pause all"}
       </button>
       <Message text={error} tone="error" />
     </div>
@@ -66,10 +66,10 @@ export function TestApprovalButton() {
     setError("");
     const { ok, data } = await callApi("/api/admin/ai/approvals", "POST", {});
     setBusy(false);
-    if (!ok) return setError(String(data.error ?? "Test request nahi bani."));
+    if (!ok) return setError(String(data.error ?? "Could not create the test request."));
     router.refresh();
   }
-  return <div><button type="button" className={quietButton} disabled={busy} onClick={() => void run()}>{busy ? "Ban rahi hai…" : "Test request banao"}</button><Message text={error} tone="error" /></div>;
+  return <div><button type="button" className={quietButton} disabled={busy} onClick={() => void run()}>{busy ? "Creating…" : "Create test request"}</button><Message text={error} tone="error" /></div>;
 }
 
 export function ApprovalDecisionForm({ id }: { id: string }) {
@@ -79,12 +79,12 @@ export function ApprovalDecisionForm({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ text: string; tone: "error" | "ok" }>({ text: "", tone: "ok" });
   async function decide(decision: "APPROVED" | "REJECTED" | "CHANGES_REQUESTED") {
-    if (!/^\d{6}$/.test(code)) return setMsg({ text: "Pehle authenticator app ka 6 digit code daalo.", tone: "error" });
+    if (!/^\d{6}$/.test(code)) return setMsg({ text: "Enter the 6-digit code from your authenticator app first.", tone: "error" });
     setBusy(true);
     setMsg({ text: "", tone: "ok" });
     const { ok, data } = await callApi(`/api/admin/ai/approvals/${encodeURIComponent(id)}/decision`, "POST", { decision, code, note: note || undefined });
     setBusy(false);
-    if (!ok) return setMsg({ text: String(data.error ?? "Faisla save nahi hua."), tone: "error" });
+    if (!ok) return setMsg({ text: String(data.error ?? "Could not save the decision."), tone: "error" });
     setCode("");
     setNote("");
     router.refresh();
@@ -97,7 +97,7 @@ export function ApprovalDecisionForm({ id }: { id: string }) {
       </div>
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={busy} className={button} onClick={() => void decide("APPROVED")}>Approve</button>
-        <button type="button" disabled={busy} className={quietButton} onClick={() => void decide("CHANGES_REQUESTED")}>Changes maango</button>
+        <button type="button" disabled={busy} className={quietButton} onClick={() => void decide("CHANGES_REQUESTED")}>Request changes</button>
         <button type="button" disabled={busy} className="border border-red-400/50 px-3 py-2 text-xs text-red-100 transition hover:bg-red-500/10 disabled:opacity-50" onClick={() => void decide("REJECTED")}>Reject</button>
       </div>
       <Message {...msg} />
@@ -116,18 +116,18 @@ export function TaskCreateForm({ agents }: { agents: AgentOption[] }) {
   const [deadline, setDeadline] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ text: string; tone: "error" | "ok" }>({ text: "", tone: "ok" });
-  if (agents.length === 0) return <p className="text-sm text-[#A7A198]">Pehle registry sync karo, phir agents ko kaam de sakte ho.</p>;
+  if (agents.length === 0) return <p className="text-sm text-[#A7A198]">Sync the registry first, then you can assign tasks to agents.</p>;
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
     setMsg({ text: "", tone: "ok" });
     const { ok, data } = await callApi("/api/admin/ai/tasks", "POST", { agentId, objective, instructions, priority, deadline: deadline || null });
     setBusy(false);
-    if (!ok) return setMsg({ text: String(data.error ?? "Task nahi bana."), tone: "error" });
+    if (!ok) return setMsg({ text: String(data.error ?? "Could not create the task."), tone: "error" });
     setObjective("");
     setInstructions("");
     setDeadline("");
-    setMsg({ text: data.deduped ? "Ye task pehle se tha; naya nahi bana." : "Task line mein lag gaya.", tone: "ok" });
+    setMsg({ text: data.deduped ? "This task already exists; no duplicate was created." : "Task queued.", tone: "ok" });
     router.refresh();
   }
   return (
@@ -137,8 +137,8 @@ export function TaskCreateForm({ agents }: { agents: AgentOption[] }) {
           {agents.map((a) => <option key={a.id} value={a.id}>{a.department} · {a.name} ({a.maxLevel})</option>)}
         </select>
       </label>
-      <label className="grid gap-1 text-xs text-[#A7A198]">Kaam (objective)
-        <input className={input} required minLength={5} maxLength={300} value={objective} onChange={(e) => setObjective(e.target.value)} placeholder="Jaise: atke hue orders ki list banao" />
+      <label className="grid gap-1 text-xs text-[#A7A198]">Objective
+        <input className={input} required minLength={5} maxLength={300} value={objective} onChange={(e) => setObjective(e.target.value)} placeholder="e.g. List orders stuck for more than 24 hours" />
       </label>
       <label className="grid gap-1 text-xs text-[#A7A198]">Instructions (optional)
         <textarea className={`${input} min-h-[80px]`} maxLength={4000} value={instructions} onChange={(e) => setInstructions(e.target.value)} />
@@ -146,14 +146,14 @@ export function TaskCreateForm({ agents }: { agents: AgentOption[] }) {
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1 text-xs text-[#A7A198]">Priority
           <select className={input} value={priority} onChange={(e) => setPriority(Number(e.target.value))}>
-            <option value={0}>P0 · sabse urgent</option><option value={1}>P1</option><option value={2}>P2 · normal</option><option value={3}>P3 · jab time ho</option>
+            <option value={0}>P0 · most urgent</option><option value={1}>P1</option><option value={2}>P2 · normal</option><option value={3}>P3 · when possible</option>
           </select>
         </label>
         <label className="grid gap-1 text-xs text-[#A7A198]">Deadline (optional)
           <input className={input} type="datetime-local" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
         </label>
       </div>
-      <div><button type="submit" className={button} disabled={busy}>{busy ? "Ban raha hai…" : "Task line mein lagao"}</button><Message {...msg} /></div>
+      <div><button type="submit" className={button} disabled={busy}>{busy ? "Creating…" : "Queue task"}</button><Message {...msg} /></div>
     </form>
   );
 }
@@ -166,12 +166,12 @@ export function TaskActionButtons({ id, status }: { id: string; status: string }
   const canRequeue = status === "ESCALATED" || status === "FAILED";
   if (!canCancel && !canRequeue) return null;
   async function move(to: "CANCELLED" | "QUEUED") {
-    if (to === "CANCELLED" && !window.confirm("Ye task cancel karein?")) return;
+    if (to === "CANCELLED" && !window.confirm("Cancel this task?")) return;
     setBusy(true);
     setError("");
     const { ok, data } = await callApi(`/api/admin/ai/tasks/${encodeURIComponent(id)}`, "PATCH", { status: to });
     setBusy(false);
-    if (!ok) return setError(String(data.error ?? "Badlav nahi hua."));
+    if (!ok) return setError(String(data.error ?? "Could not save the change."));
     router.refresh();
   }
   return (

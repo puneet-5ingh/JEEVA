@@ -34,12 +34,12 @@ export default async function AiApprovalCenterPage() {
   }
   return (
     <main className="mx-auto max-w-[1600px] space-y-6 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
-      <AdminPageHeader eyebrow="JEEVA · AI Corporate OS" title="Approval Center" description="L2/L3 kaam yahan rukte hain. Har faisle par authenticator code lagta hai. Approval ek hi exact action ke liye, ek hi baar, 24 ghante tak." actions={data ? <TestApprovalButton /> : undefined} />
+      <AdminPageHeader eyebrow="JEEVA · AI Corporate OS" title="Approval Center" description="L2/L3 actions wait here. Every decision needs an authenticator code. An approval covers one exact action, once, for 24 hours." actions={data ? <TestApprovalButton /> : undefined} />
       <AiOpsNav active="approvals" />
       {!data ? <NotReady /> : (
         <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
           <Panel title={`Pending (${data.pending.length})`}>
-            {data.pending.length === 0 && <p className="text-sm text-[#A7A198]">Koi pending approval nahi. Flow test karna ho to upar &quot;Test request banao&quot; dabao.</p>}
+            {data.pending.length === 0 && <p className="text-sm text-[#A7A198]">No pending approvals. To try the flow, click &quot;Create test request&quot; above.</p>}
             <ul className="space-y-4">
               {data.pending.map((r) => (
                 <li key={r.id} className="border border-[#B99A68]/25 bg-[#0d0d0d] p-4">
@@ -47,18 +47,18 @@ export default async function AiApprovalCenterPage() {
                     <div>
                       <p className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">{r.level} · {r.departmentId}</p>
                       <h3 className="mt-1 font-display text-lg">{actionLabel(r.action)}</h3>
-                      <p className="text-xs text-[#7d776e]">{r.action} · maanga: {agentName(r.requestedByAgentId)} · {istTime(r.createdAt)}</p>
+                      <p className="text-xs text-[#7d776e]">{r.action} · requested by: {agentName(r.requestedByAgentId)} · {istTime(r.createdAt)}</p>
                     </div>
-                    <p className="text-xs text-amber-200">Expire: {istTime(r.expiresAt)}</p>
+                    <p className="text-xs text-amber-200">Expires: {istTime(r.expiresAt)}</p>
                   </div>
                   <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-                    <div><dt className="text-xs text-[#A7A198]">Kyun</dt><dd>{r.reason}</dd></div>
-                    <div><dt className="text-xs text-[#A7A198]">Kya hoga</dt><dd>{r.expectedOutcome ?? "—"}</dd></div>
+                    <div><dt className="text-xs text-[#A7A198]">Reason</dt><dd>{r.reason}</dd></div>
+                    <div><dt className="text-xs text-[#A7A198]">Expected outcome</dt><dd>{r.expectedOutcome ?? "—"}</dd></div>
                     <div><dt className="text-xs text-[#A7A198]">Risk</dt><dd>{r.risk}</dd></div>
-                    <div><dt className="text-xs text-[#A7A198]">Rupaye mein asar</dt><dd>{r.financialImpactInr === null ? "—" : `₹${r.financialImpactInr.toLocaleString("en-IN")}`}</dd></div>
+                    <div><dt className="text-xs text-[#A7A198]">Financial impact</dt><dd>{r.financialImpactInr === null ? "—" : `₹${r.financialImpactInr.toLocaleString("en-IN")}`}</dd></div>
                   </dl>
                   <details className="mt-3 text-xs">
-                    <summary className="cursor-pointer text-[#B99A68]">Exact payload aur hash dekho</summary>
+                    <summary className="cursor-pointer text-[#B99A68]">Show exact payload and hash</summary>
                     <pre className="mt-2 overflow-x-auto bg-black/40 p-3 text-[#E7DCCB]">{JSON.stringify(r.payload, null, 2)}</pre>
                     <p className="mt-1 break-all text-[#7d776e]">sha256: {r.payloadHash}</p>
                   </details>
@@ -69,7 +69,7 @@ export default async function AiApprovalCenterPage() {
           </Panel>
           <Panel title="History">
             <ul className="divide-y divide-white/5 text-sm">
-              {data.history.length === 0 && <li className="py-2 text-[#A7A198]">Abhi koi faisla nahi.</li>}
+              {data.history.length === 0 && <li className="py-2 text-[#A7A198]">No decisions yet.</li>}
               {data.history.map((r) => (
                 <li key={r.id} className="py-3">
                   <p className="flex flex-wrap justify-between gap-2"><span>{actionLabel(r.action)}</span><span className="text-[10px] uppercase tracking-[0.14em] text-[#B99A68]">{r.status}</span></p>

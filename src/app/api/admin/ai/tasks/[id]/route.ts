@@ -17,7 +17,7 @@ export async function PATCH(request: NextRequest, context: Context) {
   try {
     const body = (await request.json().catch(() => null)) as { status?: unknown; note?: unknown } | null;
     const status = typeof body?.status === "string" ? body.status : "";
-    if (!OWNER_TARGETS.has(status)) return NextResponse.json({ error: "Owner yahan sirf Cancel ya Re-queue kar sakta hai." }, { status: 400 });
+    if (!OWNER_TARGETS.has(status)) return NextResponse.json({ error: "Here the owner can only cancel or re-queue." }, { status: 400 });
     const note = typeof body?.note === "string" ? body.note.slice(0, 500) : null;
     const result = await transitionAiTask(id, status as "CANCELLED" | "QUEUED", `owner:${guard.owner.id}`, note);
     return NextResponse.json(result);

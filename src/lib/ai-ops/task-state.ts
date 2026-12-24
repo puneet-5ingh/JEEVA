@@ -22,14 +22,14 @@ const TRANSITIONS: Record<TaskStatus, readonly TaskStatus[]> = {
 };
 
 export const STATUS_LABELS: Record<TaskStatus, string> = {
-  QUEUED: "Line mein",
-  BLOCKED: "Ruka hua",
-  RUNNING: "Chal raha",
-  WAITING_APPROVAL: "Approval ka intezaar",
+  QUEUED: "Queued",
+  BLOCKED: "Blocked",
+  RUNNING: "Running",
+  WAITING_APPROVAL: "Awaiting approval",
   REVIEW: "Review",
   VERIFIED: "Verified",
   DONE: "Done",
-  FAILED: "Fail",
+  FAILED: "Failed",
   ESCALATED: "Escalated",
   CANCELLED: "Cancelled",
 };
@@ -51,13 +51,13 @@ export function allowedNext(from: TaskStatus): readonly TaskStatus[] {
 }
 
 export function canTransition(from: TaskStatus, to: TaskStatus, ctx: TransitionContext): { ok: true } | { ok: false; reason: string } {
-  if (!TRANSITIONS[from].includes(to)) return { ok: false, reason: `${STATUS_LABELS[from]} se ${STATUS_LABELS[to]} par nahi ja sakte.` };
+  if (!TRANSITIONS[from].includes(to)) return { ok: false, reason: `Cannot move from ${STATUS_LABELS[from]} to ${STATUS_LABELS[to]}.` };
   if ((to === "RUNNING" && from === "QUEUED") || (from === "BLOCKED" && to === "QUEUED")) {
-    if (!ctx.dependenciesVerified) return { ok: false, reason: "Pichle (dependency) tasks abhi verify nahi hue." };
+    if (!ctx.dependenciesVerified) return { ok: false, reason: "Dependency tasks are not verified yet." };
   }
-  if (to === "VERIFIED" && !ctx.hasPassingVerification) return { ok: false, reason: "PASS verification ke bina Verified nahi ho sakta." };
-  if (to === "DONE" && (!ctx.hasPassingVerification || ctx.evidenceCount < 1)) return { ok: false, reason: "Done ke liye evidence aur PASS verification dono chahiye." };
-  if (from === "FAILED" && to === "QUEUED" && ctx.attempts >= ctx.maxAttempts) return { ok: false, reason: "Retry khatam ho gaye; task ko escalate karo." };
+  if (to === "VERIFIED" && !ctx.hasPassingVerification) return { ok: false, reason: "Cannot be Verified without a PASS verification." };
+  if (to === "DONE" && (!ctx.hasPassingVerification || ctx.evidenceCount < 1)) return { ok: false, reason: "Done needs both evidence and a PASS verification." };
+  if (from === "FAILED" && to === "QUEUED" && ctx.attempts >= ctx.maxAttempts) return { ok: false, reason: "No retries left; escalate the task." };
   return { ok: true };
 }
 

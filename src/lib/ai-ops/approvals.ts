@@ -19,10 +19,10 @@ export async function createApprovalRequest(input: {
   taskId?: string | null;
   evidenceIds?: string[];
 }, actor: string) {
-  if (!isAiActionId(input.action)) throw new AiOpsError("Ye action catalog mein nahi hai.", 400);
+  if (!isAiActionId(input.action)) throw new AiOpsError("This action is not in the catalogue.", 400);
   const level = AI_ACTIONS[input.action].level;
-  if (level === "NEVER") throw new AiOpsError("Ye kaam AI system mein kabhi nahi ho sakta.", 400);
-  if (level === "L1") throw new AiOpsError("L1 kaam ko approval nahi chahiye.", 400);
+  if (level === "NEVER") throw new AiOpsError("The AI system can never do this.", 400);
+  if (level === "L1") throw new AiOpsError("L1 actions do not need approval.", 400);
   const payload = JSON.parse(canonicalJson(input.payload ?? {})) as Prisma.InputJsonValue;
   const request = await db.aiApprovalRequest.create({
     data: {
@@ -42,15 +42,15 @@ export async function decideApproval(input: { requestId: string; decision: Appro
   const now = new Date();
   const request = await db.$transaction(async (tx) => {
     const found = await tx.aiApprovalRequest.findUnique({ where: { id: input.requestId } });
-    if (!found) throw new AiOpsError("Approval request nahi mili.", 404);
-    if (found.status !== "PENDING") throw new AiOpsError("Is request par faisla pehle ho chuka hai.", 409);
+    if (!found) throw new AiOpsError("Approval request not found.", 404);
+    if (found.status !== "PENDING") throw new AiOpsError("This request has already been decided.", 409);
     if (found.expiresAt.getTime() <= now.getTime()) {
       await tx.aiApprovalRequest.update({ where: { id: found.id }, data: { status: "EXPIRED" } });
-      throw new AiOpsError("Ye request expire ho chuki hai.", 409);
+      throw new AiOpsError("This request has expired.", 409);
     }
-    if (found.payloadHash !== approvalPayloadHash(found.action, found.payload)) throw new AiOpsError("Payload ka hash match nahi hua. Request reject karo.", 409);
+    if (found.payloadHash !== approvalPayloadHash(found.action, found.payload)) throw new AiOpsError("The payload hash does not match. Reject this request.", 409);
     const updated = await tx.aiApprovalRequest.updateMany({ where: { id: found.id, status: "PENDING" }, data: { status: input.decision } });
-    if (updated.count !== 1) throw new AiOpsError("Request beech mein badal gayi.", 409);
+    if (updated.count !== 1) throw new AiOpsError("The request changed in the meantime.", 409);
     await tx.aiApprovalDecision.create({ data: { requestId: found.id, decision: input.decision, decidedById: input.ownerId, totpVerified: true, note: input.note?.slice(0, 1000) || null } });
     return found;
   });

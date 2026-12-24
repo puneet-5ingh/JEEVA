@@ -17,35 +17,35 @@ export function isLevel(value: string): value is Level {
 export const APPROVAL_TTL_HOURS = 24;
 
 export const AI_ACTIONS = {
-  "report.publish_internal": { level: "L1", label: "Internal report likhna" },
-  "memory.propose": { level: "L1", label: "Memory mein fact propose karna" },
-  "task.create_internal": { level: "L1", label: "Doosre agent ko task dena" },
-  "draft.create": { level: "L1", label: "Draft banana (content, reply, message)" },
-  "test.run_local": { level: "L1", label: "Localhost par test chalana" },
-  "code.commit_team_branch": { level: "L1", label: "team/* branch par commit" },
-  "alert.notify_owner": { level: "L1", label: "Owner ko alert bhejna" },
-  "customer.message_template": { level: "L2", label: "Approved template se customer ko order update" },
-  "social.post_scheduled": { level: "L2", label: "Approved content calendar ki post" },
-  "github.pr_open": { level: "L2", label: "team/* branch se pull request kholna" },
-  "deploy.pipeline_approved": { level: "L2", label: "Approved deploy pipeline chalana" },
-  "ads.spend": { level: "L3", label: "Paid ads par kharcha" },
+  "report.publish_internal": { level: "L1", label: "Write an internal report" },
+  "memory.propose": { level: "L1", label: "Propose a memory fact" },
+  "task.create_internal": { level: "L1", label: "Assign a task to another agent" },
+  "draft.create": { level: "L1", label: "Create a draft (content, reply, message)" },
+  "test.run_local": { level: "L1", label: "Run tests on localhost" },
+  "code.commit_team_branch": { level: "L1", label: "Commit on a team/* branch" },
+  "alert.notify_owner": { level: "L1", label: "Send an alert to the owner" },
+  "customer.message_template": { level: "L2", label: "Order update to a customer from an approved template" },
+  "social.post_scheduled": { level: "L2", label: "Post from the approved content calendar" },
+  "github.pr_open": { level: "L2", label: "Open a pull request from a team/* branch" },
+  "deploy.pipeline_approved": { level: "L2", label: "Run the approved deploy pipeline" },
+  "ads.spend": { level: "L3", label: "Spend on paid ads" },
   "announcement.public": { level: "L3", label: "Public announcement" },
-  "store.settings_update": { level: "L3", label: "Store settings badalna" },
-  "product.live_update": { level: "L3", label: "Live product badalna" },
-  "seller.suspend": { level: "L3", label: "Seller suspend karna" },
-  "seller.message_new": { level: "L3", label: "Seller ko naya message" },
-  "customer.message_new": { level: "L3", label: "Customer ko naya message" },
-  "security.critical_change": { level: "L3", label: "Critical security badlav" },
+  "store.settings_update": { level: "L3", label: "Change store settings" },
+  "product.live_update": { level: "L3", label: "Change a live product" },
+  "seller.suspend": { level: "L3", label: "Suspend a seller" },
+  "seller.message_new": { level: "L3", label: "New message to a seller" },
+  "customer.message_new": { level: "L3", label: "New message to a customer" },
+  "security.critical_change": { level: "L3", label: "Critical security change" },
   "deploy.production": { level: "L3", label: "Production deploy" },
-  "social.post_publish": { level: "L3", label: "Social media par post publish" },
-  "system.noop": { level: "L3", label: "Test approval (kuch nahi karta)" },
+  "social.post_publish": { level: "L3", label: "Publish a social media post" },
+  "system.noop": { level: "L3", label: "Test approval (does nothing)" },
   "refund.create": { level: "NEVER", label: "Refund" },
   "payout.create": { level: "NEVER", label: "Seller payout" },
-  "transfer.create": { level: "NEVER", label: "Paisa transfer" },
-  "bank_details.update": { level: "NEVER", label: "Bank details badalna" },
-  "data.destroy": { level: "NEVER", label: "Data ya tables mitana" },
-  "secrets.rotate": { level: "NEVER", label: "Secrets ya keys badalna" },
-  "security.disable": { level: "NEVER", label: "Security band karna" },
+  "transfer.create": { level: "NEVER", label: "Money transfer" },
+  "bank_details.update": { level: "NEVER", label: "Change bank details" },
+  "data.destroy": { level: "NEVER", label: "Delete data or tables" },
+  "secrets.rotate": { level: "NEVER", label: "Change secrets or keys" },
+  "security.disable": { level: "NEVER", label: "Disable security" },
 } as const satisfies Record<string, { level: Level | "NEVER"; label: string }>;
 
 export type AiActionId = keyof typeof AI_ACTIONS;
@@ -87,13 +87,13 @@ export type AuthorizeResult =
   | { decision: "deny"; reason: string };
 
 export function approvalIsValid(approval: ApprovalLike, action: string, payload: unknown, now: Date): { ok: true } | { ok: false; reason: string } {
-  if (approval.action !== action) return { ok: false, reason: "Approval kisi aur action ki hai." };
-  if (approval.status !== "APPROVED") return { ok: false, reason: `Approval ${approval.status} hai, APPROVED nahi.` };
-  if (approval.usedAt) return { ok: false, reason: "Approval pehle hi use ho chuki hai." };
-  if (approval.expiresAt.getTime() <= now.getTime()) return { ok: false, reason: "Approval expire ho chuki hai." };
-  if (approval.payloadHash !== approvalPayloadHash(approval.action, approval.payload)) return { ok: false, reason: "Saved payload badla gaya hai; hash match nahi hua." };
-  if (approval.payloadHash !== approvalPayloadHash(action, payload)) return { ok: false, reason: "Payload approval wale payload se alag hai." };
-  if (!approval.decisions.some((d) => d.decision === "APPROVED" && d.totpVerified)) return { ok: false, reason: "Owner ki 2FA wali approval nahi mili." };
+  if (approval.action !== action) return { ok: false, reason: "The approval is for a different action." };
+  if (approval.status !== "APPROVED") return { ok: false, reason: `Approval is ${approval.status}, not APPROVED.` };
+  if (approval.usedAt) return { ok: false, reason: "The approval has already been used." };
+  if (approval.expiresAt.getTime() <= now.getTime()) return { ok: false, reason: "The approval has expired." };
+  if (approval.payloadHash !== approvalPayloadHash(approval.action, approval.payload)) return { ok: false, reason: "The stored payload was changed; the hash does not match." };
+  if (approval.payloadHash !== approvalPayloadHash(action, payload)) return { ok: false, reason: "The payload differs from the approved payload." };
+  if (!approval.decisions.some((d) => d.decision === "APPROVED" && d.totpVerified)) return { ok: false, reason: "No owner approval with 2FA was found." };
   return { ok: true };
 }
 
@@ -102,14 +102,14 @@ export function policyCovers(policies: PolicyLike[], action: string, now: Date):
 }
 
 export function authorizeAction(input: AuthorizeInput): AuthorizeResult {
-  if (!isAiActionId(input.action)) return { decision: "deny", reason: "Ye action catalog mein nahi hai." };
+  if (!isAiActionId(input.action)) return { decision: "deny", reason: "This action is not in the catalogue." };
   const level = AI_ACTIONS[input.action].level;
-  if (level === "NEVER") return { decision: "deny", reason: "Ye kaam AI system kabhi nahi karta; sirf owner khud karta hai." };
-  if (input.paused) return { decision: "deny", reason: "AI Ops abhi paused hai." };
-  if (!input.agent.enabled) return { decision: "deny", reason: "Agent band hai." };
-  if (!isLevel(input.agent.maxLevel)) return { decision: "deny", reason: "Agent ka level sahi nahi hai." };
+  if (level === "NEVER") return { decision: "deny", reason: "The AI system never does this; only the owner can." };
+  if (input.paused) return { decision: "deny", reason: "AI Ops is paused." };
+  if (!input.agent.enabled) return { decision: "deny", reason: "The agent is disabled." };
+  if (!isLevel(input.agent.maxLevel)) return { decision: "deny", reason: "The agent level is invalid." };
   if (LEVEL_RANK[level] > LEVEL_RANK[input.agent.maxLevel]) {
-    return { decision: "deny", reason: `Ye ${level} action hai; agent sirf ${input.agent.maxLevel} tak propose kar sakta hai.` };
+    return { decision: "deny", reason: `This is an ${level} action; the agent can only propose up to ${input.agent.maxLevel}.` };
   }
   if (level === "L1") return { decision: "allow", level, via: "L1" };
   if (level === "L2" && policyCovers(input.policies ?? [], input.action, input.now)) return { decision: "allow", level, via: "policy" };
@@ -121,6 +121,6 @@ export function authorizeAction(input: AuthorizeInput): AuthorizeResult {
   return {
     decision: "needs_approval",
     level,
-    reason: level === "L2" ? "Is kaam ki koi chalu L2 policy nahi; owner approval chahiye." : "L3 action: owner ki approval (2FA ke saath) chahiye.",
+    reason: level === "L2" ? "No active L2 policy covers this; owner approval is required." : "L3 action: owner approval with 2FA is required.",
   };
 }
