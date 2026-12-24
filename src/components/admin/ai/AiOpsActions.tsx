@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-const button = "border border-[#B99A68]/50 px-3 py-2 text-xs text-[#E8D8BD] transition hover:bg-[#B99A68]/10 disabled:cursor-not-allowed disabled:opacity-50";
-const quietButton = "border border-white/15 px-3 py-2 text-xs text-[#CFC6B8] transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50";
-const input = "w-full border border-white/15 bg-[#0d0d0d] px-3 py-2 text-sm text-[#F5F0E7] placeholder:text-[#6f6a62] focus:border-[#B99A68]/60 focus:outline-none";
+const button = "border border-[#0A0A0A]/50 px-3 py-2 text-xs text-[#0A0A0A] transition hover:bg-[#0A0A0A]/10 disabled:cursor-not-allowed disabled:opacity-50";
+const quietButton = "border border-black/15 px-3 py-2 text-xs text-[#333333] transition hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-50";
+const input = "w-full border border-black/15 bg-[#EFEFEF] px-3 py-2 text-sm text-[#0A0A0A] placeholder:text-[#8A8A8A] focus:border-[#0A0A0A]/60 focus:outline-none";
 
 async function callApi(url: string, method: "POST" | "PATCH", body: unknown): Promise<{ ok: boolean; data: Record<string, unknown> }> {
   const response = await fetch(url, { method, credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body ?? {}) });
@@ -15,7 +15,7 @@ async function callApi(url: string, method: "POST" | "PATCH", body: unknown): Pr
 
 function Message({ text, tone }: { text: string; tone: "error" | "ok" }) {
   if (!text) return null;
-  return <p role={tone === "error" ? "alert" : "status"} className={`mt-2 text-xs ${tone === "error" ? "text-red-300" : "text-emerald-200"}`}>{text}</p>;
+  return <p role={tone === "error" ? "alert" : "status"} className={`mt-2 text-xs ${tone === "error" ? "text-alert" : "text-ok"}`}>{text}</p>;
 }
 
 export function SyncRegistryButton() {
@@ -49,7 +49,7 @@ export function PauseToggle({ paused }: { paused: boolean }) {
   }
   return (
     <div>
-      <button type="button" disabled={busy} onClick={() => void toggle()} className={paused ? button : "border border-red-400/60 px-3 py-2 text-xs text-red-100 transition hover:bg-red-500/10 disabled:opacity-50"}>
+      <button type="button" disabled={busy} onClick={() => void toggle()} className={paused ? button : "border border-alert/60 px-3 py-2 text-xs text-alert transition hover:bg-alert/10 disabled:opacity-50"}>
         {paused ? "Resume" : "Pause all"}
       </button>
       <Message text={error} tone="error" />
@@ -90,7 +90,7 @@ export function ApprovalDecisionForm({ id }: { id: string }) {
     router.refresh();
   }
   return (
-    <div className="mt-4 space-y-2 border-t border-white/10 pt-4">
+    <div className="mt-4 space-y-2 border-t border-black/10 pt-4">
       <div className="grid gap-2 sm:grid-cols-[140px_1fr]">
         <input className={input} inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="2FA code" aria-label="Authenticator code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
         <input className={input} maxLength={1000} placeholder="Note (optional)" aria-label="Note" value={note} onChange={(e) => setNote(e.target.value)} />
@@ -98,7 +98,7 @@ export function ApprovalDecisionForm({ id }: { id: string }) {
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={busy} className={button} onClick={() => void decide("APPROVED")}>Approve</button>
         <button type="button" disabled={busy} className={quietButton} onClick={() => void decide("CHANGES_REQUESTED")}>Request changes</button>
-        <button type="button" disabled={busy} className="border border-red-400/50 px-3 py-2 text-xs text-red-100 transition hover:bg-red-500/10 disabled:opacity-50" onClick={() => void decide("REJECTED")}>Reject</button>
+        <button type="button" disabled={busy} className="border border-alert/50 px-3 py-2 text-xs text-alert transition hover:bg-alert/10 disabled:opacity-50" onClick={() => void decide("REJECTED")}>Reject</button>
       </div>
       <Message {...msg} />
     </div>
@@ -116,7 +116,7 @@ export function TaskCreateForm({ agents }: { agents: AgentOption[] }) {
   const [deadline, setDeadline] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ text: string; tone: "error" | "ok" }>({ text: "", tone: "ok" });
-  if (agents.length === 0) return <p className="text-sm text-[#A7A198]">Sync the registry first, then you can assign tasks to agents.</p>;
+  if (agents.length === 0) return <p className="text-sm text-[#5C5C5C]">Sync the registry first, then you can assign tasks to agents.</p>;
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
@@ -132,24 +132,24 @@ export function TaskCreateForm({ agents }: { agents: AgentOption[] }) {
   }
   return (
     <form onSubmit={(e) => void submit(e)} className="grid gap-3">
-      <label className="grid gap-1 text-xs text-[#A7A198]">Agent
+      <label className="grid gap-1 text-xs text-[#5C5C5C]">Agent
         <select className={input} value={agentId} onChange={(e) => setAgentId(e.target.value)}>
           {agents.map((a) => <option key={a.id} value={a.id}>{a.department} · {a.name} ({a.maxLevel})</option>)}
         </select>
       </label>
-      <label className="grid gap-1 text-xs text-[#A7A198]">Objective
+      <label className="grid gap-1 text-xs text-[#5C5C5C]">Objective
         <input className={input} required minLength={5} maxLength={300} value={objective} onChange={(e) => setObjective(e.target.value)} placeholder="e.g. List orders stuck for more than 24 hours" />
       </label>
-      <label className="grid gap-1 text-xs text-[#A7A198]">Instructions (optional)
+      <label className="grid gap-1 text-xs text-[#5C5C5C]">Instructions (optional)
         <textarea className={`${input} min-h-[80px]`} maxLength={4000} value={instructions} onChange={(e) => setInstructions(e.target.value)} />
       </label>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="grid gap-1 text-xs text-[#A7A198]">Priority
+        <label className="grid gap-1 text-xs text-[#5C5C5C]">Priority
           <select className={input} value={priority} onChange={(e) => setPriority(Number(e.target.value))}>
             <option value={0}>P0 · most urgent</option><option value={1}>P1</option><option value={2}>P2 · normal</option><option value={3}>P3 · when possible</option>
           </select>
         </label>
-        <label className="grid gap-1 text-xs text-[#A7A198]">Deadline (optional)
+        <label className="grid gap-1 text-xs text-[#5C5C5C]">Deadline (optional)
           <input className={input} type="datetime-local" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
         </label>
       </div>

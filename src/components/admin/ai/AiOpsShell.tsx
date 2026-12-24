@@ -12,10 +12,10 @@ export type AiTab = (typeof TABS)[number]["key"];
 
 export function AiOpsNav({ active }: { active: AiTab }) {
   return (
-    <nav aria-label="AI Command Center" className="mb-6 flex flex-wrap gap-2 border-b border-[#B99A68]/20 pb-3">
+    <nav aria-label="AI Command Center" className="mb-6 flex flex-wrap gap-2 border-b border-[#0A0A0A]/20 pb-3">
       {TABS.map((tab) => (
         <Link key={tab.key} href={tab.href} aria-current={tab.key === active ? "page" : undefined}
-          className={`px-3 py-2 text-xs uppercase tracking-[0.14em] ${tab.key === active ? "border border-[#B99A68]/60 text-[#F5E6C8]" : "border border-transparent text-[#A7A198] hover:text-[#E8D8BD]"}`}>
+          className={`px-3 py-2 text-xs uppercase tracking-[0.14em] ${tab.key === active ? "border border-[#0A0A0A]/60 text-[#0A0A0A]" : "border border-transparent text-[#5C5C5C] hover:text-[#0A0A0A]"}`}>
           {tab.label}
         </Link>
       ))}
@@ -25,7 +25,7 @@ export function AiOpsNav({ active }: { active: AiTab }) {
 
 export function Panel({ title, children, actions }: { title: string; children: ReactNode; actions?: ReactNode }) {
   return (
-    <section className="border border-[#B99A68]/20 bg-[#111110] p-5">
+    <section className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-display text-xl">{title}</h2>
         {actions}
@@ -37,19 +37,19 @@ export function Panel({ title, children, actions }: { title: string; children: R
 
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
-    <div className="border border-white/10 bg-[#0d0d0d] p-4">
-      <p className="text-[10px] uppercase tracking-[0.18em] text-[#A7A198]">{label}</p>
-      <p className="mt-2 font-display text-2xl text-[#F5F0E7]">{value}</p>
-      {hint && <p className="mt-1 text-xs text-[#7d776e]">{hint}</p>}
+    <div className="border border-black/10 bg-[#EFEFEF] p-4">
+      <p className="text-[10px] uppercase tracking-[0.18em] text-[#5C5C5C]">{label}</p>
+      <p className="mt-2 font-display text-2xl text-[#0A0A0A]">{value}</p>
+      {hint && <p className="mt-1 text-xs text-[#8A8A8A]">{hint}</p>}
     </div>
   );
 }
 
 export function NotReady() {
   return (
-    <section role="alert" className="border border-amber-600/40 bg-[#1a1408] px-5 py-4 text-sm leading-6 text-amber-100">
+    <section role="alert" className="border border-warn/40 bg-[#FFFFFF] px-5 py-4 text-sm leading-6 text-warn">
       The AI Ops database tables are not set up yet. Run these in the project folder, then refresh this page:
-      <pre className="mt-3 overflow-x-auto bg-black/40 p-3 text-xs text-amber-50">npx prisma migrate deploy{"\n"}npx prisma generate</pre>
+      <pre className="mt-3 overflow-x-auto bg-[#F5F5F5] p-3 text-xs text-warn">npx prisma migrate deploy{"\n"}npx prisma generate</pre>
       Then restart the dev server once.
     </section>
   );

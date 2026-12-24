@@ -43,33 +43,33 @@ export default async function AiTaskBoardPage() {
     if (!isMissingTableError(error)) throw error;
   }
   return (
-    <main className="mx-auto max-w-[1600px] space-y-6 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-[1600px] space-y-6 px-4 py-7 text-[#0A0A0A] sm:px-6 lg:px-8">
       <AdminPageHeader eyebrow="JEEVA · AI Corporate OS" title="Live Task Board" description="Every piece of work is a task with an ID, agent, priority, deadline and evidence. A task is Done only after evidence and verification." />
       <AiOpsNav active="tasks" />
       {!data ? <NotReady /> : (
         <div className="grid gap-6 xl:grid-cols-[360px_1fr]">
           <Panel title="New task">
             <TaskCreateForm agents={data.options} />
-            <p className="mt-3 text-xs text-[#7d776e]">In Phase 1 tasks stay queued; the Phase 2 worker will pick them up.</p>
+            <p className="mt-3 text-xs text-[#8A8A8A]">In Phase 1 tasks stay queued; the Phase 2 worker will pick them up.</p>
           </Panel>
           <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-5">
             {COLUMNS.map((column) => {
               const items = data.tasks.filter((t) => column.statuses.includes(t.status as TaskStatus));
               return (
-                <section key={column.title} className="min-w-0 border border-[#B99A68]/20 bg-[#111110] p-3">
-                  <h2 className="mb-3 flex items-center justify-between text-xs uppercase tracking-[0.16em] text-[#B99A68]">{column.title}<span className="text-[#A7A198]">{items.length}</span></h2>
+                <section key={column.title} className="min-w-0 border border-[#0A0A0A]/20 bg-[#FFFFFF] p-3">
+                  <h2 className="mb-3 flex items-center justify-between text-xs uppercase tracking-[0.16em] text-[#0A0A0A]">{column.title}<span className="text-[#5C5C5C]">{items.length}</span></h2>
                   <ul className="space-y-2">
-                    {items.length === 0 && <li className="text-xs text-[#7d776e]">Empty</li>}
+                    {items.length === 0 && <li className="text-xs text-[#8A8A8A]">Empty</li>}
                     {items.map((t) => (
-                      <li key={t.id} className="border border-white/10 bg-[#0d0d0d] p-3 text-sm">
-                        <p className="flex flex-wrap items-center justify-between gap-2 text-[10px] uppercase tracking-[0.12em] text-[#A7A198]">
+                      <li key={t.id} className="border border-black/10 bg-[#EFEFEF] p-3 text-sm">
+                        <p className="flex flex-wrap items-center justify-between gap-2 text-[10px] uppercase tracking-[0.12em] text-[#5C5C5C]">
                           <span>{taskLabel(t.number)} · {PRIORITY_LABELS[t.priority] ?? `P${t.priority}`}</span>
                           <span>{STATUS_LABELS[t.status as TaskStatus]}</span>
                         </p>
-                        <p className="mt-1 text-[#F5F0E7]">{t.objective}</p>
-                        <p className="mt-1 text-xs text-[#A7A198]">{t.agent.department.name} · {t.agent.name}</p>
-                        <p className="mt-1 text-xs text-[#7d776e]">Created: {istTime(t.createdAt)}{t.deadline ? ` · Deadline: ${istTime(t.deadline)}` : ""} · Evidence: {t._count.evidence}</p>
-                        {t.lastError && <p className="mt-1 text-xs text-red-200">{t.lastError}</p>}
+                        <p className="mt-1 text-[#0A0A0A]">{t.objective}</p>
+                        <p className="mt-1 text-xs text-[#5C5C5C]">{t.agent.department.name} · {t.agent.name}</p>
+                        <p className="mt-1 text-xs text-[#8A8A8A]">Created: {istTime(t.createdAt)}{t.deadline ? ` · Deadline: ${istTime(t.deadline)}` : ""} · Evidence: {t._count.evidence}</p>
+                        {t.lastError && <p className="mt-1 text-xs text-alert">{t.lastError}</p>}
                         <TaskActionButtons id={t.id} status={t.status} />
                       </li>
                     ))}

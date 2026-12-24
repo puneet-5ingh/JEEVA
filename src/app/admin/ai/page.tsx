@@ -47,17 +47,17 @@ export default async function AiCommandCenterPage() {
   }
   const stats = registryStats();
   return (
-    <main className="mx-auto max-w-[1600px] space-y-6 px-4 py-7 text-[#F5F0E7] sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-[1600px] space-y-6 px-4 py-7 text-[#0A0A0A] sm:px-6 lg:px-8">
       <AdminPageHeader eyebrow="JEEVA · AI Corporate OS" title="AI Command Center" description="Control room for JEEVA BOSS, 16 departments and their AI employees. Phase 1: the foundation is ready; agents do not work on their own yet (the worker arrives in Phase 2)." actions={data ? <PauseToggle paused={data.settings.paused} /> : undefined} />
       <AiOpsNav active="overview" />
       {!data ? <NotReady /> : (
         <>
-          <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${data.settings.paused ? "border-red-500/40 bg-[#1a0c0c] text-red-100" : "border-[#B99A68]/30 bg-[#17140F] text-[#E7DCCB]"}`}>
+          <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${data.settings.paused ? "border-alert/40 bg-[#FFFFFF] text-alert" : "border-[#0A0A0A]/30 bg-[#FFFFFF] text-[#0A0A0A]"}`}>
             <span>
               {data.settings.paused ? `AI Ops is paused (since ${istTime(data.settings.pausedAt ? new Date(data.settings.pausedAt) : null)}). The worker will not start any new task.` : "AI Ops is not paused."}
               {" "}Worker: {workerEnabled() ? "on" : "off (arrives in Phase 2)"}.
             </span>
-            <span className="text-[10px] uppercase tracking-[0.16em] text-[#B99A68]">Phase 1 · foundation</span>
+            <span className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]">Phase 1 · foundation</span>
           </section>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
@@ -77,44 +77,44 @@ export default async function AiCommandCenterPage() {
                 <Stat label="Specialists" value={stats.specialists} />
                 <Stat label="Synced to DB" value={`${data.synced}/${stats.total}`} hint={data.outOfSync ? `${data.outOfSync} need sync` : "All synced"} />
               </div>
-              <p className="mt-3 text-xs text-[#A7A198]">The registry lives in code and changes only through a reviewed PR. Sync only copies it; it never switches an agent on.</p>
+              <p className="mt-3 text-xs text-[#5C5C5C]">The registry lives in code and changes only through a reviewed PR. Sync only copies it; it never switches an agent on.</p>
             </Panel>
             <Panel title="Task board">
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
                 {TASK_STATUSES.map((status) => (
-                  <div key={status} className="border border-white/10 bg-[#0d0d0d] px-3 py-2">
-                    <p className="text-[10px] uppercase tracking-[0.14em] text-[#A7A198]">{STATUS_LABELS[status]}</p>
+                  <div key={status} className="border border-black/10 bg-[#EFEFEF] px-3 py-2">
+                    <p className="text-[10px] uppercase tracking-[0.14em] text-[#5C5C5C]">{STATUS_LABELS[status]}</p>
                     <p className="font-display text-lg">{data.counts.get(status) ?? 0}</p>
                   </div>
                 ))}
               </div>
-              <p className="mt-3 text-sm text-[#E7DCCB]">Pending approvals: <strong>{data.pendingApprovals}</strong></p>
+              <p className="mt-3 text-sm text-[#0A0A0A]">Pending approvals: <strong>{data.pendingApprovals}</strong></p>
             </Panel>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
             <Panel title="Audit chain">
-              <p className={`mb-3 text-sm ${data.chain.ok ? "text-emerald-200" : "text-red-200"}`}>
+              <p className={`mb-3 text-sm ${data.chain.ok ? "text-ok" : "text-alert"}`}>
                 {data.chain.ok ? `Chain intact: ${data.chain.count} events, no tampering.` : `Chain broken at seq ${data.chain.brokenAtSeq}: ${data.chain.reason}`}
               </p>
-              <ul className="divide-y divide-white/5 text-sm">
-                {data.audit.length === 0 && <li className="py-2 text-[#A7A198]">No events yet.</li>}
+              <ul className="divide-y divide-black/5 text-sm">
+                {data.audit.length === 0 && <li className="py-2 text-[#5C5C5C]">No events yet.</li>}
                 {data.audit.map((e) => (
                   <li key={e.seq} className="flex flex-wrap justify-between gap-2 py-2">
-                    <span><span className="text-[#B99A68]">#{e.seq}</span> {e.event} <span className="text-[#7d776e]">· {e.actor}</span></span>
-                    <span className="text-xs text-[#7d776e]">{istTime(e.at)}</span>
+                    <span><span className="text-[#0A0A0A]">#{e.seq}</span> {e.event} <span className="text-[#8A8A8A]">· {e.actor}</span></span>
+                    <span className="text-xs text-[#8A8A8A]">{istTime(e.at)}</span>
                   </li>
                 ))}
               </ul>
             </Panel>
             <Panel title={`Company memory (${data.memoryCount})`}>
               <ul className="space-y-2 text-sm">
-                {data.facts.length === 0 && <li className="text-[#A7A198]">No facts yet. Run npm run ai:import-memory to import the team files.</li>}
+                {data.facts.length === 0 && <li className="text-[#5C5C5C]">No facts yet. Run npm run ai:import-memory to import the team files.</li>}
                 {data.facts.map((f) => (
-                  <li key={f.id} className="border border-white/10 bg-[#0d0d0d] p-3">
-                    <p className="text-[10px] uppercase tracking-[0.14em] text-[#B99A68]">{f.domain} · {f.status}</p>
-                    <p className="mt-1 line-clamp-2 text-[#E7DCCB]">{f.value}</p>
-                    <p className="mt-1 text-xs text-[#7d776e]">{f.source}</p>
+                  <li key={f.id} className="border border-black/10 bg-[#EFEFEF] p-3">
+                    <p className="text-[10px] uppercase tracking-[0.14em] text-[#0A0A0A]">{f.domain} · {f.status}</p>
+                    <p className="mt-1 line-clamp-2 text-[#0A0A0A]">{f.value}</p>
+                    <p className="mt-1 text-xs text-[#8A8A8A]">{f.source}</p>
                   </li>
                 ))}
               </ul>
