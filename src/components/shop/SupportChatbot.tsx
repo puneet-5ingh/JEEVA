@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { usePathname } from "next/navigation";
+import { hasShopFilters, parseShopIntent } from "@/lib/chat-intent";
 import JeevaMark from "@/components/store/JeevaMark";
 import {
   BOT_NAME,
@@ -17,8 +19,70 @@ import {
   type FaqLink,
 } from "@/lib/support-faq";
 
-type ChatProduct = { slug: string; title: string; price: number; image: string | null };
-type Message = { id: number; from: "bot" | "user"; text: string; links?: FaqLink[]; topic?: string; search?: string; products?: ChatProduct[]; form?: boolean };
+type ChatProduct = { slug: string; title: string; price: number; compareAt?: number | null; image: string | null };
+type Chip = { label: string; q: string };
+type Message = { id: number; from: "bot" | "user"; text: string; links?: FaqLink[]; topic?: string; search?: string; products?: ChatProduct[]; form?: boolean; seeAll?: string; seeAllLabel?: string; chips?: Chip[] };
+type ProductContext = { id: string; title: string; inStock: boolean; fewLeft: boolean; sizes: string[]; soldOutSizes: string[]; colors: string[] };
+
+// Smart replies: small talk, PIN codes, and questions about the product on screen.
+const THANKS = /^(thanks?|thank you|thx|ty|shukriya|dhanyavaad|dhanyavad|dhanyawad|ok+|okay|theek|thik|great|nice|perfect|cool|badhiya|accha|acha)\b/i;
+const PIN_IN_TEXT = /(?:^|\D)([1-9]\d{5})(?!\d)/;
+const DELIVERY_ASK = /\b(deliver|delivery|delivered|ship to|pincode|pin code|kab tak|kab aayega|kab ayega|pahunch|pohoch|aayega|ayega|cod)\b|डिलीवरी|पहुँच|पहुंच/i;
+const STOCK_ASK = /\b(stock|available|availability|milega|mil jayega|in stock|sold out|khatam|bacha|left)\b|स्टॉक|उपलब्ध/i;
+const SIZE_ASK = /\b(size|sizes|saiz|naap|fit|xl|xxl)\b|साइज़|साइज/i;
+const COLOR_ASK = /\b(colou?rs?|rang|shade)\b|रंग/i;
+const SIMILAR_ASK = /\b(similar|aise aur|aisa aur|isi tarah|more like|like this|alternatives?|related|aur dikhao|or dikhao)\b|इसी तरह|ऐसे और/i;
+
+const SMART_TEXT = {
+  en: {
+    thanks: "You're welcome! Anything else I can help you with?",
+    askPin: "Share your 6-digit PIN code and I'll check delivery and cash on delivery for you.",
+    pinYes: (pin: string, place: string, from: string, to: string, cod: boolean) => `Yes, we deliver to ${pin}${place ? ` (${place})` : ""}. Expected between ${from} and ${to}. ${cod ? "Cash on delivery is available." : "Prepaid only for this PIN (no cash on delivery)."}`,
+    pinNo: (pin: string) => `Sorry, we don't deliver to ${pin} yet. Try another PIN, or write to us and we'll see what we can do.`,
+    pinError: "I couldn't check that PIN right now. Please try again in a moment.",
+    found: (n: number) => (n > 4 ? `I found ${n} pieces. Here are the best matches:` : n === 1 ? "I found this:" : "Here is what I found:"),
+    noneWithFilters: "Nothing matches all of that yet. Try a wider price range, or a different word.",
+    seeAll: (n: number) => (n > 4 ? `See all ${n}` : "See in store"),
+    similar: "Pieces like this one:",
+    noSimilar: "I couldn't find close matches right now. Browse the full store instead.",
+    inStock: (t: string, few: boolean) => `Yes, ${t} is in stock${few ? ", and only a few are left" : ""}.`,
+    outOfStock: (t: string) => `${t} is sold out right now. I can show you similar pieces.`,
+    sizes: (list: string[], gone: string[]) => (list.length ? `Available sizes: ${list.join(", ")}.${gone.length ? ` Sold out: ${gone.join(", ")}.` : ""}` : "No sizes are in stock right now."),
+    noSizes: "This piece comes in one size.",
+    colors: (list: string[]) => (list.length ? `Available colours: ${list.join(", ")}.` : "This piece comes in one colour."),
+    welcomeProduct: (t: string) => `Hello! I see you're looking at ${t}. Ask me about delivery to your PIN, sizes, colours or similar pieces.`,
+    chipDelivery: "Delivery to my PIN?",
+    chipSizes: "Which sizes?",
+    chipSimilar: "Similar pieces",
+    chipCheap: "Under ₹1,000",
+    chipNew: "New arrivals",
+  },
+  hi: {
+    thanks: "आपका स्वागत है! और किसी चीज़ में मदद करूँ?",
+    askPin: "अपना 6 अंकों का PIN कोड लिखें, मैं डिलीवरी और कैश ऑन डिलीवरी जाँच दूँगा।",
+    pinYes: (pin: string, place: string, from: string, to: string, cod: boolean) => `हाँ, ${pin}${place ? ` (${place})` : ""} पर डिलीवरी होती है। ${from} से ${to} के बीच पहुँचने की उम्मीद है। ${cod ? "कैश ऑन डिलीवरी उपलब्ध है।" : "इस PIN पर सिर्फ़ प्रीपेड (कैश ऑन डिलीवरी नहीं)।"}`,
+    pinNo: (pin: string) => `माफ़ कीजिए, ${pin} पर अभी डिलीवरी नहीं होती। कोई और PIN आज़माएँ या हमें लिखें।`,
+    pinError: "अभी ये PIN जाँच नहीं पाया। थोड़ी देर बाद फिर कोशिश करें।",
+    found: (n: number) => (n > 4 ? `${n} पीस मिले। सबसे अच्छे ये हैं:` : "ये पीस मिले:"),
+    noneWithFilters: "इन सब से मेल खाता कुछ नहीं मिला। दाम की सीमा बढ़ाएँ या कोई और शब्द आज़माएँ।",
+    seeAll: (n: number) => (n > 4 ? `सभी ${n} देखें` : "स्टोर में देखें"),
+    similar: "इसी तरह के पीस:",
+    noSimilar: "अभी मिलते-जुलते पीस नहीं मिले। पूरा स्टोर देखें।",
+    inStock: (t: string, few: boolean) => `हाँ, ${t} स्टॉक में है${few ? ", बस कुछ ही बचे हैं" : ""}।`,
+    outOfStock: (t: string) => `${t} अभी बिक चुका है। मैं इसी तरह के पीस दिखा सकता हूँ।`,
+    sizes: (list: string[], gone: string[]) => (list.length ? `उपलब्ध साइज़: ${list.join(", ")}।${gone.length ? ` बिक चुके: ${gone.join(", ")}।` : ""}` : "अभी कोई साइज़ स्टॉक में नहीं है।"),
+    noSizes: "ये पीस एक ही साइज़ में आता है।",
+    colors: (list: string[]) => (list.length ? `उपलब्ध रंग: ${list.join(", ")}।` : "ये पीस एक ही रंग में आता है।"),
+    welcomeProduct: (t: string) => `नमस्ते! आप ${t} देख रहे हैं। अपने PIN पर डिलीवरी, साइज़, रंग या इसी तरह के पीस के बारे में पूछें।`,
+    chipDelivery: "मेरे PIN पर डिलीवरी?",
+    chipSizes: "कौन से साइज़?",
+    chipSimilar: "इसी तरह के पीस",
+    chipCheap: "₹1,000 से कम",
+    chipNew: "नए पीस",
+  },
+} as const;
+
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
 const WHATSAPP = (process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? "").replace(/[^0-9]/g, "");
 
 const STORAGE_KEY = "jeeva-chat-v1";
@@ -199,6 +263,20 @@ export function SupportChatbot() {
   const [typing, setTyping] = useState(false);
   const [hint, setHint] = useState(false);
   const [orderFlow, setOrderFlow] = useState<{ step: "order" | "email"; orderNumber?: string } | null>(null);
+  const pathname = usePathname();
+  const productSlug = pathname.match(/^\/products\/([^/?#]+)/)?.[1] ?? null;
+  const [productCtx, setProductCtx] = useState<ProductContext | null>(null);
+  // On a product page the chat knows which piece is on screen (sizes, colours, stock) to answer about it.
+  useEffect(() => {
+    setProductCtx(null);
+    if (!productSlug) return;
+    let alive = true;
+    fetch(`/api/support/product-context?slug=${encodeURIComponent(productSlug)}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { product: null }))
+      .then((d: { product?: ProductContext | null }) => { if (alive) setProductCtx(d.product ?? null); })
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, [productSlug]);
   const nextId = useRef(1);
   const listRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLElement>(null);
@@ -245,9 +323,23 @@ export function SupportChatbot() {
   useEffect(() => {
     if (open && messages.length === 0) {
       const greeting = FAQ_ENTRIES.find((entry) => entry.id === "greeting");
-      setMessages([{ id: nextId.current++, from: "bot", text: greeting?.answer[language] ?? "Hello!", topic: "greeting" }]);
+      const sm = SMART_TEXT[language];
+      if (productCtx) {
+        setMessages([{ id: nextId.current++, from: "bot", text: sm.welcomeProduct(productCtx.title), chips: [{ label: sm.chipDelivery, q: sm.chipDelivery }, { label: sm.chipSizes, q: sm.chipSizes }, { label: sm.chipSimilar, q: sm.chipSimilar }] }]);
+      } else {
+        setMessages([{ id: nextId.current++, from: "bot", text: greeting?.answer[language] ?? "Hello!", topic: "greeting", chips: [{ label: sm.chipCheap, q: language === "hi" ? "1000 से कम" : "under 1000" }, { label: sm.chipNew, q: language === "hi" ? "नए पीस" : "new arrivals" }] }]);
+      }
     }
-  }, [open, messages.length, language]);
+  }, [open, messages.length, language, productCtx]);
+  // The product details can arrive just after the chat opens: swap the plain greeting for the product one.
+  useEffect(() => {
+    if (!productCtx) return;
+    setMessages((current) => {
+      if (current.length !== 1 || current[0]?.topic !== "greeting") return current;
+      const sm = SMART_TEXT[language];
+      return [{ id: nextId.current++, from: "bot", text: sm.welcomeProduct(productCtx.title), chips: [{ label: sm.chipDelivery, q: sm.chipDelivery }, { label: sm.chipSizes, q: sm.chipSizes }, { label: sm.chipSimilar, q: sm.chipSimilar }] }];
+    });
+  }, [productCtx, language]);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
@@ -331,18 +423,71 @@ export function SupportChatbot() {
       return botSay(c.askOrder);
     }
 
-    const answer = answerFor(normalizeQuestion(trimmed), language);
-    if (answer.topic) return botSay(answer.text, { links: answer.links, topic: answer.topic });
-    // No ready answer: look for matching products (up to 3, with photos); otherwise offer the message form.
+    const sm = SMART_TEXT[language];
+    const normalized = normalizeQuestion(trimmed);
+
+    // Small talk.
+    if (THANKS.test(trimmed) && trimmed.split(/\s+/).length <= 4) return botSay(sm.thanks);
+
+    // A PIN code anywhere in the message: check delivery live (for the product on screen, if any).
+    const pin = trimmed.match(PIN_IN_TEXT)?.[1];
+    if (pin) { setTyping(true); void checkPin(pin); return; }
+
+    // Questions about the product on screen.
+    if (productCtx) {
+      if (DELIVERY_ASK.test(normalized)) return botSay(sm.askPin);
+      if (SIMILAR_ASK.test(normalized)) { setTyping(true); void findProducts("", productCtx.id); return; }
+      if (SIZE_ASK.test(normalized)) return botSay(productCtx.sizes.length || productCtx.soldOutSizes.length ? sm.sizes(productCtx.sizes, productCtx.soldOutSizes) : sm.noSizes);
+      if (COLOR_ASK.test(normalized)) return botSay(sm.colors(productCtx.colors));
+      if (STOCK_ASK.test(normalized)) {
+        return botSay(productCtx.inStock ? sm.inStock(productCtx.title, productCtx.fewLeft) : sm.outOfStock(productCtx.title), productCtx.inStock ? undefined : { chips: [{ label: sm.chipSimilar, q: sm.chipSimilar }] });
+      }
+    } else if (DELIVERY_ASK.test(normalized) && !/return|refund|wapas/i.test(normalized)) {
+      return botSay(sm.askPin);
+    }
+
+    // Shopping words with a price, men/women, cheapest or newest: go straight to products.
+    const intent = parseShopIntent(trimmed);
+    const shopping = intent.minPrice !== null || intent.maxPrice !== null || intent.gender !== null || intent.sort !== "relevance";
+    const answer = answerFor(normalized, language);
+    if (answer.topic && !shopping) return botSay(answer.text, { links: answer.links, topic: answer.topic });
     setTyping(true);
-    void fetch(`/api/support/products?q=${encodeURIComponent(trimmed)}`, { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : { products: [] }))
-      .then((data: { products?: ChatProduct[] }) => {
-        const found = (data.products ?? []).slice(0, 3);
-        if (found.length) pushBot(language === "hi" ? "ये पीस मिले:" : "Here is what I found:", { products: found, search: trimmed.slice(0, 80) });
-        else pushBot(answer.text, { links: answer.links, form: true });
-      })
-      .catch(() => pushBot(answer.text, { links: answer.links, form: true }));
+    void findProducts(trimmed, null, hasShopFilters(intent) ? null : answer);
+  }
+
+  async function checkPin(pin: string) {
+    const sm = SMART_TEXT[language];
+    try {
+      const response = await fetch(`/api/delivery/check?pincode=${pin}${productCtx ? `&productId=${encodeURIComponent(productCtx.id)}` : ""}`, { cache: "no-store" });
+      const d = (await response.json().catch(() => ({}))) as { serviceable?: boolean; place?: string | null; codAvailable?: boolean; earliest?: string; latest?: string };
+      if (!response.ok) return pushBot(sm.pinError);
+      if (d.serviceable && d.earliest && d.latest) pushBot(sm.pinYes(pin, d.place ?? "", shortDate(d.earliest), shortDate(d.latest), Boolean(d.codAvailable)));
+      else pushBot(sm.pinNo(pin), { form: true });
+    } catch {
+      pushBot(sm.pinError);
+    }
+  }
+
+  async function findProducts(query: string, similarTo: string | null, fallback: { text: string; links: FaqLink[] } | null = null) {
+    const sm = SMART_TEXT[language];
+    try {
+      const url = similarTo ? `/api/support/products?similar=${encodeURIComponent(similarTo)}` : `/api/support/products?q=${encodeURIComponent(query)}`;
+      const response = await fetch(url, { cache: "no-store" });
+      const d = (response.ok ? await response.json() : { products: [] }) as { products?: ChatProduct[]; total?: number; seeAll?: string | null };
+      const found = d.products ?? [];
+      const total = d.total ?? found.length;
+      if (found.length) {
+        pushBot(similarTo ? sm.similar : sm.found(total), { products: found, seeAll: d.seeAll ?? undefined, seeAllLabel: sm.seeAll(total) });
+      } else if (similarTo) {
+        pushBot(sm.noSimilar, { links: [{ label: language === "hi" ? "पूरा स्टोर" : "Shop all", href: "/categories" }] });
+      } else if (fallback) {
+        pushBot(fallback.text, { links: fallback.links, form: true });
+      } else {
+        pushBot(sm.noneWithFilters, { links: [{ label: language === "hi" ? "पूरा स्टोर" : "Shop all", href: "/categories" }] });
+      }
+    } catch {
+      pushBot(fallback?.text ?? sm.pinError, fallback ? { links: fallback.links, form: true } : undefined);
+    }
   }
 
   function resetChat(nextLanguage: ChatLanguage) {
@@ -405,11 +550,21 @@ export function SupportChatbot() {
                           <Link href={`/products/${product.slug}`} className="flex items-center gap-3 rounded-[12px] bg-white/80 p-2 transition-colors duration-200 hover:bg-white">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             {product.image ? <img src={product.image} alt="" className="h-14 w-11 shrink-0 rounded-[8px] object-cover" /> : <span aria-hidden="true" className="grid h-14 w-11 shrink-0 place-items-center rounded-[8px] bg-[#F5F5F5] font-serif text-[#8A8A8A]">J</span>}
-                            <span className="min-w-0"><span className="block truncate text-[13px] font-semibold">{product.title}</span><span className="text-[13px]">₹{product.price.toLocaleString("en-IN")}</span></span>
+                            <span className="min-w-0"><span className="block truncate text-[13px] font-semibold">{product.title}</span><span className="text-[13px]">₹{product.price.toLocaleString("en-IN")}{product.compareAt && product.compareAt > product.price ? <s className="ml-1.5 text-[11px] text-[#8A8A8A]">₹{product.compareAt.toLocaleString("en-IN")}</s> : null}</span></span>
                           </Link>
                         </li>
                       ))}
                     </ul>
+                  )}
+                  {message.seeAll && (
+                    <Link href={message.seeAll} className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-full bg-[#0A0A0A] px-4 text-[12px] font-semibold uppercase tracking-[0.12em] text-white">{message.seeAllLabel ?? "See all"} <span aria-hidden="true">→</span></Link>
+                  )}
+                  {message.chips && message.chips.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {message.chips.map((chip) => (
+                        <button key={chip.label} type="button" onClick={() => ask(chip.q)} className="jeeva-liquid-pill inline-flex h-9 items-center rounded-full px-4 text-[13px] text-[#0A0A0A] ring-1 ring-transparent transition hover:ring-[#0A0A0A]">{chip.label}</button>
+                      ))}
+                    </div>
                   )}
                   {(message.links?.length || message.search) && (
                     <div className="mt-3 flex flex-wrap gap-2">
