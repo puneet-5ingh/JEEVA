@@ -65,25 +65,36 @@ export default function LiquidLens() {
       el.style.setProperty("backdrop-filter", `url(#${lens.filter.id}) ${tail}`);
     };
 
+    const watched = new WeakSet<Element>();
     const resize = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target as HTMLElement)));
-    const track = (root: ParentNode) => root.querySelectorAll<HTMLElement>(SELECTOR).forEach((el) => {
-      if (!lenses.has(el)) { resize.observe(el); fit(el); }
-    });
+    // Touch an element only after React has hydrated it (it then carries React's internal key);
+    // changing a server-rendered element earlier makes React report a hydration mismatch.
+    const hydrated = (el: Element) => Object.keys(el).some((k) => k.startsWith("__reactFiber"));
+    const pending = new Set<HTMLElement>();
+    const start = (el: HTMLElement) => {
+      if (watched.has(el)) return;
+      if (!hydrated(el)) { pending.add(el); return; }
+      pending.delete(el);
+      watched.add(el);
+      resize.observe(el); // fires once now, and again whenever the size changes (also when a hidden bar appears)
+    };
+    const retry = window.setInterval(() => { pending.forEach((el) => (el.isConnected ? start(el) : pending.delete(el))); }, 250);
+    const track = (root: ParentNode) => root.querySelectorAll<HTMLElement>(SELECTOR).forEach(start);
     track(document);
 
     const mutations = new MutationObserver((list) => {
       for (const m of list) {
-        m.addedNodes.forEach((n) => { if (n instanceof HTMLElement) { if (n.matches(SELECTOR)) { resize.observe(n); fit(n); } track(n); } });
+        m.addedNodes.forEach((n) => { if (n instanceof HTMLElement) { if (n.matches(SELECTOR)) start(n); track(n); } });
         m.removedNodes.forEach((n) => {
           if (!(n instanceof HTMLElement)) return;
-          for (const [el, lens] of lenses) if (n === el || n.contains(el)) { resize.unobserve(el); lens.filter.remove(); lenses.delete(el); }
+          for (const [el, lens] of lenses) if (n === el || n.contains(el)) { resize.unobserve(el); watched.delete(el); lens.filter.remove(); lenses.delete(el); }
         });
-        if (m.type === "attributes" && m.target instanceof HTMLElement && m.target.matches(SELECTOR) && !lenses.has(m.target)) { resize.observe(m.target); fit(m.target); }
+        if (m.type === "attributes" && m.target instanceof HTMLElement && m.target.matches(SELECTOR)) start(m.target);
       }
     });
     mutations.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
 
-    return () => { mutations.disconnect(); resize.disconnect(); holder.remove(); };
+    return () => { window.clearInterval(retry); mutations.disconnect(); resize.disconnect(); holder.remove(); };
   }, []);
   return null;
 }
