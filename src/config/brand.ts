@@ -4,11 +4,13 @@ export const brand = {
   tagline: "Quiet luxury, made for India.",
   description: "Considered fashion and lifestyle pieces for people who prefer to be remembered, not noticed.",
   announcement: "Free shipping across India on orders above ₹2,999",
-  /** Share-card and search copy. Keeps "luxury" and "premium" in every link preview. */
+  /** Share-card and search copy: a premium marketplace with many verified sellers. */
   seo: {
-    keywords: ["luxury", "premium", "quiet luxury", "premium fashion India", "luxury lifestyle", "JEEVA"],
-    ogTitle: "JEEVA — Premium luxury, made for India.",
-    ogDescription: "Premium, quiet luxury fashion and lifestyle pieces for people who prefer to be remembered, not noticed.",
+    keywords: ["JEEVA", "premium marketplace India", "online marketplace", "verified sellers", "fashion", "electronics", "home and living", "beauty", "bags and luggage", "jewellery", "cash on delivery", "luxury"],
+    ogTitle: "JEEVA — The premium marketplace for India",
+    ogDescription: "Fashion, electronics, home & living, beauty, bags and jewellery from verified sellers, in one premium store. Cash on delivery and easy returns.",
+    description: "JEEVA is a premium Indian marketplace: shop fashion, electronics, home & living, beauty, bags and jewellery from verified sellers, with cash on delivery and easy returns.",
+    ogImageAlt: "JEEVA, the curated marketplace for India: fashion, electronics, home & living, beauty, bags and jewellery from verified sellers.",
   },
   currency: "INR",
   locale: "en-IN",

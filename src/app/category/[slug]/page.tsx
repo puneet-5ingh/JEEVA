@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { defaultShareImages, defaultTwitterImages } from "@/lib/share-image";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { FashionRunway } from "@/components/shop/FashionRunway";
@@ -29,8 +30,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: `${category.name}`,
     description,
     alternates: { canonical: absoluteUrl(`/category/${slug}`) },
-    openGraph: { type: "website", url: absoluteUrl(`/category/${slug}`), title: category.name, description, ...(images ? { images } : {}) },
-    twitter: { card: "summary_large_image", title: category.name, description, ...(images ? { images: images.map((image) => image.url) } : {}) },
+    openGraph: { type: "website", url: absoluteUrl(`/category/${slug}`), title: category.name, description, images: images ?? defaultShareImages },
+    twitter: { card: "summary_large_image", title: category.name, description, images: images ? images.map((image) => image.url) : defaultTwitterImages },
   };
 }
 

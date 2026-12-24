@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { defaultShareImages, defaultTwitterImages } from "@/lib/share-image";
 import { brand } from "@/config/brand";
 import { siteUrl } from "@/lib/seo";
 import { StoreChrome } from "@/components/store/StoreChrome";
@@ -15,11 +16,11 @@ const wordmarkFont = Syne({ subsets: ["latin"], weight: ["800"], display: "swap"
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: { default: `${brand.name} — ${brand.tagline}`, template: `%s | ${brand.name}` },
-  description: brand.description,
+  description: brand.seo.description,
   applicationName: brand.name,
   keywords: [...brand.seo.keywords],
-  openGraph: { type: "website", siteName: brand.name, locale: "en_IN", url: absoluteUrl("/"), title: brand.seo.ogTitle, description: brand.seo.ogDescription },
-  twitter: { card: "summary_large_image", title: brand.seo.ogTitle, description: brand.seo.ogDescription },
+  openGraph: { type: "website", siteName: brand.name, locale: "en_IN", url: absoluteUrl("/"), title: brand.seo.ogTitle, description: brand.seo.ogDescription, images: defaultShareImages },
+  twitter: { card: "summary_large_image", title: brand.seo.ogTitle, description: brand.seo.ogDescription, images: defaultTwitterImages },
 };
 export const viewport: Viewport = { themeColor: "#0A0A0A", width: "device-width", initialScale: 1 };
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { defaultShareImages, defaultTwitterImages } from "@/lib/share-image";
 import { absoluteUrl } from "@/lib/seo";
 import { loadShopCatalogue } from "@/lib/shop-catalogue";
 import ShopAllExplorer from "@/components/shop/ShopAllExplorer";
@@ -8,8 +9,8 @@ export const metadata: Metadata = {
   title: "Shop all",
   description: "Every JEEVA piece in one place.",
   alternates: { canonical: absoluteUrl("/categories") },
-  openGraph: { type: "website", url: absoluteUrl("/categories"), title: "Shop all", description: "Every JEEVA piece in one place." },
-  twitter: { card: "summary_large_image", title: "Shop all", description: "Every JEEVA piece in one place." },
+  openGraph: { type: "website", url: absoluteUrl("/categories"), title: "Shop all", description: "Every product from every JEEVA seller, in one place.", images: defaultShareImages },
+  twitter: { card: "summary_large_image", title: "Shop all", description: "Every product from every JEEVA seller, in one place.", images: defaultTwitterImages },
 };
 
 /** Shop all: every live product, with instant advanced filters and a grid-size switch. */

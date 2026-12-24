@@ -1,4 +1,5 @@
 import { ProductGrid } from "@/components/store/ProductGrid";
+import { defaultShareImages, defaultTwitterImages } from "@/lib/share-image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -46,8 +47,8 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     title: product.metaTitle || product.title,
     description,
     alternates: { canonical: absoluteUrl(`/products/${slug}`) },
-    openGraph: { type: "website", title: product.metaTitle || product.title, description, url: absoluteUrl(`/products/${slug}`), ...(image ? { images: [{ url: image }] } : {}) },
-    twitter: { card: "summary_large_image", title: product.metaTitle || product.title, description, ...(image ? { images: [image] } : {}) },
+    openGraph: { type: "website", title: product.metaTitle || product.title, description, url: absoluteUrl(`/products/${slug}`), images: image ? [{ url: image }] : defaultShareImages },
+    twitter: { card: "summary_large_image", title: product.metaTitle || product.title, description, images: image ? [image] : defaultTwitterImages },
   };
 }
 
