@@ -682,3 +682,15 @@ span[class*="border-alert"][class*="text-alert"]::before { animation: jeeva-aler
   0% { filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 16px rgba(255, 255, 255, 0.85)); }
   100% { filter: drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent); }
 }
+
+/* Festival animation in the home hero: the scene (designed at 760×190) is scaled into a strip just under
+   the header, and the hero text moves down by the same amount so nothing is covered. */
+.jeeva-festival-hero { top: 44px; height: 92px; }
+.jeeva-festival-hero__scene { position: absolute; left: 50%; top: 0; width: 760px; height: 190px; transform: translateX(-50%) scale(0.48); transform-origin: 50% 0; }
+@media (max-width: 767px) { html:has(.jeeva-festival-hero[data-mobile="on"]) .jeeva-hero-pad { padding-top: calc(5rem + 72px); } }
+@media (min-width: 640px) {
+  .jeeva-festival-hero { top: 52px; height: 140px; }
+  .jeeva-festival-hero__scene { transform: translateX(-50%) scale(0.72); }
+}
+@media (min-width: 640px) and (max-width: 767px) { html:has(.jeeva-festival-hero[data-mobile="on"]) .jeeva-hero-pad { padding-top: calc(7rem + 110px); } }
+@media (min-width: 768px) { html:has(.jeeva-festival-hero[data-desktop="on"]) .jeeva-hero-pad { padding-top: calc(7rem + 110px); } }

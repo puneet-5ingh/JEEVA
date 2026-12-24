@@ -197,7 +197,7 @@ export function StoreChrome({ children, isOwner = false }: { children: ReactNode
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;color:#F0F0F0}
 *{box-sizing:border-box}
 ${activeFestivalAnimation.css}
-[data-jeeva-festival-animation]{height:100%}[data-jeeva-festival-animation]>*{height:100%!important;min-height:100%}[data-jeeva-festival-animation] .jc-tree{top:auto!important;bottom:1px!important;transform:none!important}
+html,body,[data-jeeva-festival-animation],[data-jeeva-festival-animation]>*{background:transparent!important}[data-jeeva-festival-animation]{height:100%}[data-jeeva-festival-animation]>*{height:100%!important;min-height:100%}[data-jeeva-festival-animation] .jc-tree{top:auto!important;bottom:1px!important;transform:none!important}
 </style>
 </head>
 <body>
@@ -308,30 +308,29 @@ ${activeFestivalAnimation.css}
         customerName={customerName}
         isSeller={isSeller}
         festivalActive={festivalActive}
-        decoration={activeFestivalAnimation && (
+      />
+      <div id="store-content" className="relative">
+        {/* Festival animation flies across the top of the home hero (no band in the header). */}
+        {pathname === "/" && activeFestivalAnimation && (
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-x-0 top-0 z-0 overflow-hidden ${
-              "h-full"
-            } ${
-              !activeFestivalAnimation.showDesktop ? "md:hidden" : ""
-            } ${
-              !activeFestivalAnimation.showMobile ? "hidden md:block" : ""
-            }`}
+            data-desktop={activeFestivalAnimation.showDesktop ? "on" : "off"}
+            data-mobile={activeFestivalAnimation.showMobile ? "on" : "off"}
+            className={`jeeva-festival-hero pointer-events-none absolute inset-x-0 z-[5] overflow-hidden ${!activeFestivalAnimation.showDesktop ? "md:hidden" : ""} ${!activeFestivalAnimation.showMobile ? "hidden md:block" : ""}`}
           >
             <iframe
-              title={`${activeFestivalAnimation.name} festival decoration`}
+              title={`${activeFestivalAnimation.name} festival animation`}
               sandbox="allow-scripts"
               referrerPolicy="no-referrer"
               tabIndex={-1}
               aria-hidden="true"
               srcDoc={festivalDocument}
-              className="pointer-events-none h-full w-full border-0"
+              className="jeeva-festival-hero__scene border-0"
             />
           </div>
         )}
-      />
-      <div id="store-content">{children}</div>
+        {children}
+      </div>
       <style jsx>{`
         .jeeva-mobile-menu { animation: jeeva-menu-drop .32s cubic-bezier(.22,.61,.36,1) both; will-change: clip-path; }
         .jeeva-mobile-menu.is-leaving { animation: jeeva-menu-raise .2s cubic-bezier(.4,0,1,1) both; pointer-events: none; }
