@@ -462,3 +462,67 @@ html { scrollbar-color: #8A8A8A transparent; }
 .jeeva-menu-scrim { animation: jeeva-fade-in 0.25s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .jeeva-menu-drop, .jeeva-menu-fade, .jeeva-menu-scrim { animation: none; } }
 .jeeva-glass-header[data-festival-active="true"] .jeeva-glass { background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.62)); }
+
+/* ── Liquid glass (Monochrome Atelier) ────────────────────────────────────────────────
+   Clear glass with a lens: the backdrop is bent near the edges (SVG displacement, Chromium),
+   strongly saturated and lightly blurred, with a bright specular rim (top-left) and a soft
+   counter-rim (bottom-right). Browsers without url() backdrop filters keep the frosted line. */
+.jeeva-liquid, .jeeva-liquid-panel, .jeeva-liquid-sheet, .jeeva-liquid-pill, .jeeva-liquid-dark { position: relative; isolation: isolate; }
+.jeeva-liquid {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.18) 45%, rgba(255, 255, 255, 0.30) 100%);
+  -webkit-backdrop-filter: blur(6px) saturate(1.9) brightness(1.06);
+  backdrop-filter: blur(6px) saturate(1.9) brightness(1.06);
+  backdrop-filter: url(#jeeva-liquid-lens) blur(3px) saturate(1.9) brightness(1.06);
+  border: 0;
+  box-shadow:
+    inset 1.5px 1.5px 0 -0.5px rgba(255, 255, 255, 0.95),
+    inset -1px -1px 0 -0.5px rgba(255, 255, 255, 0.55),
+    inset 0 0 14px rgba(255, 255, 255, 0.35),
+    inset 0 -10px 18px -14px rgba(0, 0, 0, 0.18),
+    0 1px 1px rgba(0, 0, 0, 0.06),
+    0 10px 28px -12px rgba(0, 0, 0, 0.28);
+}
+.jeeva-liquid::before, .jeeva-liquid-panel::before, .jeeva-liquid-dark::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: radial-gradient(120% 70% at 18% 0%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 55%);
+  opacity: 0.7;
+}
+.jeeva-liquid-panel {
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.40) 50%, rgba(255, 255, 255, 0.52) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(1.04);
+  backdrop-filter: blur(14px) saturate(1.9) brightness(1.04);
+  backdrop-filter: url(#jeeva-liquid-lens) blur(11px) saturate(1.9) brightness(1.04);
+  box-shadow:
+    inset 1.5px 1.5px 0 -0.5px rgba(255, 255, 255, 0.95),
+    inset -1px -1px 0 -0.5px rgba(255, 255, 255, 0.5),
+    inset 0 0 24px rgba(255, 255, 255, 0.3),
+    0 30px 70px -30px rgba(0, 0, 0, 0.38);
+}
+.jeeva-liquid-sheet {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(245, 245, 245, 0.46) 60%, rgba(239, 239, 239, 0.56) 100%);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8) brightness(1.12);
+  backdrop-filter: blur(24px) saturate(1.8) brightness(1.12);
+  backdrop-filter: url(#jeeva-liquid-lens) blur(20px) saturate(1.8) brightness(1.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.jeeva-liquid-pill {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.45));
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.95), inset -1px -1px 0 rgba(255, 255, 255, 0.4), 0 4px 12px -8px rgba(0, 0, 0, 0.3);
+}
+.jeeva-liquid-dark {
+  background: linear-gradient(135deg, rgba(20, 20, 20, 0.72) 0%, rgba(10, 10, 10, 0.52) 50%, rgba(30, 30, 30, 0.66) 100%);
+  -webkit-backdrop-filter: blur(10px) saturate(1.6);
+  backdrop-filter: blur(10px) saturate(1.6);
+  backdrop-filter: url(#jeeva-liquid-lens) blur(8px) saturate(1.6);
+  box-shadow:
+    inset 1.5px 1.5px 0 -0.5px rgba(255, 255, 255, 0.35),
+    inset -1px -1px 0 -0.5px rgba(255, 255, 255, 0.12),
+    inset 0 0 18px rgba(255, 255, 255, 0.06),
+    0 28px 60px -24px rgba(0, 0, 0, 0.65);
+}
+.jeeva-liquid-dark::before { background: radial-gradient(120% 70% at 18% 0%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 55%); opacity: 1; }
+.jeeva-glass-header[data-festival-active="true"] .jeeva-liquid { background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.6)); }
+@media (prefers-reduced-transparency: reduce) {
+  .jeeva-liquid, .jeeva-liquid-panel, .jeeva-liquid-sheet { background: rgba(255, 255, 255, 0.96); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .jeeva-liquid-dark { background: rgba(10, 10, 10, 0.96); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}

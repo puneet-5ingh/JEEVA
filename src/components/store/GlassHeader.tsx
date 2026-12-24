@@ -69,9 +69,18 @@ export function GlassHeader(props: {
   return (
     <header className={`jeeva-glass-header sticky top-0 ${open ? "z-[70]" : "z-40"} px-2 pt-2 sm:px-4 sm:pt-3 ${pathname === "/" ? "-mb-9 sm:-mb-[42px]" : "pb-2 sm:pb-3"}`} data-festival-active={props.festivalActive ? "true" : "false"}>
       {props.decoration}
+      {/* Liquid-glass lens: bends what is behind the glass near its edges (Chromium); other browsers use the frosted fallback. */}
+      <svg aria-hidden="true" width="0" height="0" className="absolute" focusable="false">
+        <filter id="jeeva-liquid-lens" x="-20%" y="-20%" width="140%" height="140%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="noise" />
+          <feGaussianBlur in="noise" stdDeviation="2.2" result="soft" />
+          <feDisplacementMap in="SourceGraphic" in2="soft" scale="22" xChannelSelector="R" yChannelSelector="G" result="bent" />
+          <feGaussianBlur in="bent" stdDeviation="0.6" />
+        </filter>
+      </svg>
       <div className="relative z-10 flex items-center justify-between gap-2">
         {/* Left capsule: menu + wordmark */}
-        <div className="jeeva-glass flex h-7 items-center gap-1.5 rounded-full pl-0.5 pr-3 sm:h-[30px] sm:gap-2 sm:pr-4">
+        <div className="jeeva-liquid flex h-7 items-center gap-1.5 rounded-full pl-0.5 pr-3 sm:h-[30px] sm:gap-2 sm:pr-4">
           <button
             ref={toggleRef}
             type="button"
@@ -88,7 +97,7 @@ export function GlassHeader(props: {
         </div>
 
         {/* Right capsule: search, account, bag */}
-        <div className="jeeva-glass flex h-7 items-center gap-0.5 rounded-full px-1 sm:h-[30px] sm:gap-1">
+        <div className="jeeva-liquid flex h-7 items-center gap-0.5 rounded-full px-1 sm:h-[30px] sm:gap-1">
           {props.showSearch && (
             <button type="button" aria-label="Search" aria-expanded={searchOpen} onClick={() => { setOpen(false); setSearchOpen((value) => !value); }} className={`${iconButton} ${searchOpen ? "bg-black/[0.06]" : ""}`}>{icon.search}</button>
           )}
@@ -106,7 +115,7 @@ export function GlassHeader(props: {
 
       {/* Search panel */}
       {searchOpen && (
-        <div className="jeeva-glass-panel jeeva-menu-drop relative z-10 ml-auto mt-2 w-full max-w-[460px] rounded-[20px] p-3">
+        <div className="jeeva-liquid-panel jeeva-menu-drop relative z-10 ml-auto mt-2 w-full max-w-[460px] rounded-[20px] p-3">
           <SearchSuggest inputId="store-search-glass" placeholder="Search JEEVA" variant="mobile" />
         </div>
       )}
@@ -117,7 +126,7 @@ export function GlassHeader(props: {
       {open && (
         <div id="jeeva-glass-menu" ref={panelRef} role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-50 lg:absolute lg:inset-auto lg:left-4 lg:top-full lg:mt-2">
           {/* Computer: glass box under the header */}
-          <div className="jeeva-glass-panel jeeva-menu-drop hidden w-[min(720px,calc(100vw-32px))] rounded-[24px] p-7 lg:block">
+          <div className="jeeva-liquid-panel jeeva-menu-drop hidden w-[min(720px,calc(100vw-32px))] rounded-[24px] p-7 lg:block">
             <nav aria-label="Main" className="flex flex-wrap gap-x-7 gap-y-2">
               {links.map((item) => <Link key={item.href} href={item.href} onClick={close} className={`text-[15px] font-medium transition-colors duration-200 hover:text-[#0A0A0A] ${active(item.href) ? "text-[#0A0A0A] underline underline-offset-4" : "text-[#333333]"}`}>{item.label}</Link>)}
               {props.showSale && <Link href="/sale" onClick={close} className={`text-[15px] font-medium transition-colors duration-200 hover:text-[#0A0A0A] ${active("/sale") ? "text-[#0A0A0A] underline underline-offset-4" : "text-[#333333]"}`}>Sale</Link>}
@@ -127,7 +136,7 @@ export function GlassHeader(props: {
                 <p className="mt-7 text-[11px] uppercase tracking-[0.2em] text-[#8A8A8A]">Categories</p>
                 <div className="mt-3 grid grid-cols-3 gap-2">
                   {categories.map((category) => (
-                    <Link key={category.id} href={`/category/${category.slug}`} onClick={close} className={`jeeva-glass-pill rounded-full px-4 py-2.5 text-center text-[13px] transition-colors duration-200 hover:bg-[#0A0A0A] hover:text-white ${active(`/category/${category.slug}`) ? "bg-[#0A0A0A] text-white" : "text-[#0A0A0A]"}`}>{category.name}</Link>
+                    <Link key={category.id} href={`/category/${category.slug}`} onClick={close} className={`jeeva-liquid-pill rounded-full px-4 py-2.5 text-center text-[13px] transition-colors duration-200 hover:bg-[#0A0A0A] hover:text-white ${active(`/category/${category.slug}`) ? "bg-[#0A0A0A] text-white" : "text-[#0A0A0A]"}`}>{category.name}</Link>
                   ))}
                 </div>
               </>
@@ -135,7 +144,7 @@ export function GlassHeader(props: {
           </div>
 
           {/* Phone and tablet: full-screen sheet */}
-          <div className="jeeva-menu-fade flex h-full flex-col overflow-y-auto overscroll-contain bg-[rgba(245,245,245,0.86)] px-5 pb-6 pt-4 backdrop-blur-[11px] lg:hidden">
+          <div className="jeeva-menu-fade flex h-full flex-col overflow-y-auto overscroll-contain jeeva-liquid-sheet px-5 pb-6 pt-4 lg:hidden">
             <div className="flex items-center justify-between">
               <span className="jeeva-wordmark text-[15px] text-[#0A0A0A]">JEEVA</span>
               <button type="button" onClick={close} aria-label="Close menu" className="grid h-8 w-8 place-items-center rounded-full bg-white/80 text-[#0A0A0A]">

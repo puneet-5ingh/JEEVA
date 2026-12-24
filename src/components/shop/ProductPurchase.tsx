@@ -319,7 +319,7 @@ export function ProductPurchase({
     {canPortal && createPortal(<>
     {/* Desktop: floating capsule, centred above the page. */}
     <div aria-hidden={!showBar} className="pointer-events-none fixed inset-x-0 bottom-5 z-[45] hidden justify-center px-6 md:flex">
-      <div className={`jeeva-buybar pointer-events-auto relative flex w-full max-w-3xl items-center gap-4 overflow-hidden rounded-full border border-[#BFBFBF]/35 bg-onyx/90 p-2 text-[#F0F0F0] shadow-[0_32px_64px_-24px_rgba(0,0,0,.7),inset_0_1px_0_rgba(255,255,255,.06)] backdrop-blur-xl transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${showBar ? "translate-y-0 opacity-100" : "translate-y-[160%] opacity-0"}`}>
+      <div className={`jeeva-buybar pointer-events-auto relative flex w-full max-w-3xl items-center gap-4 overflow-hidden rounded-full jeeva-liquid-dark p-2 text-[#F0F0F0] transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${showBar ? "translate-y-0 opacity-100" : "translate-y-[160%] opacity-0"}`}>
         <span aria-hidden="true" className="jeeva-buybar-shine" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {imageUrl ? <img src={imageUrl} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-[#BFBFBF]/50" /> : <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#1a1a1a] font-serif text-lg text-[#BFBFBF] ring-1 ring-[#BFBFBF]/40">J</span>}
@@ -345,7 +345,7 @@ export function ProductPurchase({
     </div>
     {/* Phone: floating card above the bottom edge. */}
     <div aria-hidden={!showMobileBar} className="pointer-events-none fixed inset-x-3 z-[45] md:hidden" style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
-      <div className={`jeeva-buybar pointer-events-auto relative flex items-center gap-3 overflow-hidden rounded-2xl border border-[#BFBFBF]/35 bg-onyx/92 p-2 pl-4 text-[#F0F0F0] shadow-[0_24px_50px_-18px_rgba(0,0,0,.75),inset_0_1px_0_rgba(255,255,255,.06)] backdrop-blur-xl transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${showMobileBar ? "translate-y-0 opacity-100" : "translate-y-[150%] opacity-0"}`}>
+      <div className={`jeeva-buybar pointer-events-auto relative flex items-center gap-3 overflow-hidden rounded-2xl jeeva-liquid-dark p-2 pl-4 text-[#F0F0F0] transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${showMobileBar ? "translate-y-0 opacity-100" : "translate-y-[150%] opacity-0"}`}>
         <span aria-hidden="true" className="jeeva-buybar-shine" />
         <div className="min-w-0 shrink-0 leading-tight">
           <p className="max-w-[9.5rem] truncate text-[9px] uppercase tracking-[0.2em] text-[#BFBFBF]/85">{choice || "Price"}</p>
