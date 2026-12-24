@@ -208,15 +208,15 @@ export default function CartClient() {
       <div className="mx-auto max-w-[1320px]">
         <div className="flex flex-wrap items-end justify-between gap-5 border-b border-neutral-200 pb-7 sm:pb-9">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#9a7b46]">JEEVA · The art of choosing well</p>
-            <h1 className="mt-3 font-serif text-4xl sm:text-5xl lg:text-6xl">Your shopping bag<span className="text-[#9a7b46]">.</span></h1>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#7E7E7E]">JEEVA · The art of choosing well</p>
+            <h1 className="mt-3 font-serif text-4xl sm:text-5xl lg:text-6xl">Your shopping bag<span className="text-[#7E7E7E]">.</span></h1>
             <p className="mt-3 text-sm text-neutral-500">{itemCountLabel} in your bag · Your selections are saved for this visit.</p>
           </div>
-          <Link href="/categories" className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-600 underline decoration-[#b99a68] underline-offset-8 transition hover:text-[#9a7b46]">Continue discovering ↗</Link>
+          <Link href="/categories" className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-600 underline decoration-[#8A8A8A] underline-offset-8 transition hover:text-[#7E7E7E]">Continue discovering ↗</Link>
         </div>
 
         <div className="mt-6 grid grid-cols-3 border border-neutral-200 bg-white/70 text-center">
-          <div className="border-r border-neutral-200 bg-[#0E2921] px-2 py-3 text-white"><span className="block text-[9px] uppercase tracking-[0.18em] text-[#d7bd8d]">01</span><span className="mt-1 block text-[10px] font-semibold uppercase tracking-wider">Bag</span></div>
+          <div className="border-r border-neutral-200 bg-[#0A0A0A] px-2 py-3 text-white"><span className="block text-[9px] uppercase tracking-[0.18em] text-[#BFBFBF]">01</span><span className="mt-1 block text-[10px] font-semibold uppercase tracking-wider">Bag</span></div>
           <div className="border-r border-neutral-200 px-2 py-3"><span className="block text-[9px] uppercase tracking-[0.18em] text-neutral-400">02</span><span className="mt-1 block text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Delivery</span></div>
           <div className="px-2 py-3"><span className="block text-[9px] uppercase tracking-[0.18em] text-neutral-400">03</span><span className="mt-1 block text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Payment</span></div>
         </div>
@@ -226,11 +226,11 @@ export default function CartClient() {
 
         {cart.items.length === 0 ? (
           <section className="my-12 border border-neutral-200 bg-white px-5 py-16 text-center sm:my-16 sm:py-24">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#f1eee7] text-2xl text-[#9a7b46]">♡</div>
-            <p className="mt-7 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#9a7b46]">A little room for something special</p>
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#EEEEEE] text-2xl text-[#7E7E7E]">♡</div>
+            <p className="mt-7 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#7E7E7E]">A little room for something special</p>
             <h2 className="mt-3 font-serif text-3xl sm:text-4xl">Your bag is waiting.</h2>
             <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-neutral-500">Explore considered pieces, find your favourites and they will be waiting here for you.</p>
-            <Link href="/categories" className="mt-8 inline-flex bg-[#0E2921] px-9 py-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-[#9a7b46]">Explore the collection</Link>
+            <Link href="/categories" className="mt-8 inline-flex bg-[#0A0A0A] px-9 py-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-[#7E7E7E]">Explore the collection</Link>
           </section>
         ) : (
           <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px] xl:gap-14">
@@ -242,17 +242,17 @@ export default function CartClient() {
                   const available = item.available !== false;
                   return (
                     <article key={item.id} className="grid grid-cols-[104px_minmax(0,1fr)] gap-4 py-6 sm:grid-cols-[148px_minmax(0,1fr)_auto] sm:gap-6 sm:py-7">
-                      <Link href={`/products/${item.slug}`} className="group relative block overflow-hidden bg-[#eeeae2]">
+                      <Link href={`/products/${item.slug}`} className="group relative block overflow-hidden bg-[#EAEAEA]">
                         {item.image ? <img src={sizedImage(item.image) ?? item.image} alt={item.title} loading="lazy" className="aspect-[4/5] w-full object-cover transition duration-700 group-hover:scale-[1.04]" /> : <div className="flex aspect-[4/5] items-center justify-center text-[10px] tracking-[0.2em] text-neutral-400">JEEVA</div>}
                         {!available && <span className="absolute inset-x-0 bottom-0 bg-black/75 px-2 py-2 text-center text-[8px] uppercase tracking-wider text-white">Unavailable</span>}
                       </Link>
                       <div className="flex min-w-0 flex-col">
                         <div className="flex flex-wrap items-start justify-between gap-2">
-                          <div className="min-w-0"><Link href={`/products/${item.slug}`} className="font-serif text-lg leading-snug transition hover:text-[#9a7b46] sm:text-xl">{item.title}</Link><div className="mt-2 space-y-1 text-[11px] text-neutral-500">{item.size && <p>Size: {item.size}</p>}{item.colorName && <p className="flex items-center gap-2">Colour: {item.colorHex && <span className="h-3 w-3 rounded-full border border-neutral-300" style={{ backgroundColor: item.colorHex }} />}{item.colorName}</p>}</div></div>
+                          <div className="min-w-0"><Link href={`/products/${item.slug}`} className="font-serif text-lg leading-snug transition hover:text-[#7E7E7E] sm:text-xl">{item.title}</Link><div className="mt-2 space-y-1 text-[11px] text-neutral-500">{item.size && <p>Size: {item.size}</p>}{item.colorName && <p className="flex items-center gap-2">Colour: {item.colorHex && <span className="h-3 w-3 rounded-full border border-neutral-300" style={{ backgroundColor: item.colorHex }} />}{item.colorName}</p>}</div></div>
                           <div className="shrink-0 text-right">
                             <p className="text-sm font-semibold tabular-nums">{formatINR(item.price)}</p>
                             {item.originalPrice && Number(item.originalPrice) > Number(item.price) && <p className="text-[11px] tabular-nums text-neutral-400 line-through">{formatINR(item.originalPrice)}</p>}
-                            {(item.offerTitle || item.dealName) && <p className="mt-1 max-w-[12rem] text-[10px] font-semibold uppercase tracking-wider text-[#9a7b46]">{item.offerTitle ? `Offer: ${item.offerTitle}` : item.dealName}</p>}
+                            {(item.offerTitle || item.dealName) && <p className="mt-1 max-w-[12rem] text-[10px] font-semibold uppercase tracking-wider text-[#7E7E7E]">{item.offerTitle ? `Offer: ${item.offerTitle}` : item.dealName}</p>}
                           </div>
                         </div>
                         {!available && <p className="mt-3 border-l-2 border-amber-500 pl-3 text-[11px] leading-5 text-amber-800">{item.availabilityMessage || "This item needs attention before checkout."}</p>}
@@ -263,7 +263,7 @@ export default function CartClient() {
                             <button type="button" aria-label={`Increase quantity of ${item.title}`} disabled={busy || !available || item.quantity >= Math.min(item.stock, 10)} onClick={() => void updateQuantity(item, item.quantity + 1)} className="h-9 w-9 text-lg disabled:cursor-not-allowed disabled:opacity-30">+</button>
                           </div>
                           <span className="text-[10px] text-neutral-400">{item.stock > 0 ? `${item.stock} available` : "Out of stock"}</span>
-                          {available && <button type="button" disabled={busy} onClick={() => void updateSaved(item, true)} className="text-[10px] text-neutral-500 underline underline-offset-4 hover:text-[#9a7b46] disabled:opacity-40">Save for later</button>}
+                          {available && <button type="button" disabled={busy} onClick={() => void updateSaved(item, true)} className="text-[10px] text-neutral-500 underline underline-offset-4 hover:text-[#7E7E7E] disabled:opacity-40">Save for later</button>}
                           <button type="button" disabled={busy} onClick={() => void removeItem(item)} className="text-[10px] text-neutral-500 underline underline-offset-4 transition hover:text-red-700 disabled:opacity-40">Remove</button>
                         </div>
                       </div>
@@ -277,7 +277,7 @@ export default function CartClient() {
 
             <aside className="lg:sticky lg:top-24">
               <div className="border border-neutral-200 bg-white p-5 sm:p-7">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#9a7b46]">A clear view of your order</p>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#7E7E7E]">A clear view of your order</p>
                 <h2 className="mt-2 font-serif text-2xl">Order summary</h2>
                 <div className="mt-7 space-y-4 text-sm">
                   <div className="flex justify-between gap-4"><span className="text-neutral-500">Items ({cart.itemCount})</span><span className="font-medium tabular-nums">{formatINR(cart.subtotal)}</span></div>
@@ -287,16 +287,16 @@ export default function CartClient() {
                 <div className="my-6 border-t border-neutral-200" />
                 <div className="flex items-end justify-between gap-4"><span className="text-sm font-semibold">Items subtotal</span><span className="font-serif text-2xl tabular-nums">{formatINR(cart.subtotal)}</span></div>
                 <p className="mt-2 text-[10px] leading-5 text-neutral-400">Final payable amount, delivery charges and any eligible offers are confirmed at checkout.</p>
-                {cart.checkoutReady ? <Link href="/checkout" className="mt-7 flex w-full items-center justify-center gap-3 bg-[#0E2921] px-5 py-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-[#9a7b46]">Proceed to checkout <span aria-hidden="true">↗</span></Link> : <button type="button" disabled className="mt-7 w-full cursor-not-allowed bg-neutral-300 px-5 py-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-500">Resolve bag items to continue</button>}
-                <div className="mt-5 flex items-center justify-center gap-2 text-[10px] text-neutral-500"><span className="text-[#9a7b46]">✦</span> Secure checkout · Trusted payment options</div>
-                <Link href="/categories" className="mt-6 block text-center text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-600 underline underline-offset-4 hover:text-[#9a7b46]">Continue shopping</Link>
+                {cart.checkoutReady ? <Link href="/checkout" className="mt-7 flex w-full items-center justify-center gap-3 bg-[#0A0A0A] px-5 py-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-[#7E7E7E]">Proceed to checkout <span aria-hidden="true">↗</span></Link> : <button type="button" disabled className="mt-7 w-full cursor-not-allowed bg-neutral-300 px-5 py-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-500">Resolve bag items to continue</button>}
+                <div className="mt-5 flex items-center justify-center gap-2 text-[10px] text-neutral-500"><span className="text-[#7E7E7E]">✦</span> Secure checkout · Trusted payment options</div>
+                <Link href="/categories" className="mt-6 block text-center text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-600 underline underline-offset-4 hover:text-[#7E7E7E]">Continue shopping</Link>
               </div>
-              <div className="mt-4 grid grid-cols-2 gap-3 text-center text-[9px] uppercase tracking-wider text-neutral-500"><div className="border border-neutral-200 bg-white px-2 py-4"><span className="mb-2 block text-base text-[#9a7b46]">◇</span>Carefully selected</div><div className="border border-neutral-200 bg-white px-2 py-4"><span className="mb-2 block text-base text-[#9a7b46]">⌁</span>Secure checkout</div></div>
+              <div className="mt-4 grid grid-cols-2 gap-3 text-center text-[9px] uppercase tracking-wider text-neutral-500"><div className="border border-neutral-200 bg-white px-2 py-4"><span className="mb-2 block text-base text-[#7E7E7E]">◇</span>Carefully selected</div><div className="border border-neutral-200 bg-white px-2 py-4"><span className="mb-2 block text-base text-[#7E7E7E]">⌁</span>Secure checkout</div></div>
             </aside>
           </div>
         )}
 
-        {(cart.savedItems?.length ?? 0) > 0 && <section className="mt-16 border-t border-neutral-200 pt-9"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-[10px] uppercase tracking-[0.24em] text-[#9a7b46]">Keep them close</p><h2 className="mt-2 font-serif text-3xl">Saved for later <span className="font-sans text-sm text-neutral-400">({cart.savedItems?.length})</span></h2></div><p className="text-xs text-neutral-500">Your considered choices, ready when you are.</p></div><div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{cart.savedItems?.map((item) => <article key={item.id} className="flex gap-4 border border-neutral-200 bg-white p-4"><Link href={`/products/${item.slug}`} className="w-24 shrink-0 bg-[#eeeae2]">{item.image ? <img src={sizedImage(item.image) ?? item.image} alt={item.title} loading="lazy" className="aspect-[4/5] w-full object-cover" /> : <div className="aspect-[4/5]" />}</Link><div className="min-w-0"><Link href={`/products/${item.slug}`} className="font-serif text-base hover:text-[#9a7b46]">{item.title}</Link><p className="mt-2 text-sm font-semibold">{formatINR(item.price)}</p><p className="mt-1 text-[10px] text-neutral-500">{item.stock > 0 ? `${item.stock} available` : "Out of stock"}</p><div className="mt-4 flex flex-wrap gap-4"><button type="button" disabled={Boolean(busyVariant) || clearing || item.available === false || item.stock < 1} onClick={() => void updateSaved(item, false)} className="text-[10px] font-semibold uppercase tracking-wider text-[#9a7b46] underline underline-offset-4 disabled:opacity-40">Move to bag</button><button type="button" disabled={Boolean(busyVariant) || clearing} onClick={() => void removeItem(item)} className="text-[10px] uppercase tracking-wider text-neutral-500 underline underline-offset-4 disabled:opacity-40">Remove</button></div></div></article>)}</div></section>}
+        {(cart.savedItems?.length ?? 0) > 0 && <section className="mt-16 border-t border-neutral-200 pt-9"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-[10px] uppercase tracking-[0.24em] text-[#7E7E7E]">Keep them close</p><h2 className="mt-2 font-serif text-3xl">Saved for later <span className="font-sans text-sm text-neutral-400">({cart.savedItems?.length})</span></h2></div><p className="text-xs text-neutral-500">Your considered choices, ready when you are.</p></div><div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{cart.savedItems?.map((item) => <article key={item.id} className="flex gap-4 border border-neutral-200 bg-white p-4"><Link href={`/products/${item.slug}`} className="w-24 shrink-0 bg-[#EAEAEA]">{item.image ? <img src={sizedImage(item.image) ?? item.image} alt={item.title} loading="lazy" className="aspect-[4/5] w-full object-cover" /> : <div className="aspect-[4/5]" />}</Link><div className="min-w-0"><Link href={`/products/${item.slug}`} className="font-serif text-base hover:text-[#7E7E7E]">{item.title}</Link><p className="mt-2 text-sm font-semibold">{formatINR(item.price)}</p><p className="mt-1 text-[10px] text-neutral-500">{item.stock > 0 ? `${item.stock} available` : "Out of stock"}</p><div className="mt-4 flex flex-wrap gap-4"><button type="button" disabled={Boolean(busyVariant) || clearing || item.available === false || item.stock < 1} onClick={() => void updateSaved(item, false)} className="text-[10px] font-semibold uppercase tracking-wider text-[#7E7E7E] underline underline-offset-4 disabled:opacity-40">Move to bag</button><button type="button" disabled={Boolean(busyVariant) || clearing} onClick={() => void removeItem(item)} className="text-[10px] uppercase tracking-wider text-neutral-500 underline underline-offset-4 disabled:opacity-40">Remove</button></div></div></article>)}</div></section>}
         <footer className="mt-16 border-t border-neutral-200 pt-5 text-center text-[9px] uppercase tracking-[0.2em] text-neutral-400">JEEVA · Make every choice feel like your own</footer>
       </div>
     </main>

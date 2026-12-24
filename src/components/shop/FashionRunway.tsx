@@ -49,10 +49,10 @@ function Hanger({ reduce }: { reduce: boolean }) {
     >
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#756044" />
-          <stop offset="38%" stopColor="#f4e2b9" />
-          <stop offset="68%" stopColor="#b49460" />
-          <stop offset="100%" stopColor="#6d5839" />
+          <stop offset="0%" stopColor="#626262" />
+          <stop offset="38%" stopColor="#E3E3E3" />
+          <stop offset="68%" stopColor="#979797" />
+          <stop offset="100%" stopColor="#5A5A5A" />
         </linearGradient>
       </defs>
       <path
@@ -70,7 +70,7 @@ function Hanger({ reduce }: { reduce: boolean }) {
         strokeLinejoin="round"
         strokeLinecap="round"
       />
-      <path d="M24 78h132" stroke="#f4e2b9" strokeOpacity=".3" strokeWidth="1" />
+      <path d="M24 78h132" stroke="#E3E3E3" strokeOpacity=".3" strokeWidth="1" />
     </motion.svg>
   );
 }
@@ -137,7 +137,7 @@ function RunwayStep({
             <motion.div
               onPointerMove={handleTilt}
               onPointerLeave={resetTilt}
-              className="relative aspect-[3/4] max-h-[48svh] overflow-hidden border border-[#c8a875]/30 bg-[#0E2921] shadow-[0_35px_90px_rgba(0,0,0,.65)] sm:max-h-[61svh]"
+              className="relative aspect-[3/4] max-h-[48svh] overflow-hidden border border-[#ABABAB]/30 bg-[#0A0A0A] shadow-[0_35px_90px_rgba(0,0,0,.65)] sm:max-h-[61svh]"
               style={reduce ? { transformStyle: "preserve-3d" } : { rotateX: rotX, rotateY: rotY, transformStyle: "preserve-3d", perspective: 900 }}
             >
               {product.image ? (
@@ -149,12 +149,12 @@ function RunwayStep({
                   loading={index === 0 ? "eager" : "lazy"}
                 />
               ) : (
-                <div className="flex h-full items-center justify-center bg-gradient-to-b from-[#1D4A3B] to-[#0d0c0b] font-serif text-7xl text-[#c8a875]/70">
+                <div className="flex h-full items-center justify-center bg-gradient-to-b from-[#1D4A3B] to-[#0d0c0b] font-serif text-7xl text-[#ABABAB]/70">
                   J.
                 </div>
               )}
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/15 via-transparent to-black/45" />
-              <span className="absolute left-3 top-3 bg-[#c8a875] px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[.2em] text-[#11100e]">
+              <span className="absolute left-3 top-3 bg-[#ABABAB] px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[.2em] text-[#11100e]">
                 New arrival
               </span>
               <span className="absolute bottom-3 right-3 border border-white/35 bg-black/50 px-3 py-1.5 text-[8px] uppercase tracking-[.2em] text-white">
@@ -173,15 +173,15 @@ function RunwayStep({
             hidden: { opacity: 0, x: 28 },
             show: { opacity: 1, x: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1], staggerChildren: 0.09, delayChildren: 0.12 } },
           }}
-          className="mx-auto w-full max-w-lg text-center text-[#f4ecdc] sm:text-left"
+          className="mx-auto w-full max-w-lg text-center text-[#EDEDED] sm:text-left"
         >
-          <motion.p variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } }} className="text-[9px] uppercase tracking-[.38em] text-[#c8a875]">{eyebrow || "JEEVA · The runway edit"}</motion.p>
+          <motion.p variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } }} className="text-[9px] uppercase tracking-[.38em] text-[#ABABAB]">{eyebrow || "JEEVA · The runway edit"}</motion.p>
           {product.brandName && (
             <p className="mt-4 text-[10px] uppercase tracking-[.24em] text-white/55">{product.brandName}</p>
           )}
           <motion.h3 variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0 } }} className="mt-2 font-serif text-3xl font-light leading-tight sm:text-5xl">{product.title}</motion.h3>
           <div className="mt-4 flex items-baseline justify-center gap-3 sm:justify-start">
-            <span className="text-xl text-[#e8d4a8]">{money(product.price)}</span>
+            <span className="text-xl text-[#D5D5D5]">{money(product.price)}</span>
             {product.compareAtPrice && Number(product.compareAtPrice) > Number(product.price) && (
               <span className="text-sm text-white/40 line-through">{money(product.compareAtPrice)}</span>
             )}
@@ -192,7 +192,7 @@ function RunwayStep({
           <Link
             href={`/products/${product.slug}`}
             tabIndex={active ? 0 : -1}
-            className="mt-7 inline-flex border border-[#c8a875] px-7 py-3 text-[9px] uppercase tracking-[.28em] text-[#e8d4a8] transition-colors hover:bg-[#c8a875] hover:text-[#11100e]"
+            className="mt-7 inline-flex border border-[#ABABAB] px-7 py-3 text-[9px] uppercase tracking-[.28em] text-[#D5D5D5] transition-colors hover:bg-[#ABABAB] hover:text-[#11100e]"
           >
             Discover this look
           </Link>
@@ -228,14 +228,14 @@ export function FashionRunway({
   if (!total) return null;
 
   return (
-    <section aria-label="Fashion new arrivals runway" className="bg-[#0d0c0b] text-[#f4ecdc]">
+    <section aria-label="Fashion new arrivals runway" className="bg-[#0d0c0b] text-[#EDEDED]">
       <div className="px-5 pb-10 pt-20 text-center sm:pb-14 sm:pt-24">
         <motion.p
           initial={reduce ? false : { opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7 }}
-          className="text-[9px] uppercase tracking-[.42em] text-[#c8a875]"
+          className="text-[9px] uppercase tracking-[.42em] text-[#ABABAB]"
         >
           {settings?.eyebrow || "JEEVA · The runway edit"}
         </motion.p>
@@ -255,9 +255,9 @@ export function FashionRunway({
 
       <div ref={trackRef} style={{ height: `${Math.max(total, 1) * 100}svh` }} className="relative">
         <div className="sticky top-0 h-[100svh] min-h-[620px] overflow-hidden">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(232,212,168,.18),transparent_48%),linear-gradient(110deg,#0E2921,#143A2F_52%,#0E2921)]" />
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#12352B] to-transparent" />
-          <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 hidden h-full w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-[#c8a875]/25 to-transparent sm:block" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(213,213,213,.18),transparent_48%),linear-gradient(110deg,#0A0A0A,#143A2F_52%,#0A0A0A)]" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#1a1a1a] to-transparent" />
+          <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 hidden h-full w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-[#ABABAB]/25 to-transparent sm:block" />
 
           {safeProducts.map((product, index) => (
             <RunwayStep
@@ -277,7 +277,7 @@ export function FashionRunway({
               {safeProducts.map((product, index) => (
                 <span
                   key={product.id}
-                  className={`h-px w-5 transition-all duration-500 sm:w-8 ${index === activeIndex ? "bg-[#e8d4a8]" : "bg-white/25"}`}
+                  className={`h-px w-5 transition-all duration-500 sm:w-8 ${index === activeIndex ? "bg-[#D5D5D5]" : "bg-white/25"}`}
                 />
               ))}
             </div>

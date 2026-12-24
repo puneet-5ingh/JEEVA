@@ -63,7 +63,7 @@ export function CategoryProductCard({
       <CardColorProvider colors={product.colors ?? []}>
       <span className="jeeva-hanger-hook" aria-hidden="true" />
       <CardLink href={`/products/${product.slug}`} className="block">
-        <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-white shadow-[0_18px_40px_-30px_rgba(14,41,33,.5)]">
+        <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-white shadow-[0_18px_40px_-30px_rgba(10,10,10,.5)]">
           {gallery.length ? (
             <CardImages images={gallery} title={product.title} imageClassName={hanger ? "hanger-product-image" : ""} dots={product.inStock ? "center" : "right"} />
           ) : (
@@ -72,7 +72,7 @@ export function CategoryProductCard({
 
           <div className={`absolute left-3 top-3 flex flex-wrap gap-2 ${action ? "pr-10" : ""}`}>
             {product.isNewArrival && (
-              <span className="rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-medium text-onyx shadow-[0_4px_12px_-6px_rgba(14,41,33,.35)]">
+              <span className="rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-medium text-onyx shadow-[0_4px_12px_-6px_rgba(10,10,10,.35)]">
                 New arrival
               </span>
             )}
@@ -96,7 +96,7 @@ export function CategoryProductCard({
         </div>
 
         <div className="pt-4">
-          <p className="text-[10px] uppercase tracking-[0.18em] text-[#8A8175]">
+          <p className="text-[10px] uppercase tracking-[0.18em] text-[#828282]">
             {product.brandName ?? "JEEVA"}
           </p>
           <h3 className="mt-1 line-clamp-2 text-sm font-medium text-onyx transition group-hover:text-gold-deep">
@@ -111,8 +111,8 @@ export function CategoryProductCard({
             )}
           </div>
           {rated && (
-            <p className="mt-1 text-[11px] text-[#8A8175]">
-              <span className="text-[#A17A3F]">★</span> {Number(product.ratingAvg).toFixed(1)} <span className="text-[#aaa39a]">({product.ratingCount})</span>
+            <p className="mt-1 text-[11px] text-[#828282]">
+              <span className="text-[#7E7E7E]">★</span> {Number(product.ratingAvg).toFixed(1)} <span className="text-[#A4A4A4]">({product.ratingCount})</span>
             </p>
           )}
         </div>

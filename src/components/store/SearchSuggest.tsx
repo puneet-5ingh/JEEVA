@@ -91,39 +91,39 @@ export function SearchSuggest({ inputId, placeholder, variant }: { inputId: stri
       )}
 
       {showPanel && (
-        <div id={listId} role="listbox" className={`absolute top-full z-50 mt-2 max-h-[70vh] overflow-y-auto rounded-2xl border border-[#b89b62]/30 bg-white text-[#0E2921] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.45)] ${desktop ? "right-0 w-[24rem]" : "inset-x-0"}`}>
+        <div id={listId} role="listbox" className={`absolute top-full z-50 mt-2 max-h-[70vh] overflow-y-auto rounded-2xl border border-[#9D9D9D]/30 bg-white text-[#0A0A0A] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.45)] ${desktop ? "right-0 w-[24rem]" : "inset-x-0"}`}>
           {loading && !data ? (
             <p className="px-4 py-4 text-xs text-neutral-500">Searching…</p>
           ) : data && (data.products.length || data.categories.length) ? (
             <>
-              {data.products.length > 0 && <p className="px-4 pt-3 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#9a7b46]">Products</p>}
+              {data.products.length > 0 && <p className="px-4 pt-3 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#7E7E7E]">Products</p>}
               {data.products.map((p, index) => (
                 <Link key={p.slug} id={`${listId}-${index}`} role="option" aria-selected={active === index} href={`/products/${p.slug}`} onClick={() => setOpen(false)}
-                  className={`flex items-center gap-3 px-4 py-2.5 transition ${active === index ? "bg-[#f1ebdf]" : "hover:bg-[#f5f0e6]"}`}>
-                  <span className="h-14 w-11 shrink-0 overflow-hidden bg-[#eeeae2]">
+                  className={`flex items-center gap-3 px-4 py-2.5 transition ${active === index ? "bg-[#EBEBEB]" : "hover:bg-[#F0F0F0]"}`}>
+                  <span className="h-14 w-11 shrink-0 overflow-hidden bg-[#EAEAEA]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {p.image ? <img src={sizedImage(p.image) ?? p.image} alt="" className="h-full w-full object-cover" loading="lazy" /> : null}
                   </span>
                   <span className="min-w-0 flex-1">
-                    {p.brand && <span className="block text-[9px] uppercase tracking-[0.18em] text-[#9a7b46]">{p.brand}</span>}
+                    {p.brand && <span className="block text-[9px] uppercase tracking-[0.18em] text-[#7E7E7E]">{p.brand}</span>}
                     <span className="block truncate font-serif text-sm">{p.title}</span>
                     <span className="mt-0.5 flex items-baseline gap-2 text-xs">
                       <span className="font-semibold tabular-nums">{inr(p.price)}</span>
                       {p.compareAtPrice && <span className="tabular-nums text-neutral-400 line-through">{inr(p.compareAtPrice)}</span>}
-                      {p.badge && <span className="truncate text-[9px] font-semibold uppercase tracking-wider text-[#9a7b46]">{p.badge}</span>}
+                      {p.badge && <span className="truncate text-[9px] font-semibold uppercase tracking-wider text-[#7E7E7E]">{p.badge}</span>}
                     </span>
                   </span>
                 </Link>
               ))}
-              {data.categories.length > 0 && <p className="border-t border-[#b89b62]/20 px-4 pt-3 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#9a7b46]">Categories</p>}
+              {data.categories.length > 0 && <p className="border-t border-[#9D9D9D]/20 px-4 pt-3 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#7E7E7E]">Categories</p>}
               {data.categories.map((c, i) => {
                 const index = data.products.length + i;
                 return (
                   <Link key={c.slug} id={`${listId}-${index}`} role="option" aria-selected={active === index} href={`/category/${c.slug}`} onClick={() => setOpen(false)}
-                    className={`block px-4 py-2 text-sm transition ${active === index ? "bg-[#f1ebdf]" : "hover:bg-[#f5f0e6]"}`}>{c.name}</Link>
+                    className={`block px-4 py-2 text-sm transition ${active === index ? "bg-[#EBEBEB]" : "hover:bg-[#F0F0F0]"}`}>{c.name}</Link>
                 );
               })}
-              <Link href={`/search?q=${encodeURIComponent(q.trim())}`} onClick={() => setOpen(false)} className="mt-1 block border-t border-[#b89b62]/20 px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#0E2921] hover:text-[#9a7b46]">See all results for “{q.trim()}” ↗</Link>
+              <Link href={`/search?q=${encodeURIComponent(q.trim())}`} onClick={() => setOpen(false)} className="mt-1 block border-t border-[#9D9D9D]/20 px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#0A0A0A] hover:text-[#7E7E7E]">See all results for “{q.trim()}” ↗</Link>
             </>
           ) : (
             <p className="px-4 py-4 text-xs text-neutral-500">No matches yet. Press Enter to search the full collection.</p>

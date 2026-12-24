@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Design system", robots: { index: fal
 const swatches = [
   ["Onyx", "#090909", "bg-onyx text-ivory"],
   ["Charcoal", "#171717", "bg-charcoal text-ivory"],
-  ["Champagne Gold", "#D4AF72", "bg-gold text-onyx"],
+  ["Champagne Gold", "#D9D9D9", "bg-gold text-onyx"],
   ["Ivory", "#F8F6F1", "bg-ivory text-onyx ring-1 ring-onyx/10"],
   ["Mist", "#A5A5A5", "bg-mist text-onyx"],
 ];

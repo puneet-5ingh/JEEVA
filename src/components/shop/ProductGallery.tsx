@@ -78,7 +78,7 @@ export default function ProductGallery({ images }: { images: Img[] }) {
         <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
           {images.map((img, i) => (
             <button key={img.id} type="button" aria-label={`Show photo ${i + 1}`} aria-current={i === index} onClick={() => setIndex(i)}
-              className={`h-24 w-20 shrink-0 overflow-hidden border-2 transition ${i === index ? "border-[#9a7b46]" : "border-transparent opacity-70 hover:opacity-100"}`}>
+              className={`h-24 w-20 shrink-0 overflow-hidden border-2 transition ${i === index ? "border-[#7E7E7E]" : "border-transparent opacity-70 hover:opacity-100"}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={sizedImage(img.url) ?? img.url} alt="" loading="lazy" className="h-full w-full object-cover" />
             </button>
@@ -89,7 +89,7 @@ export default function ProductGallery({ images }: { images: Img[] }) {
       {full && (
         <div role="dialog" aria-modal="true" aria-label="Product photos" className="fixed inset-0 z-[95] flex flex-col bg-[#0b0a08]/95" {...swipe}>
           <div className="flex items-center justify-between px-5 py-4 text-white">
-            <span className="text-[10px] uppercase tracking-[0.24em] text-[#e7c990]">{index + 1} / {count}</span>
+            <span className="text-[10px] uppercase tracking-[0.24em] text-[#CBCBCB]">{index + 1} / {count}</span>
             <button type="button" onClick={() => setFull(false)} aria-label="Close gallery" className="text-2xl">✕</button>
           </div>
           <div className="relative flex min-h-0 flex-1 items-center justify-center px-4 pb-4">
@@ -105,7 +105,7 @@ export default function ProductGallery({ images }: { images: Img[] }) {
           {count > 1 && (
             <div className="flex justify-center gap-2 overflow-x-auto px-4 pb-5">
               {images.map((img, i) => (
-                <button key={img.id} type="button" aria-label={`Show photo ${i + 1}`} onClick={() => setIndex(i)} className={`h-16 w-14 shrink-0 overflow-hidden border ${i === index ? "border-[#e7c990]" : "border-white/20 opacity-60"}`}>
+                <button key={img.id} type="button" aria-label={`Show photo ${i + 1}`} onClick={() => setIndex(i)} className={`h-16 w-14 shrink-0 overflow-hidden border ${i === index ? "border-[#CBCBCB]" : "border-white/20 opacity-60"}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={sizedImage(img.url) ?? img.url} alt="" className="h-full w-full object-cover" />
                 </button>

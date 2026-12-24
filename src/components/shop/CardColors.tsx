@@ -64,7 +64,7 @@ export function CardColorSwatches() {
               onFocus={() => setPreview(color.name)}
               onBlur={() => setPreview(null)}
               onClick={() => select(isSelected ? null : color.name)}
-              className={`relative grid h-6 w-6 place-items-center rounded-full transition duration-300 hover:scale-110 focus-visible:outline-none ${isSelected ? "ring-[1.5px] ring-[#A17A3F] ring-offset-2 ring-offset-transparent" : "ring-1 ring-black/10 hover:ring-[#A17A3F]/60"} ${color.inStock ? "" : "opacity-55"}`}
+              className={`relative grid h-6 w-6 place-items-center rounded-full transition duration-300 hover:scale-110 focus-visible:outline-none ${isSelected ? "ring-[1.5px] ring-[#0A0A0A] ring-offset-2 ring-offset-transparent" : "ring-1 ring-black/10 hover:ring-[#0A0A0A]/60"} ${color.inStock ? "" : "opacity-55"}`}
             >
               <span
                 aria-hidden="true"
@@ -76,12 +76,12 @@ export function CardColorSwatches() {
           );
         })}
         {hidden > 0 && (
-          <button type="button" onClick={() => setExpanded(true)} className="h-6 rounded-full px-1.5 text-[11px] text-[#8A8175] transition hover:text-[#A17A3F]" aria-label={`Show ${hidden} more colours`}>
+          <button type="button" onClick={() => setExpanded(true)} className="h-6 rounded-full px-1.5 text-[11px] text-[#8A8A8A] transition hover:text-[#0A0A0A]" aria-label={`Show ${hidden} more colours`}>
             +{hidden}
           </button>
         )}
       </div>
-      <p className="mt-1.5 h-4 truncate text-[11px] text-[#8A8175]" aria-live="polite">
+      <p className="mt-1.5 h-4 truncate text-[11px] text-[#8A8A8A]" aria-live="polite">
         {activeColor ? `${activeColor.name}${activeColor.inStock ? "" : " · out of stock"}` : `${colors.length} colours`}
       </p>
     </div>

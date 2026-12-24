@@ -88,9 +88,9 @@ const RailItem = memo(function RailItem({ product, index, packed }: { product: R
 
         {/* Price tag on a string from the hanger (always faces the shopper) */}
         <div data-part="tag" aria-hidden="true" className="pointer-events-none absolute right-[calc(50%+7px)] top-[24px] z-30 flex flex-col items-center will-change-transform" style={{ transformOrigin: "50% 0" }}>
-          <span className="h-6 w-px bg-[#8f877a]" />
-          <span className="relative -mt-px min-w-[44px] rounded-[2px] border border-[#ddd6ca] bg-white px-1.5 pb-1 pt-2.5 text-center shadow-[0_6px_10px_-6px_rgba(0,0,0,.45)]">
-            <span className="absolute left-1/2 top-[3px] h-1 w-1 -translate-x-1/2 rounded-full bg-[#b9b1a4]" />
+          <span className="h-6 w-px bg-[#888888]" />
+          <span className="relative -mt-px min-w-[44px] rounded-[2px] border border-[#D7D7D7] bg-white px-1.5 pb-1 pt-2.5 text-center shadow-[0_6px_10px_-6px_rgba(0,0,0,.45)]">
+            <span className="absolute left-1/2 top-[3px] h-1 w-1 -translate-x-1/2 rounded-full bg-[#B2B2B2]" />
             <span className="block whitespace-nowrap text-[9px] font-medium leading-tight text-[#161614]">{inr(product.price)}</span>
             {discount > 0 && <span className="block text-[8px] font-semibold leading-tight text-[#a2552f]">-{discount}%</span>}
           </span>
@@ -106,13 +106,13 @@ const RailItem = memo(function RailItem({ product, index, packed }: { product: R
             <Link
               href={`/products/${product.slug}`}
               aria-label={`View ${product.title}, ${inr(product.price)}${discount > 0 ? `, ${discount}% off` : ""}`}
-              className="group absolute inset-0 block overflow-hidden rounded-t-[22px] bg-[#ddd7cc] shadow-[0_22px_34px_-20px_rgba(40,30,15,.6)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#161614]"
+              className="group absolute inset-0 block overflow-hidden rounded-t-[22px] bg-[#D7D7D7] shadow-[0_22px_34px_-20px_rgba(31,31,31,.6)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#161614]"
             >
               {product.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={sizedImage(product.image) ?? product.image} alt={product.title} draggable={false} loading={index < 6 ? "eager" : "lazy"} decoding="async" className="h-full w-full object-cover" />
               ) : (
-                <div className="flex h-full items-center justify-center font-serif text-5xl text-[#b5a991]">J.</div>
+                <div className="flex h-full items-center justify-center font-serif text-5xl text-[#AAAAAA]">J.</div>
               )}
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/15" />
               {/* Light sliding over the fabric as it turns */}
@@ -452,18 +452,18 @@ export function FashionBoutiqueRail({
     <section
       ref={sectionRef}
       aria-label="JEEVA boutique rail new arrivals"
-      className="relative isolate overflow-hidden bg-[#ebe8e2] py-12 text-[#161614] sm:py-16"
+      className="relative isolate overflow-hidden bg-[#E8E8E8] py-12 text-[#161614] sm:py-16"
       style={{ ["--spot-x" as string]: "50%" }}
     >
       {/* The room: soft light from above, a lamp that follows the hand, and the floor line. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,rgba(255,255,255,.75),transparent_70%)]" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 hidden bg-[radial-gradient(circle_at_var(--spot-x)_45%,rgba(255,255,255,.55),transparent_30%)] sm:block" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-28 bg-gradient-to-t from-[#ddd8ce] to-transparent" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-28 bg-gradient-to-t from-[#D8D8D8] to-transparent" />
 
       <div className="mx-auto max-w-7xl px-5 text-center">
-        <p className="text-[9px] uppercase tracking-[.42em] text-[#8f7a55]">{settings.eyebrow || "JEEVA · The boutique edit"}</p>
+        <p className="text-[9px] uppercase tracking-[.42em] text-[#7C7C7C]">{settings.eyebrow || "JEEVA · The boutique edit"}</p>
         <h2 className="mt-3 font-serif text-3xl font-light tracking-wide sm:text-4xl">{settings.title || "New Arrivals"}</h2>
-        {settings.description && <p className="mx-auto mt-3 max-w-sm text-xs leading-5 text-[#7d7a74]">{settings.description}</p>}
+        {settings.description && <p className="mx-auto mt-3 max-w-sm text-xs leading-5 text-[#7A7A7A]">{settings.description}</p>}
       </div>
 
       <div className="relative mx-auto mt-6 max-w-[1600px] px-3 sm:mt-8 sm:px-5">
@@ -485,7 +485,7 @@ export function FashionBoutiqueRail({
           onDragStart={onDragStart}
           onFocusCapture={onFocusCapture}
           onBlurCapture={onBlurCapture}
-          className={`select-none touch-pan-x overflow-x-auto overscroll-x-contain [scrollbar-color:#b3aa9b_transparent] [scrollbar-width:thin] ${dragging ? "cursor-grabbing" : "cursor-grab snap-x snap-mandatory"}`}
+          className={`select-none touch-pan-x overflow-x-auto overscroll-x-contain [scrollbar-color:#ABABAB_transparent] [scrollbar-width:thin] ${dragging ? "cursor-grabbing" : "cursor-grab snap-x snap-mandatory"}`}
         >
           <div className={`relative flex w-max min-w-full justify-center px-12 pb-10 pt-10 sm:px-24 ${packed ? "" : "gap-6"}`}>
             {/* The rail on its wall brackets */}
@@ -510,16 +510,16 @@ export function FashionBoutiqueRail({
             <div key={piece.id} className="runway-product-enter">
               <p className="font-serif text-2xl leading-tight sm:text-[28px]">
                 {piece.title}
-                <span className="ml-3 align-middle font-sans text-sm text-[#7d7a74]">{inr(piece.price)}</span>
-                {pieceWas && <span className="ml-2 align-middle font-sans text-xs text-[#7d7a74]/70 line-through">{inr(pieceWas)}</span>}
+                <span className="ml-3 align-middle font-sans text-sm text-[#7A7A7A]">{inr(piece.price)}</span>
+                {pieceWas && <span className="ml-2 align-middle font-sans text-xs text-[#7A7A7A]/70 line-through">{inr(pieceWas)}</span>}
                 {pieceOff > 0 && <span className="ml-2 align-middle bg-[#161614] px-1.5 py-0.5 font-sans text-[9px] font-semibold tracking-[.1em] text-white">-{pieceOff}% OFF</span>}
               </p>
-              <p className="mt-2 text-[9px] uppercase tracking-[.26em] text-[#8f7a55]">{piece.brandName || "JEEVA"} · {piece.inStock ? "Available now" : "Currently unavailable"}</p>
+              <p className="mt-2 text-[9px] uppercase tracking-[.26em] text-[#7C7C7C]">{piece.brandName || "JEEVA"} · {piece.inStock ? "Available now" : "Currently unavailable"}</p>
             </div>
           ) : (
             <p className="pt-1 font-serif text-2xl text-[#161614]/55">{curated.length} {curated.length === 1 ? "piece" : "pieces"} on the rail</p>
           )}
-          <p className="mt-3 text-[10px] tracking-wide text-[#7d7a74]">
+          <p className="mt-3 text-[10px] tracking-wide text-[#7A7A7A]">
             {canHover ? "Hover a piece to turn it around · Click to open it" : "Swipe along the rail · Tap a piece to open it"}
           </p>
         </div>

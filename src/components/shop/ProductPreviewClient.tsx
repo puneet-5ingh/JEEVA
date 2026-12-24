@@ -103,11 +103,11 @@ export default function ProductPreviewClient({ estimate }: { estimate: DeliveryE
   const title = data.title.trim() || "Your product title";
   return (
     <main className="min-h-screen bg-ivory text-onyx">
-      <header className="jeeva-store-header sticky top-0 z-40 border-b border-[#b99a68]/40 bg-onyx text-[#f5f0e7]">
+      <header className="jeeva-store-header sticky top-0 z-40 border-b border-[#8A8A8A]/40 bg-onyx text-[#F0F0F0]">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <span className="text-[9px] uppercase tracking-[0.24em] text-[#d9bd8d]/80">Preview</span>
+          <span className="text-[9px] uppercase tracking-[0.24em] text-[#BFBFBF]/80">Preview</span>
           <span className="font-serif text-2xl tracking-[0.32em]">JEEVA</span>
-          <span className="text-[9px] uppercase tracking-[0.24em] text-[#f5f0e7]/50">Not live</span>
+          <span className="text-[9px] uppercase tracking-[0.24em] text-[#F0F0F0]/50">Not live</span>
         </div>
       </header>
       {view.notes.length > 0 && (
@@ -129,16 +129,16 @@ export default function ProductPreviewClient({ estimate }: { estimate: DeliveryE
           <section id="buy-box" className="scroll-mt-28 lg:sticky lg:top-24 lg:h-fit">
             <div className="mb-5 flex flex-wrap gap-2">
               {data.isNewArrival && <span className="rounded-full bg-onyx px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white">New Arrival</span>}
-              {data.isBestSeller && <span className="border border-[#b89b62] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8a6b34]">Best Seller</span>}
+              {data.isBestSeller && <span className="border border-[#9D9D9D] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#6E6E6E]">Best Seller</span>}
               {data.isFeatured && <span className="border border-neutral-300 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]">Featured</span>}
               {data.badge.trim() && <span className="border border-neutral-300 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]">{data.badge.trim()}</span>}
               {rich.badges && <BuyBoxBadges items={rich.badges.items} />}
             </div>
-            {data.brandName && <p className="mb-2 text-xs font-semibold uppercase tracking-[0.24em] text-[#9a7b46]">{data.brandName}</p>}
+            {data.brandName && <p className="mb-2 text-xs font-semibold uppercase tracking-[0.24em] text-[#7E7E7E]">{data.brandName}</p>}
             <h1 className="font-serif text-3xl leading-tight tracking-tight sm:text-4xl lg:text-5xl">{title}</h1>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <span className="text-2xl font-medium">{view.price > 0 ? inr(view.price) : "₹—"}</span>
-              {view.savePercent > 0 && <><span className="text-base text-neutral-400 line-through">{inr(view.compareAt)}</span><span className="rounded-full bg-[#f3e3c6] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6f5426]">Save {view.savePercent}%</span></>}
+              {view.savePercent > 0 && <><span className="text-base text-neutral-400 line-through">{inr(view.compareAt)}</span><span className="rounded-full bg-[#E4E4E4] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#565656]">Save {view.savePercent}%</span></>}
             </div>
             {rich.icons && <BuyBoxIcons items={rich.icons.items} />}
             {rich.checklist && <BuyBoxChecklist title={rich.checklist.title} items={rich.checklist.items} />}
@@ -163,7 +163,7 @@ export default function ProductPreviewClient({ estimate }: { estimate: DeliveryE
           {view.navItems.length >= 2 && <SectionNav key={view.navItems.map((item) => item.label).join("|")} items={view.navItems} />}
           <RichContent blocks={rich.content} productTitle={title} />
           <section id="reviews" className="scroll-mt-36 mt-20 border-t border-neutral-200 pt-12">
-            <p className="text-[10px] uppercase tracking-[.25em] text-[#9a7b46]">Customer feedback</p>
+            <p className="text-[10px] uppercase tracking-[.25em] text-[#7E7E7E]">Customer feedback</p>
             <h2 className="mt-3 font-serif text-3xl">Reviews</h2>
             <p className="mt-4 text-sm text-neutral-500">Customer reviews and photos appear here once shoppers review this product.</p>
           </section>

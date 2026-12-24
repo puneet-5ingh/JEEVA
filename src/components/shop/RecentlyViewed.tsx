@@ -55,10 +55,10 @@ export default function RecentlyViewed({ currentSlug, title = "Recently viewed",
     <section aria-label={title} className={onHome ? "" : "mt-20 border-t border-neutral-200 pt-12"}>
       <div className="flex items-end justify-between gap-3">
         <div>
-          <p className="text-[10px] uppercase tracking-[.25em] text-[#9a7b46]">Picked up where you left off</p>
+          <p className="text-[10px] uppercase tracking-[.25em] text-[#7E7E7E]">Picked up where you left off</p>
           <h2 className="mt-3 font-serif text-3xl">{title}</h2>
         </div>
-        <button type="button" onClick={() => { try { window.localStorage.removeItem(KEY); } catch { /* ignore */ } setCards([]); }} className="text-[10px] uppercase tracking-[0.16em] text-neutral-500 underline underline-offset-4 hover:text-[#9a7b46]">Clear</button>
+        <button type="button" onClick={() => { try { window.localStorage.removeItem(KEY); } catch { /* ignore */ } setCards([]); }} className="text-[10px] uppercase tracking-[0.16em] text-neutral-500 underline underline-offset-4 hover:text-[#7E7E7E]">Clear</button>
       </div>
       {/* Room above and below so the hanger hook and the hover lift are not clipped by the scroll strip. */}
       <div className="category-experience experience-hanger -mx-1 mt-4 flex snap-x gap-4 overflow-x-auto px-1 pb-8 pt-6 [scrollbar-width:thin] sm:gap-6">

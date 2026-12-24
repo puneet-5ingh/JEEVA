@@ -196,10 +196,10 @@ export function ProductPurchase({
                   aria-checked={chosen}
                   disabled={!sizeAvailable(size)}
                   onClick={() => { setSelectedSize(size); setQuantity(1); setMessage(""); }}
-                  className={`flex w-full items-center gap-4 rounded-xl border px-4 py-3.5 text-left transition ${chosen ? "border-[#B58E4F] bg-[#fbf6ec] shadow-[0_8px_20px_-14px_rgba(122,92,42,.6)]" : "border-black/12 hover:border-black/30"} disabled:cursor-not-allowed disabled:opacity-40`}
+                  className={`flex w-full items-center gap-4 rounded-xl border px-4 py-3.5 text-left transition ${chosen ? "border-[#5C5C5C] bg-[#F6F6F6] shadow-[0_8px_20px_-14px_rgba(95,95,95,.6)]" : "border-black/12 hover:border-black/30"} disabled:cursor-not-allowed disabled:opacity-40`}
                 >
-                  <span aria-hidden="true" className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border ${chosen ? "border-[#8a6b34]" : "border-black/25"}`}>
-                    {chosen && <span className="h-2.5 w-2.5 rounded-full bg-[#8a6b34]" />}
+                  <span aria-hidden="true" className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border ${chosen ? "border-[#6E6E6E]" : "border-black/25"}`}>
+                    {chosen && <span className="h-2.5 w-2.5 rounded-full bg-[#6E6E6E]" />}
                   </span>
                   <span className="flex-1 text-sm text-neutral-900">{size}</span>
                   <span className="text-right">
@@ -229,7 +229,7 @@ export function ProductPurchase({
                 }}
                 className={`min-w-12 rounded-full border px-4 py-3 text-xs transition ${
                   selectedSize === size
-                    ? "border-[#B58E4F] bg-onyx text-white"
+                    ? "border-[#5C5C5C] bg-onyx text-white"
                     : "border-black/15"
                 } disabled:cursor-not-allowed disabled:opacity-30`}
               >
@@ -258,7 +258,7 @@ export function ProductPurchase({
                   }}
                   className={`flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs ${
                     selectedColor === color
-                      ? "border-[#B58E4F] bg-onyx text-white"
+                      ? "border-[#5C5C5C] bg-onyx text-white"
                       : "border-black/15"
                   } disabled:cursor-not-allowed disabled:opacity-30`}
                 >
@@ -307,29 +307,29 @@ export function ProductPurchase({
         type="button"
         disabled={busy || !selected || available < 1}
         onClick={(event) => void addToCart(event)}
-        className="jeeva-gold-sweep relative w-full overflow-hidden rounded-full bg-onyx px-6 py-4 text-xs uppercase tracking-[0.22em] text-[#f5f0e7] shadow-[0_18px_40px_-24px_rgba(13,12,10,.9)] transition duration-500 hover:shadow-[0_22px_44px_-18px_rgba(154,123,70,.75)] disabled:cursor-not-allowed disabled:opacity-40"
+        className="jeeva-gold-sweep relative w-full overflow-hidden rounded-full bg-onyx px-6 py-4 text-xs uppercase tracking-[0.22em] text-[#F0F0F0] shadow-[0_18px_40px_-24px_rgba(13,12,10,.9)] transition duration-500 hover:shadow-[0_22px_44px_-18px_rgba(126,126,126,.75)] disabled:cursor-not-allowed disabled:opacity-40"
       >
-        <span className="relative z-10 inline-flex items-center justify-center gap-3"><BagIcon className="h-4 w-4 text-[#d9bd8d]" />{busy ? "Adding..." : "Add to bag"}</span>
+        <span className="relative z-10 inline-flex items-center justify-center gap-3"><BagIcon className="h-4 w-4 text-[#BFBFBF]" />{busy ? "Adding..." : "Add to bag"}</span>
       </button>
 
       {message && (
-        <p aria-live="polite" className="text-sm text-[#80602D]">{message}</p>
+        <p aria-live="polite" className="text-sm text-[#636363]">{message}</p>
       )}
     </div>
     {canPortal && createPortal(<>
     {/* Desktop: floating capsule, centred above the page. */}
     <div aria-hidden={!showBar} className="pointer-events-none fixed inset-x-0 bottom-5 z-[45] hidden justify-center px-6 md:flex">
-      <div className={`jeeva-buybar pointer-events-auto relative flex w-full max-w-3xl items-center gap-4 overflow-hidden rounded-full border border-[#d9bd8d]/35 bg-onyx/90 p-2 text-[#f5f0e7] shadow-[0_32px_64px_-24px_rgba(0,0,0,.7),inset_0_1px_0_rgba(255,255,255,.06)] backdrop-blur-xl transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${showBar ? "translate-y-0 opacity-100" : "translate-y-[160%] opacity-0"}`}>
+      <div className={`jeeva-buybar pointer-events-auto relative flex w-full max-w-3xl items-center gap-4 overflow-hidden rounded-full border border-[#BFBFBF]/35 bg-onyx/90 p-2 text-[#F0F0F0] shadow-[0_32px_64px_-24px_rgba(0,0,0,.7),inset_0_1px_0_rgba(255,255,255,.06)] backdrop-blur-xl transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${showBar ? "translate-y-0 opacity-100" : "translate-y-[160%] opacity-0"}`}>
         <span aria-hidden="true" className="jeeva-buybar-shine" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {imageUrl ? <img src={imageUrl} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-[#d9bd8d]/50" /> : <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#12352B] font-serif text-lg text-[#d9bd8d] ring-1 ring-[#d9bd8d]/40">J</span>}
+        {imageUrl ? <img src={imageUrl} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-[#BFBFBF]/50" /> : <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#1a1a1a] font-serif text-lg text-[#BFBFBF] ring-1 ring-[#BFBFBF]/40">J</span>}
         <div className="min-w-0 flex-1">
           <p className="truncate font-serif text-[17px] leading-tight">{title}</p>
-          <p className="mt-0.5 truncate text-[10px] uppercase tracking-[0.2em] text-[#d9bd8d]/85">{choice || "Choose your option"}</p>
+          <p className="mt-0.5 truncate text-[10px] uppercase tracking-[0.2em] text-[#BFBFBF]/85">{choice || "Choose your option"}</p>
         </div>
         <div className="shrink-0 text-right leading-tight">
           <p className="text-lg tabular-nums">{formatINR(price)}</p>
-          {wasPrice !== null && wasPrice > price && <p className="text-[11px] tabular-nums text-[#f5f0e7]/45 line-through">{formatINR(wasPrice)}</p>}
+          {wasPrice !== null && wasPrice > price && <p className="text-[11px] tabular-nums text-[#F0F0F0]/45 line-through">{formatINR(wasPrice)}</p>}
         </div>
         <button
           type="button"
@@ -345,11 +345,11 @@ export function ProductPurchase({
     </div>
     {/* Phone: floating card above the bottom edge. */}
     <div aria-hidden={!showMobileBar} className="pointer-events-none fixed inset-x-3 z-[45] md:hidden" style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
-      <div className={`jeeva-buybar pointer-events-auto relative flex items-center gap-3 overflow-hidden rounded-2xl border border-[#d9bd8d]/35 bg-onyx/92 p-2 pl-4 text-[#f5f0e7] shadow-[0_24px_50px_-18px_rgba(0,0,0,.75),inset_0_1px_0_rgba(255,255,255,.06)] backdrop-blur-xl transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${showMobileBar ? "translate-y-0 opacity-100" : "translate-y-[150%] opacity-0"}`}>
+      <div className={`jeeva-buybar pointer-events-auto relative flex items-center gap-3 overflow-hidden rounded-2xl border border-[#BFBFBF]/35 bg-onyx/92 p-2 pl-4 text-[#F0F0F0] shadow-[0_24px_50px_-18px_rgba(0,0,0,.75),inset_0_1px_0_rgba(255,255,255,.06)] backdrop-blur-xl transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${showMobileBar ? "translate-y-0 opacity-100" : "translate-y-[150%] opacity-0"}`}>
         <span aria-hidden="true" className="jeeva-buybar-shine" />
         <div className="min-w-0 shrink-0 leading-tight">
-          <p className="max-w-[9.5rem] truncate text-[9px] uppercase tracking-[0.2em] text-[#d9bd8d]/85">{choice || "Price"}</p>
-          <p className="mt-0.5 text-lg tabular-nums">{formatINR(price)}{wasPrice !== null && wasPrice > price && <span className="ml-1.5 text-[11px] text-[#f5f0e7]/45 line-through">{formatINR(wasPrice)}</span>}</p>
+          <p className="max-w-[9.5rem] truncate text-[9px] uppercase tracking-[0.2em] text-[#BFBFBF]/85">{choice || "Price"}</p>
+          <p className="mt-0.5 text-lg tabular-nums">{formatINR(price)}{wasPrice !== null && wasPrice > price && <span className="ml-1.5 text-[11px] text-[#F0F0F0]/45 line-through">{formatINR(wasPrice)}</span>}</p>
         </div>
         <button
           type="button"

@@ -27,7 +27,7 @@ export default function SectionNav({ items }: { items: Array<{ id: string; label
           <li key={item.id} className="shrink-0">
             <a
               href={`#${item.id}`}
-              className={`block border-b-2 py-3.5 text-[10px] font-semibold uppercase tracking-[0.2em] transition ${active === item.id ? "border-[#9a7b46] text-neutral-900" : "border-transparent text-neutral-500 hover:text-neutral-900"}`}
+              className={`block border-b-2 py-3.5 text-[10px] font-semibold uppercase tracking-[0.2em] transition ${active === item.id ? "border-[#7E7E7E] text-neutral-900" : "border-transparent text-neutral-500 hover:text-neutral-900"}`}
             >
               {item.label}
             </a>

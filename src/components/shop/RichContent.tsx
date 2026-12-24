@@ -20,9 +20,9 @@ export default function RichContent({ blocks, productTitle }: { blocks: ContentB
     <section aria-label="From the maker" className="mt-16 border-t border-neutral-200 pt-14">
       {!blocks.some((block) => block.nav) && (
         <div className="mb-12 text-center">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-[#9a7b46]">The details</p>
+          <p className="text-[10px] uppercase tracking-[0.3em] text-[#7E7E7E]">The details</p>
           <h2 className="mt-3 font-serif text-3xl sm:text-4xl">Crafted to be noticed up close</h2>
-          <div className="mx-auto mt-5 h-px w-16 bg-[#b89b62]" />
+          <div className="mx-auto mt-5 h-px w-16 bg-[#9D9D9D]" />
         </div>
       )}
       <div className="space-y-16 sm:space-y-24">
@@ -51,20 +51,20 @@ function Block({ block, index, productTitle }: { block: ContentBlock; index: num
     case "feature":
       return (
         <div className={`mx-auto grid max-w-6xl items-center gap-8 md:grid-cols-2 md:gap-14 ${block.imageSide === "right" ? "md:[&>*:first-child]:order-2" : ""}`}>
-          <div className="overflow-hidden rounded-2xl bg-[#eeeae2]">
+          <div className="overflow-hidden rounded-2xl bg-[#EAEAEA]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={sizedImage(block.imageUrl, 1000) ?? block.imageUrl} alt={block.title} loading="lazy" className="aspect-[4/5] w-full object-cover transition duration-700 hover:scale-[1.03]" />
           </div>
           <div className="md:px-6">
-            <p className="text-[10px] uppercase tracking-[0.28em] text-[#9a7b46]">{block.eyebrow || String(index + 1).padStart(2, "0")}</p>
+            <p className="text-[10px] uppercase tracking-[0.28em] text-[#7E7E7E]">{block.eyebrow || String(index + 1).padStart(2, "0")}</p>
             <h3 className="mt-3 font-serif text-3xl leading-tight sm:text-4xl">{block.title}</h3>
-            <div className="mt-5 h-px w-12 bg-[#b89b62]" />
+            <div className="mt-5 h-px w-12 bg-[#9D9D9D]" />
             <p className="mt-5 whitespace-pre-line text-sm leading-7 text-neutral-600">{block.text}</p>
             {block.bullets.length > 0 && (
               <ul className="mt-5 space-y-2.5">
                 {block.bullets.map((bullet) => (
                   <li key={bullet} className="flex items-start gap-2.5 text-sm text-neutral-700">
-                    <span className="mt-0.5 grid h-5 w-5 place-items-center rounded-full bg-[#f3ecdf] text-[#8a6b34]"><Tick className="h-3 w-3" /></span>{bullet}
+                    <span className="mt-0.5 grid h-5 w-5 place-items-center rounded-full bg-[#EDEDED] text-[#6E6E6E]"><Tick className="h-3 w-3" /></span>{bullet}
                   </li>
                 ))}
               </ul>
@@ -77,11 +77,11 @@ function Block({ block, index, productTitle }: { block: ContentBlock; index: num
       return (
         <div className="mx-auto max-w-6xl">
           {block.title && <h3 className="mb-8 text-center font-serif text-2xl sm:text-3xl">{block.title}</h3>}
-          <div className={`grid gap-px overflow-hidden border border-[#b89b62]/25 bg-[#b89b62]/25 sm:grid-cols-2 ${block.items.length === 4 ? "lg:grid-cols-4" : block.items.length === 3 ? "lg:grid-cols-3" : ""}`}>
+          <div className={`grid gap-px overflow-hidden border border-[#9D9D9D]/25 bg-[#9D9D9D]/25 sm:grid-cols-2 ${block.items.length === 4 ? "lg:grid-cols-4" : block.items.length === 3 ? "lg:grid-cols-3" : ""}`}>
             {block.items.map((item, i) => (
               <div key={i} className="bg-[#fbf9f5] p-7 text-center">
-                <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-[#b89b62]/50 font-serif text-sm text-[#8a6b34]">{i + 1}</span>
-                <p className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-[#0E2921]">{item.title}</p>
+                <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-[#9D9D9D]/50 font-serif text-sm text-[#6E6E6E]">{i + 1}</span>
+                <p className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-[#0A0A0A]">{item.title}</p>
                 {item.text && <p className="mt-2 text-sm leading-6 text-neutral-600">{item.text}</p>}
               </div>
             ))}
@@ -92,7 +92,7 @@ function Block({ block, index, productTitle }: { block: ContentBlock; index: num
     case "image":
       return (
         <figure className="mx-auto max-w-6xl">
-          <div className="overflow-hidden rounded-2xl bg-[#eeeae2]">
+          <div className="overflow-hidden rounded-2xl bg-[#EAEAEA]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={sizedImage(block.imageUrl, 1600) ?? block.imageUrl} alt={block.caption || productTitle} loading="lazy" className="max-h-[80vh] w-full object-cover" />
           </div>
@@ -120,7 +120,7 @@ function Block({ block, index, productTitle }: { block: ContentBlock; index: num
               <thead>
                 <tr>
                   <th className="w-[30%] sm:w-1/4" />
-                  <th className="rounded-t-2xl bg-gradient-to-b from-[#efe3cb] to-[#e8d6b3] px-2 py-3 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#5b4420] sm:px-4 sm:py-4 sm:text-[10px] sm:tracking-[0.2em]">{block.ourLabel}</th>
+                  <th className="rounded-t-2xl bg-gradient-to-b from-[#E4E4E4] to-[#D7D7D7] px-2 py-3 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#464646] sm:px-4 sm:py-4 sm:text-[10px] sm:tracking-[0.2em]">{block.ourLabel}</th>
                   <th className="px-2 py-3 text-[9px] font-semibold uppercase tracking-[0.14em] text-neutral-500 sm:px-4 sm:py-4 sm:text-[10px] sm:tracking-[0.2em]">{block.otherLabel}</th>
                 </tr>
               </thead>
@@ -128,8 +128,8 @@ function Block({ block, index, productTitle }: { block: ContentBlock; index: num
                 {block.rows.map((row, i) => (
                   <tr key={row.label + i}>
                     <th scope="row" className="hyphens-auto break-words border-t border-neutral-200 py-3 pr-2 text-left text-[9px] font-semibold uppercase tracking-[0.06em] text-neutral-700 sm:py-4 sm:pr-4 sm:text-[10px] sm:tracking-[0.16em]">{row.label}</th>
-                    <td className={`bg-gradient-to-b from-[#efe3cb] to-[#e8d6b3] px-2 py-3 text-neutral-900 sm:px-4 sm:py-4 ${i === block.rows.length - 1 ? "rounded-b-2xl" : ""}`}>
-                      <span className="flex items-start gap-1.5 break-words sm:gap-2"><Tick className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7a5c2a] sm:h-4 sm:w-4" /><span className="min-w-0">{row.ours}</span></span>
+                    <td className={`bg-gradient-to-b from-[#E4E4E4] to-[#D7D7D7] px-2 py-3 text-neutral-900 sm:px-4 sm:py-4 ${i === block.rows.length - 1 ? "rounded-b-2xl" : ""}`}>
+                      <span className="flex items-start gap-1.5 break-words sm:gap-2"><Tick className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5F5F5F] sm:h-4 sm:w-4" /><span className="min-w-0">{row.ours}</span></span>
                     </td>
                     <td className="border-t border-neutral-200 px-2 py-3 text-neutral-600 sm:px-4 sm:py-4">
                       <span className="flex items-start gap-1.5 break-words sm:gap-2"><Cross className="mt-0.5 h-3.5 w-3.5 shrink-0 text-neutral-400 sm:h-4 sm:w-4" /><span className="min-w-0">{row.theirs}</span></span>
@@ -184,11 +184,11 @@ function Block({ block, index, productTitle }: { block: ContentBlock; index: num
 
     case "cta":
       return (
-        <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl bg-gradient-to-r from-[#f1e9dc] via-[#ecdcc2] to-[#e7d2b0] px-6 py-14 text-center sm:py-20">
-          {block.eyebrow && <p className="text-[10px] uppercase tracking-[0.3em] text-[#6f5426]">{block.eyebrow}</p>}
+        <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl bg-gradient-to-r from-[#EAEAEA] via-[#DEDEDE] to-[#D4D4D4] px-6 py-14 text-center sm:py-20">
+          {block.eyebrow && <p className="text-[10px] uppercase tracking-[0.3em] text-[#565656]">{block.eyebrow}</p>}
           <h3 className="mx-auto mt-3 max-w-2xl font-serif text-3xl leading-tight sm:text-5xl">{block.title}</h3>
           {block.text && <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-neutral-700">{block.text}</p>}
-          <a href="#buy-box" className="mt-8 inline-flex items-center gap-3 rounded-full bg-onyx px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-[#8a6b34]">
+          <a href="#buy-box" className="mt-8 inline-flex items-center gap-3 rounded-full bg-onyx px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-[#6E6E6E]">
             {block.buttonLabel} <span aria-hidden="true">↗</span>
           </a>
         </div>

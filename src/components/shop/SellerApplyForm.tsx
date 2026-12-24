@@ -42,8 +42,8 @@ function formatSize(bytes: number) {
 
 function SectionHead({ n, title, note }: { n: string; title: string; note?: string }) {
   return (
-    <div className="flex flex-wrap items-baseline gap-3 border-b border-[#B99A68]/30 pb-2 sm:col-span-2">
-      <span className="text-xs tracking-[0.2em] text-[#8a6d3b]">{n}</span>
+    <div className="flex flex-wrap items-baseline gap-3 border-b border-[#8A8A8A]/30 pb-2 sm:col-span-2">
+      <span className="text-xs tracking-[0.2em] text-[#707070]">{n}</span>
       <h2 className="font-display text-xl">{title}</h2>
       {note && <p className="ml-auto text-[11px] text-neutral-500">{note}</p>}
     </div>
@@ -75,7 +75,7 @@ function TextField({
         placeholder={placeholder}
         aria-invalid={Boolean(error)}
         aria-describedby={`${id}-msg`}
-        className={`${shell} ${uppercase ? "uppercase" : ""} ${error ? "border-red-500 bg-red-50/60 focus:ring-red-200" : "border-neutral-300 focus:border-[#B99A68] focus:ring-[#B99A68]/25"}`}
+        className={`${shell} ${uppercase ? "uppercase" : ""} ${error ? "border-red-500 bg-red-50/60 focus:ring-red-200" : "border-neutral-300 focus:border-[#8A8A8A] focus:ring-[#8A8A8A]/25"}`}
       />
       <p id={`${id}-msg`} className={`mt-1 min-h-[1rem] text-[11px] ${error ? "font-medium text-red-600" : "text-neutral-500"}`}>
         {error ?? hint ?? ""}
@@ -351,7 +351,7 @@ export default function SellerApplyForm({ defaults, existing }: { defaults: Defa
           event.preventDefault();
           openReview();
         }}
-        className="space-y-10 border border-[#B99A68]/30 bg-white p-6 text-[#1a1a1a] shadow-[0_24px_48px_-32px_rgba(26,26,26,0.35)] sm:p-10"
+        className="space-y-10 border border-[#8A8A8A]/30 bg-white p-6 text-[#1a1a1a] shadow-[0_24px_48px_-32px_rgba(26,26,26,0.35)] sm:p-10"
         noValidate
       >
         <div className="space-y-2">
@@ -360,12 +360,12 @@ export default function SellerApplyForm({ defaults, existing }: { defaults: Defa
             <span className={readiness === 100 ? "text-emerald-700" : ""}>{readiness}% ready</span>
           </div>
           <div className="h-1.5 w-full bg-neutral-200" aria-hidden="true">
-            <div className={`h-full transition-all duration-500 ${readiness === 100 ? "bg-emerald-600" : "bg-[#B99A68]"}`} style={{ width: `${readiness}%` }} />
+            <div className={`h-full transition-all duration-500 ${readiness === 100 ? "bg-emerald-600" : "bg-[#8A8A8A]"}`} style={{ width: `${readiness}%` }} />
           </div>
         </div>
 
         {editing && (
-          <p className="border border-[#B99A68]/40 bg-[#fbf7ef] p-3 text-sm text-neutral-800">
+          <p className="border border-[#8A8A8A]/40 bg-[#F7F7F7] p-3 text-sm text-neutral-800">
             You are editing your submitted application. Saving sends it back for review.
           </p>
         )}
@@ -421,11 +421,11 @@ export default function SellerApplyForm({ defaults, existing }: { defaults: Defa
           ))}
         </section>
 
-        <section className="space-y-4 border-t border-[#B99A68]/30 pt-6">
+        <section className="space-y-4 border-t border-[#8A8A8A]/30 pt-6">
           <SectionHead n="06" title="Confirm" />
           <div>
             <label className={`flex items-start gap-3 text-sm ${attempted && !values.consent ? "text-red-700" : "text-neutral-700"}`}>
-              <input id="seller-consent" type="checkbox" className="mt-1 accent-[#B99A68]" checked={values.consent} onChange={(e) => set("consent", e.target.checked)} />
+              <input id="seller-consent" type="checkbox" className="mt-1 accent-[#8A8A8A]" checked={values.consent} onChange={(e) => set("consent", e.target.checked)} />
               <span>I confirm these details are accurate, I accept the seller terms, and I consent to JEEVA verifying my documents and using my bank details only for payouts.</span>
             </label>
           </div>
@@ -434,7 +434,7 @@ export default function SellerApplyForm({ defaults, existing }: { defaults: Defa
               {problemCount} {problemCount === 1 ? "item needs" : "items need"} attention. Fix the red fields above first.
             </p>
           )}
-          <button type="button" onClick={openReview} disabled={submitting} className="w-full bg-[#B99A68] px-6 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-[#8a6d3b] disabled:opacity-50">
+          <button type="button" onClick={openReview} disabled={submitting} className="w-full bg-[#8A8A8A] px-6 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-[#707070] disabled:opacity-50">
             {editing ? "Review changes" : "Review application"}
           </button>
         </section>
@@ -463,12 +463,12 @@ export default function SellerApplyForm({ defaults, existing }: { defaults: Defa
               ))}
             </dl>
             <label className="mt-6 flex items-start gap-3 text-sm text-neutral-700">
-              <input type="checkbox" className="mt-1 accent-[#B99A68]" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
+              <input type="checkbox" className="mt-1 accent-[#8A8A8A]" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
               <span>I have checked every detail and document above, and they are correct.</span>
             </label>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <button type="button" onClick={() => setReviewOpen(false)} className="border border-neutral-400 px-6 py-3 text-xs uppercase tracking-[0.16em] hover:bg-neutral-100">Edit details</button>
-              <button type="button" onClick={submit} disabled={!confirmed || submitting} className="flex-1 bg-[#B99A68] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#8a6d3b] disabled:opacity-50">
+              <button type="button" onClick={submit} disabled={!confirmed || submitting} className="flex-1 bg-[#8A8A8A] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#707070] disabled:opacity-50">
                 {submitting ? "Saving…" : editing ? "Save changes" : "Submit application"}
               </button>
             </div>

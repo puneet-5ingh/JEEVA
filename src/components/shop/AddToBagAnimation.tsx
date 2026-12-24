@@ -77,9 +77,9 @@ export default function AddToBagAnimation({ imageUrl, start, quantity, onDone }:
 
   if (!mounted) return null;
   return createPortal(
-    <div ref={flyRef} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-[100] overflow-hidden bg-[#eeeae2]" style={{ transformOrigin: "0 0", transform: "translate(-9999px,-9999px)" }}>
+    <div ref={flyRef} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-[100] overflow-hidden bg-[#EAEAEA]" style={{ transformOrigin: "0 0", transform: "translate(-9999px,-9999px)" }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {imageUrl ? <img src={sizedImage(imageUrl) ?? imageUrl} alt="" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center font-serif text-4xl text-[#9a7b46]">J</span>}
+      {imageUrl ? <img src={sizedImage(imageUrl) ?? imageUrl} alt="" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center font-serif text-4xl text-[#7E7E7E]">J</span>}
     </div>,
     document.body,
   );

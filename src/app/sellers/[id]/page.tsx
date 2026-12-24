@@ -54,7 +54,7 @@ export default async function SellerStorePage({ params, searchParams }: StorePag
   return (
     <main className="mx-auto max-w-[1400px] px-5 py-12 text-neutral-900 sm:px-8">
       <header className="border-b border-neutral-200 pb-8">
-        <p className="text-[10px] uppercase tracking-[.25em] text-[#9a7b46]">Marketplace seller</p>
+        <p className="text-[10px] uppercase tracking-[.25em] text-[#7E7E7E]">Marketplace seller</p>
         <h1 className="mt-3 font-serif text-4xl tracking-tight sm:text-5xl">{seller.businessName}</h1>
         <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-neutral-600">
           {rating?.trusted && <TrustedSellerBadge />}
@@ -67,11 +67,11 @@ export default async function SellerStorePage({ params, searchParams }: StorePag
       <SoftGetForm className="mt-8 flex flex-wrap items-end gap-3" role="search">
         <label className="flex min-w-[220px] flex-1 flex-col gap-1 text-xs text-neutral-600">
           Search this store
-          <input name="q" defaultValue={term} placeholder="Search products" className="border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-[#9a7b46] focus:outline-none" />
+          <input name="q" defaultValue={term} placeholder="Search products" className="border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-[#7E7E7E] focus:outline-none" />
         </label>
         <label className="flex flex-col gap-1 text-xs text-neutral-600">
           Sort by
-          <select name="sort" defaultValue={sortKey} className="border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-[#9a7b46] focus:outline-none">
+          <select name="sort" defaultValue={sortKey} className="border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-[#7E7E7E] focus:outline-none">
             {(Object.keys(SORTS) as SortKey[]).map((key) => <option key={key} value={key}>{SORTS[key].label}</option>)}
           </select>
         </label>

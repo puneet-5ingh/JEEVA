@@ -19,7 +19,7 @@ export default function BeforeAfterSlider({ beforeUrl, afterUrl, beforeLabel, af
   return (
     <div
       ref={boxRef}
-      className="relative aspect-[4/3] w-full touch-pan-y select-none overflow-hidden bg-[#eeeae2] sm:aspect-[16/9]"
+      className="relative aspect-[4/3] w-full touch-pan-y select-none overflow-hidden bg-[#EAEAEA] sm:aspect-[16/9]"
       onPointerDown={(event) => { dragging.current = true; event.currentTarget.setPointerCapture(event.pointerId); moveTo(event.clientX); }}
       onPointerMove={(event) => { if (dragging.current) moveTo(event.clientX); }}
       onPointerUp={() => { dragging.current = false; }}
@@ -32,7 +32,7 @@ export default function BeforeAfterSlider({ beforeUrl, afterUrl, beforeLabel, af
         <img src={beforeUrl} alt={`${alt} — ${beforeLabel}`} className="h-full w-full object-cover" draggable={false} loading="lazy" />
       </div>
       <span className="absolute left-3 top-3 bg-black/60 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-white">{beforeLabel}</span>
-      <span className="absolute right-3 top-3 bg-[#9a7b46]/90 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-white">{afterLabel}</span>
+      <span className="absolute right-3 top-3 bg-[#7E7E7E]/90 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-white">{afterLabel}</span>
       <div className="pointer-events-none absolute inset-y-0 w-px bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.15)]" style={{ left: `${pos}%` }} />
       <button
         type="button"
@@ -45,7 +45,7 @@ export default function BeforeAfterSlider({ beforeUrl, afterUrl, beforeLabel, af
           if (event.key === "ArrowLeft") setPos((p) => Math.max(0, p - 5));
           if (event.key === "ArrowRight") setPos((p) => Math.min(100, p + 5));
         }}
-        className="absolute top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full border border-white/80 bg-white/90 text-[#0E2921] shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-[#9a7b46]"
+        className="absolute top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full border border-white/80 bg-white/90 text-[#0A0A0A] shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-[#7E7E7E]"
         style={{ left: `${pos}%` }}
       >
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="m9 6-6 6 6 6M15 6l6 6-6 6" /></svg>

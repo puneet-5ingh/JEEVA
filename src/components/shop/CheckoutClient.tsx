@@ -346,7 +346,7 @@ export function CheckoutClient() {
           email: form.email,
           contact: form.phone,
         },
-        theme: { color: "#B99A62" },
+        theme: { color: "#9D9D9D" },
         modal: {
           ondismiss: () => {
             setPlacing(false);

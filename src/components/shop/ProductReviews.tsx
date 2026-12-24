@@ -11,7 +11,7 @@ type Summary = { count: number; average: number; distribution: Record<string, nu
 
 const MAX_PHOTOS = 4;
 const Stars = ({ value, className = "" }: { value: number; className?: string }) => (
-  <span className={`tracking-[0.12em] text-[#9a7b46] ${className}`} aria-label={`${value} out of 5 stars`}>
+  <span className={`tracking-[0.12em] text-[#7E7E7E] ${className}`} aria-label={`${value} out of 5 stars`}>
     {"★".repeat(Math.round(value))}<span className="text-neutral-300">{"★".repeat(5 - Math.round(value))}</span>
   </span>
 );
@@ -90,13 +90,13 @@ export function ProductReviews({ productId }: { productId: string }) {
     }
   }
 
-  const chip = (active: boolean) => `border px-3 py-1.5 text-[10px] uppercase tracking-[0.14em] transition ${active ? "border-[#0E2921] bg-[#0E2921] text-white" : "border-neutral-300 text-neutral-600 hover:border-neutral-500"}`;
+  const chip = (active: boolean) => `border px-3 py-1.5 text-[10px] uppercase tracking-[0.14em] transition ${active ? "border-[#0A0A0A] bg-[#0A0A0A] text-white" : "border-neutral-300 text-neutral-600 hover:border-neutral-500"}`;
 
   return (
     <section className="mt-16 border-t border-neutral-200 pt-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[10px] uppercase tracking-[.24em] text-[#9a7b46]">Customer feedback</p>
+          <p className="text-[10px] uppercase tracking-[.24em] text-[#7E7E7E]">Customer feedback</p>
           <h2 className="mt-2 font-serif text-3xl">Reviews & ratings</h2>
         </div>
         <p className="text-xs text-neutral-500">{summary.count} published review{summary.count === 1 ? "" : "s"}</p>
@@ -115,7 +115,7 @@ export function ProductReviews({ productId }: { productId: string }) {
               return (
                 <button key={star} type="button" onClick={() => setFilter(filter === star ? "all" : star)} className={`flex w-full items-center gap-3 text-xs ${filter === star ? "font-semibold" : ""}`} aria-pressed={filter === star}>
                   <span className="w-6 shrink-0 text-left">{star}★</span>
-                  <span className="h-1.5 flex-1 overflow-hidden bg-neutral-100"><span className="block h-full bg-[#b89b62]" style={{ width: `${pct}%` }} /></span>
+                  <span className="h-1.5 flex-1 overflow-hidden bg-neutral-100"><span className="block h-full bg-[#9D9D9D]" style={{ width: `${pct}%` }} /></span>
                   <span className="w-9 shrink-0 text-right tabular-nums text-neutral-500">{pct}%</span>
                 </button>
               );
@@ -178,7 +178,7 @@ export function ProductReviews({ productId }: { productId: string }) {
             <legend className="text-xs">Your rating</legend>
             <div className="mt-2 flex gap-1" role="radiogroup">
               {[1, 2, 3, 4, 5].map((star) => (
-                <button key={star} type="button" role="radio" aria-checked={rating === star} aria-label={`${star} star${star > 1 ? "s" : ""}`} onClick={() => setRating(star)} className={`text-2xl transition ${star <= rating ? "text-[#9a7b46]" : "text-neutral-300 hover:text-[#cdb58a]"}`}>★</button>
+                <button key={star} type="button" role="radio" aria-checked={rating === star} aria-label={`${star} star${star > 1 ? "s" : ""}`} onClick={() => setRating(star)} className={`text-2xl transition ${star <= rating ? "text-[#7E7E7E]" : "text-neutral-300 hover:text-[#B7B7B7]"}`}>★</button>
               ))}
             </div>
           </fieldset>
@@ -195,14 +195,14 @@ export function ProductReviews({ productId }: { productId: string }) {
                 </div>
               ))}
               {photos.length < MAX_PHOTOS && (
-                <label className={`flex h-16 w-16 cursor-pointer items-center justify-center border border-dashed border-[#b89b62] text-center text-[9px] uppercase tracking-wider text-[#8a6b34] ${uploading ? "pointer-events-none opacity-50" : ""}`}>
+                <label className={`flex h-16 w-16 cursor-pointer items-center justify-center border border-dashed border-[#9D9D9D] text-center text-[9px] uppercase tracking-wider text-[#6E6E6E] ${uploading ? "pointer-events-none opacity-50" : ""}`}>
                   {uploading ? "…" : "+ Photo"}
                   <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(e) => { void addPhotos(e.target.files); e.target.value = ""; }} />
                 </label>
               )}
             </div>
           </div>
-          {message && <p role="status" className="mt-3 text-xs text-[#80602D]">{message}</p>}
+          {message && <p role="status" className="mt-3 text-xs text-[#636363]">{message}</p>}
           <button disabled={busy || uploading} className="mt-4 w-full rounded-full bg-onyx px-5 py-3 text-[10px] uppercase tracking-widest text-white disabled:opacity-50">{busy ? "Submitting…" : "Submit review"}</button>
         </form>
       </div>

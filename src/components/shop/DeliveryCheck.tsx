@@ -52,8 +52,8 @@ export default function DeliveryCheck({ estimate = null, itemPrice = null }: { e
       <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-900">Delivery</p>
       {estimate && !result && (
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <div className="flex items-center gap-2.5 rounded-lg bg-[#faf7f1] px-3 py-2.5">
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 shrink-0 text-[#8a6b34]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h11v9H3V6Zm11 3h4l3 3v3h-7V9ZM7 18a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" /></svg>
+          <div className="flex items-center gap-2.5 rounded-lg bg-[#F7F7F7] px-3 py-2.5">
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 shrink-0 text-[#6E6E6E]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h11v9H3V6Zm11 3h4l3 3v3h-7V9ZM7 18a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" /></svg>
             <span className="min-w-0">
               <span className="block text-[9px] uppercase tracking-[0.16em] text-neutral-500">Delivery</span>
               <span className="block truncate text-xs font-medium text-neutral-900">
@@ -61,8 +61,8 @@ export default function DeliveryCheck({ estimate = null, itemPrice = null }: { e
               </span>
             </span>
           </div>
-          <div className="flex items-center gap-2.5 rounded-lg bg-[#faf7f1] px-3 py-2.5">
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 shrink-0 text-[#8a6b34]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 6h16v14H4V6Zm0 4h16M8 3v4m8-4v4" /></svg>
+          <div className="flex items-center gap-2.5 rounded-lg bg-[#F7F7F7] px-3 py-2.5">
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 shrink-0 text-[#6E6E6E]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 6h16v14H4V6Zm0 4h16M8 3v4m8-4v4" /></svg>
             <span className="min-w-0">
               <span className="block text-[9px] uppercase tracking-[0.16em] text-neutral-500">Expected delivery</span>
               <span className="block truncate text-xs font-medium text-neutral-900">{day(estimate.earliest)}{estimate.latest !== estimate.earliest ? ` – ${day(estimate.latest)}` : ""}</span>
@@ -70,10 +70,10 @@ export default function DeliveryCheck({ estimate = null, itemPrice = null }: { e
           </div>
         </div>
       )}
-      <form onSubmit={(event) => { event.preventDefault(); void check(pin); }} className="mt-3 flex items-stretch border border-neutral-300 focus-within:border-[#9a7b46]">
+      <form onSubmit={(event) => { event.preventDefault(); void check(pin); }} className="mt-3 flex items-stretch border border-neutral-300 focus-within:border-[#7E7E7E]">
         <label htmlFor="delivery-pin" className="sr-only">PIN code</label>
         <input id="delivery-pin" inputMode="numeric" autoComplete="postal-code" maxLength={6} value={pin} onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="Enter PIN code" className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm tracking-[0.12em] outline-none" />
-        <button type="submit" disabled={busy || pin.length !== 6} className="border-l border-neutral-300 px-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8a6b34] transition hover:bg-[#fbf6ec] disabled:opacity-40">{busy ? "Checking…" : "Check"}</button>
+        <button type="submit" disabled={busy || pin.length !== 6} className="border-l border-neutral-300 px-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#6E6E6E] transition hover:bg-[#F6F6F6] disabled:opacity-40">{busy ? "Checking…" : "Check"}</button>
       </form>
       {error && <p role="alert" className="mt-2 text-xs text-red-700">{error}</p>}
       {result && (

@@ -39,7 +39,7 @@ export function ProductQuestions({ productId }: { productId: string }) {
 
   return (
     <section className="mt-16 border-t border-neutral-200 pt-10">
-      <p className="text-[10px] uppercase tracking-[.24em] text-[#9a7b46]">Questions</p>
+      <p className="text-[10px] uppercase tracking-[.24em] text-[#7E7E7E]">Questions</p>
       <h2 className="mt-2 font-serif text-3xl">Ask about this product</h2>
       <div className="mt-7 grid gap-8 lg:grid-cols-[1fr_320px]">
         <div className="space-y-5">
@@ -57,7 +57,7 @@ export function ProductQuestions({ productId }: { productId: string }) {
           <label className="mt-4 block text-xs">Your question
             <textarea required minLength={5} maxLength={500} rows={4} value={text} onChange={(e) => setText(e.target.value)} className="mt-2 w-full border border-neutral-200 p-3" />
           </label>
-          {message ? <p role="status" className="mt-3 text-xs text-[#80602D]">{message}</p> : null}
+          {message ? <p role="status" className="mt-3 text-xs text-[#636363]">{message}</p> : null}
           <button disabled={busy} className="mt-4 w-full rounded-full bg-onyx px-5 py-3 text-[10px] uppercase tracking-widest text-white disabled:opacity-50">{busy ? "Sending…" : "Send question"}</button>
         </form>
       </div>
