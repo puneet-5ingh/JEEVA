@@ -21,7 +21,10 @@
     "db:studio": "prisma studio",
     "admin:reset-2fa": "node --env-file=.env scripts/admin-reset-2fa.mjs",
     "db:seed:categories": "tsx prisma/seed-categories.ts",
-    "inventory:check": "tsx --env-file=.env scripts/inventory/check-sync.ts"
+    "inventory:check": "tsx --env-file=.env scripts/inventory/check-sync.ts",
+    "db:ai-roles": "prisma db execute --file prisma/ai_ops_roles.sql --schema prisma/schema.prisma",
+    "ai:sync": "tsx --env-file=.env scripts/ai-ops/sync-registry.ts",
+    "ai:import-memory": "tsx --env-file=.env scripts/ai-ops/import-team-memory.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

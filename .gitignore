@@ -44,3 +44,6 @@ public/uploads/seller-products/
 owner.json
 test-results/
 playwright-report/
+
+# JEEVA AI team workspace (reports, notes) — never committed
+.jeeva-team/

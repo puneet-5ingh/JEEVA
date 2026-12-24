@@ -19,6 +19,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
       { href: "/admin/marketplace", label: "Marketplace health", icon: "⚖" },
       { href: "/admin/analytics", label: "Visitor analytics", icon: "◎" },
       { href: "/admin/sla", label: "SLA monitor", icon: "◷" },
+      { href: "/admin/ai", label: "AI Command Center", icon: "✺" },
     ],
   },
   {
