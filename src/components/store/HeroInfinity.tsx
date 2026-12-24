@@ -15,6 +15,43 @@ const LOOP = "M100 50C84 28 64 18 46 18C26 18 14 33 14 50C14 67 26 82 46 82C64 8
 const FRONT = "M14 50C14 67 26 82 46 82C64 82 84 72 100 50C116 28 136 18 154 18C174 18 186 33 186 50";
 const BACK = "M186 50C186 67 174 82 154 82C136 82 116 72 100 50C84 28 64 18 46 18C26 18 14 33 14 50";
 const WIDTH = 15; // ribbon width
+
+// The same loop as eight cubic curves, sampled once to build the ribbon's side walls (so it stays solid
+// when seen edge-on). Each wall is a small plate standing on the outline, facing outward.
+const CURVES: [number, number][][] = [
+  [[100, 50], [84, 28], [64, 18], [46, 18]], [[46, 18], [26, 18], [14, 33], [14, 50]],
+  [[14, 50], [14, 67], [26, 82], [46, 82]], [[46, 82], [64, 82], [84, 72], [100, 50]],
+  [[100, 50], [116, 28], [136, 18], [154, 18]], [[154, 18], [174, 18], [186, 33], [186, 50]],
+  [[186, 50], [186, 67], [174, 82], [154, 82]], [[154, 82], [136, 82], [116, 72], [100, 50]],
+];
+type Wall = { x: number; y: number; len: number; angle: number };
+const WALLS: Wall[] = (() => {
+  const centre: { x: number; y: number; nx: number; ny: number }[] = [];
+  for (const c of CURVES) {
+    const [p0, p1, p2, p3] = c as [[number, number], [number, number], [number, number], [number, number]];
+    for (let i = 0; i < 16; i += 1) {
+      const t = i / 16;
+      const m = 1 - t;
+      const x = m * m * m * p0[0] + 3 * m * m * t * p1[0] + 3 * m * t * t * p2[0] + t * t * t * p3[0];
+      const y = m * m * m * p0[1] + 3 * m * m * t * p1[1] + 3 * m * t * t * p2[1] + t * t * t * p3[1];
+      const dx = 3 * m * m * (p1[0] - p0[0]) + 6 * m * t * (p2[0] - p1[0]) + 3 * t * t * (p3[0] - p2[0]);
+      const dy = 3 * m * m * (p1[1] - p0[1]) + 6 * m * t * (p2[1] - p1[1]) + 3 * t * t * (p3[1] - p2[1]);
+      const l = Math.hypot(dx, dy) || 1;
+      centre.push({ x, y, nx: -dy / l, ny: dx / l });
+    }
+  }
+  const walls: Wall[] = [];
+  for (const side of [1, -1]) {
+    const pts = centre.map((p) => ({ x: p.x + p.nx * (WIDTH / 2) * side, y: p.y + p.ny * (WIDTH / 2) * side }));
+    for (let i = 0; i < pts.length; i += 1) {
+      const a = pts[i]!;
+      const b = pts[(i + 1) % pts.length]!;
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      walls.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, len: len + 0.6, angle: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI });
+    }
+  }
+  return walls.map((w) => ({ x: Math.round(w.x * 100) / 100, y: Math.round(w.y * 100) / 100, len: Math.round(w.len * 100) / 100, angle: Math.round(w.angle * 10) / 10 }));
+})();
 const ENGRAVING = "JEEVA · ".repeat(6);
 
 /**
@@ -34,8 +71,6 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
   const sky = useRef<HTMLDivElement>(null);
   const lastStar = useRef(0);
   const starBudget = useRef(0);
-  const blurEl = useRef<SVGFEGaussianBlurElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
 
   // Twinkling silver stars that fly out from the finger while the infinity is being spun.
   const sparkle = (clientX: number, clientY: number, count: number, force: number) => {
@@ -104,16 +139,6 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
           sparkle(box.left + (px / 200) * box.width, box.top + (py / 100) * (box.width / 2), 1, 0.6 + Math.min(1.2, excess / 800));
         }
       }
-      // Motion blur along the direction of movement, stronger with speed (sideways for a spin, up/down for a tip).
-      if (blurEl.current && stage.current) {
-        const bx = Math.min(4, Math.max(0, Math.abs(st.velocity) - 60) / 220);
-        const by = Math.min(4, Math.max(0, Math.abs(st.pitchVelocity) - 60) / 220);
-        if (reduced || bx + by < 0.12) stage.current.style.filter = "none";
-        else {
-          blurEl.current.setAttribute("stdDeviation", `${bx.toFixed(2)} ${by.toFixed(2)}`);
-          stage.current.style.filter = "url(#hero-inf-blur)";
-        }
-      }
       if (body.current) body.current.style.transform = `rotateZ(${lean}deg) rotateX(${swing + st.pitch}deg) rotateY(${st.angle}deg)`;
       if (floatEl.current && !reduced) floatEl.current.style.transform = `translate(${FLOAT_X * Math.sin(t * 0.7)}px, ${FLOAT_Y * Math.sin(t * 1.1)}px)`;
       if (running) frame = requestAnimationFrame(tick);
@@ -163,7 +188,7 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
   };
 
   const depth = 17;
-  const layers = 36; // about two per pixel of thickness, so no gaps show
+  const layers = 14; // inner fill; the side walls make the outside solid
 
   return (
     <div ref={wrap} className="relative mx-auto w-[170px] sm:w-[220px]">
@@ -186,12 +211,11 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
             <linearGradient id="hero-inf-edge" x1="0" y1="18" x2="0" y2="82" gradientUnits="userSpaceOnUse">
               <stop offset="0" stopColor="#D9D9D9" /><stop offset="0.45" stopColor="#7A7A7A" /><stop offset="0.55" stopColor="#B5B5B5" /><stop offset="1" stopColor="#5A5A5A" />
             </linearGradient>
-            <filter id="hero-inf-blur" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur ref={blurEl} stdDeviation="0 0" /></filter>
             <path id="hero-inf-front" d={FRONT} />
             <path id="hero-inf-back" d={BACK} />
           </defs>
         </svg>
-        <div ref={stage} className="absolute inset-0">
+        <div className="absolute inset-0">
         <div ref={floatEl} className="absolute inset-0" style={{ perspective: "1200px" }}>
           <div className="absolute -bottom-5 left-1/2 h-5 w-2/3 -translate-x-1/2 rounded-[50%] blur-xl" style={{ background: dark ? "rgba(0,0,0,0.7)" : "rgba(0,0,0,0.25)" }} />
           <div ref={body} className="absolute inset-0" style={{ transformStyle: "preserve-3d" }}>
@@ -206,6 +230,17 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
                 </svg>
               );
             })}
+            {/* side walls: chrome plates standing on both edges of the ribbon */}
+            {WALLS.map((w, i) => (
+              <div key={i} className="absolute" style={{
+                left: `${w.x / 2}%`,
+                top: `${w.y}%`,
+                width: `${w.len / 2}%`,
+                height: `${depth}px`,
+                transform: `translate(-50%, -50%) rotateZ(${w.angle}deg) rotateX(90deg)`,
+                background: "linear-gradient(180deg, #5A5A5A 0%, #DADADA 30%, #FFFFFF 46%, #9A9A9A 62%, #3E3E3E 100%)",
+              }} />
+            ))}
             <SideLabel depth={depth} side="left" />
             <SideLabel depth={depth} side="right" />
             <Face z={depth / 2 + 0.5} />
@@ -263,7 +298,7 @@ function SideLabel({ depth, side }: { depth: number; side: "left" | "right" }) {
   // The loops end at x = 14 and x = 186 of the 200-wide box: 7% and 93% across.
   return (
     <div className="absolute top-1/2 flex items-center justify-center overflow-hidden rounded-[3px]" style={{
-      left: side === "left" ? "7%" : "93%",
+      left: side === "left" ? "6.6%" : "93.4%",
       width: `${depth}px`,
       height: "30%",
       transform: `translate(-50%, -50%) rotateY(${side === "left" ? -90 : 90}deg)`,
