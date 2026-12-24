@@ -16,7 +16,9 @@ import {
   type FaqLink,
 } from "@/lib/support-faq";
 
-type Message = { id: number; from: "bot" | "user"; text: string; links?: FaqLink[]; topic?: string; search?: string };
+type ChatProduct = { slug: string; title: string; price: number; image: string | null };
+type Message = { id: number; from: "bot" | "user"; text: string; links?: FaqLink[]; topic?: string; search?: string; products?: ChatProduct[]; form?: boolean };
+const WHATSAPP = (process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? "").replace(/[^0-9]/g, "");
 
 const STORAGE_KEY = "jeeva-chat-v1";
 
@@ -237,6 +239,13 @@ export function SupportChatbot() {
   }, [messages, typing]);
 
   useEffect(() => {
+    if (!open || window.matchMedia("(min-width: 640px)").matches) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [open]);
+
+  useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
     window.addEventListener("keydown", onKey);
@@ -308,7 +317,17 @@ export function SupportChatbot() {
     }
 
     const answer = answerFor(normalizeQuestion(trimmed), language);
-    botSay(answer.text, { links: answer.links, topic: answer.topic, search: answer.search });
+    if (answer.topic) return botSay(answer.text, { links: answer.links, topic: answer.topic });
+    // No ready answer: look for matching products (up to 3, with photos); otherwise offer the message form.
+    setTyping(true);
+    void fetch(`/api/support/products?q=${encodeURIComponent(trimmed)}`, { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : { products: [] }))
+      .then((data: { products?: ChatProduct[] }) => {
+        const found = (data.products ?? []).slice(0, 3);
+        if (found.length) pushBot(language === "hi" ? "ये पीस मिले:" : "Here is what I found:", { products: found, search: trimmed.slice(0, 80) });
+        else pushBot(answer.text, { links: answer.links, form: true });
+      })
+      .catch(() => pushBot(answer.text, { links: answer.links, form: true }));
   }
 
   function resetChat(nextLanguage: ChatLanguage) {
@@ -336,133 +355,124 @@ export function SupportChatbot() {
           role="dialog"
           aria-modal="false"
           aria-label="JEEVA chat"
-          className="jeeva-chat-lift fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-[60] flex max-h-[min(72vh,560px)] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden border border-gold/50 bg-onyx text-ivory shadow-[0_40px_90px_-24px_rgba(0,0,0,.9)] sm:bottom-24 sm:right-6"
+          className="jeeva-chat-lift jeeva-liquid-panel fixed inset-0 z-[90] flex flex-col overflow-hidden text-[#0A0A0A] sm:inset-auto sm:bottom-[88px] sm:right-6 sm:max-h-[min(620px,calc(100vh-120px))] sm:w-[380px] sm:rounded-[24px]"
         >
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent" />
-          <header className="flex items-center justify-between gap-3 border-b border-gold/15 bg-gradient-to-b from-[#1a1a1a] to-[#0e0d0b] px-5 py-4">
+          <header className="flex items-center justify-between gap-3 px-5 pb-3 pt-4">
             <div className="flex items-center gap-3">
-              <span aria-hidden="true" className="relative flex h-11 w-11 items-center justify-center border border-gold/70 bg-onyx font-serif text-xl text-gold shadow-[inset_0_0_18px_rgba(217,217,217,.18)]">
-                J
-                <span className="absolute -bottom-1 -right-1 h-2.5 w-2.5 rounded-full border border-onyx bg-gold" />
-              </span>
+              <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-full bg-[#0A0A0A] font-serif text-[17px] text-white">J</span>
               <div>
-                <p className="font-serif text-xl font-light leading-none tracking-wide">{BOT_NAME}</p>
-                <p className="mt-1.5 text-[9px] uppercase tracking-[0.24em] text-gold/80">{t.tagline}</p>
+                <p className="jeeva-wordmark text-[15px] leading-none">{BOT_NAME}</p>
+                <p className="mt-1 text-[11px] text-[#5C5C5C]">{t.tagline}</p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <div role="group" aria-label={t.languageLabel} className="flex border border-gold/30 text-[9px] uppercase tracking-[0.16em]">
-                <button type="button" onClick={() => resetChat("en")} aria-pressed={language === "en"} className={`px-2.5 py-1.5 transition ${language === "en" ? "bg-gold text-onyx" : "text-ivory/60 hover:text-gold"}`}>EN</button>
-                <button type="button" onClick={() => resetChat("hi")} aria-pressed={language === "hi"} className={`px-2.5 py-1.5 transition ${language === "hi" ? "bg-gold text-onyx" : "text-ivory/60 hover:text-gold"}`}>HI</button>
+            <div className="flex items-center gap-1.5">
+              <div role="group" aria-label={t.languageLabel} className="jeeva-liquid-pill flex rounded-full p-0.5 text-[11px]">
+                <button type="button" onClick={() => resetChat("en")} aria-pressed={language === "en"} className={`rounded-full px-2.5 py-1 transition-colors duration-200 ${language === "en" ? "bg-[#0A0A0A] text-white" : "text-[#333333]"}`}>EN</button>
+                <button type="button" onClick={() => resetChat("hi")} aria-pressed={language === "hi"} className={`rounded-full px-2.5 py-1 transition-colors duration-200 ${language === "hi" ? "bg-[#0A0A0A] text-white" : "text-[#333333]"}`}>HI</button>
               </div>
-              <button type="button" onClick={() => setOpen(false)} aria-label={t.closeChat} className="flex h-8 w-8 items-center justify-center border border-white/15 text-ivory/70 transition hover:border-gold hover:text-gold">×</button>
+              {WHATSAPP && <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp JEEVA" className="jeeva-liquid-pill grid h-8 w-8 place-items-center rounded-full text-[#0A0A0A]"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm0 16.4a7.4 7.4 0 0 1-3.8-1l-.3-.2-2.7.7.7-2.6-.2-.3A7.4 7.4 0 1 1 12 19.4Zm4.1-5.5c-.2-.1-1.3-.7-1.5-.7s-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6 6 0 0 1-3-2.6c-.2-.4.2-.4.6-1.2.1-.1 0-.3 0-.4l-.7-1.6c-.2-.4-.4-.4-.5-.4h-.4a.8.8 0 0 0-.6.3 2.4 2.4 0 0 0-.8 1.8 4.3 4.3 0 0 0 .9 2.2 9.6 9.6 0 0 0 3.7 3.3c1.4.6 1.9.6 2.6.5a2.2 2.2 0 0 0 1.5-1c.2-.5.2-.9.1-1l-.4-.3Z" /></svg></a>}
+              <button type="button" onClick={() => setOpen(false)} aria-label={t.closeChat} className="jeeva-liquid-pill grid h-8 w-8 place-items-center rounded-full text-[#0A0A0A]">
+                <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
+              </button>
             </div>
           </header>
 
-          <div className="flex items-center justify-end px-5 pt-3">
-            <button type="button" onClick={() => resetChat(language)} className="text-[9px] uppercase tracking-[0.2em] text-ivory/45 transition hover:text-gold">{t.startOver}</button>
-          </div>
-
-          <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto px-5 py-4" aria-live="polite">
+          <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3" aria-live="polite">
             {messages.map((message) => (
               <div key={message.id} className={message.from === "user" ? "flex justify-end" : "flex justify-start"}>
-                <div className={message.from === "user" ? "max-w-[85%] bg-gradient-to-br from-[#D9D9D9] to-gold px-4 py-2.5 text-sm text-onyx" : "max-w-[92%] border border-gold/15 bg-gradient-to-b from-white/[0.06] to-white/[0.02] px-4 py-3 text-sm leading-6 text-ivory/90"}>
-                  {message.from === "bot" && <p className="mb-1.5 text-[8px] uppercase tracking-[0.26em] text-gold">{BOT_NAME}</p>}
+                <div className={message.from === "user" ? "max-w-[82%] rounded-[16px] rounded-br-[6px] bg-[#0A0A0A] px-4 py-2.5 text-[14px] leading-6 text-white" : "max-w-[90%] rounded-[16px] rounded-bl-[6px] bg-white/[0.62] px-4 py-3 text-[14px] leading-6 text-[#0A0A0A] shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_1px_2px_rgba(0,0,0,.05)]"}>
                   <p>{message.text}</p>
+                  {message.products && message.products.length > 0 && (
+                    <ul className="mt-3 space-y-2">
+                      {message.products.map((product) => (
+                        <li key={product.slug}>
+                          <Link href={`/products/${product.slug}`} className="flex items-center gap-3 rounded-[12px] bg-white/80 p-2 transition-colors duration-200 hover:bg-white">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            {product.image ? <img src={product.image} alt="" className="h-14 w-11 shrink-0 rounded-[8px] object-cover" /> : <span aria-hidden="true" className="grid h-14 w-11 shrink-0 place-items-center rounded-[8px] bg-[#F5F5F5] font-serif text-[#8A8A8A]">J</span>}
+                            <span className="min-w-0"><span className="block truncate text-[13px] font-semibold">{product.title}</span><span className="text-[13px]">₹{product.price.toLocaleString("en-IN")}</span></span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   {(message.links?.length || message.search) && (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {message.links?.map((link) => (
-                        <Link key={link.href} href={link.href} onClick={() => setOpen(true)} className="border border-gold/60 px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-gold transition hover:bg-gold hover:text-onyx">
-                          {link.label}
-                        </Link>
+                        <Link key={link.href} href={link.href} className="jeeva-liquid-pill inline-flex h-9 items-center rounded-full px-4 text-[13px] text-[#0A0A0A] ring-1 ring-transparent transition hover:ring-[#0A0A0A]">{link.label}</Link>
                       ))}
-                      {message.search && (
-                        <Link href={`/search?q=${encodeURIComponent(message.search)}`} onClick={() => setOpen(true)} className="border border-white/25 px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-ivory/80 transition hover:border-gold hover:text-gold">
-                          {t.searchLink}
-                        </Link>
-                      )}
+                      {message.search && <Link href={`/search?q=${encodeURIComponent(message.search)}`} className="jeeva-liquid-pill inline-flex h-9 items-center rounded-full px-4 text-[13px] text-[#0A0A0A] ring-1 ring-transparent transition hover:ring-[#0A0A0A]">{t.searchLink} “{message.search}”</Link>}
                     </div>
                   )}
-                  {message.search && <p className="mt-2 text-[11px] text-ivory/45">{t.searchFor(message.search)}</p>}
+                  {message.form && <ChatMessageForm language={language} />}
                 </div>
               </div>
             ))}
             {typing && (
               <div className="flex justify-start" aria-label={t.typing}>
-                <div className="flex gap-1.5 border border-gold/15 bg-white/[0.04] px-4 py-3">
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-gold [animation-delay:-0.3s]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-gold [animation-delay:-0.15s]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-gold" />
+                <div className="flex gap-1.5 rounded-[16px] bg-white/[0.62] px-4 py-3.5">
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0A0A0A] [animation-delay:-0.3s]" />
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0A0A0A] [animation-delay:-0.15s]" />
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0A0A0A]" />
                 </div>
               </div>
             )}
             {showSuggestions && suggestions.length > 0 && (
-              <div className="space-y-2 pt-1">
-                <p className="text-[9px] uppercase tracking-[0.22em] text-ivory/45">{lastMessage?.topic === "greeting" || !lastMessage?.topic ? t.quick : t.related}</p>
-                <div className="flex flex-wrap gap-2">
-                  {suggestions.map((topic) => (
-                    <button key={topic.id} type="button" onClick={() => ask(topic.question[language])} className="border border-gold/25 px-3 py-1.5 text-[10px] uppercase tracking-[0.16em] text-ivory/75 transition hover:border-gold hover:text-gold">
-                      {topic.label[language]}
-                    </button>
-                  ))}
-                </div>
+              <div className="flex flex-wrap gap-2 pt-1">
+                {suggestions.map((topic) => (
+                  <button key={topic.id} type="button" onClick={() => ask(topic.question[language])} className="jeeva-liquid-pill inline-flex h-9 items-center rounded-full px-4 text-[13px] text-[#0A0A0A] ring-1 ring-transparent transition hover:ring-[#0A0A0A]">{topic.label[language]}</button>
+                ))}
+                <button type="button" onClick={() => resetChat(language)} className="inline-flex h-9 items-center px-2 text-[12px] text-[#5C5C5C] underline underline-offset-4">{t.startOver}</button>
               </div>
             )}
           </div>
 
-          <div className="border-t border-gold/15 bg-[#0e0d0b] px-5 py-3 text-[11px] leading-5 text-ivory/55">
-            <p>{t.call} {SUPPORT_PHONE} · {SUPPORT_EMAIL}</p>
-            <p className="mt-1.5 text-[10px] text-gold/80">{SAFETY_NOTE[language]}</p>
-          </div>
-
-          <form onSubmit={onSubmit} className="flex items-center gap-2 border-t border-gold/15 px-4 py-3">
+          <form onSubmit={onSubmit} className="flex items-center gap-2 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-2 sm:pb-4">
             <label htmlFor="jeeva-chat-input" className="sr-only">{t.placeholder}</label>
-            <input
-              id="jeeva-chat-input"
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              maxLength={200}
-              placeholder={t.placeholder}
-              className="min-w-0 flex-1 border border-white/15 bg-transparent px-3 py-2.5 text-sm text-ivory placeholder:text-ivory/35 focus:border-gold focus:outline-none"
-            />
-            <button type="submit" disabled={!draft.trim()} className="border border-gold bg-gradient-to-b from-[#D9D9D9] to-gold px-4 py-2.5 text-[10px] uppercase tracking-[0.2em] text-onyx transition disabled:opacity-40">
-              {t.send}
+            <input id="jeeva-chat-input" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={200} placeholder={t.placeholder} className="min-w-0 flex-1 rounded-[16px] border-0 bg-white/[0.62] px-4 py-3 text-[14px] text-[#0A0A0A] shadow-[inset_0_1px_0_rgba(255,255,255,.9)] placeholder:text-[#8A8A8A] focus:outline-none focus:ring-1 focus:ring-[#0A0A0A]" />
+            <button type="submit" disabled={!draft.trim()} aria-label={t.send} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#0A0A0A] text-white transition disabled:opacity-40">
+              <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" /></svg>
             </button>
           </form>
+          <p className="px-5 pb-3 text-center text-[10px] text-[#8A8A8A] sm:pb-4">{SAFETY_NOTE[language]} · {SUPPORT_PHONE}</p>
         </section>
       )}
 
-      {!open && hint && (
-        <div role="tooltip" className="jeeva-chat-lift pointer-events-none fixed bottom-[calc(1.75rem+env(safe-area-inset-bottom))] right-[calc(5.5rem)] z-[60] w-[clamp(190px,19vw,300px)] max-w-[calc(100vw-7.5rem)] sm:right-28 animate-[jeeva-hint-in_.6s_cubic-bezier(0.22,1,0.36,1)_both] sm:bottom-9 sm:right-28">
-          <div className="relative overflow-hidden border border-gold/50 bg-gradient-to-br from-[#0A0A0A] via-onyx to-[#0A0A0A] px-[clamp(0.75rem,1.2vw,1.25rem)] py-[clamp(0.5rem,0.9vw,0.9rem)] shadow-[0_24px_60px_-18px_rgba(0,0,0,.9),0_0_0_1px_rgba(217,217,217,.08)]">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent" />
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-gold/10 to-transparent animate-[jeeva-hint-shine_3.2s_ease-in-out_infinite]" />
-            <p className="relative font-serif font-light italic leading-snug tracking-wide text-ivory text-[clamp(0.8rem,1.05vw,1.125rem)]">{t.bubble}</p>
-            <p className="relative mt-1 uppercase leading-relaxed tracking-[0.2em] text-gold/80 text-[clamp(0.5rem,0.65vw,0.6875rem)]">{t.bubbleSub}</p>
-            <span aria-hidden="true" className="absolute -right-1.5 top-1/2 h-3 w-3 -translate-y-1/2 rotate-45 border-r border-t border-gold/50 bg-onyx" />
-          </div>
-        </div>
-      )}
-
-      <div className="jeeva-chat-lift fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-[60] sm:bottom-6 sm:right-6">
-        {!open && <span aria-hidden="true" className="pointer-events-none absolute inset-0 animate-[jeeva-launch-ring_2.8s_ease-out_infinite] border border-gold/60" />}
-        <button
-          type="button"
-          onClick={() => { setOpen((value) => !value); setHint(false); }}
-          onPointerEnter={(event) => { if (event.pointerType === "mouse") setHint(true); }}
-          onPointerLeave={() => setHint(false)}
-          onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) setHint(true); }}
-          onBlur={() => setHint(false)}
-          aria-expanded={open}
-          aria-label={open ? t.closeChat : t.open}
-          className="relative flex h-14 w-14 items-center justify-center border border-gold/70 bg-gradient-to-b from-[#1a1a1a] to-onyx text-gold shadow-[0_18px_40px_-12px_rgba(217,217,217,.5),inset_0_0_18px_rgba(217,217,217,.12)] transition duration-500 hover:scale-105 hover:border-gold hover:bg-gradient-to-b hover:from-[#D9D9D9] hover:to-gold hover:text-onyx"
-        >
-          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
-            <path d="M4 5h16v11H9l-4 3v-3H4Z" strokeLinejoin="round" />
-            <path d="M8 9.5h8M8 12.5h5" strokeLinecap="round" />
-          </svg>
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={() => { setOpen((value) => !value); setHint(false); }}
+        aria-expanded={open}
+        aria-label={open ? t.closeChat : t.open}
+        className={`jeeva-chat-lift fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-[90] grid h-11 w-11 place-items-center rounded-full border-2 border-white bg-[#0A0A0A] text-white shadow-[0_10px_26px_-10px_rgba(0,0,0,.6)] transition-transform duration-200 hover:scale-105 sm:bottom-6 sm:right-6 sm:h-12 sm:w-12 ${open ? "max-sm:hidden" : ""}`}
+      >
+        {open ? <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg> : <span aria-hidden="true" className="font-serif text-[19px] leading-none">J</span>}
+      </button>
     </>
+  );
+}
+
+/** "Write to us" form shown when the chat has no ready answer. Creates a ticket in Admin › Support. */
+function ChatMessageForm({ language }: { language: ChatLanguage }) {
+  const [email, setEmail] = useState("");
+  const [body, setBody] = useState("");
+  const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
+  const [error, setError] = useState("");
+  const hi = language === "hi";
+  if (state === "done") return <p className="mt-3 rounded-[12px] bg-white/80 px-3 py-2 text-[13px]">{hi ? "संदेश मिल गया। हम ईमेल पर जवाब देंगे।" : "Message received. We will reply by email."}</p>;
+  async function send(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setState("busy");
+    setError("");
+    const response = await fetch("/api/support/message", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, message: body }) }).catch(() => null);
+    const data = (await response?.json().catch(() => ({}))) as { error?: string } | undefined;
+    if (!response?.ok) { setState("error"); setError(data?.error ?? (hi ? "भेजा नहीं जा सका।" : "Could not send.")); return; }
+    setState("done");
+  }
+  return (
+    <form onSubmit={(e) => void send(e)} className="mt-3 space-y-2">
+      <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={hi ? "आपका ईमेल" : "Your email"} autoComplete="email" className="w-full rounded-[12px] border-0 bg-white/85 px-3 py-2.5 text-[13px] placeholder:text-[#8A8A8A] focus:outline-none focus:ring-1 focus:ring-[#0A0A0A]" />
+      <textarea required minLength={5} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} placeholder={hi ? "अपना सवाल लिखें" : "Your message"} rows={3} className="w-full resize-none rounded-[12px] border-0 bg-white/85 px-3 py-2.5 text-[13px] placeholder:text-[#8A8A8A] focus:outline-none focus:ring-1 focus:ring-[#0A0A0A]" />
+      {error && <p role="alert" className="text-[12px] text-[#B42318]">{error}</p>}
+      <button type="submit" disabled={state === "busy"} className="h-9 rounded-full bg-[#0A0A0A] px-4 text-[13px] text-white disabled:opacity-50">{state === "busy" ? "…" : hi ? "भेजें" : "Send message"}</button>
+    </form>
   );
 }
