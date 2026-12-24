@@ -252,12 +252,14 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
     let uRot: WebGLUniformLocation | null = null;
     let ready = false;
     const phases = Array.from({ length: 6 }, () => Math.random() * Math.PI * 2);
-    const st = { yaw: -0.5, tilt: 0.12, roll: ROLL, speed: SPIN, tiltSpeed: 0, time: 0, held: false, moved: 0, starBudget: 0, lastX: 0, lastY: 0, lastT: 0 };
+    const st = { yaw: -0.5, tilt: 0.12, roll: ROLL, speed: SPIN, tiltSpeed: 0, time: 0, held: false, moved: 0, starBudget: 0, lastX: 0, lastY: 0, lastT: 0, aimYaw: -0.5, aimTilt: 0.12 };
+    // The star layer's box, read once per frame at most (reading it per star forced extra layouts).
+    let skyBox: DOMRect | null = null;
 
     const sparkle = (clientX: number, clientY: number, count: number, force: number) => {
       const skyEl = sky.current;
       if (!skyEl || still.matches) return;
-      const box = skyEl.getBoundingClientRect();
+      const box = skyBox ?? skyEl.getBoundingClientRect();
       for (let i = 0; i < count; i++) {
         const star = document.createElement("span");
         const glitter = Math.random() < 0.45;
@@ -290,7 +292,8 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     const resize = () => {
-      const size = Math.max(1, Math.round(Math.min(el.clientWidth * Math.max(2, Math.min(window.devicePixelRatio, 3)), 640)));
+      // Sharp but light: up to 2x pixels (3x cost a lot of GPU time per frame and caused dropped frames).
+      const size = Math.max(1, Math.round(Math.min(el.clientWidth * Math.min(2, Math.max(1.5, window.devicePixelRatio)), 520)));
       if (canvas.width === size) return;
       canvas.width = canvas.height = size;
       draw();
@@ -305,8 +308,13 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
       const goalRoll = ROLL + wave(0.06, 0.29, 2) + wave(0.04, 0.47, 3);
       // Auto spin stays clockwise; its pace drifts a little so it never feels mechanical.
       const goalSpeed = SPIN * (1 + 0.28 * Math.sin(st.time * 0.53 + phases[4]!) + 0.14 * Math.sin(st.time * 1.3 + phases[5]!));
-      if (!st.held) {
-        st.speed += (goalSpeed - st.speed) * Math.min(1, dt * 1.2);
+      if (st.held) {
+        // While dragged, glide toward the finger instead of jumping with each pointer event.
+        const k = 1 - Math.exp(-dt * 22);
+        st.yaw += (st.aimYaw - st.yaw) * k;
+        st.tilt += (st.aimTilt - st.tilt) * k;
+      } else {
+        st.speed += (goalSpeed - st.speed) * (1 - Math.exp(-dt * 0.9));
         st.yaw += st.speed * dt;
         st.tiltSpeed *= Math.exp(-dt * 1.8);
         st.tilt += st.tiltSpeed * dt;
@@ -318,6 +326,7 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
       st.starBudget += dt * (2.5 + Math.min(60, Math.max(0, excess - 40) / 12));
       if (st.starBudget >= 1) {
         const box = el.getBoundingClientRect();
+        skyBox = sky.current?.getBoundingClientRect() ?? null;
         while (st.starBudget >= 1) {
           st.starBudget -= 1;
           const u = Math.random() * Math.PI * 2;
@@ -327,7 +336,8 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
           sparkle(box.left + fx * box.width, box.top + fy * box.height, 1, 0.6 + Math.min(1.2, excess / 800));
         }
       }
-      el.style.translate = `${wave(7, 0.33, 4).toFixed(2)}px ${(wave(6, 0.41, 5) - 4).toFixed(2)}px`;
+      skyBox = null;
+      el.style.transform = `translate3d(${wave(7, 0.33, 4).toFixed(2)}px, ${(wave(6, 0.41, 5) - 4).toFixed(2)}px, 0)`;
       draw();
     };
     const play = () => {
@@ -341,6 +351,7 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
 
     const down = (e: PointerEvent) => {
       st.held = true;
+      st.aimYaw = st.yaw; st.aimTilt = st.tilt;
       st.lastX = e.clientX; st.lastY = e.clientY; st.lastT = e.timeStamp;
       el.setPointerCapture(e.pointerId);
     };
@@ -350,16 +361,17 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
       const dy = e.clientY - st.lastY;
       const secs = Math.max(1, e.timeStamp - st.lastT) / 1000;
       // Left/right turns it, up/down tips it over: any direction.
-      st.yaw += dx * 0.014;
-      st.tilt += dy * 0.012;
-      st.speed = Math.max(-9, Math.min(9, (dx * 0.014) / secs));
-      st.tiltSpeed = Math.max(-9, Math.min(9, (dy * 0.012) / secs));
+      st.aimYaw += dx * 0.014;
+      st.aimTilt += dy * 0.012;
+      // Smoothed finger speed, so a release flick carries on evenly instead of with a jolt.
+      st.speed = st.speed * 0.65 + Math.max(-9, Math.min(9, (dx * 0.014) / secs)) * 0.35;
+      st.tiltSpeed = st.tiltSpeed * 0.65 + Math.max(-9, Math.min(9, (dy * 0.012) / secs)) * 0.35;
       st.moved += Math.hypot(dx, dy);
       if (st.moved > 14) setHint(false);
       const fingerSpeed = Math.hypot(dx, dy) / secs;
       if (fingerSpeed > 60 && Math.random() < 0.5) sparkle(e.clientX, e.clientY, Math.min(4, 1 + Math.floor(fingerSpeed / 700)), 0.7 + Math.min(1, fingerSpeed / 2500));
       st.lastX = e.clientX; st.lastY = e.clientY; st.lastT = e.timeStamp;
-      if (still.matches) draw();
+      if (still.matches) { st.yaw = st.aimYaw; st.tilt = st.aimTilt; draw(); }
     };
     const up = () => { st.held = false; };
     el.addEventListener("pointerdown", down);
