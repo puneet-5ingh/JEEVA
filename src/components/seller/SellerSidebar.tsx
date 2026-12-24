@@ -45,7 +45,7 @@ export default function SellerSidebar({ sellerName, greeting, counts }: { seller
   return (
     <>
       {/* Mobile top bar */}
-      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-[#0A0A0A]/25 bg-[#EFEFEF] px-4 py-3 lg:hidden">
+      <div className="jeeva-liquid-sheet sticky top-0 z-30 flex items-center justify-between border-b border-[#0A0A0A]/10 px-4 py-3 lg:hidden">
         <Link href="/seller" className="font-display text-base tracking-[0.22em] text-[#0A0A0A]">JEEVA <span className="text-[9px] uppercase tracking-[0.24em] text-[#0A0A0A]">Seller</span></Link>
         <button type="button" aria-label="Open seller menu" aria-expanded={drawerOpen} aria-controls="seller-drawer" onClick={() => setDrawerOpen(true)}
           className="border border-[#0A0A0A]/40 px-3 py-2 text-[11px] uppercase tracking-[0.16em] text-[#0A0A0A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]">Menu</button>
@@ -66,7 +66,7 @@ export default function SellerSidebar({ sellerName, greeting, counts }: { seller
       )}
 
       {/* Desktop sidebar */}
-      <aside aria-label="Seller sidebar" className={`hidden shrink-0 border-r border-[#0A0A0A]/25 bg-[#EFEFEF] transition-[width] duration-300 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:overflow-y-auto ${collapsed ? "lg:w-[76px]" : "lg:w-[264px]"}`}>
+      <aside aria-label="Seller sidebar" className={`jeeva-liquid-sheet hidden shrink-0 border-r border-[#0A0A0A]/10 transition-[width] duration-300 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:overflow-y-auto ${collapsed ? "lg:w-[76px]" : "lg:w-[264px]"}`}>
         <div className={`flex items-start justify-between gap-2 px-5 py-6 ${collapsed ? "flex-col items-center px-2" : ""}`}>
           {brand}
           <button type="button" onClick={toggleCollapsed} aria-expanded={!collapsed} aria-label={collapsed ? "Expand menu" : "Collapse menu"}

@@ -21,7 +21,7 @@ export default function SectionNav({ items }: { items: Array<{ id: string; label
   }, [items]);
 
   return (
-    <nav aria-label="Product sections" className="sticky z-30 -mx-4 border-b border-neutral-200 bg-white/90 backdrop-blur sm:-mx-6 lg:-mx-8" style={{ top }}>
+    <nav aria-label="Product sections" className="jeeva-liquid-sheet sticky z-30 -mx-4 sm:-mx-6 lg:-mx-8" style={{ top }}>
       <ul className="flex justify-start gap-6 overflow-x-auto px-4 sm:justify-center sm:gap-10 sm:px-6 [scrollbar-width:none]">
         {items.map((item) => (
           <li key={item.id} className="shrink-0">

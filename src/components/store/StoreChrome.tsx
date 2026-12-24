@@ -276,7 +276,7 @@ ${activeFestivalAnimation.css}
   return (
     <div className="min-h-screen bg-ivory text-onyx">
       <a href="#store-content" className="skip-link">Skip to content</a>
-      {announcement.enabled && announcement.messages.length > 0 && (announcement.showDesktop || announcement.showMobile) && <div className={`jeeva-announcement relative isolate overflow-hidden ${!announcement.showDesktop ? "md:hidden" : ""} ${!announcement.showMobile ? "hidden md:block" : ""}`} style={{ backgroundColor: "#000000", color: "#FFFFFF" }} role="region" aria-label="Store announcements">
+      {announcement.enabled && announcement.messages.length > 0 && (announcement.showDesktop || announcement.showMobile) && <div className={`jeeva-announcement jeeva-announcement-glass relative isolate overflow-hidden ${!announcement.showDesktop ? "md:hidden" : ""} ${!announcement.showMobile ? "hidden md:block" : ""}`} style={{ backgroundColor: "#000000", color: "#FFFFFF" }} role="region" aria-label="Store announcements">
         <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 sm:w-14" style={{ background: "linear-gradient(to right, #000000, transparent)" }} />
         <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 sm:w-14" style={{ background: "linear-gradient(to left, #000000, transparent)" }} />
         <div className="flex h-[34px] items-center">

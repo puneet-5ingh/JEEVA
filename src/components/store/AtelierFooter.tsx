@@ -78,7 +78,7 @@ export function AtelierFooter(props: {
         </div>
         <div className="grid grid-cols-2 gap-x-6 gap-y-7 md:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_1.25fr_1.35fr]">
           {column(props.discoverHeading, props.discoverLinks)}
-          {column(props.customerHeading, props.customerLinks)}
+          {column(props.customerHeading, props.customerLinks.filter((item) => item.href !== "/contact"))}
           {column(props.houseHeading, [...props.houseLinks, { label: props.isSeller ? "Seller panel" : "Sell on JEEVA", href: props.isSeller ? "/seller" : "/sell" }])}
           <section aria-labelledby="footer-contact" className="col-span-2 md:col-span-1">
             <h2 id="footer-contact" className="text-[14px] font-bold text-[#0A0A0A]">Contact us</h2>

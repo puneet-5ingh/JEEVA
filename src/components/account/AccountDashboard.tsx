@@ -204,7 +204,7 @@ export default function AccountDashboard({ customer, profile, activeOrder, order
           </div>
         </header>
 
-        <nav aria-label="Account sections" className="sticky top-0 z-10 mt-4 flex gap-1 overflow-x-auto border border-onyx/10 bg-white/95 p-1 text-[10px] uppercase tracking-[.16em] backdrop-blur">
+        <nav aria-label="Account sections" className="jeeva-liquid sticky top-[52px] z-10 mt-4 flex gap-1 overflow-x-auto rounded-full p-1 text-[10px] uppercase tracking-[.16em] sm:top-[60px]">
           {[
             { href: "#overview", label: "Overview" },
             { href: "#orders", label: "Orders" },

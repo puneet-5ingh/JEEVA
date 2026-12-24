@@ -199,14 +199,14 @@ export default function ShopAllExplorer({ items, showCategories = true }: { item
 
   // 9-grid: 3 per row (2 on a phone). 16-grid: 4 per row (3 on a phone: 4 would be too small to read or tap).
   const gridClass = view === "nine" ? "grid grid-cols-2 gap-x-1 gap-y-7 sm:grid-cols-3" : "jeeva-grid-dense grid grid-cols-3 gap-x-1 gap-y-6 sm:grid-cols-4";
-  const topButton = "inline-flex h-9 items-center gap-2 rounded-full bg-white px-4 text-[13px] text-[#0A0A0A] shadow-[0_1px_2px_rgba(0,0,0,.06)] transition-colors duration-200 hover:bg-[#F5F5F5]";
+  const topButton = "jeeva-liquid-pill inline-flex h-9 items-center gap-2 rounded-full px-4 text-[13px] text-[#0A0A0A] shadow-[0_1px_2px_rgba(0,0,0,.06)] transition-colors duration-200 hover:bg-[#F5F5F5]";
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[13px] text-[#5C5C5C]" aria-live="polite">{results.length} {results.length === 1 ? "item" : "items"}</p>
+      <div className="jeeva-liquid sticky top-[52px] z-30 -mx-1 flex flex-wrap items-center justify-between gap-3 rounded-full py-1.5 pl-5 pr-1.5 sm:top-[60px]">
+        <p className="text-[13px] text-[#333333]" aria-live="polite">{results.length} {results.length === 1 ? "item" : "items"}</p>
         <div className="flex items-center gap-2">
-          <div className="flex rounded-full bg-white p-1 shadow-[0_1px_2px_rgba(0,0,0,.06)]" role="group" aria-label="Grid size">
+          <div className="jeeva-liquid-pill flex rounded-full p-1" role="group" aria-label="Grid size">
             {(["nine", "sixteen"] as const).map((v) => {
               const n = v === "nine" ? 3 : 4;
               const cell = (16 - (n - 1) * 1.6) / n;

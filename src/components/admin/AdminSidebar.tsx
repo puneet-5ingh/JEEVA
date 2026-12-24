@@ -131,7 +131,7 @@ export default function AdminSidebar({ staffPaths = null }: { staffPaths?: strin
         ];
 
   return (
-    <aside aria-label="Admin sidebar" className="z-30 w-full shrink-0 border-b border-[#0A0A0A]/25 bg-[#EFEFEF] lg:sticky lg:top-0 lg:h-screen lg:w-[264px] lg:overflow-y-auto lg:border-b-0 lg:border-r">
+    <aside aria-label="Admin sidebar" className="jeeva-liquid-sheet z-30 w-full shrink-0 border-b border-[#0A0A0A]/10 lg:sticky lg:top-0 lg:h-screen lg:w-[264px] lg:overflow-y-auto lg:border-b-0 lg:border-r">
       <div className="flex items-center justify-between gap-3 px-5 py-5 lg:block lg:px-6 lg:py-7">
         <Link href={staffPaths === null ? "/admin" : "/admin/staff-home"} className="block rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]">
           <span className="font-display text-2xl tracking-[0.22em] text-[#0A0A0A]">JEEVA</span>
