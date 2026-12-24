@@ -27,7 +27,6 @@ export default function LiquidLens() {
   useEffect(() => {
     // Only Chromium renders SVG filters inside backdrop-filter; elsewhere the CSS fallback stays.
     if (!/Chrome|Chromium|Edg\//.test(navigator.userAgent) || /Firefox/.test(navigator.userAgent)) return;
-    if (window.matchMedia("(prefers-reduced-transparency: reduce)").matches) return;
 
     const holder = document.createElementNS(NS, "svg");
     holder.setAttribute("aria-hidden", "true");
