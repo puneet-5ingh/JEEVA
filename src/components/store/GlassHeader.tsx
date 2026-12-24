@@ -35,6 +35,14 @@ export function GlassHeader(props: {
   const [expanded, setExpanded] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  // Tap anywhere outside the header closes the search box (the menu has its own scrim).
+  useEffect(() => {
+    if (!searchOpen) return;
+    const onDown = (event: PointerEvent) => { if (headerRef.current && !headerRef.current.contains(event.target as Node)) setSearchOpen(false); };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [searchOpen]);
 
   useEffect(() => { setOpen(false); setSearchOpen(false); setExpanded(null); }, [pathname]);
 
@@ -67,7 +75,7 @@ export function GlassHeader(props: {
   const iconButton = "grid h-6 w-6 place-items-center rounded-full text-[#0A0A0A] transition-colors duration-200 hover:bg-black/[0.06] sm:h-[26px] sm:w-[26px]";
 
   return (
-    <header className={`jeeva-glass-header sticky top-0 ${open ? "z-[70]" : "z-40"} px-2 pt-2 sm:px-4 sm:pt-3 ${pathname === "/" ? "-mb-9 sm:-mb-[42px]" : "pb-2 sm:pb-3"}`} data-festival-active={props.festivalActive ? "true" : "false"}>
+    <header ref={headerRef} className={`jeeva-glass-header sticky top-0 ${open ? "z-[70]" : "z-40"} px-2 pt-2 sm:px-4 sm:pt-3 ${pathname === "/" ? "-mb-9 sm:-mb-[42px]" : "pb-2 sm:pb-3"}`} data-festival-active={props.festivalActive ? "true" : "false"}>
       {props.decoration}
       {/* Liquid-glass lens: bends what is behind the glass near its edges (Chromium); other browsers use the frosted fallback. */}
       <svg aria-hidden="true" width="0" height="0" className="absolute" focusable="false">

@@ -200,6 +200,14 @@ export function SupportChatbot() {
   const [orderFlow, setOrderFlow] = useState<{ step: "order" | "email"; orderNumber?: string } | null>(null);
   const nextId = useRef(1);
   const listRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLElement>(null);
+  // Tap or click anywhere outside the open chat box closes it.
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: PointerEvent) => { if (boxRef.current && !boxRef.current.contains(event.target as Node)) setOpen(false); };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [open]);
   const replyTimer = useRef<number | null>(null);
   const restored = useRef(false);
   const t = UI_TEXT[language];
@@ -352,6 +360,7 @@ export function SupportChatbot() {
     <>
       {open && (
         <section
+          ref={boxRef}
           role="dialog"
           aria-modal="false"
           aria-label="JEEVA chat"

@@ -1,5 +1,7 @@
 "use client";
 
+import type React from "react";
+
 import Link from "next/link";
 import { useState } from "react";
 import { brand } from "@/config/brand";
@@ -16,6 +18,14 @@ const COLOURS = ["Black", "White", "Ivory", "Beige", "Grey", "Navy", "Olive", "B
  * colours), then a large white-to-grey panel with link columns, an email signup, the big JEEVA
  * wordmark and a slowly turning 3D bag. On a phone: wordmark first, links in two columns, bag last.
  */
+const WHATSAPP = (process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? "").replace(/[^0-9]/g, "");
+const ic = (d: string) => <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
+const CONTACTS: { label: string; value: string; href: string; icon: React.ReactNode; external?: boolean }[] = [
+  { label: "Email", value: "the.jeeva.store@gmail.com", href: "mailto:the.jeeva.store@gmail.com", icon: ic("M3 6.5h18v11H3zM3.5 7l8.5 6.5L20.5 7") },
+  { label: "Phone", value: "+91 1324061426", href: "tel:+911324061426", icon: ic("M6.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2Z") },
+  ...(WHATSAPP ? [{ label: "WhatsApp", value: "Chat with us", href: `https://wa.me/${WHATSAPP}`, external: true, icon: ic("M4 20l1.3-3.9A8 8 0 1 1 8 18.9L4 20Z") }] : []),
+];
+
 export function AtelierFooter(props: {
   description: string;
   discoverHeading: string; customerHeading: string; houseHeading: string;
@@ -84,11 +94,29 @@ export function AtelierFooter(props: {
       {/* Big panel */}
       <section className="mt-2 rounded-t-[24px] bg-gradient-to-b from-white to-[#EFEFEF] px-5 pb-6 pt-10 sm:px-8">
         <p aria-hidden="true" className="jeeva-wordmark mb-8 text-[32px] leading-none text-[#8A8A8A] md:hidden">JEEVA</p>
-        <div className="grid gap-x-6 gap-y-9 grid-cols-2 md:grid-cols-[1fr_1fr_1fr_1.4fr]">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-9 md:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_1.25fr_1.35fr]">
           {column(props.discoverHeading, props.discoverLinks)}
           {column(props.customerHeading, props.customerLinks)}
           {column(props.houseHeading, [...props.houseLinks, { label: props.isSeller ? "Seller panel" : "Sell on JEEVA", href: props.isSeller ? "/seller" : "/sell" }])}
-          <div className="col-span-2 md:col-span-1">
+          <section aria-labelledby="footer-contact" className="col-span-2 md:col-span-1">
+            <h2 id="footer-contact" className="text-[14px] font-bold text-[#0A0A0A]">Contact us</h2>
+            <p className="mt-2 text-[13px] leading-6 text-[#5C5C5C]">Questions about an order, a size or a seller? Write or call us.</p>
+            <ul className="mt-4 space-y-2">
+              {CONTACTS.map((c) => (
+                <li key={c.label}>
+                  <a href={c.href} target={c.external ? "_blank" : undefined} rel={c.external ? "noopener noreferrer" : undefined} className="group flex items-center gap-3 rounded-[12px] border border-[#0A0A0A]/[0.08] bg-white/70 px-3 py-2.5 transition duration-200 hover:border-[#0A0A0A]/40 hover:bg-white">
+                    <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#0A0A0A] text-white">{c.icon}</span>
+                    <span className="min-w-0">
+                      <span className="block text-[10px] uppercase tracking-[0.16em] text-[#8A8A8A]">{c.label}</span>
+                      <span className="block truncate text-[13px] text-[#0A0A0A]">{c.value}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <Link href="/contact" className="mt-3 inline-block text-[12px] text-[#5C5C5C] underline underline-offset-4 hover:text-[#0A0A0A]">All ways to reach us</Link>
+          </section>
+          <div className="col-span-2 md:col-span-2 lg:col-span-1">
             <h2 className="text-[14px] font-bold text-[#0A0A0A]">Stay in the know</h2>
             <p className="mt-2 text-[13px] leading-6 text-[#5C5C5C]">New pieces, quiet offers and edits. No noise.</p>
             <form onSubmit={(e) => void subscribe(e)} className="mt-4 flex items-end gap-3">
@@ -97,7 +125,6 @@ export function AtelierFooter(props: {
               <button type="submit" disabled={status === "busy"} className="pb-2 text-[13px] font-semibold text-[#0A0A0A] underline-offset-4 hover:underline disabled:opacity-50">{status === "busy" ? "…" : "Sign up"}</button>
             </form>
             {message && <p role={status === "error" ? "alert" : "status"} className={`mt-2 text-[12px] ${status === "error" ? "text-[#B42318]" : "text-[#333333]"}`}>{message}</p>}
-            <p className="mt-5 text-[13px] text-[#5C5C5C]"><a href="mailto:the.jeeva.store@gmail.com" className={link}>the.jeeva.store@gmail.com</a> · <a href="tel:+911324061426" className={link}>+91 1324061426</a></p>
           </div>
         </div>
 

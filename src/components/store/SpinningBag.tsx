@@ -61,10 +61,12 @@ export default function SpinningBag() {
     >
       <div ref={bag} className="absolute left-1/2 top-[38px] h-[112px] w-[92px] -ml-[46px]" style={{ transformStyle: "preserve-3d" }}>
         {/* front and back */}
-        <div className={face} style={{ transform: "translateZ(19px)", background: "linear-gradient(160deg,#FFFFFF 0%,#F2F2F2 60%,#E6E6E6 100%)" }}>
+        <div className={face} style={{ transform: "translateZ(19px)", background: "linear-gradient(160deg,#FFFFFF 0%,#F2F2F2 60%,#E6E6E6 100%)", backfaceVisibility: "hidden" }}>
           <span className="jeeva-wordmark absolute inset-x-0 top-[46px] text-center text-[11px] text-[#0A0A0A]">JEEVA</span>
         </div>
-        <div className={face} style={{ transform: "rotateY(180deg) translateZ(19px)", background: "linear-gradient(200deg,#FAFAFA,#E4E4E4)" }} />
+        <div className={face} style={{ transform: "rotateY(180deg) translateZ(19px)", background: "linear-gradient(200deg,#FAFAFA,#E4E4E4)", backfaceVisibility: "hidden" }}>
+          <span className="jeeva-wordmark absolute inset-x-0 top-[46px] text-center text-[11px] text-[#0A0A0A]">JEEVA</span>
+        </div>
         {/* sides */}
         <div className="absolute top-0 h-full w-[38px] rounded-[2px] border border-black/[0.06]" style={{ left: "27px", transform: "rotateY(90deg) translateZ(46px)", background: "linear-gradient(90deg,#EDEDED,#DADADA)" }} />
         <div className="absolute top-0 h-full w-[38px] rounded-[2px] border border-black/[0.06]" style={{ left: "27px", transform: "rotateY(-90deg) translateZ(46px)", background: "linear-gradient(90deg,#DADADA,#F0F0F0)" }} />
