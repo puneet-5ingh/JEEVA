@@ -49,8 +49,37 @@ body { @apply bg-ivory text-onyx antialiased; text-rendering: optimizeLegibility
   ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #CCCCCC, #929292); border: 3px solid transparent; background-clip: padding-box; }
 }
 
+/* ---------- Smooth, premium motion: one easing everywhere ---------- */
+:root { --jeeva-ease: cubic-bezier(0.22, 1, 0.36, 1); --jeeva-ease-soft: cubic-bezier(0.4, 0, 0.2, 1); }
+:where(a, button, [role="button"], summary, input, select, textarea) {
+  transition-timing-function: var(--jeeva-ease);
+}
+:where(button, [role="button"], a[class*="rounded-full"]):active { transform: scale(0.98); }
+/* New page: a soft rise and fade. */
+/* Opacity only: a transform here would shift fixed bars inside the page while it fades. */
+@keyframes jeeva-page-in { from { opacity: 0; } to { opacity: 1; } }
+/* "backwards": the effect ends with the fade, so no lasting stacking context traps modals under the header. */
+.jeeva-page-enter { animation: jeeva-page-in 0.5s var(--jeeva-ease) backwards; }
+/* Product photos zoom slowly on hover, like a lens pulling focus. */
+@media (hover: hover) {
+  article.group img { transition: transform 1.1s var(--jeeva-ease), opacity 0.6s var(--jeeva-ease); }
+  article.group:hover img { transform: scale(1.045); }
+}
+/* Sections and product cards rise in as they scroll into view (CSS only; no layout cost). */
+@supports (animation-timeline: view()) {
+  @keyframes jeeva-rise { from { opacity: 0; transform: translate3d(0, 28px, 0); } to { opacity: 1; transform: none; } }
+  /* Cards and opted-in blocks only: an animated transform turns an element into a containing block, which
+     would trap fixed popups inside page sections. */
+  #main-content article.group, .jeeva-rise {
+    animation: jeeva-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 38%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .jeeva-page-enter, #main-content article.group, .jeeva-rise { animation: none !important; opacity: 1 !important; transform: none !important; }
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
