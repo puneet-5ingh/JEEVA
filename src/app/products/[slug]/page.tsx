@@ -168,7 +168,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
           <div className="my-7 h-px bg-neutral-200"/>
           {rich.offer&&<BuyBoxOffer text={rich.offer.text}/>}
           {availableStock>0?<ProductPurchase variants={mappedVariants} basePrice={basePrice} imageUrl={images[0]?.url ?? null} title={product.title} initialColor={initialColor} sizeStyle={rich.packCards?"cards":"buttons"} sizeTitle={rich.packCards?.title ?? null}/>:<BackInStockForm variants={mappedVariants} productTitle={product.title}/>}
-          {availableStock>0&&<DeliveryCheck estimate={deliveryEstimate} itemPrice={Number(basePrice)}/>}
+          {availableStock>0&&<DeliveryCheck estimate={deliveryEstimate} itemPrice={Number(basePrice)} productId={product.id}/>}
           <ProductCustomerActions productId={product.id} title={product.title} slug={product.slug}/>
           <ProductAccordions items={[
             ...(product.description?[{ key: "details", title: "Product details", open: true, content: <p className="whitespace-pre-line">{product.description}</p> }]:[]),

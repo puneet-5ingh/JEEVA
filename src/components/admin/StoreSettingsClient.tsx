@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import DeliveryCoverage, { type Coverage } from "@/components/admin/DeliveryCoverage";
 
 type Pin = { pincode: string; city: string | null; state: string | null; isServiceable: boolean; codAvailable: boolean; etaDays: number | null; source: string };
 type Method = { id: string; name: string; price: string; freeAbove: string | null; minDays: number; maxDays: number; isActive: boolean; sortOrder: number };
@@ -11,7 +12,7 @@ const input = "w-full border border-black/15 bg-[#EFEFEF] px-3 py-2 text-sm text
 const btn = "border border-[#0A0A0A]/50 px-3 py-2 text-[11px] uppercase tracking-[0.12em] text-[#0A0A0A] hover:bg-[#0A0A0A]/15 disabled:opacity-40";
 const primary = "bg-[#0A0A0A] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FFFFFF] disabled:opacity-40";
 
-export default function StoreSettingsClient({ pins, pinCount, methods, policies, query }: { pins: Pin[]; pinCount: number; methods: Method[]; policies: Policy[]; query: string }) {
+export default function StoreSettingsClient({ pins, pinCount, methods, policies, query, coverage }: { pins: Pin[]; pinCount: number; methods: Method[]; policies: Policy[]; query: string; coverage: Coverage }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -21,6 +22,8 @@ export default function StoreSettingsClient({ pins, pinCount, methods, policies,
   const [search, setSearch] = useState(query);
   const activeMethods = methods.filter((m) => m.isActive).length;
   const publishedPolicies = policies.filter((p) => p.customised).length;
+  const live = coverage.enabled && coverage.configured;
+  const noAreas = !live && pinCount === 0;
 
   async function act(body: Record<string, unknown>) {
     setBusy(true);
@@ -45,11 +48,11 @@ export default function StoreSettingsClient({ pins, pinCount, methods, policies,
       <header>
         <p className="text-xs uppercase tracking-[.2em] text-[#0A0A0A]">Store settings</p>
         <h1 className="mt-2 font-display text-4xl">Delivery & policies</h1>
-        <p className="mt-2 max-w-3xl text-sm text-[#5C5C5C]">Checkout delivers only to PIN codes listed here (unless live Shiprocket serviceability is switched on). Add your serviceable PIN codes before launch.</p>
+        <p className="mt-2 max-w-3xl text-sm text-[#5C5C5C]">Where you deliver, shipping charges and store policies. With live Shiprocket checks on, delivery areas come from Shiprocket automatically.</p>
       </header>
-      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${pinCount === 0 || activeMethods === 0 ? "border-warn/40 bg-[#FFFFFF] text-warn" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
+      <section aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 text-sm ${noAreas || activeMethods === 0 ? "border-warn/40 bg-[#FFFFFF] text-warn" : "border-ok/40 bg-[#F5F5F5] text-ok"}`}>
         <span>
-          {pinCount === 0
+          {noAreas
             ? "No delivery PIN codes yet. Customers cannot check out until you add the areas you deliver to."
             : activeMethods === 0
               ? "No active shipping method. Checkout needs at least one."
@@ -61,15 +64,18 @@ export default function StoreSettingsClient({ pins, pinCount, methods, policies,
       <section className="border border-[#0A0A0A]/25 bg-gradient-to-r from-[#FFFFFF] via-[#FFFFFF] to-[#FFFFFF] px-5 py-4">
         <p className="text-[9px] uppercase tracking-[0.24em] text-[#0A0A0A]">Delivery brief · live</p>
         <p className="mt-2 text-sm leading-6 text-[#0A0A0A]">
-          {pinCount} PIN codes listed · {methods.length} shipping methods ({activeMethods} active) · {publishedPolicies}/{policies.length} policies published by you.
+          {live ? "Live Shiprocket delivery checks" : `${pinCount} PIN codes listed`} · {methods.length} shipping methods ({activeMethods} active) · {publishedPolicies}/{policies.length} policies published by you.
         </p>
       </section>
 
       {msg && <p role="status" className={`text-sm ${msg.ok ? "text-ok" : "text-alert"}`}>{msg.text}</p>}
 
-      <section className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
-        <h2 className="font-display text-xl">Serviceable PIN codes <span className="text-sm text-[#5C5C5C]">({pinCount})</span></h2>
-        {pinCount === 0 && <p className="mt-2 border border-warn/30 bg-warn/[.06] p-3 text-xs text-warn">No PIN codes yet. Customers cannot check out until you add the areas you deliver to.</p>}
+      <DeliveryCoverage coverage={coverage} act={act} busy={busy} />
+
+      <details className="group border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5" open={noAreas || undefined}>
+        <summary className="cursor-pointer list-none font-display text-xl">Backup PIN list <span className="text-sm text-[#5C5C5C]">({pinCount})</span> <span className="ml-2 align-middle font-sans text-[11px] uppercase tracking-[0.14em] text-[#5C5C5C] group-open:hidden">Show</span></summary>
+        <p className="mt-1 text-xs text-[#5C5C5C]">{live ? "Used only if Shiprocket can't be reached." : "Live checks are off, so checkout delivers only to PIN codes listed here."}</p>
+        {noAreas && <p className="mt-2 border border-warn/30 bg-warn/[.06] p-3 text-xs text-warn">No PIN codes yet. Customers cannot check out until you add the areas you deliver to.</p>}
         <label className="mt-3 block text-[10px] uppercase tracking-wider text-[#5C5C5C]">Add or update PIN codes (paste many: separated by commas, spaces or new lines)
           <textarea rows={4} className={input} value={bulk.pins} onChange={(e) => setBulk({ ...bulk, pins: e.target.value })} placeholder="110001, 110002, 400001&#10;560001" />
         </label>
@@ -107,7 +113,7 @@ export default function StoreSettingsClient({ pins, pinCount, methods, policies,
           </table>
           {pinCount > pins.length && <p className="mt-2 text-[10px] text-[#8A8A8A]">Showing {pins.length} of {pinCount}. Use search to find a specific PIN.</p>}
         </div>
-      </section>
+      </details>
 
       <section className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
         <h2 className="font-display text-xl">Shipping methods</h2>

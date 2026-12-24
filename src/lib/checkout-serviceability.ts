@@ -22,14 +22,14 @@ export type CheckoutServiceabilityResult = {
 
 type Courier = { etd_hours?: unknown; estimated_delivery_days?: unknown; cod?: unknown; blocked?: unknown; city?: unknown; state?: unknown };
 
-function couriers(response: unknown): Courier[] {
+export function couriers(response: unknown): Courier[] {
   const list = pick(response, "data", "available_courier_companies") ?? pick(response, "available_courier_companies");
   if (!Array.isArray(list)) return [];
   // Exclude couriers the account has blocked.
   return (list as Courier[]).filter((courier) => Number(courier.blocked ?? 0) !== 1);
 }
 
-function fastestDays(list: Courier[]): number | null {
+export function fastestDays(list: Courier[]): number | null {
   const days = list
     .map((courier) => Number(courier.estimated_delivery_days))
     .filter((value) => Number.isFinite(value) && value > 0);
@@ -86,13 +86,20 @@ export async function checkCheckoutServiceability(input: {
   const etas = origins.map((origin) => origin.etaDays).filter((value): value is number => value !== null);
   const etaDays = serviceable && etas.length ? Math.max(...etas) : null;
 
+  // The owner's overrides win over the courier answer: a blocked PIN stays blocked, a no-COD PIN stays prepaid only.
+  const existing = await db.pincodeServiceability.findUnique({ where: { pincode: input.deliveryPostcode }, select: { source: true } });
+  if (existing?.source === "OWNER_BLOCKED") {
+    return { pincode: input.deliveryPostcode, serviceable: false, codAvailable: false, etaDays: null, city, state, origins, source: "SHIPROCKET" };
+  }
+  const noCod = existing?.source === "OWNER_NO_COD";
+  const finalCod = noCod ? false : codAvailable;
   await db.pincodeServiceability.upsert({
     where: { pincode: input.deliveryPostcode },
-    create: { pincode: input.deliveryPostcode, isServiceable: serviceable, codAvailable, etaDays, city, state, source: "SHIPROCKET" },
-    update: { isServiceable: serviceable, codAvailable, etaDays, ...(city ? { city } : {}), ...(state ? { state } : {}), source: "SHIPROCKET" },
+    create: { pincode: input.deliveryPostcode, isServiceable: serviceable, codAvailable: finalCod, etaDays, city, state, source: "SHIPROCKET" },
+    update: { isServiceable: serviceable, codAvailable: finalCod, etaDays, ...(city ? { city } : {}), ...(state ? { state } : {}), ...(noCod ? {} : { source: "SHIPROCKET" }) },
   });
 
-  return { pincode: input.deliveryPostcode, serviceable, codAvailable, etaDays, city, state, origins, source: "SHIPROCKET" };
+  return { pincode: input.deliveryPostcode, serviceable, codAvailable: finalCod, etaDays, city, state, origins, source: "SHIPROCKET" };
 }
 
 /**

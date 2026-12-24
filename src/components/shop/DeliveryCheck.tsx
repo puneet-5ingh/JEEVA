@@ -16,7 +16,7 @@ export type DeliveryEstimate = { earliest: string; latest: string; shippingPrice
  * Product page delivery box. Before a PIN code is entered it shows the usual delivery charge and an
  * estimated delivery window (default delivery option); the PIN check then confirms the exact area.
  */
-export default function DeliveryCheck({ estimate = null, itemPrice = null }: { estimate?: DeliveryEstimate | null; itemPrice?: number | null }) {
+export default function DeliveryCheck({ estimate = null, itemPrice = null, productId = null }: { estimate?: DeliveryEstimate | null; itemPrice?: number | null; productId?: string | null }) {
   const [pin, setPin] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -27,7 +27,7 @@ export default function DeliveryCheck({ estimate = null, itemPrice = null }: { e
     setBusy(true);
     setError("");
     try {
-      const response = await fetch(`/api/delivery/check?pincode=${value}`, { cache: "no-store" });
+      const response = await fetch(`/api/delivery/check?pincode=${value}${productId ? `&productId=${encodeURIComponent(productId)}` : ""}`, { cache: "no-store" });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Could not check delivery right now.");
       setResult(data as Result);

@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
 import { isSameOriginRequest } from "@/lib/request-origin";
 import { rupeesToPaise } from "@/lib/finance/cod-remittance";
+import { productDelivery } from "@/lib/delivery-live";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,6 +29,9 @@ const schema = z.discriminatedUnion("action", [
     state: z.string().trim().max(100).optional(),
   }),
   z.object({ action: z.literal("setPin"), pincode: pin, isServiceable: z.boolean(), codAvailable: z.boolean() }),
+  z.object({ action: z.literal("testPin"), pincode: pin }),
+  // Owner overrides beat the courier answer: block a PIN fully, allow prepaid only, or clear back to normal.
+  z.object({ action: z.literal("override"), pincode: pin, mode: z.enum(["block", "noCod", "clear"]) }),
   z.object({
     action: z.literal("saveMethod"),
     id: z.string().max(100).optional(),
@@ -71,6 +75,27 @@ export async function POST(request: NextRequest) {
       await db.pincodeServiceability.update({ where: { pincode: input.pincode }, data: { isServiceable: input.isServiceable, codAvailable: input.isServiceable && input.codAvailable } });
       await db.auditLog.create({ data: { actorId: owner.id, action: "PINCODE_UPDATED", entity: "PincodeServiceability", entityId: input.pincode, after: { isServiceable: input.isServiceable, codAvailable: input.codAvailable } } });
       return NextResponse.json({ ok: true, message: `PIN ${input.pincode} updated.` });
+    }
+
+    if (input.action === "testPin") {
+      // Read-only check (records nothing), same answer the product page would give.
+      const answer = await productDelivery(null, input.pincode, { record: false });
+      return NextResponse.json({ ok: true, result: answer });
+    }
+
+    if (input.action === "override") {
+      const key = { pincode: input.pincode };
+      if (input.mode === "block") {
+        await db.pincodeServiceability.upsert({ where: key, create: { ...key, isServiceable: false, codAvailable: false, source: "OWNER_BLOCKED" }, update: { isServiceable: false, codAvailable: false, source: "OWNER_BLOCKED" } });
+      } else if (input.mode === "noCod") {
+        await db.pincodeServiceability.upsert({ where: key, create: { ...key, isServiceable: true, codAvailable: false, source: "OWNER_NO_COD" }, update: { codAvailable: false, source: "OWNER_NO_COD" } });
+      } else {
+        // Back to normal: served with COD again; with live checks on, the next Shiprocket check replaces this.
+        await db.pincodeServiceability.update({ where: key, data: { isServiceable: true, codAvailable: true, source: "MANUAL" } });
+      }
+      await db.auditLog.create({ data: { actorId: owner.id, action: "PINCODE_OVERRIDE", entity: "PincodeServiceability", entityId: input.pincode, after: { mode: input.mode } } });
+      const text = input.mode === "block" ? `PIN ${input.pincode} blocked. No orders will ship there.` : input.mode === "noCod" ? `PIN ${input.pincode} set to prepaid only.` : `Override removed for ${input.pincode}.`;
+      return NextResponse.json({ ok: true, message: text });
     }
 
     if (input.action === "saveMethod") {
