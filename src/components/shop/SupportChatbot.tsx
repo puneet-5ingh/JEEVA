@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import JeevaMark from "@/components/store/JeevaMark";
 import {
   BOT_NAME,
   FALLBACK_ANSWER,
@@ -370,11 +371,11 @@ export function SupportChatbot() {
           role="dialog"
           aria-modal="false"
           aria-label="JEEVA chat"
-          className="jeeva-chat-lift jeeva-liquid-panel fixed inset-0 z-[90] flex flex-col overflow-hidden text-[#0A0A0A] sm:inset-auto sm:bottom-[18px] sm:right-4 sm:max-h-[min(620px,calc(100vh-110px))] sm:w-[380px] sm:rounded-[24px]"
+          className="jeeva-chat-lift jeeva-liquid-panel fixed inset-x-2 bottom-[calc(8px+env(safe-area-inset-bottom))] z-[90] flex max-h-[min(75svh,620px)] flex-col overflow-hidden rounded-[24px] text-[#0A0A0A] sm:inset-x-auto sm:bottom-[18px] sm:right-4 sm:max-h-[min(620px,calc(100vh-110px))] sm:w-[380px]"
         >
           <header className="flex items-center justify-between gap-3 px-5 pb-3 pt-4">
             <div className="flex items-center gap-3">
-              <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-full bg-[#0A0A0A] font-serif text-[17px] text-white">J</span>
+              <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-full bg-[#0A0A0A]"><JeevaMark tone="light" className="h-[11px] w-[22px]" /></span>
               <div>
                 <p className="jeeva-wordmark text-[15px] leading-none">{BOT_NAME}</p>
                 <p className="mt-1 text-[11px] text-[#5C5C5C]">{t.tagline}</p>
@@ -495,12 +496,12 @@ function ChatMessageForm({ language }: { language: ChatLanguage }) {
 }
 
 
-/** JEEVA chat mark: a white speech bubble (tail bottom-left) with a bold straight-stroke J. 27px on a 48px button. */
+/** JEEVA chat mark: a white speech bubble (tail bottom-left) with the JEEVA infinity inside. 27px on a 48px button. */
 function JeevaChatIcon() {
   return (
     <svg viewBox="0 0 27 27" className="h-[25px] w-[25px] sm:h-[27px] sm:w-[27px]" aria-hidden="true">
       <path d="M13.5 2.5c6.08 0 11 4.25 11 9.5s-4.92 9.5-11 9.5c-1.2 0-2.36-.17-3.44-.48L4.2 23.9a.6.6 0 0 1-.83-.68l1.02-4.06C3.24 17.6 2.5 15.88 2.5 14v-2c0-5.25 4.92-9.5 11-9.5Z" fill="#FFFFFF" />
-      <path d="M11.2 7.8h5.6M15.1 7.8v6.4c0 1.75-1.05 2.8-2.65 2.8-1.2 0-2.05-.55-2.45-1.55" fill="none" stroke="#0A0A0A" strokeWidth="2.2" strokeLinecap="square" strokeLinejoin="miter" />
+      <path d="M13.5 12C12.2 10.2 10.9 9.4 9.6 9.4C8.2 9.4 7.1 10.5 7.1 12C7.1 13.5 8.2 14.6 9.6 14.6C10.9 14.6 12.2 13.8 13.5 12C14.8 10.2 16.1 9.4 17.4 9.4C18.8 9.4 19.9 10.5 19.9 12C19.9 13.5 18.8 14.6 17.4 14.6C16.1 14.6 14.8 13.8 13.5 12Z" fill="none" stroke="#0A0A0A" strokeWidth="1.9" strokeLinejoin="round" />
     </svg>
   );
 }
