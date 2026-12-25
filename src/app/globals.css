@@ -670,8 +670,8 @@ span[class*="border-alert"][class*="text-alert"]::before { animation: jeeva-aler
 @media (prefers-reduced-motion: reduce) { .jeeva-medallion-float, .jeeva-medallion-shadow { animation: none; } }
 
 /* Hero infinity: the coin symbol-mode footprint, 20% smaller (base 122 px, 96 px on phones). */
-.jeeva-infinity { --coin: 122px; width: calc(var(--coin) * 1.75); margin-block: calc(var(--coin) * -0.4); }
-@media (max-width: 749px) { .jeeva-infinity { --coin: 96px; } }
+.jeeva-infinity { --coin: 152px; width: calc(var(--coin) * 1.75); margin-block: calc(var(--coin) * -0.4); }
+@media (max-width: 749px) { .jeeva-infinity { --coin: 120px; } }
 
 /* Hand hint over the infinity: presses, sweeps left with a light trail, lifts. Gone once it is turned. */
 .coin-hand { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; transition: opacity .25s ease; }

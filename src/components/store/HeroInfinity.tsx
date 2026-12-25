@@ -78,7 +78,7 @@ void main(){
   float s = sqrt(disc), t = -b - s, far = -b + s, near = 1e3, close = t;
   float px = 2.34 / min(uRes.x, uRes.y);
   bool hit = false;
-  for (int i = 0; i < 110; i++) {
+  for (int i = 0; i < 96; i++) {
     float d = map(o + r * t);
     if (d < near) { near = d; close = t; }
     if (d < 0.001) { hit = true; break; }
@@ -255,6 +255,12 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
     const st = { yaw: -0.5, tilt: 0.12, roll: ROLL, speed: SPIN, tiltSpeed: 0, time: 0, held: false, moved: 0, starBudget: 0, lastX: 0, lastY: 0, lastT: 0, aimYaw: -0.5, aimTilt: 0.12 };
     // The star layer's box, read once per frame at most (reading it per star forced extra layouts).
     let skyBox: DOMRect | null = null;
+    let starsQueued = false;
+    const idle = (fn: () => void) => {
+      const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+      if (w.requestIdleCallback) w.requestIdleCallback(fn, { timeout: 120 });
+      else window.setTimeout(fn, 0);
+    };
 
     const sparkle = (clientX: number, clientY: number, count: number, force: number) => {
       const skyEl = sky.current;
@@ -307,14 +313,15 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
       const goalTilt = wave(0.374, 0.37, 0) + wave(0.218, 0.61, 1);
       const goalRoll = ROLL + wave(0.06, 0.29, 2) + wave(0.04, 0.47, 3);
       // Auto spin stays clockwise; its pace drifts a little so it never feels mechanical.
-      const goalSpeed = SPIN * (1 + 0.28 * Math.sin(st.time * 0.53 + phases[4]!) + 0.14 * Math.sin(st.time * 1.3 + phases[5]!));
+      // One steady clockwise pace (a drifting pace read as small jerks); only the lean breathes.
+      const goalSpeed = SPIN;
       if (st.held) {
         // While dragged, glide toward the finger instead of jumping with each pointer event.
         const k = 1 - Math.exp(-dt * 22);
         st.yaw += (st.aimYaw - st.yaw) * k;
         st.tilt += (st.aimTilt - st.tilt) * k;
       } else {
-        st.speed += (goalSpeed - st.speed) * (1 - Math.exp(-dt * 0.9));
+        st.speed += (goalSpeed - st.speed) * Math.min(1, dt * 1.2);
         st.yaw += st.speed * dt;
         st.tiltSpeed *= Math.exp(-dt * 1.8);
         st.tilt += st.tiltSpeed * dt;
@@ -323,20 +330,28 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
       }
       // Stars: a few while it turns on its own, more the faster it is spun.
       const excess = (Math.abs(st.speed - goalSpeed) + Math.abs(st.tiltSpeed)) * 57.3;
-      st.starBudget += dt * (2.5 + Math.min(60, Math.max(0, excess - 40) / 12));
-      if (st.starBudget >= 1) {
-        const box = el.getBoundingClientRect();
-        skyBox = sky.current?.getBoundingClientRect() ?? null;
-        while (st.starBudget >= 1) {
-          st.starBudget -= 1;
+      st.starBudget = Math.min(8, st.starBudget + dt * (2.5 + Math.min(60, Math.max(0, excess - 40) / 12)));
+      if (st.starBudget >= 1 && !starsQueued) {
+        // Build the stars in idle time, so a frame is never held up by new page elements.
+        starsQueued = true;
+        const count = Math.min(6, Math.floor(st.starBudget));
+        st.starBudget -= count;
+        const force = 0.6 + Math.min(1.2, excess / 800);
+        idle(() => {
+          starsQueued = false;
+          if (!alive) return;
+          const box = el.getBoundingClientRect();
+          skyBox = sky.current?.getBoundingClientRect() ?? null;
+          for (let n = 0; n < count; n++) {
           const u = Math.random() * Math.PI * 2;
           const k = 1 + Math.sin(u) ** 2;
           const fx = 0.5 + (0.42 * Math.cos(u)) / k;
           const fy = 0.5 + (0.42 * Math.sin(u) * Math.cos(u)) / k;
-          sparkle(box.left + fx * box.width, box.top + fy * box.height, 1, 0.6 + Math.min(1.2, excess / 800));
-        }
+          sparkle(box.left + fx * box.width, box.top + fy * box.height, 1, force);
+          }
+          skyBox = null;
+        });
       }
-      skyBox = null;
       el.style.transform = `translate3d(${wave(7, 0.33, 4).toFixed(2)}px, ${(wave(6, 0.41, 5) - 4).toFixed(2)}px, 0)`;
       draw();
     };
