@@ -1,6 +1,6 @@
 import { brandIcon } from "@/lib/brand-icon";
 
-// Browsers, crawlers and apps ask for /favicon.ico by default; answer with the J mark instead of a 404.
+// Browsers, crawlers and Google ask for /favicon.ico by default; answer with the JEEVA infinity mark.
 export const dynamic = "force-static";
 
 export async function GET() {
