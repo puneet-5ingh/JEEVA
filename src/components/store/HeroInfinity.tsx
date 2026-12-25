@@ -252,7 +252,7 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
     let uRot: WebGLUniformLocation | null = null;
     let ready = false;
     const phases = Array.from({ length: 6 }, () => Math.random() * Math.PI * 2);
-    const st = { yaw: -0.5, tilt: 0.12, roll: ROLL, speed: SPIN, tiltSpeed: 0, time: 0, held: false, moved: 0, starBudget: 0, lastX: 0, lastY: 0, lastT: 0, aimYaw: -0.5, aimTilt: 0.12 };
+    const st = { yaw: -0.5, tilt: 0.12, roll: ROLL, speed: SPIN, time: 0, held: false, moved: 0, starBudget: 0, lastX: 0, lastY: 0, lastT: 0 };
     // The star layer's box, read once per frame at most (reading it per star forced extra layouts).
     let skyBox: DOMRect | null = null;
     let starsQueued = false;
@@ -311,25 +311,18 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
       st.time += dt * 0.7;
       const wave = (size: number, pace: number, i: number) => size * Math.sin(st.time * pace + phases[i]!);
       const goalTilt = wave(0.374, 0.37, 0) + wave(0.218, 0.61, 1);
-      const goalRoll = ROLL + wave(0.06, 0.29, 2) + wave(0.04, 0.47, 3);
-      // Auto spin stays clockwise; its pace drifts a little so it never feels mechanical.
-      // One steady clockwise pace (a drifting pace read as small jerks); only the lean breathes.
+      const goalRoll = ROLL + wave(0.08, 0.29, 2) + wave(0.05, 0.47, 3);
+      // Same motion as the WISHI coin: one steady clockwise pace; after a spin it eases back to that pace,
+      // and the lean drifts on slow overlapping waves so it never repeats and never jerks.
       const goalSpeed = SPIN;
-      if (st.held) {
-        // While dragged, glide toward the finger instead of jumping with each pointer event.
-        const k = 1 - Math.exp(-dt * 22);
-        st.yaw += (st.aimYaw - st.yaw) * k;
-        st.tilt += (st.aimTilt - st.tilt) * k;
-      } else {
+      if (!st.held) {
         st.speed += (goalSpeed - st.speed) * Math.min(1, dt * 1.2);
         st.yaw += st.speed * dt;
-        st.tiltSpeed *= Math.exp(-dt * 1.8);
-        st.tilt += st.tiltSpeed * dt;
         st.tilt += (goalTilt - st.tilt) * Math.min(1, dt);
         st.roll += (goalRoll - st.roll) * Math.min(1, dt);
       }
       // Stars: a few while it turns on its own, more the faster it is spun.
-      const excess = (Math.abs(st.speed - goalSpeed) + Math.abs(st.tiltSpeed)) * 57.3;
+      const excess = Math.abs(st.speed - goalSpeed) * 57.3;
       st.starBudget = Math.min(8, st.starBudget + dt * (2.5 + Math.min(60, Math.max(0, excess - 40) / 12)));
       if (st.starBudget >= 1 && !starsQueued) {
         // Build the stars in idle time, so a frame is never held up by new page elements.
@@ -366,7 +359,6 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
 
     const down = (e: PointerEvent) => {
       st.held = true;
-      st.aimYaw = st.yaw; st.aimTilt = st.tilt;
       st.lastX = e.clientX; st.lastY = e.clientY; st.lastT = e.timeStamp;
       el.setPointerCapture(e.pointerId);
     };
@@ -375,18 +367,18 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
       const dx = e.clientX - st.lastX;
       const dy = e.clientY - st.lastY;
       const secs = Math.max(1, e.timeStamp - st.lastT) / 1000;
-      // Left/right turns it, up/down tips it over: any direction.
-      st.aimYaw += dx * 0.014;
-      st.aimTilt += dy * 0.012;
-      // Smoothed finger speed, so a release flick carries on evenly instead of with a jolt.
-      st.speed = st.speed * 0.65 + Math.max(-9, Math.min(9, (dx * 0.014) / secs)) * 0.35;
-      st.tiltSpeed = st.tiltSpeed * 0.65 + Math.max(-9, Math.min(9, (dy * 0.012) / secs)) * 0.35;
+      // As on the coin: split the drag into the part that turns it and the part that tips its axis.
+      const around = dx * Math.cos(ROLL) - dy * Math.sin(ROLL);
+      const along = dx * Math.sin(ROLL) + dy * Math.cos(ROLL);
+      st.yaw += around * 0.014;
+      st.tilt = Math.max(-0.9, Math.min(0.9, st.tilt + along * 0.008));
+      st.speed = Math.max(-8, Math.min(8, (around * 0.014) / secs));
       st.moved += Math.hypot(dx, dy);
       if (st.moved > 14) setHint(false);
       const fingerSpeed = Math.hypot(dx, dy) / secs;
       if (fingerSpeed > 60 && Math.random() < 0.5) sparkle(e.clientX, e.clientY, Math.min(4, 1 + Math.floor(fingerSpeed / 700)), 0.7 + Math.min(1, fingerSpeed / 2500));
       st.lastX = e.clientX; st.lastY = e.clientY; st.lastT = e.timeStamp;
-      if (still.matches) { st.yaw = st.aimYaw; st.tilt = st.aimTilt; draw(); }
+      if (still.matches) draw();
     };
     const up = () => { st.held = false; };
     el.addEventListener("pointerdown", down);
