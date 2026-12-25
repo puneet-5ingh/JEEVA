@@ -53,13 +53,16 @@ float field(vec2 p, int ch){
   vec4 t = texture(uField, c);
   return (ch == 0 ? t.r : t.g) + length(uv - c) * ${UNIT.toFixed(1)};
 }
+float bold(vec2 p){ return texture(uField, clamp(p / ${UNIT.toFixed(1)} + 0.5, 0.004, 0.996)).b; }
 float map(vec3 p){
+  // The bold sweep is deeper (raised), the fine sweeps flatter.
+  float tube = TUBE * mix(0.7, 1.4, bold(p.xy));
   float z = p.z / FLAT;
   float d = field(p.xy, 0) + CORE;
-  float s = d <= 0. ? (abs(z) - TUBE) * 0.8 : (length(vec2(d, z)) - TUBE) * 0.8;
+  float s = d <= 0. ? (abs(z) - tube) * 0.8 : (length(vec2(d, z)) - tube) * 0.8;
   // Engraving: inside the letters, take a thin layer off both faces.
   // The back face gets the words mirrored, so they read the right way round from behind too.
-  float cut = max(field(vec2(p.z < 0. ? -p.x : p.x, p.y), 1), (TUBE - ENGRAVE) - abs(z));
+  float cut = max(field(vec2(p.z < 0. ? -p.x : p.x, p.y), 1), (tube - ENGRAVE) - abs(z));
   return max(s, -cut * 0.8) * FLAT;
 }
 vec3 normal(vec3 p){
@@ -106,7 +109,8 @@ void main(){
   vec3 col = studio(ref) * mix(0.86, 1.15, fres);
   // Engraved letters read a little darker, like cut metal.
   float inText = 1. - smoothstep(-0.004, 0.004, field(vec2(p.z < 0. ? -p.x : p.x, p.y), 1));
-  col *= mix(1., 0.62, inText * smoothstep(TUBE - ENGRAVE - 0.01, TUBE - ENGRAVE + 0.005, abs(p.z) / FLAT + 0.01));
+  float tubeHere = TUBE * mix(0.7, 1.4, bold(p.xy));
+  col *= mix(1., 0.62, inText * smoothstep(tubeHere - ENGRAVE - 0.01, tubeHere - ENGRAVE + 0.005, abs(p.z) / FLAT + 0.01));
   col = col / (1. + col * 0.28);
   col = pow(clamp(col, 0., 1.), vec3(0.86));
   color = vec4(col * alpha, alpha);
@@ -241,8 +245,31 @@ async function buildFields() {
       at += w;
     }
   }, 0.2);
-  const both = new Float32Array(FIELD * FIELD * 2);
-  for (let i = 0; i < FIELD * FIELD; i++) { both[i * 2] = shape[i]!; both[i * 2 + 1] = text[i]!; }
+  // How bold the ribbon is at each point (0 fine … 1 bold): drives the depth, so the bold sweep stands up
+  // proud like the front of the header mark while the fine sweeps sit flatter. Bold pieces are painted last,
+  // so at the crossing the front of the ribbon wins.
+  const boldness = (() => {
+    const big = FIELD;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = big;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+    const { pts } = centreLine(big);
+    const pieces = pts.map((a, i) => ({ a, b: pts[(i + 1) % pts.length]!, k: ((a.w + pts[(i + 1) % pts.length]!.w) / 2 / centreLine(big).scale - THIN) / (THICK - THIN) }));
+    pieces.sort((x, y) => x.k - y.k);
+    ctx.lineCap = "round";
+    for (const piece of pieces) {
+      const v = Math.round(Math.min(1, Math.max(0, piece.k)) * 255);
+      ctx.strokeStyle = `rgb(${v},${v},${v})`;
+      ctx.lineWidth = (piece.a.w + piece.b.w) / 2 + 10;
+      ctx.beginPath(); ctx.moveTo(piece.a.x, piece.a.y); ctx.lineTo(piece.b.x, piece.b.y); ctx.stroke();
+    }
+    const { data } = ctx.getImageData(0, 0, big, big);
+    const out = new Float32Array(big * big);
+    for (let y = 0; y < big; y++) for (let x = 0; x < big; x++) out[(big - 1 - y) * big + x] = data[(y * big + x) * 4]! / 255;
+    return blur(blur(out));
+  })();
+  const both = new Float32Array(FIELD * FIELD * 4);
+  for (let i = 0; i < FIELD * FIELD; i++) { both[i * 4] = shape[i]!; both[i * 4 + 1] = text[i]!; both[i * 4 + 2] = boldness[i]!; both[i * 4 + 3] = 0; }
   return both;
 }
 
@@ -274,6 +301,17 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
     const st = { yaw: -0.5, tilt: 0.12, roll: ROLL, speed: SPIN, time: 0, held: false, moved: 0, starBudget: 0, lastX: 0, lastY: 0, lastT: 0 };
     // The star layer's box, read once per frame at most (reading it per star forced extra layouts).
     let skyBox: DOMRect | null = null;
+    // Trackball: the customer's turn as a quaternion [w, x, y, z] plus its spin (radians/second around an axis).
+    const hand = { q: [1, 0, 0, 0] as [number, number, number, number], spin: [0, 0, 0] as [number, number, number] };
+    const turnBy = (ax: number, ay: number, az: number, angle: number) => {
+      const len = Math.hypot(ax, ay, az);
+      if (len < 1e-9 || Math.abs(angle) < 1e-9) return;
+      const h = angle / 2; const sn = Math.sin(h) / len;
+      const [bw, bx, by, bz] = [Math.cos(h), ax * sn, ay * sn, az * sn];
+      const [w, x, y, z] = hand.q;
+      const q: [number, number, number, number] = [bw * w - bx * x - by * y - bz * z, bw * x + bx * w + by * z - bz * y, bw * y - bx * z + by * w + bz * x, bw * z + bx * y - by * x + bz * w];
+      const n = Math.hypot(...q); hand.q = [q[0] / n, q[1] / n, q[2] / n, q[3] / n];
+    };
     let starsQueued = false;
     const idle = (fn: () => void) => {
       const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
@@ -311,9 +349,19 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
       const { yaw, tilt, roll } = st;
       const [cy, sy, cx, sx, cz, sz] = [Math.cos(yaw), Math.sin(yaw), Math.cos(tilt), Math.sin(tilt), Math.cos(roll), Math.sin(roll)];
       const turn = (x: number, y: number, z: number) => [cz * x - sz * y, sz * x + cz * y, z];
+      const base = [...turn(cy, sx * sy, -cx * sy), ...turn(0, cx, sx), ...turn(sy, -sx * cy, cx * cy)]; // columns
+      // The customer's own turn (any direction) is applied on screen, on top of the automatic motion.
+      const [w, x, y, z] = hand.q;
+      const u = [
+        1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y),
+        2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x),
+        2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y),
+      ]; // columns
+      const m: number[] = [];
+      for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) m.push(u[r]! * base[c * 3]! + u[3 + r]! * base[c * 3 + 1]! + u[6 + r]! * base[c * 3 + 2]!);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(uRes, canvas.width, canvas.height);
-      gl.uniformMatrix3fv(uRot, false, [...turn(cy, sx * sy, -cx * sy), ...turn(0, cx, sx), ...turn(sy, -sx * cy, cx * cy)]);
+      gl.uniformMatrix3fv(uRot, false, m);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     const resize = () => {
@@ -335,13 +383,26 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
       // and the lean drifts on slow overlapping waves so it never repeats and never jerks.
       const goalSpeed = SPIN;
       if (!st.held) {
+        // After a flick it keeps turning that way, slowing down, then settles back upright into its own spin.
+        const [ax, ay, az] = hand.spin;
+        const rate = Math.hypot(ax, ay, az);
+        if (rate > 1e-4) turnBy(ax, ay, az, rate * dt);
+        const fade = Math.exp(-dt * 1.6);
+        hand.spin = [ax * fade, ay * fade, az * fade];
+        if (rate < 1.2) {
+          const k = 1 - Math.exp(-dt * 0.9);
+          const [w, x, y, z] = hand.q;
+          const sgn = w < 0 ? -1 : 1;
+          const q: [number, number, number, number] = [w + (sgn - w) * k, x * (1 - k), y * (1 - k), z * (1 - k)];
+          const n = Math.hypot(...q); hand.q = [q[0] / n, q[1] / n, q[2] / n, q[3] / n];
+        }
         st.speed += (goalSpeed - st.speed) * Math.min(1, dt * 1.2);
         st.yaw += st.speed * dt;
         st.tilt += (goalTilt - st.tilt) * Math.min(1, dt);
         st.roll += (goalRoll - st.roll) * Math.min(1, dt);
       }
       // Stars: a few while it turns on its own, more the faster it is spun.
-      const excess = Math.abs(st.speed - goalSpeed) * 57.3;
+      const excess = Math.hypot(...hand.spin) * 57.3;
       st.starBudget = Math.min(8, st.starBudget + dt * (2.5 + Math.min(60, Math.max(0, excess - 40) / 12)));
       if (st.starBudget >= 1 && !starsQueued) {
         // Build the stars in idle time, so a frame is never held up by new page elements.
@@ -378,6 +439,7 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
 
     const down = (e: PointerEvent) => {
       st.held = true;
+      hand.spin = [0, 0, 0];
       st.lastX = e.clientX; st.lastY = e.clientY; st.lastT = e.timeStamp;
       el.setPointerCapture(e.pointerId);
     };
@@ -386,12 +448,13 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
       const dx = e.clientX - st.lastX;
       const dy = e.clientY - st.lastY;
       const secs = Math.max(1, e.timeStamp - st.lastT) / 1000;
-      // As on the coin: split the drag into the part that turns it and the part that tips its axis.
-      const around = dx * Math.cos(ROLL) - dy * Math.sin(ROLL);
-      const along = dx * Math.sin(ROLL) + dy * Math.cos(ROLL);
-      st.yaw += around * 0.014;
-      st.tilt = Math.max(-0.9, Math.min(0.9, st.tilt + along * 0.008));
-      st.speed = Math.max(-8, Math.min(8, (around * 0.014) / secs));
+      // Free turn in any direction: it rolls the way the finger moves (right, left, up, down or slanting),
+      // around the axis at right angles to the finger's path, and can turn all the way over.
+      const k = 0.014;
+      turnBy(dy, dx, 0, Math.hypot(dx, dy) * k);
+      const sp = Math.min(9, (Math.hypot(dx, dy) * k) / secs);
+      const len = Math.hypot(dx, dy) || 1;
+      hand.spin = [(dy / len) * sp * 0.6 + hand.spin[0] * 0.4, (dx / len) * sp * 0.6 + hand.spin[1] * 0.4, 0];
       st.moved += Math.hypot(dx, dy);
       if (st.moved > 14) setHint(false);
       const fingerSpeed = Math.hypot(dx, dy) / secs;
@@ -430,7 +493,7 @@ export default function HeroInfinity({ dark }: { dark: boolean }) {
       gl.enableVertexAttribArray(slot);
       gl.vertexAttribPointer(slot, 2, gl.FLOAT, false, 0, 0);
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, FIELD, FIELD, 0, gl.RG, gl.FLOAT, fields);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, FIELD, FIELD, 0, gl.RGBA, gl.FLOAT, fields);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
