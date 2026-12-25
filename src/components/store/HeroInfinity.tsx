@@ -23,7 +23,18 @@ const CURVES: [number, number][][] = [
   [[100, 50], [116, 28], [136, 18], [154, 18]], [[154, 18], [174, 18], [186, 33], [186, 50]],
   [[186, 50], [186, 67], [174, 82], [154, 82]], [[154, 82], [136, 82], [116, 72], [100, 50]],
 ];
-const RIBBON = 16.5; // ribbon width in the 200-unit box (30% slimmer than before)
+const RIBBON = 16.5; // average ribbon width in the 200-unit box
+// Like the header mark: the sweep from the lower-left loop, through the crossing, into the upper-right loop is
+// the bold front of the ribbon; the other two sweeps are fine. The width swells and thins along the line.
+const THICK = RIBBON * 1.3;
+const THIN = RIBBON * 0.68;
+/** Ribbon width at a point, u = 0..1 around the line (0 = the crossing, heading into the upper-left loop). */
+function ribbonAt(u: number) {
+  const f = 0.5 - 0.5 * Math.cos(2 * Math.PI * u); // 0 on the fine sweeps, 1 on the bold one
+  const k = Math.min(1, Math.max(0, (f - 0.5) * 2.2 + 0.5));
+  const e = k * k * (3 - 2 * k);
+  return THIN + (THICK - THIN) * e;
+}
 
 const VERT = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
@@ -103,8 +114,8 @@ void main(){
 
 /** Points along the centre line with their heading, in canvas pixels. */
 function centreLine(size: number) {
-  const s = (size * SPAN) / (172 + RIBBON);
-  const pts: { x: number; y: number; a: number }[] = [];
+  const s = (size * SPAN) / (172 + THICK);
+  const pts: { x: number; y: number; a: number; w: number }[] = [];
   for (const c of CURVES) {
     const [p0, p1, p2, p3] = c as [[number, number], [number, number], [number, number], [number, number]];
     for (let i = 0; i < 60; i += 1) {
@@ -114,9 +125,10 @@ function centreLine(size: number) {
       const y = m * m * m * p0[1] + 3 * m * m * t * p1[1] + 3 * m * t * t * p2[1] + t * t * t * p3[1];
       const dx = 3 * m * m * (p1[0] - p0[0]) + 6 * m * t * (p2[0] - p1[0]) + 3 * t * t * (p3[0] - p2[0]);
       const dy = 3 * m * m * (p1[1] - p0[1]) + 6 * m * t * (p2[1] - p1[1]) + 3 * t * t * (p3[1] - p2[1]);
-      pts.push({ x: (x - 100) * s + size / 2, y: (y - 50) * s + size / 2, a: Math.atan2(dy, dx) });
+      pts.push({ x: (x - 100) * s + size / 2, y: (y - 50) * s + size / 2, a: Math.atan2(dy, dx), w: 0 });
     }
   }
+  pts.forEach((p, i) => { p.w = ribbonAt(i / pts.length) * s; });
   return { pts, scale: s };
 }
 
@@ -188,18 +200,24 @@ async function buildFields() {
   try { await document.fonts.load("800 40px Syne"); } catch { /* the font may already be there */ }
   const font = getComputedStyle(document.documentElement).getPropertyValue("--font-wordmark-web").trim() || "Syne";
   const shape = blur(blur(signedField((ctx, size) => {
-    const { pts, scale } = centreLine(size);
-    ctx.lineWidth = RIBBON * scale;
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
-    ctx.closePath();
+    const { pts } = centreLine(size);
+    // Short round-capped pieces, each as wide as the ribbon is there, give one smooth swelling outline.
+    ctx.lineCap = "round";
     ctx.strokeStyle = "#000";
-    ctx.stroke();
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i]!;
+      const b = pts[(i + 1) % pts.length]!;
+      ctx.lineWidth = (a.w + b.w) / 2;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
   }, RANGE)));
   const text = signedField((ctx, size) => {
     const { pts, scale } = centreLine(size);
-    ctx.font = `800 ${Math.round(RIBBON * scale * 0.5)}px ${font}, Syne, sans-serif`;
+    const fontAt = (w: number) => `800 ${Math.max(6, Math.round(w * 0.5))}px ${font}, Syne, sans-serif`;
+    ctx.font = fontAt(RIBBON * scale);
     ctx.fillStyle = "#000";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -218,7 +236,8 @@ async function buildFields() {
       let k = 1;
       while (k < lens.length - 1 && lens[k]! < mid) k++;
       const p = pts[k]!;
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillText(ch, 0, 0); ctx.restore();
+      // Letters follow the ribbon: larger on the bold sweep, smaller on the fine ones.
+      ctx.save(); ctx.font = fontAt(p.w); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillText(ch, 0, 0); ctx.restore();
       at += w;
     }
   }, 0.2);
