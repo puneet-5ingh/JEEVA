@@ -429,9 +429,13 @@ html,body,[data-jeeva-festival-animation],[data-jeeva-festival-animation]>*{back
 
         {/* Top line */}
         <div className="border-b border-white/[0.08] bg-[#0D0C0A]">
-          <Container className="flex max-w-none flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between lg:px-12">
+          <Container className="grid max-w-none items-center gap-4 py-5 text-center sm:grid-cols-[1fr_auto_1fr] sm:text-left lg:px-12">
             <p className="text-[9px] uppercase tracking-[0.28em] text-ivory/55"><span className="text-gold">JEEVA</span><span className="mx-3 text-gold/50">✦</span>{storeSettings.footer.topline}</p>
-            <Link href={storeSettings.footer.toplineLinkHref} className="group w-fit text-[9px] font-semibold uppercase tracking-[0.24em] text-gold transition hover:text-ivory">{storeSettings.footer.toplineLinkLabel} <span aria-hidden="true" className="inline-block transition group-hover:translate-x-1">↗</span></Link>
+            <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="group mx-auto inline-flex items-center gap-3 text-[9px] font-semibold uppercase tracking-[0.28em] text-gold transition hover:text-ivory sm:order-none">
+              <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full border border-gold/50 transition duration-300 group-hover:-translate-y-0.5 group-hover:border-gold group-hover:bg-gold group-hover:text-onyx">↑</span>
+              Back to top
+            </button>
+            <Link href={storeSettings.footer.toplineLinkHref} className="group mx-auto w-fit sm:mx-0 sm:justify-self-end text-[9px] font-semibold uppercase tracking-[0.24em] text-gold transition hover:text-ivory">{storeSettings.footer.toplineLinkLabel} <span aria-hidden="true" className="inline-block transition group-hover:translate-x-1">↗</span></Link>
           </Container>
         </div>
 
@@ -498,7 +502,6 @@ html,body,[data-jeeva-festival-animation],[data-jeeva-festival-animation]>*{back
             <div className="flex items-center gap-x-4 2xl:gap-x-5">
               <Link href={isSeller ? "/seller" : "/sell"} className="transition hover:text-gold">{isSeller ? "Seller panel" : "Sell on JEEVA"}</Link>
               {isOwner && <Link href="/admin/login" className="w-fit border-l border-white/15 pl-5 text-ivory/45 transition hover:text-gold">Admin Portal <span aria-hidden="true">↗</span></Link>}
-              <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="uppercase tracking-[inherit] text-gold transition hover:text-ivory">Back to top <span aria-hidden="true">↑</span></button>
             </div>
           </Container>
         </div>
