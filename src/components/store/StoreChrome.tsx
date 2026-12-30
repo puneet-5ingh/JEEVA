@@ -426,7 +426,6 @@ html,body,[data-jeeva-festival-animation],[data-jeeva-festival-animation]>*{back
       `}</style>
       <footer className="relative overflow-hidden bg-onyx text-ivory">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent" />
-        <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-24 h-[420px] w-[420px] rounded-full bg-gold/[0.06] blur-3xl" />
 
         {/* Top line */}
         <div className="border-b border-white/[0.08] bg-[#0D0C0A]">
@@ -436,74 +435,67 @@ html,body,[data-jeeva-festival-animation],[data-jeeva-festival-animation]>*{back
           </Container>
         </div>
 
-        {/* Main: brand · links · the bag */}
-        <Container className="relative grid gap-12 py-14 md:grid-cols-12 md:gap-10 md:py-16">
-          <div className="md:col-span-7 lg:col-span-4">
-            <div className="whitespace-nowrap"><Logo className="text-[34px]" animation={storeSettings.header.logoAnimation} /></div>
-            <p className="mt-5 max-w-sm text-sm leading-7 text-ivory/60">{storeSettings.footer.brandDescription}</p>
-            <p className="mt-5 border-l border-gold/70 pl-3 text-[9px] uppercase leading-5 tracking-[0.26em] text-gold">Considered style.<br />Lasting impression.</p>
-            <div className="group/contact relative mt-8 max-w-sm overflow-hidden border border-gold/25 bg-gradient-to-br from-white/[0.05] via-white/[0.015] to-transparent p-5 transition duration-700 hover:border-gold/60">
-              <div aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-gold/80 to-transparent" />
-              <p className="text-[9px] uppercase tracking-[0.3em] text-gold">Concierge</p>
-              <ul className="mt-4 space-y-3 text-sm">
-                <li>
-                  <a href="tel:+911324061426" className="group/item flex items-center gap-3 text-ivory/75 transition hover:text-gold">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center border border-gold/40 text-gold transition group-hover/item:bg-gold group-hover/item:text-onyx" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" strokeLinejoin="round" /></svg>
-                    </span>
-                    <span className="tracking-wide">+91 1324061426</span>
-                  </a>
-                </li>
-                <li>
-                  <a href="mailto:the.jeeva.store@gmail.com" className="group/item flex items-center gap-3 text-ivory/75 transition hover:text-gold">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center border border-gold/40 text-gold transition group-hover/item:bg-gold group-hover/item:text-onyx" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="5" width="18" height="14" rx="1.5" /><path d="m3.5 6.5 8.5 6 8.5-6" strokeLinejoin="round" /></svg>
-                    </span>
-                    <span className="break-all tracking-wide">the.jeeva.store@gmail.com</span>
-                  </a>
-                </li>
-              </ul>
-              <Link href="/contact" className="mt-5 inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.24em] text-ivory/60 transition hover:text-gold">All ways to reach us <span aria-hidden="true">→</span></Link>
+        {/* Main: brand · links · the bag, then a slim concierge line */}
+        <Container className="relative py-14 md:py-16">
+          <div className="grid items-start gap-12 md:grid-cols-12 md:gap-10">
+            <div className="text-center md:col-span-7 md:text-left lg:col-span-4">
+              <div className="whitespace-nowrap"><Logo className="text-[34px]" animation={storeSettings.header.logoAnimation} /></div>
+              <p className="mx-auto mt-5 max-w-sm text-sm leading-7 text-ivory/60 md:mx-0">{storeSettings.footer.brandDescription}</p>
+              <p className="mx-auto mt-6 w-fit border-l border-gold/70 pl-3 text-left text-[9px] uppercase leading-5 tracking-[0.26em] text-gold md:mx-0">Considered style.<br />Lasting impression.</p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-x-6 gap-y-10 text-center sm:grid-cols-3 sm:text-left md:order-3 md:col-span-12 lg:order-2 lg:col-span-5 lg:pt-1">
+              {[
+                { label: "Discover links", heading: storeSettings.footer.discoverHeading, links: storeSettings.footer.discoverLinks },
+                { label: "Customer care links", heading: storeSettings.footer.customerHeading, links: storeSettings.footer.customerLinks },
+                { label: "About JEEVA links", heading: storeSettings.footer.houseHeading, links: storeSettings.footer.houseLinks.some((link) => link.href === "/how-it-works") ? storeSettings.footer.houseLinks : [...storeSettings.footer.houseLinks.slice(0, 1), { label: "How JEEVA works", href: "/how-it-works" }, ...storeSettings.footer.houseLinks.slice(1)] },
+              ].map((col, colIndex) => (
+                <nav key={col.label} aria-label={col.label} className={`min-w-0 ${colIndex === 2 ? "col-span-2 sm:col-span-1" : ""}`}>
+                  <h2 className="text-[10px] font-medium uppercase tracking-[0.28em] text-gold">{col.heading}</h2>
+                  <span aria-hidden="true" className="mx-auto mt-3 block h-px w-8 bg-gold/50 sm:mx-0" />
+                  <ul className="mt-5 space-y-3 text-[13px] text-ivory/60">
+                    {col.links.map((item, index) => <li key={index}><Link className="inline-block whitespace-nowrap transition duration-300 hover:translate-x-1 hover:text-gold" href={item.href}>{item.label}</Link></li>)}
+                  </ul>
+                </nav>
+              ))}
+            </div>
+
+            {/* The JEEVA bag */}
+            <div className="flex justify-center md:order-2 md:col-span-5 md:justify-end lg:order-3 lg:col-span-3 lg:-mt-4">
+              <SpinningBag />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 md:order-3 md:col-span-12 lg:order-2 lg:col-span-5 lg:pt-2">
-            {[
-              { label: "Discover links", heading: storeSettings.footer.discoverHeading, links: storeSettings.footer.discoverLinks },
-              { label: "Customer care links", heading: storeSettings.footer.customerHeading, links: storeSettings.footer.customerLinks },
-              { label: "About JEEVA links", heading: storeSettings.footer.houseHeading, links: storeSettings.footer.houseLinks.some((link) => link.href === "/how-it-works") ? storeSettings.footer.houseLinks : [...storeSettings.footer.houseLinks.slice(0, 1), { label: "How JEEVA works", href: "/how-it-works" }, ...storeSettings.footer.houseLinks.slice(1)] },
-            ].map((col) => (
-              <nav key={col.label} aria-label={col.label} className="min-w-0">
-                <h2 className="text-[10px] font-medium uppercase tracking-[0.28em] text-gold">{col.heading}</h2>
-                <span aria-hidden="true" className="mt-3 block h-px w-8 bg-gold/50" />
-                <ul className="mt-5 space-y-3.5 text-sm text-ivory/60">
-                  {col.links.map((item, index) => <li key={index}><Link className="inline-block transition duration-300 hover:translate-x-1 hover:text-gold" href={item.href}>{item.label}</Link></li>)}
-                </ul>
-              </nav>
-            ))}
-          </div>
-
-          {/* The JEEVA bag */}
-          <div className="flex flex-col items-center justify-center md:order-2 md:col-span-5 md:items-end lg:order-3 lg:col-span-3">
-            <div className="relative flex h-[230px] w-[230px] items-center justify-center">
-              <div className="relative"><SpinningBag /></div>
+          {/* Concierge: one quiet line instead of a box */}
+          <div className="mt-14 flex flex-col items-center gap-5 border-t border-white/[0.08] pt-8 text-sm md:flex-row md:justify-between">
+            <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
+              <span className="text-[9px] uppercase tracking-[0.32em] text-gold">Concierge</span>
+              <a href="tel:+911324061426" className="group/item flex items-center gap-2.5 text-ivory/70 transition hover:text-gold">
+                <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full border border-gold/40 text-gold transition group-hover/item:bg-gold group-hover/item:text-onyx"><svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" strokeLinejoin="round" /></svg></span>
+                <span className="tracking-wide">+91 1324061426</span>
+              </a>
+              <span aria-hidden="true" className="hidden h-1 w-1 rotate-45 bg-gold/50 sm:block" />
+              <a href="mailto:the.jeeva.store@gmail.com" className="group/item flex items-center gap-2.5 text-ivory/70 transition hover:text-gold">
+                <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full border border-gold/40 text-gold transition group-hover/item:bg-gold group-hover/item:text-onyx"><svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="5" width="18" height="14" rx="1.5" /><path d="m3.5 6.5 8.5 6 8.5-6" strokeLinejoin="round" /></svg></span>
+                <span className="tracking-wide">the.jeeva.store@gmail.com</span>
+              </a>
             </div>
-            <p className="mt-2 text-[9px] uppercase tracking-[0.3em] text-gold/80">Made to be yours</p>
+            <Link href="/contact" className="group inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.24em] text-ivory/60 transition hover:text-gold">All ways to reach us <span aria-hidden="true" className="transition group-hover:translate-x-1">→</span></Link>
           </div>
         </Container>
 
         {/* Bottom bar */}
         <div className="border-t border-white/[0.08] bg-[#0D0C0A]">
-          <Container className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 py-5 text-[9px] uppercase tracking-[0.12em] text-ivory/45 md:flex-nowrap md:justify-between md:gap-x-3 md:whitespace-nowrap md:[padding-right:6rem] xl:tracking-[0.16em]">
-            <span>© {new Date().getFullYear()} {brand.name}.<span className="md:hidden xl:inline"> All rights reserved.</span><span className="ml-3 hidden text-gold/70 xl:inline">{storeSettings.footer.bottomNote}</span></span>
-            <nav aria-label="Policies" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 md:flex-nowrap md:gap-x-3 xl:gap-x-5">
+          <Container className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 pb-24 pt-5 md:pb-5 text-[9px] uppercase tracking-[0.12em] text-ivory/45 md:flex-nowrap md:justify-between md:gap-x-3 md:whitespace-nowrap md:[padding-right:6rem] 2xl:tracking-[0.16em]">
+            <span>© {new Date().getFullYear()} {brand.name}<span className="md:hidden 2xl:inline">. All rights reserved</span></span>
+            <nav aria-label="Policies" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 md:flex-nowrap md:gap-x-4 2xl:gap-x-5">
               <Link href="/policies/privacy-policy" className="transition hover:text-gold">Privacy</Link>
               <Link href="/policies/terms" className="transition hover:text-gold">Terms</Link>
               <Link href="/policies/shipping-policy" className="transition hover:text-gold">Shipping</Link>
               <Link href="/policies/return-refund-policy" className="transition hover:text-gold">Returns &amp; refunds</Link>
               <button type="button" onClick={() => window.dispatchEvent(new Event(CONSENT_OPEN_EVENT))} className="uppercase tracking-[inherit] transition hover:text-gold">Cookie settings</button>
             </nav>
-            <div className="flex items-center gap-x-3 xl:gap-x-5">
+            <div className="flex items-center gap-x-4 2xl:gap-x-5">
               <Link href={isSeller ? "/seller" : "/sell"} className="transition hover:text-gold">{isSeller ? "Seller panel" : "Sell on JEEVA"}</Link>
               {isOwner && <Link href="/admin/login" className="w-fit border-l border-white/15 pl-5 text-ivory/45 transition hover:text-gold">Admin Portal <span aria-hidden="true">↗</span></Link>}
               <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="uppercase tracking-[inherit] text-gold transition hover:text-ivory">Back to top <span aria-hidden="true">↑</span></button>
