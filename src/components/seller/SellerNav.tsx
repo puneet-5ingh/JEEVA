@@ -90,7 +90,14 @@ export function LanguageToggle({ value, onChange }: { value: SellerLang; onChang
 export default function SellerNav({ collapsed = false, counts = {}, onNavigate }: { collapsed?: boolean; counts?: Record<string, number>; onNavigate?: () => void }) {
   const pathname = usePathname() ?? "/seller";
   const [lang, setLang] = useState<SellerLang>("en");
-  const [closed, setClosed] = useState<Record<string, boolean>>({});
+  // Everyday groups stay open; the less-used ones start folded unless you are on one of their pages.
+  const [closed, setClosed] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(
+      groups
+        .filter((group) => ["Customers", "Account"].includes(group.title) && !group.links.some((link) => isActive(pathname, link.href)))
+        .map((group) => [group.title, true]),
+    ),
+  );
 
   useEffect(() => {
     const saved = document.cookie.split("; ").find((row) => row.startsWith(LANG_COOKIE + "="))?.split("=")[1];

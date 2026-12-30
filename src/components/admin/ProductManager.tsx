@@ -4,7 +4,7 @@ import RichContentEditor, { fromDrafts, toDrafts, type DraftBlock } from "@/comp
 import ProductLivePreview, { OPEN_LIVE_PREVIEW_EVENT } from "@/components/admin/ProductLivePreview";
 import { specsFromText, type ProductPreviewData } from "@/lib/product-preview";
 import { isLocalMediaPath } from "@/lib/media-paths";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 
 type Variant = {
   id?: string;
@@ -303,6 +303,24 @@ function validWebUrl(value: string) {
   } catch {
     return false;
   }
+}
+
+/** For sellers, optional parts of the form stay folded so the main steps are easy to follow. */
+function OptionalSection({ fold, title, note, children }: { fold: boolean; title: string; note: string; children: ReactNode }) {
+  if (!fold) return <>{children}</>;
+  return (
+    <details className="group border border-[#B99A68]/20 bg-[#0D0C0A] open:bg-transparent">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
+        <span>
+          <span className="block text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Optional</span>
+          <span className="mt-1 block text-sm text-[#F5F0E7]">{title}</span>
+          <span className="mt-0.5 block text-[11px] text-[#8F887E]">{note}</span>
+        </span>
+        <span aria-hidden="true" className="text-lg text-[#D9BD8D] transition group-open:rotate-45">+</span>
+      </summary>
+      <div className="px-4 pb-4">{children}</div>
+    </details>
+  );
 }
 
 function SectionHeading({ eyebrow, title, className = "mb-4" }: { eyebrow: string; title: string; className?: string }) {
@@ -998,8 +1016,8 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
         taxRate: Number(form.taxRate),
         weightGrams: Number(form.weightGrams),
         badge: form.badge.trim() || null,
-        metaTitle: form.metaTitle.trim() || null,
-        metaDescription: form.metaDescription.trim() || null,
+        metaTitle: form.metaTitle.trim() || (sellerMode ? form.title.trim().slice(0, 60) : "") || null,
+        metaDescription: form.metaDescription.trim() || (sellerMode ? form.description.trim().replace(/\s+/g, " ").slice(0, 160) : "") || null,
         richContent: fromDrafts(form.richContent ?? []),
         // New seller products may carry an offer; on edit the offer is saved with its own button.
         ...(sellerMode && !editingId && form.offerType ? { offer: offerPayload() } : {}),
@@ -1137,7 +1155,8 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
 
   const readiness = getReadiness(form);
   if (sellerMode && readiness.missing) {
-    readiness.missing = readiness.missing.filter((label) => !label.startsWith("At least one product video"));
+    // Videos are optional for sellers, and the search title/description are filled in automatically.
+    readiness.missing = readiness.missing.filter((label) => !label.startsWith("At least one product video") && !label.startsWith("Meta "));
   }
   const profitPreview = getProfitPreview(form);
   const showDraftBanner = Boolean(draftInfo) && !editingId && !isDirty;
@@ -1246,7 +1265,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
             </p>
           )}
 
-          <div className="mb-5 border border-[#B99A68]/20 bg-[#090909] p-4">
+          {!sellerMode && <div className="mb-5 border border-[#B99A68]/20 bg-[#090909] p-4">
             <h3 className="text-xs font-semibold uppercase tracking-[.18em] text-[#D9BD8D]">Product listing checklist</h3>
             <p className="mt-2 text-xs leading-5 text-[#A7A198]">A complete listing reduces customer confusion and returns. Add a clear title, accurate description, real product photos, a short demonstration video, useful specifications, correct variant stock and delivery weight. Never add claims or material details you have not verified.</p>
             <div className="mt-3 grid gap-2 text-xs text-[#A7A198] sm:grid-cols-2">
@@ -1257,7 +1276,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
               <p><strong className="text-[#E8D8BD]">Variants & stock:</strong> prevent wrong-size sales and overselling.</p>
               <p><strong className="text-[#E8D8BD]">Weight & HSN/tax:</strong> support shipping and tax records.</p>
             </div>
-          </div>
+          </div>}
           <section className="mb-5 grid gap-4 lg:grid-cols-2">
             <div className="border border-[#B99A68]/20 bg-[#090909] p-4">
               <div className="flex items-center justify-between gap-3">
@@ -1816,6 +1835,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
               )}
             </div>
 
+            <OptionalSection fold={sellerMode} title="Premium product page" note="Badges, icons, comparison and FAQ below the product. Skip it for now if you like.">
             <div className="border-t border-[#B99A68]/20 pt-5">
               <SectionHeading eyebrow="Premium page" title="Premium product page (badges, icons, comparison, FAQ, videos…)" className="mb-2" />
               <p className="mb-4 text-xs leading-5 text-[#8F887E]">Shown below the product details on the product page, like brand pages on large marketplaces. Optional, but it makes the product look premium.</p>
@@ -1828,6 +1848,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
                 disabled={saving}
               />
             </div>
+            </OptionalSection>
 
             <div id="variants-inventory" className="scroll-mt-24 border-t border-[#B99A68]/20 pt-5">
               <div className="mb-4 flex items-center justify-between gap-3">
@@ -2011,6 +2032,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
 
             </>)}
 
+            <OptionalSection fold={sellerMode} title="Search (SEO) details" note="Left blank, we fill these from your title and description.">
             <div className="border-t border-[#B99A68]/20 pt-5">
               <SectionHeading eyebrow="Search" title="SEO details" />
               <p className="mb-4 text-xs leading-5 text-[#8F887E]">A unique page title and useful search description help search engines understand this product and can improve how the listing appears in search results. If left blank, the storefront can fall back to the product title and description.</p>
@@ -2046,6 +2068,7 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
               <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#A7A198]">{form.metaDescription.trim() || form.description.trim() || "Meta description appears here."}</p>
               <p className="mt-3 text-[10px] text-[#8F887E]">Meta title {form.metaTitle.length}/60 · Meta description {form.metaDescription.length}/160 characters. Aim for 120 to 160.</p>
             </div>
+            </OptionalSection>
             <button
               disabled={saving || loading || uploadingImages || uploadingVideos}
               type="submit"

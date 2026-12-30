@@ -76,9 +76,18 @@ export default async function SellerDashboard({ days }: { days: number }) {
     loadSellerRating(seller.id),
     db.product.groupBy({ by: ["status"], where: { sellerId: seller.id, deletedAt: null }, _count: { _all: true } }),
   ]);
+  // Products JEEVA sent back with a reason.
+  const needsChanges = await db.product.count({ where: { sellerId: seller.id, deletedAt: null, status: "DRAFT", reviewNote: { not: null } } });
   const productCount = (status: string) => productStates.find((row) => row.status === status)?._count._all ?? 0;
   const liveProducts = productCount("ACTIVE");
   const reviewProducts = productCount("PENDING_APPROVAL");
+  // The seller's to-do list for today: biggest, simplest actions first.
+  const todo = [
+    { count: data.kpis.pending, title: "Orders to accept", hint: "Accept within 24 hours", href: "/seller/orders", cta: "Accept now", urgent: true },
+    { count: data.kpis.processing, title: "Orders to pack & dispatch", hint: "Pack and mark ready for pickup", href: "/seller/dispatch", cta: "Open dispatch", urgent: true },
+    { count: needsChanges, title: "Products to fix", hint: "JEEVA sent them back with a reason", href: "/seller/approvals", cta: "See reasons", urgent: false },
+    { count: data.kpis.lowStock, title: "Low stock", hint: "Add stock before it runs out", href: "/seller/inventory", cta: "Update stock", urgent: false },
+  ].filter((item) => item.count > 0);
   const journeyStage = liveProducts > 0 ? "live" : reviewProducts > 0 ? "products-review" : "approved";
   const k = data.kpis;
   const recentOrdersRows = data.recentSubOrders;
@@ -102,6 +111,35 @@ export default async function SellerDashboard({ days }: { days: number }) {
             Approved seller
           </span>
         </div>
+
+        <section aria-labelledby="seller-todo" className="border border-[#D4AF72]/30 bg-gradient-to-br from-[#17140F] to-[#0D0C0A] p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="seller-todo" className="font-display text-2xl text-[#F5F0E7]">{todo.length ? "Your to-do today" : "All caught up"}</h2>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/seller/products" className="rounded-full bg-[#D4AF72] px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#090909] transition hover:bg-[#E7C990]">+ Add product</Link>
+              <Link href="/seller/orders" className="rounded-full border border-[#D4AF72]/50 px-5 py-2.5 text-[10px] uppercase tracking-[0.18em] text-[#E7C990] transition hover:bg-[#D4AF72]/10">Orders</Link>
+              <Link href="/seller/help" className="rounded-full border border-white/15 px-5 py-2.5 text-[10px] uppercase tracking-[0.18em] text-[#A7A198] transition hover:text-[#F5F0E7]">Help</Link>
+            </div>
+          </div>
+          {todo.length ? (
+            <ul className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {todo.map((item) => (
+                <li key={item.title}>
+                  <Link href={item.href} className={`group flex h-full flex-col justify-between border p-4 transition hover:-translate-y-0.5 ${item.urgent ? "border-[#D4AF72]/60 bg-[#D4AF72]/[0.07] hover:border-[#E7C990]" : "border-[#B99A68]/25 bg-[#111110] hover:border-[#D9BD8D]/70"}`}>
+                    <span>
+                      <span className="font-display text-4xl text-[#E7C990]">{item.count}</span>
+                      <span className="mt-1 block text-sm font-medium text-[#F5F0E7]">{item.title}</span>
+                      <span className="mt-0.5 block text-[11px] text-[#A7A198]">{item.hint}</span>
+                    </span>
+                    <span className="mt-4 text-[10px] uppercase tracking-[0.18em] text-[#D9BD8D] group-hover:text-[#F5F0E7]">{item.cta} →</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-3 text-sm text-[#A7A198]">No orders waiting, no products to fix and stock looks fine. Add a new product to grow your sales.</p>
+          )}
+        </section>
 
         <section className="border border-[#B99A68]/20 bg-[#111110] px-5 pb-5 pt-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
