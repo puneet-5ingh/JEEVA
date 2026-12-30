@@ -97,7 +97,7 @@ export function GlassHeader(props: {
             aria-expanded={open}
             aria-controls="jeeva-glass-menu"
             onClick={() => { setSearchOpen(false); setOpen((value) => !value); }}
-            className={`relative grid h-6 w-6 place-items-center rounded-full transition-colors duration-200 sm:h-[26px] sm:w-[26px] ${open ? "bg-[#E6E6E6]" : "bg-white/75 hover:bg-white"}`}
+            className={`relative grid h-6 w-6 place-items-center rounded-full transition-colors duration-200 sm:h-[26px] sm:w-[26px] ${open ? "bg-[#E9E6DD]" : "bg-white/75 hover:bg-white"}`}
           >
             <span aria-hidden="true" className={`absolute h-[1.5px] w-[13px] rounded-full bg-[#090909] transition-transform duration-[250ms] ease-out ${open ? "rotate-45" : "-translate-y-[3px]"}`} />
             <span aria-hidden="true" className={`absolute h-[1.5px] w-[13px] rounded-full bg-[#090909] transition-transform duration-[250ms] ease-out ${open ? "-rotate-45" : "translate-y-[3px]"}`} />

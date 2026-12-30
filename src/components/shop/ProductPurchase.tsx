@@ -196,7 +196,7 @@ export function ProductPurchase({
                   aria-checked={chosen}
                   disabled={!sizeAvailable(size)}
                   onClick={() => { setSelectedSize(size); setQuantity(1); setMessage(""); }}
-                  className={`flex w-full items-center gap-4 rounded-xl border px-4 py-3.5 text-left transition ${chosen ? "border-[#6B655C] bg-[#F8F6F1] shadow-[0_8px_20px_-14px_rgba(95,95,95,.6)]" : "border-black/12 hover:border-black/30"} disabled:cursor-not-allowed disabled:opacity-40`}
+                  className={`flex w-full items-center gap-4 rounded-xl border px-4 py-3.5 text-left transition ${chosen ? "border-[#6B655C] bg-[#F8F6F1] shadow-[0_8px_20px_-14px_rgba(98, 95, 86,.6)]" : "border-black/12 hover:border-black/30"} disabled:cursor-not-allowed disabled:opacity-40`}
                 >
                   <span aria-hidden="true" className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border ${chosen ? "border-[#8A6B34]" : "border-black/25"}`}>
                     {chosen && <span className="h-2.5 w-2.5 rounded-full bg-[#8A6B34]" />}
@@ -307,13 +307,13 @@ export function ProductPurchase({
         type="button"
         disabled={busy || !selected || available < 1}
         onClick={(event) => void addToCart(event)}
-        className="jeeva-gold-sweep relative w-full overflow-hidden rounded-full bg-onyx px-6 py-4 text-xs uppercase tracking-[0.22em] text-[#F1ECE2] shadow-[0_18px_40px_-24px_rgba(13,12,10,.9)] transition duration-500 hover:shadow-[0_22px_44px_-18px_rgba(126,126,126,.75)] disabled:cursor-not-allowed disabled:opacity-40"
+        className="jeeva-gold-sweep relative w-full overflow-hidden rounded-full bg-onyx px-6 py-4 text-xs uppercase tracking-[0.22em] text-[#F1ECE2] shadow-[0_18px_40px_-24px_rgba(13,12,10,.9)] transition duration-500 hover:shadow-[0_22px_44px_-18px_rgba(129, 126, 117,.75)] disabled:cursor-not-allowed disabled:opacity-40"
       >
         <span className="relative z-10 inline-flex items-center justify-center gap-3"><BagIcon className="h-4 w-4 text-[#D9BD8D]" />{busy ? "Adding..." : "Add to bag"}</span>
       </button>
 
       {message && (
-        <p aria-live="polite" className="text-sm text-[#636363]">{message}</p>
+        <p aria-live="polite" className="text-sm text-[#66635A]">{message}</p>
       )}
     </div>
     {canPortal && createPortal(<>

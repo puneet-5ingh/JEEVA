@@ -178,7 +178,7 @@ export function ProductReviews({ productId }: { productId: string }) {
             <legend className="text-xs">Your rating</legend>
             <div className="mt-2 flex gap-1" role="radiogroup">
               {[1, 2, 3, 4, 5].map((star) => (
-                <button key={star} type="button" role="radio" aria-checked={rating === star} aria-label={`${star} star${star > 1 ? "s" : ""}`} onClick={() => setRating(star)} className={`text-2xl transition ${star <= rating ? "text-[#9A7B46]" : "text-neutral-300 hover:text-[#B7B7B7]"}`}>★</button>
+                <button key={star} type="button" role="radio" aria-checked={rating === star} aria-label={`${star} star${star > 1 ? "s" : ""}`} onClick={() => setRating(star)} className={`text-2xl transition ${star <= rating ? "text-[#9A7B46]" : "text-neutral-300 hover:text-[#BAB7AE]"}`}>★</button>
               ))}
             </div>
           </fieldset>
@@ -202,7 +202,7 @@ export function ProductReviews({ productId }: { productId: string }) {
               )}
             </div>
           </div>
-          {message && <p role="status" className="mt-3 text-xs text-[#636363]">{message}</p>}
+          {message && <p role="status" className="mt-3 text-xs text-[#66635A]">{message}</p>}
           <button disabled={busy || uploading} className="mt-4 w-full rounded-full bg-onyx px-5 py-3 text-[10px] uppercase tracking-widest text-white disabled:opacity-50">{busy ? "Submitting…" : "Submit review"}</button>
         </form>
       </div>

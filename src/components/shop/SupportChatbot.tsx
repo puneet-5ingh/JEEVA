@@ -653,7 +653,7 @@ export function SupportChatbot() {
               />
               <div className="mt-1 flex items-center justify-between">
                 <span className="hidden text-[10px] text-[#8F887E] sm:inline">{t.hint}</span><span className="sm:hidden" />
-                <button type="submit" disabled={!draft.trim()} aria-label={t.send} className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#090909] text-white transition disabled:bg-[#E5E5E5] disabled:text-[#8F887E]">
+                <button type="submit" disabled={!draft.trim()} aria-label={t.send} className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#090909] text-white transition disabled:bg-[#E8E5DC] disabled:text-[#8F887E]">
                   <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" /></svg>
                 </button>
               </div>

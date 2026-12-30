@@ -6,6 +6,8 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Onyx & Gold: Tailwind's neutral greys warmed to match ivory and gold (no cold grey anywhere).
+        neutral: { 50: "#FDFAF1", 100: "#F8F5EC", 200: "#E8E5DC", 300: "#D7D4CB", 400: "#A6A39A", 500: "#76736A", 600: "#555249", 700: "#434037", 800: "#29261D", 900: "#1A170E", 950: "#0D0A01" },
         // Storefront palette comes from CSS variables (globals.css), so the whole look changes in one place.
         ok: { DEFAULT: "rgb(var(--jeeva-ok) / <alpha-value>)", soft: "rgb(var(--jeeva-ok-soft) / <alpha-value>)" },
         warn: { DEFAULT: "rgb(var(--jeeva-warn) / <alpha-value>)", soft: "rgb(var(--jeeva-warn-soft) / <alpha-value>)" },

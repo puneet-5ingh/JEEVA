@@ -63,14 +63,14 @@ function TeePlaceholder({ color }: { color: string }) {
       <path
         d="M78 22 L104 14 Q120 34 136 14 L162 22 L214 58 L194 102 L170 90 L170 238 Q120 248 70 238 L70 90 L46 102 L26 58 Z"
         fill={color}
-        stroke={light ? "#D1D1D1" : "none"}
+        stroke={light ? "#D4D1C8" : "none"}
         strokeWidth="1.5"
       />
       <path
         d="M78 22 L104 14 Q120 34 136 14 L162 22 L214 58 L194 102 L170 90 L170 238 Q120 248 70 238 L70 90 L46 102 L26 58 Z"
         fill={`url(#fold-${color.slice(1)})`}
       />
-      <path d="M104 14 Q120 34 136 14" fill="none" stroke={light ? "#C6C6C6" : "#000"} strokeOpacity="0.35" strokeWidth="3" />
+      <path d="M104 14 Q120 34 136 14" fill="none" stroke={light ? "#C9C6BD" : "#000"} strokeOpacity="0.35" strokeWidth="3" />
     </svg>
   );
 }
@@ -149,7 +149,7 @@ export function ShowcaseRail3D({
   const current = items[active];
 
   return (
-    <section aria-roledescription="carousel" aria-label={title} className="relative overflow-hidden bg-[radial-gradient(ellipse_at_50%_35%,#184235_0%,#0A0A0A_55%,#060606_100%)] py-16 text-ivory sm:py-24">
+    <section aria-roledescription="carousel" aria-label={title} className="relative overflow-hidden bg-[radial-gradient(ellipse_at_50%_35%,#184235_0%,#090909_55%,#060606_100%)] py-16 text-ivory sm:py-24">
       <div className="mx-auto max-w-7xl px-5">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
@@ -181,7 +181,7 @@ export function ShowcaseRail3D({
               className="relative h-full w-full transition-[transform,opacity,filter] duration-300 ease-luxe will-change-transform"
               style={{ transformStyle: "preserve-3d" }}
             >
-              <div className={`relative aspect-[4/5] overflow-hidden bg-gradient-to-b from-[#EEEEEE] to-[#DDDDDD] shadow-[0_40px_60px_-30px_rgba(0,0,0,0.9)] ${isActive ? "ring-1 ring-gold/60" : ""}`}>
+              <div className={`relative aspect-[4/5] overflow-hidden bg-gradient-to-b from-[#F1EEE5] to-[#E0DDD4] shadow-[0_40px_60px_-30px_rgba(0,0,0,0.9)] ${isActive ? "ring-1 ring-gold/60" : ""}`}>
                 {item.testColor ? (
                   <div className={`absolute inset-0 flex items-center justify-center p-8 ${item.isNewArrival && isActive && !reduce ? "animate-[jeeva-swing_5.5s_ease-in-out_infinite]" : ""}`} style={{ transformOrigin: "50% 0%" }}>
                     <TeePlaceholder color={item.testColor} />

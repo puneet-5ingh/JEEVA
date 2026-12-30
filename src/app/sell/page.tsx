@@ -26,14 +26,14 @@ export default async function SellPage({ searchParams }: SellPageProps) {
   if (!customer) {
     return (
       <Panel>
-        <p className="text-[10px] uppercase tracking-[0.25em] text-[#707070]">Sell on JEEVA</p>
+        <p className="text-[10px] uppercase tracking-[0.25em] text-[#737067]">Sell on JEEVA</p>
         <h1 className="mt-3 font-display text-3xl">Become a JEEVA seller</h1>
         <p className="mt-4 text-sm leading-6 text-neutral-700">
           Sign in or create a customer account first. Then apply with your business, GST, PAN, pickup address and bank details.
           Our team reviews every application before any product goes live.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/account/login" className="bg-[#8F887E] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#707070]">
+          <Link href="/account/login" className="bg-[#8F887E] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#737067]">
             Sign in or create account
           </Link>
         </div>
@@ -78,14 +78,14 @@ export default async function SellPage({ searchParams }: SellPageProps) {
   if (seller?.status === "ACTIVE") {
     return (
       <Panel>
-        <p className="text-[10px] uppercase tracking-[0.25em] text-[#707070]">Seller account</p>
+        <p className="text-[10px] uppercase tracking-[0.25em] text-[#737067]">Seller account</p>
         <h1 className="mt-3 font-display text-3xl">You are an approved seller</h1>
         <p className="mt-4 text-sm leading-6 text-neutral-700">
           {seller.businessName ? `${seller.businessName} is approved. ` : ""}Manage your products, orders, dispatch, offers and payouts from your seller panel.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/seller" className="bg-[#8F887E] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#707070]">Open seller panel</Link>
-          <Link href="/seller/products" className="border border-[#8F887E] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#707070] transition hover:bg-[#8F887E]/10">Add a product</Link>
+          <Link href="/seller" className="bg-[#8F887E] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#737067]">Open seller panel</Link>
+          <Link href="/seller/products" className="border border-[#8F887E] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#737067] transition hover:bg-[#8F887E]/10">Add a product</Link>
           <Link href="/seller/orders" className="border border-neutral-300 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-neutral-700 transition hover:border-neutral-500">Orders</Link>
         </div>
       </Panel>
@@ -111,7 +111,7 @@ export default async function SellPage({ searchParams }: SellPageProps) {
     ];
     return (
       <Panel>
-        <p className="text-[10px] uppercase tracking-[0.25em] text-[#707070]">Application received</p>
+        <p className="text-[10px] uppercase tracking-[0.25em] text-[#737067]">Application received</p>
         <h1 className="mt-3 font-display text-3xl">Under review</h1>
         {params.submitted === "1" && (
           <p className="mt-4 border border-ok/40 bg-ok-soft p-4 text-sm text-ok">
@@ -153,7 +153,7 @@ export default async function SellPage({ searchParams }: SellPageProps) {
           })}
         </ul>
         <div className="mt-8">
-          <Link href="/sell?edit=1" className="inline-block bg-[#8F887E] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#707070]">
+          <Link href="/sell?edit=1" className="inline-block bg-[#8F887E] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#737067]">
             Edit application
           </Link>
         </div>
@@ -164,10 +164,10 @@ export default async function SellPage({ searchParams }: SellPageProps) {
   return (
     <main className="min-h-[75vh] bg-ivory px-5 py-16">
       <div className="mx-auto max-w-3xl">
-        <p className="text-[10px] uppercase tracking-[0.25em] text-[#707070]">Sell on JEEVA</p>
+        <p className="text-[10px] uppercase tracking-[0.25em] text-[#737067]">Sell on JEEVA</p>
         <h1 className="mt-3 font-display text-3xl text-[#1a1a1a]">{editing ? "Edit application" : "Seller application"}</h1>
         {editing && (
-          <Link href="/sell" className="mt-3 inline-block text-sm text-[#707070] underline underline-offset-4">Back to application</Link>
+          <Link href="/sell" className="mt-3 inline-block text-sm text-[#737067] underline underline-offset-4">Back to application</Link>
         )}
         {!editing && latest?.status === "REJECTED" && (
           <p className="mt-4 border border-alert/40 bg-alert-soft p-4 text-sm text-alert">

@@ -99,7 +99,7 @@ export function SearchSuggest({ inputId, placeholder, variant }: { inputId: stri
               {data.products.length > 0 && <p className="px-4 pt-3 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#9A7B46]">Products</p>}
               {data.products.map((p, index) => (
                 <Link key={p.slug} id={`${listId}-${index}`} role="option" aria-selected={active === index} href={`/products/${p.slug}`} onClick={() => setOpen(false)}
-                  className={`flex items-center gap-3 px-4 py-2.5 transition ${active === index ? "bg-[#EBEBEB]" : "hover:bg-[#F1ECE2]"}`}>
+                  className={`flex items-center gap-3 px-4 py-2.5 transition ${active === index ? "bg-[#EEEBE2]" : "hover:bg-[#F1ECE2]"}`}>
                   <span className="h-14 w-11 shrink-0 overflow-hidden bg-[#ECE5D8]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {p.image ? <img src={sizedImage(p.image) ?? p.image} alt="" className="h-full w-full object-cover" loading="lazy" /> : null}
@@ -120,7 +120,7 @@ export function SearchSuggest({ inputId, placeholder, variant }: { inputId: stri
                 const index = data.products.length + i;
                 return (
                   <Link key={c.slug} id={`${listId}-${index}`} role="option" aria-selected={active === index} href={`/category/${c.slug}`} onClick={() => setOpen(false)}
-                    className={`block px-4 py-2 text-sm transition ${active === index ? "bg-[#EBEBEB]" : "hover:bg-[#F1ECE2]"}`}>{c.name}</Link>
+                    className={`block px-4 py-2 text-sm transition ${active === index ? "bg-[#EEEBE2]" : "hover:bg-[#F1ECE2]"}`}>{c.name}</Link>
                 );
               })}
               <Link href={`/search?q=${encodeURIComponent(q.trim())}`} onClick={() => setOpen(false)} className="mt-1 block border-t border-[#B99A68]/20 px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#090909] hover:text-[#9A7B46]">See all results for “{q.trim()}” ↗</Link>

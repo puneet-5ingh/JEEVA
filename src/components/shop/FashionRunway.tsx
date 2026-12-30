@@ -49,10 +49,10 @@ function Hanger({ reduce }: { reduce: boolean }) {
     >
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#626262" />
-          <stop offset="38%" stopColor="#E3E3E3" />
-          <stop offset="68%" stopColor="#979797" />
-          <stop offset="100%" stopColor="#5A5A5A" />
+          <stop offset="0%" stopColor="#656259" />
+          <stop offset="38%" stopColor="#E6E3DA" />
+          <stop offset="68%" stopColor="#9A978E" />
+          <stop offset="100%" stopColor="#5D5A51" />
         </linearGradient>
       </defs>
       <path
@@ -70,7 +70,7 @@ function Hanger({ reduce }: { reduce: boolean }) {
         strokeLinejoin="round"
         strokeLinecap="round"
       />
-      <path d="M24 78h132" stroke="#E3E3E3" strokeOpacity=".3" strokeWidth="1" />
+      <path d="M24 78h132" stroke="#E6E3DA" strokeOpacity=".3" strokeWidth="1" />
     </motion.svg>
   );
 }
@@ -181,7 +181,7 @@ function RunwayStep({
           )}
           <motion.h3 variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0 } }} className="mt-2 font-serif text-3xl font-light leading-tight sm:text-5xl">{product.title}</motion.h3>
           <div className="mt-4 flex items-baseline justify-center gap-3 sm:justify-start">
-            <span className="text-xl text-[#D5D5D5]">{money(product.price)}</span>
+            <span className="text-xl text-[#D8D5CC]">{money(product.price)}</span>
             {product.compareAtPrice && Number(product.compareAtPrice) > Number(product.price) && (
               <span className="text-sm text-white/40 line-through">{money(product.compareAtPrice)}</span>
             )}
@@ -192,7 +192,7 @@ function RunwayStep({
           <Link
             href={`/products/${product.slug}`}
             tabIndex={active ? 0 : -1}
-            className="mt-7 inline-flex border border-[#C8A875] px-7 py-3 text-[9px] uppercase tracking-[.28em] text-[#D5D5D5] transition-colors hover:bg-[#C8A875] hover:text-[#11100e]"
+            className="mt-7 inline-flex border border-[#C8A875] px-7 py-3 text-[9px] uppercase tracking-[.28em] text-[#D8D5CC] transition-colors hover:bg-[#C8A875] hover:text-[#11100e]"
           >
             Discover this look
           </Link>
@@ -255,7 +255,7 @@ export function FashionRunway({
 
       <div ref={trackRef} style={{ height: `${Math.max(total, 1) * 100}svh` }} className="relative">
         <div className="sticky top-0 h-[100svh] min-h-[620px] overflow-hidden">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(213,213,213,.18),transparent_48%),linear-gradient(110deg,#090909,#143A2F_52%,#090909)]" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(216, 213, 204,.18),transparent_48%),linear-gradient(110deg,#090909,#143A2F_52%,#090909)]" />
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#1a1a1a] to-transparent" />
           <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 hidden h-full w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-[#C8A875]/25 to-transparent sm:block" />
 
@@ -277,7 +277,7 @@ export function FashionRunway({
               {safeProducts.map((product, index) => (
                 <span
                   key={product.id}
-                  className={`h-px w-5 transition-all duration-500 sm:w-8 ${index === activeIndex ? "bg-[#D5D5D5]" : "bg-white/25"}`}
+                  className={`h-px w-5 transition-all duration-500 sm:w-8 ${index === activeIndex ? "bg-[#D8D5CC]" : "bg-white/25"}`}
                 />
               ))}
             </div>

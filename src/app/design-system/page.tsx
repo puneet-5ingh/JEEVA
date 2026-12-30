@@ -13,7 +13,7 @@ const swatches = [
   ["Charcoal", "#171717", "bg-charcoal text-ivory"],
   ["Champagne Gold", "#E6DCCB", "bg-gold text-onyx"],
   ["Ivory", "#F8F6F1", "bg-ivory text-onyx ring-1 ring-onyx/10"],
-  ["Mist", "#A5A5A5", "bg-mist text-onyx"],
+  ["Mist", "#A8A59C", "bg-mist text-onyx"],
 ];
 
 export default function DesignSystemPage() {

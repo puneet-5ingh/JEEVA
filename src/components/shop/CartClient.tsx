@@ -238,7 +238,7 @@ export default function CartClient() {
 
         {cart.items.length === 0 ? (
           <section className="my-12 border border-neutral-200 bg-white px-5 py-16 text-center sm:my-16 sm:py-24">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#EEEEEE] text-2xl text-[#9A7B46]">♡</div>
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#F1EEE5] text-2xl text-[#9A7B46]">♡</div>
             <p className="mt-7 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#9A7B46]">A little room for something special</p>
             <h2 className="mt-3 font-serif text-3xl sm:text-4xl">Your bag is waiting.</h2>
             <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-neutral-500">Explore considered pieces, find your favourites and they will be waiting here for you.</p>

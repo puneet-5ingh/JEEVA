@@ -62,17 +62,17 @@ export default function SpinningBag() {
     >
       <div ref={bag} className="absolute left-1/2 top-[38px] h-[112px] w-[92px] -ml-[46px]" style={{ transformStyle: "preserve-3d" }}>
         {/* front and back */}
-        <div className={face} style={{ transform: "translateZ(19px)", background: "linear-gradient(160deg,#FFFFFF 0%,#F2F2F2 60%,#E6E6E6 100%)", backfaceVisibility: "hidden" }}>
+        <div className={face} style={{ transform: "translateZ(19px)", background: "linear-gradient(160deg,#FFFFFF 0%,#F5F2E9 60%,#E9E6DD 100%)", backfaceVisibility: "hidden" }}>
           <span className="absolute inset-x-0 top-[45px] flex justify-center text-[11px] text-[#090909]"><JeevaLogo /></span>
         </div>
-        <div className={face} style={{ transform: "rotateY(180deg) translateZ(19px)", background: "linear-gradient(200deg,#FAFAFA,#E4E4E4)", backfaceVisibility: "hidden" }}>
+        <div className={face} style={{ transform: "rotateY(180deg) translateZ(19px)", background: "linear-gradient(200deg,#FDFAF1,#E7E4DB)", backfaceVisibility: "hidden" }}>
           <span className="absolute inset-x-0 top-[45px] flex justify-center text-[11px] text-[#090909]"><JeevaLogo /></span>
         </div>
         {/* sides */}
-        <div className="absolute top-0 h-full w-[38px] rounded-[2px] border border-black/[0.06]" style={{ left: "27px", transform: "rotateY(90deg) translateZ(46px)", background: "linear-gradient(90deg,#EFE9DE,#DADADA)" }} />
-        <div className="absolute top-0 h-full w-[38px] rounded-[2px] border border-black/[0.06]" style={{ left: "27px", transform: "rotateY(-90deg) translateZ(46px)", background: "linear-gradient(90deg,#DADADA,#F1ECE2)" }} />
+        <div className="absolute top-0 h-full w-[38px] rounded-[2px] border border-black/[0.06]" style={{ left: "27px", transform: "rotateY(90deg) translateZ(46px)", background: "linear-gradient(90deg,#EFE9DE,#DDDAD1)" }} />
+        <div className="absolute top-0 h-full w-[38px] rounded-[2px] border border-black/[0.06]" style={{ left: "27px", transform: "rotateY(-90deg) translateZ(46px)", background: "linear-gradient(90deg,#DDDAD1,#F1ECE2)" }} />
         {/* bottom */}
-        <div className="absolute left-0 w-full rounded-[2px] bg-[#D4D4D4]" style={{ height: "38px", top: "93px", transform: "rotateX(90deg) translateZ(0px)" }} />
+        <div className="absolute left-0 w-full rounded-[2px] bg-[#D7D4CB]" style={{ height: "38px", top: "93px", transform: "rotateX(90deg) translateZ(0px)" }} />
         {/* handles */}
         <span aria-hidden="true" className="absolute left-1/2 top-[-26px] h-[34px] w-[38px] -ml-[19px] rounded-t-full border-[2.5px] border-b-0 border-[#090909]" style={{ transform: "translateZ(14px)" }} />
         <span aria-hidden="true" className="absolute left-1/2 top-[-26px] h-[34px] w-[38px] -ml-[19px] rounded-t-full border-[2.5px] border-b-0 border-[#2B2925]" style={{ transform: "translateZ(-14px)" }} />

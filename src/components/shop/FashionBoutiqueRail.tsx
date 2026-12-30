@@ -61,8 +61,8 @@ function RailHanger() {
   return (
     <div aria-hidden="true" className="relative z-10 -mb-3 w-full">
       <svg viewBox="0 0 240 66" className="block h-16 w-full overflow-visible drop-shadow-[0_3px_3px_rgba(0,0,0,.18)]">
-        <path d="M120 4c-7 0-10.5 7.5-5.5 12 3.2 2.9 5.5 4.6 5.5 9" fill="none" stroke="#2f2e2b" strokeWidth="3.2" strokeLinecap="round"/>
-        <path d="M120 24 20 53c-5 1.6-4.2 6.4 1 6.4h198c5.2 0 6-4.8 1-6.4L120 24Z" fill="none" stroke="#2f2e2b" strokeWidth="3.4" strokeLinejoin="round"/>
+        <path d="M120 4c-7 0-10.5 7.5-5.5 12 3.2 2.9 5.5 4.6 5.5 9" fill="none" stroke="#322F26" strokeWidth="3.2" strokeLinecap="round"/>
+        <path d="M120 24 20 53c-5 1.6-4.2 6.4 1 6.4h198c5.2 0 6-4.8 1-6.4L120 24Z" fill="none" stroke="#322F26" strokeWidth="3.4" strokeLinejoin="round"/>
         <path d="M120 27 30 53" fill="none" stroke="#ffffff" strokeOpacity=".35" strokeWidth=".8" strokeLinecap="round"/>
       </svg>
     </div>
@@ -88,8 +88,8 @@ const RailItem = memo(function RailItem({ product, index, packed }: { product: R
 
         {/* Price tag on a string from the hanger (always faces the shopper) */}
         <div data-part="tag" aria-hidden="true" className="pointer-events-none absolute right-[calc(50%+7px)] top-[24px] z-30 flex flex-col items-center will-change-transform" style={{ transformOrigin: "50% 0" }}>
-          <span className="h-6 w-px bg-[#888888]" />
-          <span className="relative -mt-px min-w-[44px] rounded-[2px] border border-[#D7D7D7] bg-white px-1.5 pb-1 pt-2.5 text-center shadow-[0_6px_10px_-6px_rgba(0,0,0,.45)]">
+          <span className="h-6 w-px bg-[#8B887F]" />
+          <span className="relative -mt-px min-w-[44px] rounded-[2px] border border-[#DAD7CE] bg-white px-1.5 pb-1 pt-2.5 text-center shadow-[0_6px_10px_-6px_rgba(0,0,0,.45)]">
             <span className="absolute left-1/2 top-[3px] h-1 w-1 -translate-x-1/2 rounded-full bg-[#C8A875]" />
             <span className="block whitespace-nowrap text-[9px] font-medium leading-tight text-[#161614]">{inr(product.price)}</span>
             {discount > 0 && <span className="block text-[8px] font-semibold leading-tight text-alert">-{discount}%</span>}
@@ -106,13 +106,13 @@ const RailItem = memo(function RailItem({ product, index, packed }: { product: R
             <Link
               href={`/products/${product.slug}`}
               aria-label={`View ${product.title}, ${inr(product.price)}${discount > 0 ? `, ${discount}% off` : ""}`}
-              className="group absolute inset-0 block overflow-hidden rounded-t-[22px] bg-[#D7D7D7] shadow-[0_22px_34px_-20px_rgba(31,31,31,.6)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#161614]"
+              className="group absolute inset-0 block overflow-hidden rounded-t-[22px] bg-[#DAD7CE] shadow-[0_22px_34px_-20px_rgba(31,31,31,.6)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#161614]"
             >
               {product.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={sizedImage(product.image) ?? product.image} alt={product.title} draggable={false} loading={index < 6 ? "eager" : "lazy"} decoding="async" className="h-full w-full object-cover" />
               ) : (
-                <div className="flex h-full items-center justify-center font-serif text-5xl text-[#AAAAAA]">J.</div>
+                <div className="flex h-full items-center justify-center font-serif text-5xl text-[#ADAAA1]">J.</div>
               )}
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/15" />
               {/* Light sliding over the fabric as it turns */}
@@ -458,10 +458,10 @@ export function FashionBoutiqueRail({
       {/* The room: soft light from above, a lamp that follows the hand, and the floor line. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,rgba(255,255,255,.75),transparent_70%)]" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 hidden bg-[radial-gradient(circle_at_var(--spot-x)_45%,rgba(255,255,255,.55),transparent_30%)] sm:block" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-28 bg-gradient-to-t from-[#D8D8D8] to-transparent" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-28 bg-gradient-to-t from-[#DBD8CF] to-transparent" />
 
       <div className="mx-auto max-w-7xl px-5 text-center">
-        <p className="text-[9px] uppercase tracking-[.42em] text-[#7C7C7C]">{settings.eyebrow || "JEEVA · The boutique edit"}</p>
+        <p className="text-[9px] uppercase tracking-[.42em] text-[#7F7C73]">{settings.eyebrow || "JEEVA · The boutique edit"}</p>
         <h2 className="mt-3 font-serif text-3xl font-light tracking-wide sm:text-4xl">{settings.title || "New Arrivals"}</h2>
         {settings.description && <p className="mx-auto mt-3 max-w-sm text-xs leading-5 text-[#9A7B46]">{settings.description}</p>}
       </div>
@@ -485,16 +485,16 @@ export function FashionBoutiqueRail({
           onDragStart={onDragStart}
           onFocusCapture={onFocusCapture}
           onBlurCapture={onBlurCapture}
-          className={`select-none touch-pan-x overflow-x-auto overscroll-x-contain [scrollbar-color:#ABABAB_transparent] [scrollbar-width:thin] ${dragging ? "cursor-grabbing" : "cursor-grab snap-x snap-mandatory"}`}
+          className={`select-none touch-pan-x overflow-x-auto overscroll-x-contain [scrollbar-color:#C8A875_transparent] [scrollbar-width:thin] ${dragging ? "cursor-grabbing" : "cursor-grab snap-x snap-mandatory"}`}
         >
           <div className={`relative flex w-max min-w-full justify-center px-12 pb-10 pt-10 sm:px-24 ${packed ? "" : "gap-6"}`}>
             {/* The rail on its wall brackets */}
-            <div aria-hidden="true" className="pointer-events-none absolute left-6 right-6 top-[41px] z-0 h-[5px] rounded-full bg-gradient-to-b from-[#76746f] via-[#3b3a37] to-[#1f1e1c] shadow-[0_8px_10px_-5px_rgba(0,0,0,.35)] sm:left-12 sm:right-12">
+            <div aria-hidden="true" className="pointer-events-none absolute left-6 right-6 top-[41px] z-0 h-[5px] rounded-full bg-gradient-to-b from-[#76746f] via-[#3E3B32] to-[#1f1e1c] shadow-[0_8px_10px_-5px_rgba(0,0,0,.35)] sm:left-12 sm:right-12">
               <span className="absolute inset-x-2 top-px h-px rounded-full bg-white/40" />
               {["-left-1", "-right-1"].map((side) => (
                 <span key={side} className={`absolute ${side} top-1/2 -translate-y-1/2`}>
-                  <span className="absolute bottom-0 left-1/2 h-[30px] w-[3px] -translate-x-1/2 rounded-full bg-[#3b3a37]" />
-                  <span className="relative block h-3 w-3 rounded-full bg-[radial-gradient(circle_at_35%_30%,#8d8b86,#2d2c2a)] shadow-[0_2px_4px_rgba(0,0,0,.35)]" />
+                  <span className="absolute bottom-0 left-1/2 h-[30px] w-[3px] -translate-x-1/2 rounded-full bg-[#3E3B32]" />
+                  <span className="relative block h-3 w-3 rounded-full bg-[radial-gradient(circle_at_35%_30%,#8d8b86,#302D24)] shadow-[0_2px_4px_rgba(0,0,0,.35)]" />
                 </span>
               ))}
             </div>
@@ -514,7 +514,7 @@ export function FashionBoutiqueRail({
                 {pieceWas && <span className="ml-2 align-middle font-sans text-xs text-[#9A7B46]/70 line-through">{inr(pieceWas)}</span>}
                 {pieceOff > 0 && <span className="jeeva-off-tag ml-2 rounded-full px-2 py-0.5 align-middle font-sans text-[9px] tracking-[.1em]">-{pieceOff}% OFF</span>}
               </p>
-              <p className="mt-2 text-[9px] uppercase tracking-[.26em] text-[#7C7C7C]">{piece.brandName || "JEEVA"} · {piece.inStock ? "Available now" : "Currently unavailable"}</p>
+              <p className="mt-2 text-[9px] uppercase tracking-[.26em] text-[#7F7C73]">{piece.brandName || "JEEVA"} · {piece.inStock ? "Available now" : "Currently unavailable"}</p>
             </div>
           ) : (
             <p className="pt-1 font-serif text-2xl text-[#161614]/55">{curated.length} {curated.length === 1 ? "piece" : "pieces"} on the rail</p>

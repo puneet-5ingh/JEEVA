@@ -120,7 +120,7 @@ function Block({ block, index, productTitle }: { block: ContentBlock; index: num
               <thead>
                 <tr>
                   <th className="w-[30%] sm:w-1/4" />
-                  <th className="rounded-t-2xl bg-gradient-to-b from-[#E4E4E4] to-[#D7D7D7] px-2 py-3 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#464646] sm:px-4 sm:py-4 sm:text-[10px] sm:tracking-[0.2em]">{block.ourLabel}</th>
+                  <th className="rounded-t-2xl bg-gradient-to-b from-[#E7E4DB] to-[#DAD7CE] px-2 py-3 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#49463D] sm:px-4 sm:py-4 sm:text-[10px] sm:tracking-[0.2em]">{block.ourLabel}</th>
                   <th className="px-2 py-3 text-[9px] font-semibold uppercase tracking-[0.14em] text-neutral-500 sm:px-4 sm:py-4 sm:text-[10px] sm:tracking-[0.2em]">{block.otherLabel}</th>
                 </tr>
               </thead>
@@ -128,8 +128,8 @@ function Block({ block, index, productTitle }: { block: ContentBlock; index: num
                 {block.rows.map((row, i) => (
                   <tr key={row.label + i}>
                     <th scope="row" className="hyphens-auto break-words border-t border-neutral-200 py-3 pr-2 text-left text-[9px] font-semibold uppercase tracking-[0.06em] text-neutral-700 sm:py-4 sm:pr-4 sm:text-[10px] sm:tracking-[0.16em]">{row.label}</th>
-                    <td className={`bg-gradient-to-b from-[#E4E4E4] to-[#D7D7D7] px-2 py-3 text-neutral-900 sm:px-4 sm:py-4 ${i === block.rows.length - 1 ? "rounded-b-2xl" : ""}`}>
-                      <span className="flex items-start gap-1.5 break-words sm:gap-2"><Tick className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5F5F5F] sm:h-4 sm:w-4" /><span className="min-w-0">{row.ours}</span></span>
+                    <td className={`bg-gradient-to-b from-[#E7E4DB] to-[#DAD7CE] px-2 py-3 text-neutral-900 sm:px-4 sm:py-4 ${i === block.rows.length - 1 ? "rounded-b-2xl" : ""}`}>
+                      <span className="flex items-start gap-1.5 break-words sm:gap-2"><Tick className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#625F56] sm:h-4 sm:w-4" /><span className="min-w-0">{row.ours}</span></span>
                     </td>
                     <td className="border-t border-neutral-200 px-2 py-3 text-neutral-600 sm:px-4 sm:py-4">
                       <span className="flex items-start gap-1.5 break-words sm:gap-2"><Cross className="mt-0.5 h-3.5 w-3.5 shrink-0 text-neutral-400 sm:h-4 sm:w-4" /><span className="min-w-0">{row.theirs}</span></span>
@@ -184,8 +184,8 @@ function Block({ block, index, productTitle }: { block: ContentBlock; index: num
 
     case "cta":
       return (
-        <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl bg-gradient-to-r from-[#ECE5D8] via-[#DEDEDE] to-[#D4D4D4] px-6 py-14 text-center sm:py-20">
-          {block.eyebrow && <p className="text-[10px] uppercase tracking-[0.3em] text-[#565656]">{block.eyebrow}</p>}
+        <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl bg-gradient-to-r from-[#ECE5D8] via-[#E1DED5] to-[#D7D4CB] px-6 py-14 text-center sm:py-20">
+          {block.eyebrow && <p className="text-[10px] uppercase tracking-[0.3em] text-[#59564D]">{block.eyebrow}</p>}
           <h3 className="mx-auto mt-3 max-w-2xl font-serif text-3xl leading-tight sm:text-5xl">{block.title}</h3>
           {block.text && <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-neutral-700">{block.text}</p>}
           <a href="#buy-box" className="mt-8 inline-flex items-center gap-3 rounded-full bg-onyx px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-[#8A6B34]">

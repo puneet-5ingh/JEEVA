@@ -43,7 +43,7 @@ function formatSize(bytes: number) {
 function SectionHead({ n, title, note }: { n: string; title: string; note?: string }) {
   return (
     <div className="flex flex-wrap items-baseline gap-3 border-b border-[#8F887E]/30 pb-2 sm:col-span-2">
-      <span className="text-xs tracking-[0.2em] text-[#707070]">{n}</span>
+      <span className="text-xs tracking-[0.2em] text-[#737067]">{n}</span>
       <h2 className="font-display text-xl">{title}</h2>
       {note && <p className="ml-auto text-[11px] text-neutral-500">{note}</p>}
     </div>
@@ -434,7 +434,7 @@ export default function SellerApplyForm({ defaults, existing }: { defaults: Defa
               {problemCount} {problemCount === 1 ? "item needs" : "items need"} attention. Fix the red fields above first.
             </p>
           )}
-          <button type="button" onClick={openReview} disabled={submitting} className="w-full bg-[#8F887E] px-6 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-[#707070] disabled:opacity-50">
+          <button type="button" onClick={openReview} disabled={submitting} className="w-full bg-[#8F887E] px-6 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-[#737067] disabled:opacity-50">
             {editing ? "Review changes" : "Review application"}
           </button>
         </section>
@@ -468,7 +468,7 @@ export default function SellerApplyForm({ defaults, existing }: { defaults: Defa
             </label>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <button type="button" onClick={() => setReviewOpen(false)} className="border border-neutral-400 px-6 py-3 text-xs uppercase tracking-[0.16em] hover:bg-neutral-100">Edit details</button>
-              <button type="button" onClick={submit} disabled={!confirmed || submitting} className="flex-1 bg-[#8F887E] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#707070] disabled:opacity-50">
+              <button type="button" onClick={submit} disabled={!confirmed || submitting} className="flex-1 bg-[#8F887E] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#737067] disabled:opacity-50">
                 {submitting ? "Saving…" : editing ? "Save changes" : "Submit application"}
               </button>
             </div>
