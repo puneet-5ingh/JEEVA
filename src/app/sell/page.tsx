@@ -78,11 +78,19 @@ export default async function SellPage({ searchParams }: SellPageProps) {
     : undefined;
 
   if (seller?.status === "ACTIVE") {
+    const sellerProducts = await db.product.groupBy({
+      by: ["status"],
+      where: { seller: { userId: customer.id }, deletedAt: null, status: { in: ["ACTIVE", "PENDING_APPROVAL"] } },
+      _count: { _all: true },
+    });
+    const live = sellerProducts.some((row) => row.status === "ACTIVE");
+    const inReview = sellerProducts.some((row) => row.status === "PENDING_APPROVAL");
+    const sellerStage = live ? "live" : inReview ? "products-review" : "approved";
     return (
       <Panel>
         <p className="text-[10px] uppercase tracking-[0.25em] text-[#737067]">Seller account</p>
         <h1 className="mt-3 font-display text-3xl">You are an approved seller</h1>
-        <SellerJourney stage="approved" />
+        <SellerJourney stage={sellerStage} />
         <p className="mt-4 text-sm leading-6 text-neutral-700">
           {seller.businessName ? `${seller.businessName} is approved. ` : ""}Manage your products, orders, dispatch, offers and payouts from your seller panel.
         </p>
