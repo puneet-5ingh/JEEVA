@@ -60,6 +60,8 @@ const W = 0.5;
 const H = 0.62;
 const D = 0.17;
 const FOLD = 0.07;
+// The top opening is 30% narrower than the base, so the bag looks gently closed.
+const DT = D * 0.7;
 
 function buildBag(): Float32Array {
   const out: number[] = [];
@@ -82,14 +84,16 @@ function buildBag(): Float32Array {
   };
   const full = [[0, 1], [1, 1], [1, 0], [0, 0]];
   // front and back carry the printed face (the back is mirrored so its logo reads the right way round)
-  quad([-W, -H, D], [W, -H, D], [W, H, D], [-W, H, D], [0, 0, 1], full, 0);
-  quad([W, -H, -D], [-W, -H, -D], [-W, H, -D], [W, H, -D], [0, 0, -1], full, 1);
+  quad([-W, -H, D], [W, -H, D], [W, H, DT], [-W, H, DT], [0, 0, 1], full, 0);
+  quad([W, -H, -D], [-W, -H, -D], [-W, H, -DT], [W, H, -DT], [0, 0, -1], full, 1);
   // side gussets: each folds in to a crease down the middle
   for (const sx of [-1, 1]) {
     const x = sx * W;
     const xi = sx * (W - FOLD);
-    quad([x, -H, D], [xi, -H, 0], [xi, H, 0], [x, H, D], [sx, 0, 0.6], full, 2);
-    quad([xi, -H, 0], [x, -H, -D], [x, H, -D], [xi, H, 0], [sx, 0, -0.6], full, 2);
+    // at the top the gusset folds in a little further, following the narrower opening
+    const xt = sx * (W - FOLD * 1.25);
+    quad([x, -H, D], [xi, -H, 0], [xt, H, 0], [x, H, DT], [sx, 0, 0.6], full, 2);
+    quad([xi, -H, 0], [x, -H, -D], [x, H, -DT], [xt, H, 0], [sx, 0, -0.6], full, 2);
   }
   quad([-W, -H, -D], [W, -H, -D], [W, -H, D], [-W, -H, D], [0, -1, 0], full, 3);
   return new Float32Array(out);
