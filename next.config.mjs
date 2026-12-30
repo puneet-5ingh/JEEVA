@@ -16,7 +16,7 @@ const nextConfig = {
   poweredByHeader: false,
   // Pins the project root so stray lockfiles in parent folders are ignored.
   outputFileTracingRoot: path.dirname(fileURLToPath(import.meta.url)),
-  images: { remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }] },
+  images: { formats: ["image/avif", "image/webp"], remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }] },
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },

@@ -20,20 +20,22 @@ export function ProductCustomerActions({ productId, title, slug }: { productId: 
     return () => { active = false; };
   }, [productId]);
 
+  // Optimistic: the heart changes at once; it flips back if the server says no.
   async function toggleWishlist() {
+    const wasSaved = saved;
     setBusy(true); setMessage("");
+    setSaved(!wasSaved);
     try {
       const response = await fetch("/api/customer/wishlist", {
-        method: saved ? "DELETE" : "POST",
+        method: wasSaved ? "DELETE" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ productId }),
       });
       const data = await response.json().catch(() => ({}));
-      if (response.status === 401) { router.push("/account/login?next=" + encodeURIComponent("/products/" + slug)); return; }
+      if (response.status === 401) { setSaved(wasSaved); router.push("/account/login?next=" + encodeURIComponent("/products/" + slug)); return; }
       if (!response.ok) throw new Error(data.error || "Unable to update wishlist.");
-      setSaved(!saved);
-      setMessage(saved ? "Removed from your wishlist." : "Saved to your wishlist.");
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Unable to update wishlist."); }
+      setMessage(wasSaved ? "Removed from your wishlist." : "Saved to your wishlist.");
+    } catch (error) { setSaved(wasSaved); setMessage(error instanceof Error ? error.message : "Unable to update wishlist."); }
     finally { setBusy(false); }
   }
 

@@ -108,11 +108,15 @@ export async function confirmCapturedPayment(
 
   // Stock is held at checkout. If that hold has expired, place it again now.
   let stockIssue = false;
+  // One query for all the order's variants (not one per item).
+  const orderVariantIds = [...new Set(currentPayment.order.items.map((item) => item.variantId))];
+  const variants = await tx.productVariant.findMany({
+    where: { id: { in: orderVariantIds } },
+    select: { id: true, isActive: true, product: { select: { status: true, deletedAt: true, category: { select: { isActive: true } } } } },
+  });
+  const byId = new Map(variants.map((variant) => [variant.id, variant]));
   for (const item of currentPayment.order.items) {
-    const variant = await tx.productVariant.findUnique({
-      where: { id: item.variantId },
-      include: { product: { include: { category: true } } },
-    });
+    const variant = byId.get(item.variantId);
     if (
       !variant ||
       !variant.isActive ||

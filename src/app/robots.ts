@@ -12,11 +12,15 @@ export default function robots(): MetadataRoute.Robots {
     return { rules: { userAgent: "*", disallow: "/" } };
   }
   return {
-    rules: {
+    rules: [
+      // Catalogue scrapers and SEO crawlers (polite ones obey this; the rest are refused by the middleware).
+      { userAgent: ["Bytespider", "AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "BLEXBot", "DataForSeoBot", "MegaIndex", "PetalBot", "serpstatbot", "Barkrowler"], disallow: "/" },
+      {
       userAgent: "*",
       allow: "/",
       disallow: ["/admin", "/api/", "/account", "/checkout", "/cart", "/track", "/wishlist", "/design-system", "/product-preview", "/search?"],
-    },
+      },
+    ],
     sitemap: absoluteUrl("/sitemap.xml"),
   };
 }

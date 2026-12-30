@@ -297,17 +297,17 @@ export async function POST(request: NextRequest) {
       const delivery = estimateDelivery(new Date(), minDays, maxDays);
 
       // Sellability pre-check. The hold placed after the order is created is the atomic guard.
-      for (const item of orderItems) {
-        const sellable = await tx.productVariant.findFirst({
-          where: {
-            id: item.variantId,
-            isActive: true,
-            product: { status: "ACTIVE", deletedAt: null, category: { isActive: true } },
-          },
-          select: { id: true },
-        });
-        if (!sellable) throw new Error("INSUFFICIENT_STOCK");
-      }
+      // One query for every line (not one per item).
+      const wanted = [...new Set(orderItems.map((item) => item.variantId))];
+      const sellable = await tx.productVariant.findMany({
+        where: {
+          id: { in: wanted },
+          isActive: true,
+          product: { status: "ACTIVE", deletedAt: null, category: { isActive: true } },
+        },
+        select: { id: true },
+      });
+      if (sellable.length !== wanted.length) throw new Error("INSUFFICIENT_STOCK");
       const warehouseId = await defaultWarehouseId(tx);
 
       const orderNumber =

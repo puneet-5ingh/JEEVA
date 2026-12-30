@@ -109,11 +109,29 @@ export default function CartClient() {
     void loadCart();
   }, [loadCart]);
 
+  // Optimistic UI: the bag changes on screen at once; if the server refuses, the previous bag comes back.
+  function applyOptimistic(change: (items: CartItem[], saved: CartItem[]) => { items: CartItem[]; saved: CartItem[] }) {
+    const snapshot = cart;
+    const next = change(cart.items, cart.savedItems ?? []);
+    const subtotal = next.items.reduce((sum, row) => sum + Number(row.price) * row.quantity, 0);
+    const itemCount = next.items.reduce((sum, row) => sum + row.quantity, 0);
+    setCart({ ...cart, items: next.items, savedItems: next.saved, subtotal, itemCount });
+    window.dispatchEvent(new CustomEvent("jeeva:cart-updated", { detail: { count: itemCount } }));
+    return () => {
+      setCart(snapshot);
+      window.dispatchEvent(new CustomEvent("jeeva:cart-updated", { detail: { count: snapshot.itemCount } }));
+    };
+  }
+
   async function updateQuantity(item: CartItem, nextQuantity: number) {
     if (busyVariant || nextQuantity < 1 || nextQuantity > Math.min(item.stock, 10)) return;
     setBusyVariant(item.variantId);
     setError("");
     setNotice("");
+    const rollback = applyOptimistic((items, saved) => ({
+      items: items.map((row) => (row.variantId === item.variantId ? { ...row, quantity: nextQuantity, lineTotal: Number(row.price) * nextQuantity } : row)),
+      saved,
+    }));
     try {
       const response = await fetch("/api/cart/items", {
         method: "PATCH",
@@ -121,9 +139,10 @@ export default function CartClient() {
         body: JSON.stringify({ variantId: item.variantId, quantity: nextQuantity }),
       });
       if (!response.ok) throw new Error(await readError(response));
-      await loadCart();
       setNotice("Bag quantity updated.");
+      void loadCart();
     } catch (err) {
+      rollback();
       setError(err instanceof Error ? err.message : "Could not update quantity.");
       await loadCart();
     } finally {
@@ -136,6 +155,7 @@ export default function CartClient() {
     setBusyVariant(item.variantId);
     setError("");
     setNotice("");
+    const rollback = applyOptimistic((items, saved) => ({ items: items.filter((row) => row.variantId !== item.variantId), saved: saved.filter((row) => row.variantId !== item.variantId) }));
     try {
       const response = await fetch("/api/cart/items", {
         method: "DELETE",
@@ -143,9 +163,10 @@ export default function CartClient() {
         body: JSON.stringify({ variantId: item.variantId }),
       });
       if (!response.ok) throw new Error(await readError(response));
-      await loadCart();
       setNotice("Item removed from your bag.");
+      void loadCart();
     } catch (err) {
+      rollback();
       setError(err instanceof Error ? err.message : "Could not remove this item.");
     } finally {
       setBusyVariant(null);
@@ -157,6 +178,10 @@ export default function CartClient() {
     setBusyVariant(item.variantId);
     setError("");
     setNotice("");
+    const rollback = applyOptimistic((items, saved) => {
+      const without = (rows: CartItem[]) => rows.filter((row) => row.variantId !== item.variantId);
+      return savedForLater ? { items: without(items), saved: [item, ...without(saved)] } : { items: [...without(items), item], saved: without(saved) };
+    });
     try {
       const response = await fetch("/api/cart/items", {
         method: "PATCH",
@@ -164,9 +189,10 @@ export default function CartClient() {
         body: JSON.stringify({ variantId: item.variantId, savedForLater }),
       });
       if (!response.ok) throw new Error(await readError(response));
-      await loadCart();
       setNotice(savedForLater ? "Saved for later." : "Item moved to your bag.");
+      void loadCart();
     } catch (err) {
+      rollback();
       setError(err instanceof Error ? err.message : "Could not update this item.");
     } finally {
       setBusyVariant(null);
