@@ -3,6 +3,7 @@
 import RichContentEditor, { fromDrafts, toDrafts, type DraftBlock } from "@/components/admin/RichContentEditor";
 import ProductLivePreview, { OPEN_LIVE_PREVIEW_EVENT } from "@/components/admin/ProductLivePreview";
 import { specsFromText, type ProductPreviewData } from "@/lib/product-preview";
+import { isLocalMediaPath } from "@/lib/media-paths";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
 type Variant = {
@@ -294,6 +295,8 @@ function getErrorMessage(value: unknown, fallback: string) {
 function validWebUrl(value: string) {
   // Dev-only local photo path from the seller upload fallback; the server still checks it.
   if (value.startsWith("/uploads/seller-products/")) return true;
+  // Photos uploaded to JEEVA's own server are saved as /media/... paths; the server checks ownership.
+  if (isLocalMediaPath(value)) return true;
   try {
     const url = new URL(value);
     return url.protocol === "https:" || url.protocol === "http:";
@@ -888,7 +891,8 @@ export default function ProductManager({ sellerMode = false }: { sellerMode?: bo
 
     for (const [index, variant] of form.variants.entries()) {
 
-      if (!variant.sku.trim()) {
+      // Sellers may leave SKU blank: the server creates one.
+      if (!sellerMode && !variant.sku.trim()) {
         return `SKU is required for variant ${index + 1}.`;
       }
 
