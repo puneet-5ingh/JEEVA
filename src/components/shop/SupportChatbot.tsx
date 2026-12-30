@@ -669,7 +669,7 @@ export function SupportChatbot() {
           onClick={() => { setOpen(true); setHint(false); }}
           aria-expanded={false}
           aria-label={t.open}
-          className="jeeva-chat-lift jeeva-chat-button fixed bottom-[calc(18px+env(safe-area-inset-bottom))] right-4 z-[90] grid h-11 w-11 place-items-center rounded-full border border-white bg-[#090909] shadow-[0_8px_22px_rgba(0,0,0,0.35)] sm:h-12 sm:w-12"
+          className="jeeva-chat-lift jeeva-chat-button jeeva-chat-orb fixed bottom-[calc(18px+env(safe-area-inset-bottom))] right-4 z-[90] grid h-12 w-12 place-items-center rounded-full sm:h-14 sm:w-14"
         >
           <JeevaChatIcon />
         </button>
@@ -708,10 +708,18 @@ function ChatMessageForm({ language }: { language: ChatLanguage }) {
 
 /** JEEVA chat mark: a white speech bubble (tail bottom-left) with the JEEVA infinity inside. 27px on a 48px button. */
 function JeevaChatIcon() {
+  // Gold-foil speech bubble with the JEEVA infinity inside.
   return (
-    <svg viewBox="0 0 27 27" className="h-[25px] w-[25px] sm:h-[27px] sm:w-[27px]" aria-hidden="true">
-      <path d="M13.5 2.5c6.08 0 11 4.25 11 9.5s-4.92 9.5-11 9.5c-1.2 0-2.36-.17-3.44-.48L4.2 23.9a.6.6 0 0 1-.83-.68l1.02-4.06C3.24 17.6 2.5 15.88 2.5 14v-2c0-5.25 4.92-9.5 11-9.5Z" fill="#FFFFFF" />
-      <path d="M13.5 12C12.2 10.2 10.9 9.4 9.6 9.4C8.2 9.4 7.1 10.5 7.1 12C7.1 13.5 8.2 14.6 9.6 14.6C10.9 14.6 12.2 13.8 13.5 12C14.8 10.2 16.1 9.4 17.4 9.4C18.8 9.4 19.9 10.5 19.9 12C19.9 13.5 18.8 14.6 17.4 14.6C16.1 14.6 14.8 13.8 13.5 12Z" fill="none" stroke="#090909" strokeWidth="1.9" strokeLinejoin="round" />
+    <svg viewBox="0 0 28 28" className="relative h-[25px] w-[25px] sm:h-[28px] sm:w-[28px]" aria-hidden="true">
+      <defs>
+        <linearGradient id="jeeva-chat-foil" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#F3E3C3" />
+          <stop offset="0.45" stopColor="#D4AF72" />
+          <stop offset="1" stopColor="#9A7B46" />
+        </linearGradient>
+      </defs>
+      <path d="M14 3.2c6.2 0 11.2 4.3 11.2 9.6S20.2 22.4 14 22.4c-1.2 0-2.4-.16-3.5-.47l-5.1 2.6a.55.55 0 0 1-.78-.63l1.05-4.1C4 18.3 2.8 16.1 2.8 13.6v-.8C2.8 7.5 7.8 3.2 14 3.2Z" fill="none" stroke="url(#jeeva-chat-foil)" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M14 12.8C12.7 11 11.4 10.2 10.1 10.2C8.7 10.2 7.6 11.3 7.6 12.8C7.6 14.3 8.7 15.4 10.1 15.4C11.4 15.4 12.7 14.6 14 12.8C15.3 11 16.6 10.2 17.9 10.2C19.3 10.2 20.4 11.3 20.4 12.8C20.4 14.3 19.3 15.4 17.9 15.4C16.6 15.4 15.3 14.6 14 12.8Z" fill="none" stroke="url(#jeeva-chat-foil)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

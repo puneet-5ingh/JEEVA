@@ -120,6 +120,29 @@ body { @apply bg-ivory text-onyx antialiased; text-rendering: optimizeLegibility
 @keyframes jeeva-search-drop { from { opacity: 0; transform: translateY(-8px) scale(0.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .jeeva-search-drop { animation: none; } }
 
+/* Chat button: an onyx orb with a slowly turning gold-foil ring and a soft breathing glow. */
+@property --jeeva-orb-turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.jeeva-chat-orb {
+  background: radial-gradient(circle at 34% 28%, #2C2820 0%, #121110 55%, #070706 100%);
+  box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(212, 175, 114, 0.35), inset 0 1px 0 rgba(255, 240, 210, 0.16);
+  transition: transform 0.35s cubic-bezier(.22,1,.36,1), box-shadow 0.35s ease;
+}
+.jeeva-chat-orb::before {
+  content: ""; position: absolute; inset: -2px; border-radius: 9999px; pointer-events: none;
+  background: conic-gradient(from var(--jeeva-orb-turn), #7A5C2E, #F3E3C3, #D4AF72, #8A6A35, #E9CD96, #7A5C2E);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  animation: jeeva-orb-turn 7s linear infinite;
+}
+.jeeva-chat-orb::after {
+  content: ""; position: absolute; inset: -6px; border-radius: 9999px; pointer-events: none; z-index: -1;
+  box-shadow: 0 0 18px 2px rgba(212, 175, 114, 0.35); animation: jeeva-orb-breathe 3.6s ease-in-out infinite;
+}
+.jeeva-chat-orb:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 16px 34px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(212, 175, 114, 0.7), inset 0 1px 0 rgba(255, 240, 210, 0.22); }
+@keyframes jeeva-orb-turn { to { --jeeva-orb-turn: 360deg; } }
+@keyframes jeeva-orb-breathe { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .jeeva-chat-orb::before, .jeeva-chat-orb::after { animation: none; } }
+
 /* Main menu: the same liquid glass as the chat box, with dark text on the light glass. */
 .jeeva-menu-glass :is(.text-ivory, .text-ivory\/85, .text-ivory\/75, .text-ivory\/55, .text-ivory\/50, .text-ivory\/45) { color: rgb(9 9 9 / 0.78); }
 .jeeva-menu-glass :is(.border-white\/10, .border-white\/5) { border-color: rgb(9 9 9 / 0.09); }
