@@ -41,16 +41,16 @@ const ICONS = {
 function ChannelCard({ label, value, note, icon: i, children }: { label: string; value: string; note: string; icon: ReactNode; children: ReactNode }) {
   return (
     <article className="group relative flex flex-col rounded-[20px] bg-white p-6 shadow-[0_1px_0_rgba(0,0,0,0.04)] ring-1 ring-black/[0.06] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_22px_44px_-28px_rgba(0,0,0,0.45)]">
-      <span className="grid h-11 w-11 place-items-center rounded-full bg-[#0A0A0A] text-white">{i}</span>
-      <p className="mt-5 text-[10px] uppercase tracking-[0.22em] text-[#8A8A8A]">{label}</p>
-      <p className="mt-1.5 break-words font-display text-[22px] leading-tight text-[#0A0A0A]">{value}</p>
-      <p className="mt-2 flex-1 text-[13px] leading-6 text-[#5C5C5C]">{note}</p>
+      <span className="grid h-11 w-11 place-items-center rounded-full bg-[#090909] text-white">{i}</span>
+      <p className="mt-5 text-[10px] uppercase tracking-[0.22em] text-[#8F887E]">{label}</p>
+      <p className="mt-1.5 break-words font-display text-[22px] leading-tight text-[#090909]">{value}</p>
+      <p className="mt-2 flex-1 text-[13px] leading-6 text-[#6B655C]">{note}</p>
       <div className="mt-5">{children}</div>
     </article>
   );
 }
 
-const action = "inline-flex h-10 items-center gap-2 rounded-full bg-[#0A0A0A] px-5 text-[13px] font-medium text-white transition-colors duration-200 hover:bg-[#333333]";
+const action = "inline-flex h-10 items-center gap-2 rounded-full bg-[#090909] px-5 text-[13px] font-medium text-white transition-colors duration-200 hover:bg-[#2B2925]";
 
 export default function ContactPage() {
   const email = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || SUPPORT_EMAIL;
@@ -62,24 +62,24 @@ export default function ContactPage() {
   });
 
   return (
-    <main id="main-content" className="min-h-[65vh] bg-[#EFEFEF] pb-16">
+    <main id="main-content" className="min-h-[65vh] bg-[#F8F6F1] pb-16">
       {/* Hero */}
       <section className="px-2 pt-6 sm:px-4">
-        <div className="relative overflow-hidden rounded-[24px] bg-[#0A0A0A] px-6 py-14 text-center text-white sm:py-20">
+        <div className="relative overflow-hidden rounded-[24px] bg-[#090909] px-6 py-14 text-center text-white sm:py-20">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_0%,rgba(255,255,255,0.14),transparent_70%)]" />
           <p className="relative text-[10px] uppercase tracking-[0.34em] text-white/60">Client care</p>
           <h1 className="relative mt-4 font-display text-[44px] leading-none sm:text-6xl">Contact JEEVA</h1>
           <p className="relative mx-auto mt-5 max-w-xl text-[14px] leading-7 text-white/70">An order, a size, a return or a question about a seller: tell us and we will help. Keep your order number handy for the quickest answer.</p>
           <div className="relative mt-8 flex flex-wrap justify-center gap-2">
             <a href={`mailto:${email}`} className="jeeva-liquid-dark inline-flex h-10 items-center rounded-full px-5 text-[13px] text-white">Email us</a>
-            <a href={phoneHref} className="inline-flex h-10 items-center rounded-full bg-white px-5 text-[13px] font-medium text-[#0A0A0A]">Call {SUPPORT_PHONE}</a>
+            <a href={phoneHref} className="inline-flex h-10 items-center rounded-full bg-white px-5 text-[13px] font-medium text-[#090909]">Call {SUPPORT_PHONE}</a>
           </div>
         </div>
       </section>
 
       <Container className="pt-10">
         {/* Ways to reach us */}
-        <h2 className="font-display text-3xl text-[#0A0A0A]">Ways to reach us</h2>
+        <h2 className="font-display text-3xl text-[#090909]">Ways to reach us</h2>
         <div className={`mt-5 grid gap-3 ${whatsapp ? "sm:grid-cols-2 lg:grid-cols-4" : "md:grid-cols-3"}`}>
           <ChannelCard label="Email" value={email} note="Best for orders, returns and anything with photos. Add your order number in the subject." icon={ICONS.mail}>
             <a href={`mailto:${email}?subject=${encodeURIComponent("Order JV- : ")}`} className={action}>Write an email</a>
@@ -98,8 +98,8 @@ export default function ContactPage() {
         </div>
 
         {/* Quick help */}
-        <h2 className="mt-14 font-display text-3xl text-[#0A0A0A]">Find it faster</h2>
-        <p className="mt-2 text-[14px] text-[#5C5C5C]">Most answers are one tap away.</p>
+        <h2 className="mt-14 font-display text-3xl text-[#090909]">Find it faster</h2>
+        <p className="mt-2 text-[14px] text-[#6B655C]">Most answers are one tap away.</p>
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { href: "/track", title: "Track an order", text: "Order and shipment status with your order number and email.", i: ICONS.truck },
@@ -108,10 +108,10 @@ export default function ContactPage() {
             { href: "/support", title: "My support requests", text: "Raise a request on an order and follow our replies.", i: ICONS.ticket },
           ].map((item) => (
             <Link key={item.href} href={item.href} className="group flex items-start gap-4 rounded-[18px] bg-white/70 p-5 ring-1 ring-black/[0.06] transition duration-200 hover:bg-white hover:ring-black/20">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#F5F5F5] text-[#0A0A0A] transition-colors duration-200 group-hover:bg-[#0A0A0A] group-hover:text-white">{item.i}</span>
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#F3EFE7] text-[#090909] transition-colors duration-200 group-hover:bg-[#090909] group-hover:text-white">{item.i}</span>
               <span>
-                <span className="block text-[15px] font-semibold text-[#0A0A0A]">{item.title} <span aria-hidden="true" className="inline-block transition-transform duration-200 group-hover:translate-x-0.5">→</span></span>
-                <span className="mt-1 block text-[13px] leading-6 text-[#5C5C5C]">{item.text}</span>
+                <span className="block text-[15px] font-semibold text-[#090909]">{item.title} <span aria-hidden="true" className="inline-block transition-transform duration-200 group-hover:translate-x-0.5">→</span></span>
+                <span className="mt-1 block text-[13px] leading-6 text-[#6B655C]">{item.text}</span>
               </span>
             </Link>
           ))}
@@ -120,19 +120,19 @@ export default function ContactPage() {
         <div className="mt-14 grid gap-10 lg:grid-cols-[1.5fr_1fr]">
           {/* FAQ */}
           <section aria-labelledby="contact-faq">
-            <h2 id="contact-faq" className="font-display text-3xl text-[#0A0A0A]">Common questions</h2>
+            <h2 id="contact-faq" className="font-display text-3xl text-[#090909]">Common questions</h2>
             <div className="mt-5 divide-y divide-black/10 rounded-[20px] bg-white px-5 ring-1 ring-black/[0.06] sm:px-7">
               {faqs.map((f) => (
                 <details key={f.id} className="group py-1">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[15px] font-medium text-[#0A0A0A] [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[15px] font-medium text-[#090909] [&::-webkit-details-marker]:hidden">
                     {f.question}
-                    <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#F5F5F5] text-[15px] transition-transform duration-300 group-open:rotate-45">+</span>
+                    <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#F3EFE7] text-[15px] transition-transform duration-300 group-open:rotate-45">+</span>
                   </summary>
                   <div className="pb-5 pr-10">
-                    <p className="text-[14px] leading-7 text-[#5C5C5C]">{f.answer}</p>
+                    <p className="text-[14px] leading-7 text-[#6B655C]">{f.answer}</p>
                     {f.links.length > 0 && (
                       <div className="mt-3 flex flex-wrap gap-2">
-                        {f.links.map((l) => <Link key={l.href} href={l.href} className="jeeva-liquid-pill inline-flex h-9 items-center rounded-full px-4 text-[13px] text-[#0A0A0A] ring-1 ring-transparent transition hover:ring-[#0A0A0A]">{l.label}</Link>)}
+                        {f.links.map((l) => <Link key={l.href} href={l.href} className="jeeva-liquid-pill inline-flex h-9 items-center rounded-full px-4 text-[13px] text-[#090909] ring-1 ring-transparent transition hover:ring-[#090909]">{l.label}</Link>)}
                       </div>
                     )}
                   </div>
@@ -144,21 +144,21 @@ export default function ContactPage() {
           <aside className="space-y-3 lg:pt-[60px]">
             {/* What to include */}
             <section className="rounded-[20px] bg-white p-6 ring-1 ring-black/[0.06]">
-              <h2 className="text-[15px] font-semibold text-[#0A0A0A]">When you write to us, include</h2>
-              <ul className="mt-4 space-y-3 text-[13px] leading-6 text-[#5C5C5C]">
+              <h2 className="text-[15px] font-semibold text-[#090909]">When you write to us, include</h2>
+              <ul className="mt-4 space-y-3 text-[13px] leading-6 text-[#6B655C]">
                 {["Your order number (it starts with JV-)", "The email or phone number used for the order", "For a damaged or wrong item: clear photos of the item, the label and the parcel", "For a size question: your usual size and the piece you are looking at"].map((t) => (
-                  <li key={t} className="flex gap-3"><span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0A0A0A]" />{t}</li>
+                  <li key={t} className="flex gap-3"><span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#090909]" />{t}</li>
                 ))}
               </ul>
             </section>
 
             {/* Sellers */}
-            <section className="rounded-[20px] bg-[#0A0A0A] p-6 text-white">
+            <section className="rounded-[20px] bg-[#090909] p-6 text-white">
               <p className="text-[10px] uppercase tracking-[0.22em] text-white/55">For sellers</p>
               <h2 className="mt-2 font-display text-2xl">Sell on JEEVA</h2>
               <p className="mt-2 text-[13px] leading-6 text-white/70">Applying to sell, or already a seller and need help with listings, orders or payouts?</p>
               <div className="mt-4 flex flex-wrap gap-2">
-                <Link href="/sell" className="inline-flex h-9 items-center rounded-full bg-white px-4 text-[13px] font-medium text-[#0A0A0A]">Start selling</Link>
+                <Link href="/sell" className="inline-flex h-9 items-center rounded-full bg-white px-4 text-[13px] font-medium text-[#090909]">Start selling</Link>
                 <Link href="/seller/help" className="jeeva-liquid-dark inline-flex h-9 items-center rounded-full px-4 text-[13px] text-white">Seller help</Link>
               </div>
             </section>
@@ -168,7 +168,7 @@ export default function ContactPage() {
               <span aria-hidden="true" className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-alert text-[13px] font-bold text-white">!</span>
               <div>
                 <h2 className="text-[14px] font-semibold text-alert">Stay safe</h2>
-                <p className="mt-1 text-[13px] leading-6 text-[#5C5C5C]">{SAFETY_NOTE.en}</p>
+                <p className="mt-1 text-[13px] leading-6 text-[#6B655C]">{SAFETY_NOTE.en}</p>
               </div>
             </section>
           </aside>

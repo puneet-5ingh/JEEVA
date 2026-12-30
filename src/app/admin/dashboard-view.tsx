@@ -31,7 +31,7 @@ const statusTone = (status: string) =>
   /CANCEL|FAIL|EXCEPTION|RETURN|REFUND|RTO|LOST/.test(status) ? "border-alert/40 text-alert"
     : /PENDING|HOLD|AWAIT/.test(status) ? "border-warn/40 text-warn"
     : /DELIVERED|COMPLETED|PAID|CONFIRMED/.test(status) && !/PENDING/.test(status) ? "border-ok/40 text-ok"
-    : "border-[#0A0A0A]/25 text-[#333333]";
+    : "border-[#B99A68]/25 text-[#D6CFC4]";
 const label = (value: string) => value.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
 function dateKey(date: Date) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
@@ -61,40 +61,40 @@ const TONE_STYLE: Record<Tone, { bar: string; text: string; chip: string; label:
 };
 function Stat({ title, value, hint, href, tone }: { title: string; value: string | number; hint: string; href: string; accent?: boolean; tone?: Tone }) {
   const style = tone ? TONE_STYLE[tone] : null;
-  return <Link href={href} className="group relative overflow-hidden rounded-[14px] border border-[#0A0A0A]/10 bg-[#FFFFFF] p-4 pl-5 shadow-[0_1px_0_rgba(0,0,0,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-[#0A0A0A]/30 hover:shadow-[0_14px_30px_-18px_rgba(0,0,0,0.35)]">
-    <span aria-hidden="true" className={`absolute inset-y-3 left-0 w-[3px] rounded-r-full ${style ? style.bar : "bg-[#0A0A0A]/10"}`} />
+  return <Link href={href} className="group relative overflow-hidden rounded-[14px] border border-[#B99A68]/10 bg-[#111110] p-4 pl-5 shadow-[0_1px_0_rgba(0,0,0,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-[#B99A68]/30 hover:shadow-[0_14px_30px_-18px_rgba(0,0,0,0.35)]">
+    <span aria-hidden="true" className={`absolute inset-y-3 left-0 w-[3px] rounded-r-full ${style ? style.bar : "bg-[#B99A68]/10"}`} />
     <div className="flex items-start justify-between gap-2">
-      <p className="text-[10px] uppercase tracking-[0.16em] text-[#5C5C5C]">{title}</p>
+      <p className="text-[10px] uppercase tracking-[0.16em] text-[#A7A198]">{title}</p>
       {style && <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] ${style.chip}`}><span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${style.bar} ${tone === "alert" ? "animate-pulse" : ""}`} />{style.label}</span>}
     </div>
-    <p className={`mt-2 break-words font-display text-2xl tabular-nums ${style && tone !== "ok" ? style.text : "text-[#0A0A0A]"}`}>{value}</p>
-    <p className="mt-2 text-[11px] text-[#8A8A8A]">{hint}</p>
+    <p className={`mt-2 break-words font-display text-2xl tabular-nums ${style && tone !== "ok" ? style.text : "text-[#F5F0E7]"}`}>{value}</p>
+    <p className="mt-2 text-[11px] text-[#777168]">{hint}</p>
   </Link>;
 }
 const trendTone = (now: number, before: number): Tone | undefined => (before > 0 ? (now >= before ? "ok" : "alert") : undefined);
 function barColor(name: string, signal: boolean) {
-  if (!signal) return "bg-[#0A0A0A]";
+  if (!signal) return "bg-[#B99A68]";
   const n = name.toLowerCase();
   if (/cancel|fail|exception|return|refund|rto|lost/.test(n)) return "bg-alert";
   if (/pending|hold|await/.test(n)) return "bg-warn";
   if (/deliver|complete|paid|confirmed/.test(n) && !/pending/.test(n)) return "bg-ok";
-  return "bg-[#0A0A0A]";
+  return "bg-[#B99A68]";
 }
 function BarList({ rows, total, signal = false }: { rows: { name: string; value: number }[]; total: number; signal?: boolean }) {
-  if (!rows.length) return <p className="py-5 text-sm text-[#8A8A8A]">No records in this period.</p>;
+  if (!rows.length) return <p className="py-5 text-sm text-[#777168]">No records in this period.</p>;
   return <div className="space-y-4">{rows.map((row) => <div key={row.name}>
-    <div className="mb-1 flex justify-between gap-3 text-xs"><span className="text-[#333333]">{row.name}</span><span className="tabular-nums text-[#0A0A0A]">{count(row.value)}</span></div>
+    <div className="mb-1 flex justify-between gap-3 text-xs"><span className="text-[#D6CFC4]">{row.name}</span><span className="tabular-nums text-[#F5F0E7]">{count(row.value)}</span></div>
     <div className="h-1.5 overflow-hidden rounded-full bg-black/[0.07]"><div className={`h-full rounded-full ${barColor(row.name, signal)}`} style={{ width: `${Math.max(2, total ? (row.value / total) * 100 : 0)}%` }} /></div>
   </div>)}</div>;
 }
 function Panel({ title, eyebrow, children, href }: { title: string; eyebrow?: string; children: React.ReactNode; href?: string }) {
-  return <section className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
-    <div className="mb-4 flex items-end justify-between gap-3"><div>{eyebrow && <p className="mb-1 text-[9px] uppercase tracking-[0.2em] text-[#0A0A0A]">{eyebrow}</p>}<h2 className="font-display text-2xl">{title}</h2></div>{href && <Link href={href} className="text-xs text-[#0A0A0A] underline underline-offset-4">View all</Link>}</div>
+  return <section className="border border-[#B99A68]/20 bg-[#111110] p-5">
+    <div className="mb-4 flex items-end justify-between gap-3"><div>{eyebrow && <p className="mb-1 text-[9px] uppercase tracking-[0.2em] text-[#F5F0E7]">{eyebrow}</p>}<h2 className="font-display text-2xl">{title}</h2></div>{href && <Link href={href} className="text-xs text-[#F5F0E7] underline underline-offset-4">View all</Link>}</div>
     {children}
   </section>;
 }
 
-const DONUT_COLORS = ["#0A0A0A", "#1E7B4F", "#8A8A8A", "#B7791F", "#333333", "#C9C9C9"];
+const DONUT_COLORS = ["#D4AF72", "#1E7B4F", "#8C7B63", "#B7791F", "#E7C990", "#777168"];
 
 /** Pure SVG donut (server-rendered, no chart library). Shares of the verified total. */
 function PaymentMethodDonut({ rows, total }: { rows: { name: string; value: number }[]; total: number }) {
@@ -113,10 +113,10 @@ function PaymentMethodDonut({ rows, total }: { rows: { name: string; value: numb
         offset += length;
         return segment;
       })}
-      <text x="50%" y="50%" textAnchor="middle" fill="#0A0A0A" fontSize="15" fontWeight="600">{total > 0 ? money(total) : "No data"}</text>
-      <text x="50%" y="64%" textAnchor="middle" fill="#8A8A8A" fontSize="9">Verified total</text>
+      <text x="50%" y="50%" textAnchor="middle" fill="#F5F0E7" fontSize="15" fontWeight="600">{total > 0 ? money(total) : "No data"}</text>
+      <text x="50%" y="64%" textAnchor="middle" fill="#777168" fontSize="9">Verified total</text>
     </svg>
-    <ul className="min-w-0 flex-1 space-y-2 text-xs">{slices.map((row, index) => <li key={row.name} className="flex items-center justify-between gap-3"><span className="flex min-w-0 items-center gap-2 text-[#333333]"><span className="inline-block h-2.5 w-2.5 shrink-0" style={{ background: DONUT_COLORS[index % DONUT_COLORS.length] }} /><span className="truncate">{row.name}</span></span><span className="shrink-0 tabular-nums text-[#0A0A0A]">{total ? ((row.value / total) * 100).toFixed(1) : "0.0"}%</span></li>)}</ul>
+    <ul className="min-w-0 flex-1 space-y-2 text-xs">{slices.map((row, index) => <li key={row.name} className="flex items-center justify-between gap-3"><span className="flex min-w-0 items-center gap-2 text-[#D6CFC4]"><span className="inline-block h-2.5 w-2.5 shrink-0" style={{ background: DONUT_COLORS[index % DONUT_COLORS.length] }} /><span className="truncate">{row.name}</span></span><span className="shrink-0 tabular-nums text-[#F5F0E7]">{total ? ((row.value / total) * 100).toFixed(1) : "0.0"}%</span></li>)}</ul>
   </div>;
 }
 
@@ -492,7 +492,7 @@ export async function renderDashboard(params: DashboardQuery, mode: "top" | Lazy
 
   const sections: Record<LazySectionId, React.ReactNode> = {
     marketplace: <><section className="space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-2"><h2 className="font-display text-2xl">Marketplace</h2><Link href="/admin/marketplace" className="text-[10px] uppercase tracking-widest text-[#0A0A0A] hover:text-[#0A0A0A]">Full marketplace health →</Link></div>
+        <div className="flex flex-wrap items-end justify-between gap-2"><h2 className="font-display text-2xl">Marketplace</h2><Link href="/admin/marketplace" className="text-[10px] uppercase tracking-widest text-[#F5F0E7] hover:text-[#F5F0E7]">Full marketplace health →</Link></div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
           <Stat title="Active sellers" value={`${count(activeSellerGroups.length)} / ${count(sellers)}`} hint={`With orders in ${period.toLowerCase()} / approved`} href="/admin/seller-manage"/>
           <Stat title="Seller sales" value={money(marketplaceSales)} hint={`Seller items in ${period.toLowerCase()}`} href="/admin/marketplace"/>
@@ -503,10 +503,10 @@ export async function renderDashboard(params: DashboardQuery, mode: "top" | Lazy
         </div>
         <Panel title="Seller performance" eyebrow={`Sales, dispatch time and returns in ${period.toLowerCase()} · overdue dispatch and disputes live`}>
           {sellerTable.length ? <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-xs">
-            <thead className="text-[9px] uppercase tracking-wider text-[#0A0A0A]"><tr><th className="pb-3">Sr. No.</th><th className="pb-3">Seller</th><th className="pb-3 text-right">Sales</th><th className="pb-3 text-right">Units</th><th className="pb-3 text-right">Overdue dispatch</th><th className="pb-3 text-right">Avg dispatch</th><th className="pb-3 text-right">Returns</th><th className="pb-3 text-right">Open disputes</th></tr></thead>
+            <thead className="text-[9px] uppercase tracking-wider text-[#F5F0E7]"><tr><th className="pb-3">Sr. No.</th><th className="pb-3">Seller</th><th className="pb-3 text-right">Sales</th><th className="pb-3 text-right">Units</th><th className="pb-3 text-right">Overdue dispatch</th><th className="pb-3 text-right">Avg dispatch</th><th className="pb-3 text-right">Returns</th><th className="pb-3 text-right">Open disputes</th></tr></thead>
             <tbody>{sellerTable.map((row, index) => <tr key={row.key} className="border-t border-black/10">
-              <td className="py-2.5 tabular-nums text-[#8A8A8A]">{index + 1}</td>
-              <td className="py-2.5 text-[#0A0A0A]">{row.name}</td>
+              <td className="py-2.5 tabular-nums text-[#777168]">{index + 1}</td>
+              <td className="py-2.5 text-[#F5F0E7]">{row.name}</td>
               <td className="py-2.5 text-right tabular-nums">{row.key === ownerKey ? "—" : money(row.sales)}</td>
               <td className="py-2.5 text-right tabular-nums">{row.key === ownerKey ? "—" : count(row.units)}</td>
               <td className={`py-2.5 text-right tabular-nums ${row.ops?.overdue ? "text-warn" : ""}`}>{count(row.ops?.overdue ?? 0)}</td>
@@ -514,14 +514,14 @@ export async function renderDashboard(params: DashboardQuery, mode: "top" | Lazy
               <td className="py-2.5 text-right tabular-nums">{count(row.ops?.returns ?? 0)}</td>
               <td className={`py-2.5 text-right tabular-nums ${row.disputes ? "text-warn" : ""}`}>{count(row.disputes)}</td>
             </tr>)}</tbody>
-          </table></div> : <p className="text-sm text-[#8A8A8A]">No seller activity yet.</p>}
-          <p className="mt-3 text-[10px] text-[#8A8A8A]">Commission, bank details and payouts are not shown here. See Supplier settlements for payables.</p>
+          </table></div> : <p className="text-sm text-[#777168]">No seller activity yet.</p>}
+          <p className="mt-3 text-[10px] text-[#777168]">Commission, bank details and payouts are not shown here. See Supplier settlements for payables.</p>
         </Panel>
       </section></>,
     trend: <><section className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]">
         <Panel title={`${period} performance`} eyebrow={`Visitors, orders and order value · per ${bucketWord}`}>
           <div className="min-w-0"><TrendChart caption={`${period}, per ${bucketWord}`} metrics={["traffic", "revenue"]} defaultMetric="traffic" rows={trendRows.map(({ label, visitors, orders, revenue }) => ({ label, visitors, orders, revenue }))} /></div>
-          <p className="mt-3 text-[10px] text-[#8A8A8A]">Visitor counts only include sessions from visitors who accepted cookies. Order value counts every non-cancelled order, paid or not. Best {bucketWord}: {trendBest.revenue > 0 ? `${trendBest.label} · ${money(trendBest.revenue)}` : "no orders in this period"}.</p>
+          <p className="mt-3 text-[10px] text-[#777168]">Visitor counts only include sessions from visitors who accepted cookies. Order value counts every non-cancelled order, paid or not. Best {bucketWord}: {trendBest.revenue > 0 ? `${trendBest.label} · ${money(trendBest.revenue)}` : "no orders in this period"}.</p>
         </Panel>
         <div className="grid content-start gap-3 sm:grid-cols-2">
           <Stat title={`Visitors · ${period}`} value={count(trendVisitTotal)} hint={`${changeText(trendVisitTotal, prevVisitCount)} · consent accepted only`} href="/admin/analytics"/>
@@ -532,75 +532,75 @@ export async function renderDashboard(params: DashboardQuery, mode: "top" | Lazy
       </section></>,
     pro: <><section className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">Operations & growth · {period} unless marked live</p>
+          <p className="text-[10px] uppercase tracking-[0.2em] text-[#F5F0E7]">Operations & growth · {period} unless marked live</p>
           <ExportButtons filename={`jeeva-dashboard-${dateKey(new Date())}.csv`} rows={exportRows}/>
         </div>
         <section className="grid gap-5 xl:grid-cols-3">
           <Panel title="Conversion funnel" eyebrow="Where shoppers drop off">
-            <div className="space-y-3">{funnel.map((stage, i) => { const prev = i ? (funnel[i - 1]?.value ?? 0) : 0; const rate = i && prev ? (stage.value / prev) * 100 : null; const top = funnel[0]?.value ?? 0; const width = top ? Math.max(stage.value ? 3 : 0, (stage.value / top) * 100) : 0; return <div key={stage.label}><div className="mb-1 flex justify-between text-xs"><span className="text-[#0A0A0A]">{stage.label}</span><span className="tabular-nums text-[#0A0A0A]">{count(stage.value)}</span></div><div className="h-2 w-full bg-black/5"><div className="h-2 bg-gradient-to-r from-[#0A0A0A] to-[#0A0A0A]" style={{ width: `${width}%` }} /></div><div className="mt-1 flex justify-between text-[10px] text-[#8A8A8A]"><span>{stage.note}</span><span>{i === 0 ? "Start" : rate === null ? "No data" : `${rate.toFixed(1)}% of previous`}</span></div></div>; })}</div>
-            <p className="mt-3 text-[10px] text-[#8A8A8A]">Visitors include guests who accepted cookies; product views are signed-in shoppers only, so step rates are indicative.</p>
+            <div className="space-y-3">{funnel.map((stage, i) => { const prev = i ? (funnel[i - 1]?.value ?? 0) : 0; const rate = i && prev ? (stage.value / prev) * 100 : null; const top = funnel[0]?.value ?? 0; const width = top ? Math.max(stage.value ? 3 : 0, (stage.value / top) * 100) : 0; return <div key={stage.label}><div className="mb-1 flex justify-between text-xs"><span className="text-[#F5F0E7]">{stage.label}</span><span className="tabular-nums text-[#F5F0E7]">{count(stage.value)}</span></div><div className="h-2 w-full bg-black/5"><div className="h-2 bg-gradient-to-r from-[#8C7B63] to-[#D4AF72]" style={{ width: `${width}%` }} /></div><div className="mt-1 flex justify-between text-[10px] text-[#777168]"><span>{stage.note}</span><span>{i === 0 ? "Start" : rate === null ? "No data" : `${rate.toFixed(1)}% of previous`}</span></div></div>; })}</div>
+            <p className="mt-3 text-[10px] text-[#777168]">Visitors include guests who accepted cookies; product views are signed-in shoppers only, so step rates are indicative.</p>
           </Panel>
           <Panel title="Dispatch & returns" eyebrow="Operations SLA · all sellers">
             <div className="space-y-3">
-              <div className="flex justify-between border-b border-black/10 pb-2 text-sm"><span className="text-[#0A0A0A]">Orders unconfirmed over 24h <span className="text-[9px] uppercase tracking-wider text-[#8A8A8A]">live</span></span><span className={awaitingConfirm ? "text-warn" : "text-[#0A0A0A]"}>{count(awaitingConfirm)}</span></div>
-              <div className="flex justify-between border-b border-black/10 pb-2 text-sm"><span className="text-[#0A0A0A]">Shipments not dispatched after 48h <span className="text-[9px] uppercase tracking-wider text-[#8A8A8A]">live</span></span><span className={overdueTotal ? "text-warn" : "text-[#0A0A0A]"}>{count(overdueTotal)}</span></div>
-              <div className="flex justify-between border-b border-black/10 pb-2 text-sm"><span className="text-[#0A0A0A]">Average dispatch time</span><span>{avgDispatchHours === null ? "No dispatches in this period" : `${avgDispatchHours.toFixed(1)} hrs`}</span></div>
-              <div className="flex justify-between border-b border-black/10 pb-2 text-sm"><span className="text-[#0A0A0A]">Return rate</span><span>{returnRate === null ? "No orders in this period" : `${returnRate.toFixed(1)}%`}</span></div>
-              <div className="flex justify-between text-sm"><span className="text-[#0A0A0A]">Refund amount created</span><span>{money(refundTotal)}</span></div>
+              <div className="flex justify-between border-b border-black/10 pb-2 text-sm"><span className="text-[#F5F0E7]">Orders unconfirmed over 24h <span className="text-[9px] uppercase tracking-wider text-[#777168]">live</span></span><span className={awaitingConfirm ? "text-warn" : "text-[#F5F0E7]"}>{count(awaitingConfirm)}</span></div>
+              <div className="flex justify-between border-b border-black/10 pb-2 text-sm"><span className="text-[#F5F0E7]">Shipments not dispatched after 48h <span className="text-[9px] uppercase tracking-wider text-[#777168]">live</span></span><span className={overdueTotal ? "text-warn" : "text-[#F5F0E7]"}>{count(overdueTotal)}</span></div>
+              <div className="flex justify-between border-b border-black/10 pb-2 text-sm"><span className="text-[#F5F0E7]">Average dispatch time</span><span>{avgDispatchHours === null ? "No dispatches in this period" : `${avgDispatchHours.toFixed(1)} hrs`}</span></div>
+              <div className="flex justify-between border-b border-black/10 pb-2 text-sm"><span className="text-[#F5F0E7]">Return rate</span><span>{returnRate === null ? "No orders in this period" : `${returnRate.toFixed(1)}%`}</span></div>
+              <div className="flex justify-between text-sm"><span className="text-[#F5F0E7]">Refund amount created</span><span>{money(refundTotal)}</span></div>
             </div>
           </Panel>
           <Panel title="Traffic sources" eyebrow="Where visitors came from">
             <BarList rows={sourceRows} total={Math.max(1, ...sourceRows.map((row) => row.value))}/>
-            <p className="mt-3 text-[10px] text-[#8A8A8A]">Source is captured for new sessions only, so older visits show as unknown.</p>
+            <p className="mt-3 text-[10px] text-[#777168]">Source is captured for new sessions only, so older visits show as unknown.</p>
           </Panel>
         </section>
       </section></>,
     sales: <><section className="grid gap-5 xl:grid-cols-3">
         <Panel title="Money collected" eyebrow={`Online captured + COD collected · ${period} · per ${bucketWord}`}><div className="min-w-0"><TrendChart caption={`Money collected, ${period}, per ${bucketWord}`} metrics={["revenue"]} defaultMetric="revenue" rows={trendRows.map((row) => ({ label: row.label, visitors: 0, orders: 0, revenue: row.collected }))} /></div></Panel>
         <Panel title="Order status" eyebrow={`Orders placed · ${period}`}><BarList rows={statusRows} total={maxStatus} signal/></Panel>
-        <Panel title="Payment methods" eyebrow={`Verified collected amount · ${period}`}><PaymentMethodDonut rows={methodRows} total={methodTotal}/><div className="space-y-3">{methodRows.length ? methodRows.map((row) => <div key={row.name} className="flex items-center justify-between border-b border-black/10 pb-2 text-sm"><span className="text-[#333333]">{row.name}</span><span className="tabular-nums text-[#0A0A0A]">{money(row.value)}</span></div>) : <p className="text-sm text-[#8A8A8A]">No verified payment records in this period.</p>}<p className="text-xs text-[#8A8A8A]">Total {money(methodTotal)}</p></div></Panel>
+        <Panel title="Payment methods" eyebrow={`Verified collected amount · ${period}`}><PaymentMethodDonut rows={methodRows} total={methodTotal}/><div className="space-y-3">{methodRows.length ? methodRows.map((row) => <div key={row.name} className="flex items-center justify-between border-b border-black/10 pb-2 text-sm"><span className="text-[#D6CFC4]">{row.name}</span><span className="tabular-nums text-[#F5F0E7]">{money(row.value)}</span></div>) : <p className="text-sm text-[#777168]">No verified payment records in this period.</p>}<p className="text-xs text-[#777168]">Total {money(methodTotal)}</p></div></Panel>
       </section></>,
     insights: <><section className="grid gap-5 xl:grid-cols-2">
         <Panel title="Smart business signals" eyebrow={`Transparent rules · ${period}`}>
           <div className="space-y-3">
-            <div className="border-b border-black/10 pb-3"><p className="text-sm text-[#0A0A0A]">{revenueChange === null ? "Revenue comparison unavailable" : `Online captured revenue ${revenueChange >= 0 ? "increased" : "decreased"} ${Math.abs(revenueChange).toFixed(1)}%`}</p><p className="mt-1 text-[10px] text-[#8A8A8A]">{previousFrom && previousTo ? `Compared with the immediately preceding ${Math.round((previousTo.getTime() - previousFrom.getTime()) / 86400000)}-day period` : "Choose a bounded reporting period to compare."}</p></div>
-            <div><p className="text-sm text-[#0A0A0A]">30-day collection run-rate: {money(thirtyDayRunRate)}</p><p className="mt-1 text-[10px] text-[#8A8A8A]">Average collected per day in {period.toLowerCase()} × 30; a planning estimate, not a predictive guarantee.</p></div>
+            <div className="border-b border-black/10 pb-3"><p className="text-sm text-[#F5F0E7]">{revenueChange === null ? "Revenue comparison unavailable" : `Online captured revenue ${revenueChange >= 0 ? "increased" : "decreased"} ${Math.abs(revenueChange).toFixed(1)}%`}</p><p className="mt-1 text-[10px] text-[#777168]">{previousFrom && previousTo ? `Compared with the immediately preceding ${Math.round((previousTo.getTime() - previousFrom.getTime()) / 86400000)}-day period` : "Choose a bounded reporting period to compare."}</p></div>
+            <div><p className="text-sm text-[#F5F0E7]">30-day collection run-rate: {money(thirtyDayRunRate)}</p><p className="mt-1 text-[10px] text-[#777168]">Average collected per day in {period.toLowerCase()} × 30; a planning estimate, not a predictive guarantee.</p></div>
           </div>
         </Panel>
         <Panel title="Customer demand signals" eyebrow={`Searches with zero results · ${period}`}>
-          {missedSearchTerms.length ? <div className="space-y-3">{missedSearchTerms.map(([query, total]) => <div key={query} className="flex items-center justify-between gap-3 border-b border-black/10 pb-2"><span className="truncate text-sm text-[#333333]">{query}</span><span className="shrink-0 text-xs text-[#0A0A0A]">{count(total)} searches</span></div>)}</div> : <p className="text-sm text-[#8A8A8A]">No zero-result search terms recorded in the latest 150 searches for this period.</p>}
-          <p className="mt-3 text-[10px] text-[#8A8A8A]">Use these terms to identify missing catalogue opportunities; search volume is not a sales forecast.</p>
+          {missedSearchTerms.length ? <div className="space-y-3">{missedSearchTerms.map(([query, total]) => <div key={query} className="flex items-center justify-between gap-3 border-b border-black/10 pb-2"><span className="truncate text-sm text-[#D6CFC4]">{query}</span><span className="shrink-0 text-xs text-[#F5F0E7]">{count(total)} searches</span></div>)}</div> : <p className="text-sm text-[#777168]">No zero-result search terms recorded in the latest 150 searches for this period.</p>}
+          <p className="mt-3 text-[10px] text-[#777168]">Use these terms to identify missing catalogue opportunities; search volume is not a sales forecast.</p>
         </Panel>
       </section></>,
     products: <><section className="grid gap-5 xl:grid-cols-2">
-        <Panel title="Top-selling products" eyebrow={`By units ordered · ${period}`} href="/admin/products"><div className="space-y-3">{topItems.length ? topItems.slice(0, 5).map((item) => { const product = productMap.get(item.productId); return <div key={item.productId} className="flex items-center justify-between gap-3 border-b border-black/10 pb-3"><div className="min-w-0"><p className="truncate text-sm text-[#0A0A0A]">{product?.title ?? "Product"}</p><p className="text-[10px] text-[#8A8A8A]">{product?.category.name ?? "Uncategorised"}</p></div><div className="text-right"><p className="text-sm text-[#0A0A0A]">{count(item._sum.quantity ?? 0)} units</p><p className="text-[10px] text-[#8A8A8A]">{money(item._sum.lineTotal)}</p></div></div>}) : <p className="text-sm text-[#8A8A8A]">No product sales in this period.</p>}</div></Panel>
+        <Panel title="Top-selling products" eyebrow={`By units ordered · ${period}`} href="/admin/products"><div className="space-y-3">{topItems.length ? topItems.slice(0, 5).map((item) => { const product = productMap.get(item.productId); return <div key={item.productId} className="flex items-center justify-between gap-3 border-b border-black/10 pb-3"><div className="min-w-0"><p className="truncate text-sm text-[#F5F0E7]">{product?.title ?? "Product"}</p><p className="text-[10px] text-[#777168]">{product?.category.name ?? "Uncategorised"}</p></div><div className="text-right"><p className="text-sm text-[#F5F0E7]">{count(item._sum.quantity ?? 0)} units</p><p className="text-[10px] text-[#777168]">{money(item._sum.lineTotal)}</p></div></div>}) : <p className="text-sm text-[#777168]">No product sales in this period.</p>}</div></Panel>
         <Panel title="Top categories" eyebrow={`Units ordered · ${period}`}><BarList rows={topCategories} total={Math.max(1, ...topCategories.map((x) => x.value))}/></Panel>
       </section></>,
     orders: <><section className="grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
-        <Panel title="Recent orders" eyebrow={`Latest orders · ${period}`} href={orderHref}><div className="overflow-x-auto"><table className="w-full min-w-[640px] text-left text-xs"><thead className="text-[9px] uppercase tracking-wider text-[#0A0A0A]"><tr><th className="pb-3">Order</th><th className="pb-3">Customer</th><th className="pb-3">Date</th><th className="pb-3">Status</th><th className="pb-3 text-right">Total</th></tr></thead><tbody>{recentOrders.map((order) => <tr key={order.id} className="border-t border-black/10"><td className="py-3"><Link className="text-[#0A0A0A] underline-offset-4 hover:underline" href={`/admin/orders/${order.id}`}>{order.orderNumber}</Link></td><td className="py-3 text-[#333333]">{order.email}</td><td className="py-3 text-[#5C5C5C]">{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(order.placedAt)}</td><td className="py-3"><span className={`border px-2 py-0.5 text-[10px] uppercase tracking-wider ${statusTone(order.status)}`}>{label(order.status)}</span></td><td className="py-3 text-right tabular-nums">{money(order.grandTotal)}</td></tr>)}{!recentOrders.length && <tr><td colSpan={5} className="py-8 text-center text-[#8A8A8A]">No orders in this period.</td></tr>}</tbody></table></div></Panel>
+        <Panel title="Recent orders" eyebrow={`Latest orders · ${period}`} href={orderHref}><div className="overflow-x-auto"><table className="w-full min-w-[640px] text-left text-xs"><thead className="text-[9px] uppercase tracking-wider text-[#F5F0E7]"><tr><th className="pb-3">Order</th><th className="pb-3">Customer</th><th className="pb-3">Date</th><th className="pb-3">Status</th><th className="pb-3 text-right">Total</th></tr></thead><tbody>{recentOrders.map((order) => <tr key={order.id} className="border-t border-black/10"><td className="py-3"><Link className="text-[#F5F0E7] underline-offset-4 hover:underline" href={`/admin/orders/${order.id}`}>{order.orderNumber}</Link></td><td className="py-3 text-[#D6CFC4]">{order.email}</td><td className="py-3 text-[#A7A198]">{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(order.placedAt)}</td><td className="py-3"><span className={`border px-2 py-0.5 text-[10px] uppercase tracking-wider ${statusTone(order.status)}`}>{label(order.status)}</span></td><td className="py-3 text-right tabular-nums">{money(order.grandTotal)}</td></tr>)}{!recentOrders.length && <tr><td colSpan={5} className="py-8 text-center text-[#777168]">No orders in this period.</td></tr>}</tbody></table></div></Panel>
         <Panel title="Action centre" eyebrow="Live · not affected by the period">
           {alerts.some((alert) => alert.value > 0) ? <div className="space-y-1">{[...alerts].filter((alert) => alert.value > 0).sort((a, b) => b.value - a.value).map((alert) => (
             <Link key={alert.title} href={alert.href} className="flex items-center justify-between gap-3 border-b border-black/10 py-2.5 hover:bg-black/[0.03]">
-              <div className="min-w-0"><p className="text-sm text-[#0A0A0A]">{alert.title}</p><p className="text-[10px] text-[#8A8A8A]">{alert.detail}</p></div>
+              <div className="min-w-0"><p className="text-sm text-[#F5F0E7]">{alert.title}</p><p className="text-[10px] text-[#777168]">{alert.detail}</p></div>
               <span className="shrink-0 rounded-full bg-alert px-2.5 py-0.5 text-sm font-semibold tabular-nums text-white">{count(alert.value)}</span>
             </Link>
           ))}</div> : <p className="text-sm text-ok">Everything is handled.</p>}
           {alerts.some((alert) => alert.value === 0) && (
-            <p className="mt-4 text-[10px] leading-5 text-[#8A8A8A]">All clear: {alerts.filter((alert) => alert.value === 0).map((alert) => alert.title.toLowerCase()).join(" · ")}.</p>
+            <p className="mt-4 text-[10px] leading-5 text-[#777168]">All clear: {alerts.filter((alert) => alert.value === 0).map((alert) => alert.title.toLowerCase()).join(" · ")}.</p>
           )}
         </Panel>
       </section></>,
     marketing: <><section className="grid gap-5 xl:grid-cols-2">
         <Panel title="Catalogue opportunities" eyebrow="Live · active products with no paid sales for 30+ days">
-          <div className="space-y-3">{dormantProducts.length ? dormantProducts.map((product) => <div key={product.id} className="flex items-center justify-between gap-3 border-b border-black/10 pb-2"><span className="truncate text-sm text-[#333333]">{product.title}</span><span className="shrink-0 text-[10px] text-[#8A8A8A]">{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(product.createdAt)}</span></div>) : <p className="text-sm text-[#8A8A8A]">No older active products with zero recorded paid sales were found.</p>}</div>
-          <p className="mt-3 text-[10px] text-[#8A8A8A]">Uses the product sales counter; review stock and merchandising before changing prices or pausing a product.</p>
+          <div className="space-y-3">{dormantProducts.length ? dormantProducts.map((product) => <div key={product.id} className="flex items-center justify-between gap-3 border-b border-black/10 pb-2"><span className="truncate text-sm text-[#D6CFC4]">{product.title}</span><span className="shrink-0 text-[10px] text-[#777168]">{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(product.createdAt)}</span></div>) : <p className="text-sm text-[#777168]">No older active products with zero recorded paid sales were found.</p>}</div>
+          <p className="mt-3 text-[10px] text-[#777168]">Uses the product sales counter; review stock and merchandising before changing prices or pausing a product.</p>
         </Panel>
         <Panel title="Marketing & audience" eyebrow="Recorded engagement">
           <div className="grid grid-cols-2 gap-3">
-            <div className="border border-black/10 p-3"><p className="text-[10px] uppercase tracking-wider text-[#8A8A8A]">Coupon redemptions</p><p className="mt-2 font-display text-2xl text-[#0A0A0A]">{count(couponRedemptions)}</p><p className="mt-1 text-[10px] text-[#8A8A8A]">{period}</p></div>
-            <div className="border border-black/10 p-3"><p className="text-[10px] uppercase tracking-wider text-[#8A8A8A]">Confirmed subscribers</p><p className="mt-2 font-display text-2xl text-[#0A0A0A]">{count(activeNewsletterSubscribers)}</p><p className="mt-1 text-[10px] text-[#8A8A8A]">Not unsubscribed</p></div>
+            <div className="border border-black/10 p-3"><p className="text-[10px] uppercase tracking-wider text-[#777168]">Coupon redemptions</p><p className="mt-2 font-display text-2xl text-[#F5F0E7]">{count(couponRedemptions)}</p><p className="mt-1 text-[10px] text-[#777168]">{period}</p></div>
+            <div className="border border-black/10 p-3"><p className="text-[10px] uppercase tracking-wider text-[#777168]">Confirmed subscribers</p><p className="mt-2 font-display text-2xl text-[#F5F0E7]">{count(activeNewsletterSubscribers)}</p><p className="mt-1 text-[10px] text-[#777168]">Not unsubscribed</p></div>
           </div>
-          <p className="mt-3 text-[10px] text-[#8A8A8A]">Ad spend, campaign attribution and ROAS are not estimated unless an ad platform is connected and its data is imported.</p>
+          <p className="mt-3 text-[10px] text-[#777168]">Ad spend, campaign attribution and ROAS are not estimated unless an ad platform is connected and its data is imported.</p>
         </Panel>
         <Panel title="System & security health" eyebrow="Live · operational monitoring">
           <div className="space-y-3">
@@ -608,32 +608,32 @@ export async function renderDashboard(params: DashboardQuery, mode: "top" | Lazy
               { name: "Failed notifications", value: failedNotifications, href: "/admin/notifications" },
               { name: "Failed background jobs", value: failedJobs, href: "/admin/readiness" },
               { name: "Webhook events with errors", value: webhookErrors, href: "/admin/readiness" },
-            ].map((item) => <Link key={item.name} href={item.href} className="flex items-center justify-between border-b border-black/10 pb-2"><span className="text-sm text-[#333333]">{item.name}</span><span className={item.value ? "text-[#0A0A0A]" : "text-[#8A8A8A]"}>{count(item.value)}</span></Link>)}
-            <p className="text-[10px] text-[#8A8A8A]">This reports application records; it does not verify external uptime, server CPU, database backups or provider account health.</p>
+            ].map((item) => <Link key={item.name} href={item.href} className="flex items-center justify-between border-b border-black/10 pb-2"><span className="text-sm text-[#D6CFC4]">{item.name}</span><span className={item.value ? "text-[#F5F0E7]" : "text-[#777168]"}>{count(item.value)}</span></Link>)}
+            <p className="text-[10px] text-[#777168]">This reports application records; it does not verify external uptime, server CPU, database backups or provider account health.</p>
           </div>
         </Panel>
       </section></>,
     audit: <><section className="grid gap-5 xl:grid-cols-2">
         <Panel title="Admin audit trail" eyebrow={`Latest changes · ${period}`}>
-          <div className="space-y-3">{recentAuditLogs.length ? recentAuditLogs.map((item) => <div key={item.id} className="flex justify-between gap-3 border-b border-black/10 pb-2"><div className="min-w-0"><p className="text-sm text-[#333333]">{label(item.action)} · {item.entity === "OrderAutomationRule" ? "Shipping automation" : label(item.entity)}</p><p className="truncate text-[10px] text-[#8A8A8A]">{item.actor?.name || item.actor?.email || "System"} · {item.entityId}</p></div><time className="shrink-0 text-[10px] text-[#8A8A8A]">{formatDate(item.createdAt)}</time></div>) : <p className="text-sm text-[#8A8A8A]">No audit events recorded.</p>}</div>
+          <div className="space-y-3">{recentAuditLogs.length ? recentAuditLogs.map((item) => <div key={item.id} className="flex justify-between gap-3 border-b border-black/10 pb-2"><div className="min-w-0"><p className="text-sm text-[#D6CFC4]">{label(item.action)} · {item.entity === "OrderAutomationRule" ? "Shipping automation" : label(item.entity)}</p><p className="truncate text-[10px] text-[#777168]">{item.actor?.name || item.actor?.email || "System"} · {item.entityId}</p></div><time className="shrink-0 text-[10px] text-[#777168]">{formatDate(item.createdAt)}</time></div>) : <p className="text-sm text-[#777168]">No audit events recorded.</p>}</div>
         </Panel>
-        <Panel title="Recent activity" eyebrow={`Order status history · ${period}`}><div className="space-y-3">{recentActivity.length ? recentActivity.map((item) => <div key={item.id} className="flex justify-between gap-3 border-b border-black/10 pb-2"><div><p className="text-sm text-[#333333]">{item.order.orderNumber} · {label(item.status)}</p><p className="text-[10px] text-[#8A8A8A]">{item.note || "Status updated"}</p></div><time className="shrink-0 text-[10px] text-[#8A8A8A]">{formatDate(item.createdAt)}</time></div>) : <p className="text-sm text-[#8A8A8A]">No activity recorded.</p>}</div></Panel>
+        <Panel title="Recent activity" eyebrow={`Order status history · ${period}`}><div className="space-y-3">{recentActivity.length ? recentActivity.map((item) => <div key={item.id} className="flex justify-between gap-3 border-b border-black/10 pb-2"><div><p className="text-sm text-[#D6CFC4]">{item.order.orderNumber} · {label(item.status)}</p><p className="text-[10px] text-[#777168]">{item.note || "Status updated"}</p></div><time className="shrink-0 text-[10px] text-[#777168]">{formatDate(item.createdAt)}</time></div>) : <p className="text-sm text-[#777168]">No activity recorded.</p>}</div></Panel>
       </section></>,
   };
   return sections[mode];
   }
 
 
-  return <main className="min-h-screen bg-[#EFEFEF] text-[#0A0A0A]">
+  return <main className="min-h-screen bg-[#090909] text-[#F5F0E7]">
     <div className="mx-auto max-w-[1600px] space-y-8 px-4 py-7 sm:px-6 lg:px-8">
       <header className="flex flex-wrap items-end justify-between gap-5">
-        <div><p className="mb-2 text-[10px] uppercase tracking-[0.28em] text-[#0A0A0A]">JEEVA · Owner administration</p><h1 className="font-display text-4xl sm:text-5xl">Good day{owner.name ? `, ${owner.name.split(" ")[0]}` : ""}</h1><p className="mt-2 text-sm text-[#5C5C5C]">Live business snapshot · Updated {formatDate(new Date())}</p></div>
+        <div><p className="mb-2 text-[10px] uppercase tracking-[0.28em] text-[#F5F0E7]">JEEVA · Owner administration</p><h1 className="font-display text-4xl sm:text-5xl">Good day{owner.name ? `, ${owner.name.split(" ")[0]}` : ""}</h1><p className="mt-2 text-sm text-[#A7A198]">Live business snapshot · Updated {formatDate(new Date())}</p></div>
         <IdleLogoutToggle />
       </header>
 
-      <section className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-4">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">Reporting period</p><p className="mt-1 text-sm text-[#5C5C5C]">{from ? formatDate(from) : "All recorded history"}{to ? ` — ${formatDate(new Date(to.getTime() - 1))}` : ""}</p></div><div className="flex flex-wrap gap-1">{(Object.keys(rangeLabels) as RangeKey[]).map((key) => <Link key={key} href={rangeUrl(key)} className={`border px-3 py-2 text-[11px] ${range === key ? "border-[#0A0A0A] bg-[#0A0A0A]/15 text-[#0A0A0A]" : "border-black/10 text-[#5C5C5C] hover:border-[#0A0A0A]/50"}`}>{rangeLabels[key]}</Link>)}</div></div>
-        <form action="/admin" className="flex flex-wrap items-end gap-2"><input type="hidden" name="range" value="all"/><label className="text-[10px] text-[#5C5C5C]">From<input aria-label="From date" type="date" name="from" className="mt-1 block border border-black/15 bg-[#EFEFEF] px-3 py-2 text-xs text-[#333333]" defaultValue={params.from}/></label><label className="text-[10px] text-[#5C5C5C]">To<input aria-label="To date" type="date" name="to" className="mt-1 block border border-black/15 bg-[#EFEFEF] px-3 py-2 text-xs text-[#333333]" defaultValue={params.to}/></label><button className="bg-[#0A0A0A] px-4 py-2.5 text-xs font-semibold text-white">Apply custom range</button></form>
+      <section className="border border-[#B99A68]/20 bg-[#111110] p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] uppercase tracking-[0.2em] text-[#F5F0E7]">Reporting period</p><p className="mt-1 text-sm text-[#A7A198]">{from ? formatDate(from) : "All recorded history"}{to ? ` — ${formatDate(new Date(to.getTime() - 1))}` : ""}</p></div><div className="flex flex-wrap gap-1">{(Object.keys(rangeLabels) as RangeKey[]).map((key) => <Link key={key} href={rangeUrl(key)} className={`border px-3 py-2 text-[11px] ${range === key ? "border-[#B99A68] bg-[#B99A68]/15 text-[#F5F0E7]" : "border-black/10 text-[#A7A198] hover:border-[#B99A68]/50"}`}>{rangeLabels[key]}</Link>)}</div></div>
+        <form action="/admin" className="flex flex-wrap items-end gap-2"><input type="hidden" name="range" value="all"/><label className="text-[10px] text-[#A7A198]">From<input aria-label="From date" type="date" name="from" className="mt-1 block border border-black/15 bg-[#090909] px-3 py-2 text-xs text-[#D6CFC4]" defaultValue={params.from}/></label><label className="text-[10px] text-[#A7A198]">To<input aria-label="To date" type="date" name="to" className="mt-1 block border border-black/15 bg-[#090909] px-3 py-2 text-xs text-[#D6CFC4]" defaultValue={params.to}/></label><button className="bg-[#B99A68] px-4 py-2.5 text-xs font-semibold text-white">Apply custom range</button></form>
       </section>
 
       <section id="dashboard-top" aria-live="polite" className={`flex flex-wrap items-center justify-between gap-3 rounded-[14px] border px-4 py-3 text-sm ${attentionTotal ? "border-alert/30 bg-alert-soft text-alert" : "border-ok/30 bg-ok-soft text-ok"}`}>
@@ -646,16 +646,16 @@ export async function renderDashboard(params: DashboardQuery, mode: "top" | Lazy
         </div>
         <DashboardRefresh />
       </section>
-      <section className="border border-[#0A0A0A]/25 bg-gradient-to-r from-[#FFFFFF] via-[#FFFFFF] to-[#FFFFFF] px-5 py-4">
-        <p className="text-[9px] uppercase tracking-[0.24em] text-[#0A0A0A]">Owner brief · {period}</p>
-        <p className="mt-2 text-sm leading-6 text-[#0A0A0A]">
+      <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111110] to-[#111110] px-5 py-4">
+        <p className="text-[9px] uppercase tracking-[0.24em] text-[#F5F0E7]">Owner brief · {period}</p>
+        <p className="mt-2 text-sm leading-6 text-[#F5F0E7]">
           Order value {money(periodGmv)}{delta(periodGmv, previousGmv)} · collected {money(grossCollected)} · {plural(awaitingConfirmationNow, "order")} to confirm and {count(toDispatchNow)} to dispatch right now · {attentionTotal ? `${count(attentionTotal)} items across ${count(attentionAreas)} areas need attention` : "nothing needs attention right now"}.
         </p>
       </section>
       <DashboardCustomizer>
       <DashboardWidget id="metrics"><section id="dashboard-metrics" className="space-y-6">
         <div>
-          <div className="mb-3 flex flex-wrap items-end justify-between gap-2"><h2 className="font-display text-2xl">Key metrics</h2><span className="text-[10px] uppercase tracking-widest text-[#8A8A8A]">{period} · changes with the period tabs</span></div>
+          <div className="mb-3 flex flex-wrap items-end justify-between gap-2"><h2 className="font-display text-2xl">Key metrics</h2><span className="text-[10px] uppercase tracking-widest text-[#777168]">{period} · changes with the period tabs</span></div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <Stat title="Order value (GMV)" value={money(periodGmv)} hint={`${plural(nonCancelledOrderCount, "non-cancelled order")}${delta(periodGmv, previousGmv)}`} href={orderHref} tone={trendTone(Number(periodGmv), Number(previousGmv)) ?? (Number(periodGmv) > 0 ? "ok" : undefined)}/>
             <Stat title="Money collected" value={money(grossCollected)} hint={`Online captured + COD collected${delta(grossCollected, previousCollected)}`} href="/admin/finance" tone={trendTone(Number(grossCollected), Number(previousCollected)) ?? (Number(grossCollected) > 0 ? "ok" : undefined)}/>
@@ -668,7 +668,7 @@ export async function renderDashboard(params: DashboardQuery, mode: "top" | Lazy
           </div>
         </div>
         <div>
-          <div className="mb-3 flex flex-wrap items-end justify-between gap-2"><h2 className="font-display text-2xl">Right now</h2><span className="text-[10px] uppercase tracking-widest text-[#8A8A8A]">Live position · not affected by the period</span></div>
+          <div className="mb-3 flex flex-wrap items-end justify-between gap-2"><h2 className="font-display text-2xl">Right now</h2><span className="text-[10px] uppercase tracking-widest text-[#777168]">Live position · not affected by the period</span></div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <Stat title="To confirm" value={count(awaitingConfirmationNow)} hint={awaitingConfirm ? `${count(awaitingConfirm)} waiting more than 24 hours` : "Placed, awaiting confirmation"} href={`${orderHref}?status=PENDING_CONFIRMATION`} tone={awaitingConfirm ? "alert" : awaitingConfirmationNow > 0 ? "warn" : "ok"}/>
             <Stat title="To dispatch" value={count(toDispatchNow)} hint={blockedNow ? `${count(blockedNow)} more on hold or with an exception` : "Confirmed, processing or packing"} href={`${orderHref}?status=CONFIRMED`} tone={blockedNow ? "alert" : toDispatchNow > 0 ? "warn" : "ok"}/>
@@ -693,7 +693,7 @@ export async function renderDashboard(params: DashboardQuery, mode: "top" | Lazy
       <DashboardWidget id="audit"><DashboardLazySection id="audit" query={params} /></DashboardWidget>
       </DashboardCustomizer>
 
-      <footer className="border-t border-[#0A0A0A]/15 pt-5 text-[10px] leading-5 text-[#8A8A8A]">JEEVA private administration · Financial values are based on recorded payment/refund data. Supplier cost, shipping deduction and commission must be reconciled before profit or payable is reported. Supplier identity and pickup information remain internal to admin.</footer>
+      <footer className="border-t border-[#B99A68]/15 pt-5 text-[10px] leading-5 text-[#777168]">JEEVA private administration · Financial values are based on recorded payment/refund data. Supplier cost, shipping deduction and commission must be reconciled before profit or payable is reported. Supplier identity and pickup information remain internal to admin.</footer>
     </div>
   </main>;
 }

@@ -56,24 +56,24 @@ export function CategoryProductCard({
       <CardColorProvider colors={product.colors ?? []} initial={colorHint}>
         <div className="relative">
           <CardLink href={href} className="block">
-            <div className="relative aspect-[3/4] overflow-hidden rounded-[14px] bg-[#F5F5F5]">
+            <div className="relative aspect-[3/4] overflow-hidden rounded-[14px] bg-[#F3EFE7]">
               {gallery.length ? <CardPhoto images={gallery} title={product.title} /> : <ImagePlaceholder />}
               <div className={`jeeva-card-tags absolute left-2.5 top-2.5 z-[2] flex flex-wrap gap-1.5 ${action ? "pr-10" : ""}`}>
-                {product.isNewArrival && <span className="rounded-full bg-white/90 px-2.5 py-[3px] text-[12px] text-[#0A0A0A]">New in</span>}
+                {product.isNewArrival && <span className="rounded-full bg-white/90 px-2.5 py-[3px] text-[12px] text-[#090909]">New in</span>}
                 {discount > 0 && <span className="jeeva-off-tag rounded-full px-2.5 py-[3px] text-[12px]">{discount}% off</span>}
-                {product.badge && <span className="rounded-full bg-white/90 px-2.5 py-[3px] text-[12px] text-[#0A0A0A]">{product.badge}</span>}
+                {product.badge && <span className="rounded-full bg-white/90 px-2.5 py-[3px] text-[12px] text-[#090909]">{product.badge}</span>}
               </div>
-              {!product.inStock && <span className="absolute bottom-2.5 left-2.5 z-[2] rounded-full bg-white/90 px-2.5 py-[3px] text-[12px] text-[#5C5C5C]">Sold out</span>}
+              {!product.inStock && <span className="absolute bottom-2.5 left-2.5 z-[2] rounded-full bg-white/90 px-2.5 py-[3px] text-[12px] text-[#6B655C]">Sold out</span>}
             </div>
           </CardLink>
           {product.inStock && <CardQuickAdd productId={product.id} title={product.title} href={href} />}
           {action && <div className="jeeva-card-action absolute right-2.5 top-2.5 z-10">{action}</div>}
         </div>
         <CardLink href={href} className="block pt-2.5">
-          <h3 className="line-clamp-1 text-[14px] font-semibold leading-5 text-[#0A0A0A]">{product.title}</h3>
-          <p className="mt-0.5 flex flex-wrap items-baseline gap-2 text-[14px] font-normal leading-5 text-[#0A0A0A]">
+          <h3 className="line-clamp-1 text-[14px] font-semibold leading-5 text-[#090909]">{product.title}</h3>
+          <p className="mt-0.5 flex flex-wrap items-baseline gap-2 text-[14px] font-normal leading-5 text-[#090909]">
             <span>{formatINR(price)}</span>
-            {compareAt && compareAt > price && <span className="text-[12px] text-[#8A8A8A] line-through">{formatINR(compareAt)}</span>}
+            {compareAt && compareAt > price && <span className="text-[12px] text-[#8F887E] line-through">{formatINR(compareAt)}</span>}
           </p>
         </CardLink>
         <CardColorSwatches />

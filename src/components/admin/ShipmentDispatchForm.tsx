@@ -67,18 +67,18 @@ export default function ShipmentDispatchForm({
   }
 
   const fieldClass =
-    "mt-2 w-full border border-[#0A0A0A]/30 bg-[#EFEFEF] px-3 py-3 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A]";
+    "mt-2 w-full border border-[#B99A68]/30 bg-[#0B0B0B] px-3 py-3 text-sm text-[#E8D8BD] outline-none focus:border-[#D9BD8D]";
 
   return (
-    <form onSubmit={dispatchShipment} className="mt-6 border-t border-[#0A0A0A]/20 pt-5">
-      <h3 className="font-display text-xl text-[#0A0A0A]">
+    <form onSubmit={dispatchShipment} className="mt-6 border-t border-[#B99A68]/20 pt-5">
+      <h3 className="font-display text-xl text-[#E8D8BD]">
         Dispatch shipment
       </h3>
-      <p className="mt-2 text-xs leading-5 text-[#5C5C5C]">
+      <p className="mt-2 text-xs leading-5 text-[#A7A198]">
         Confirm the courier handover details before marking this order as shipped.
       </p>
 
-      <label className="mt-5 block text-xs text-[#5C5C5C]">
+      <label className="mt-5 block text-xs text-[#A7A198]">
         Courier name *
         <input
           required
@@ -91,7 +91,7 @@ export default function ShipmentDispatchForm({
         />
       </label>
 
-      <label className="mt-4 block text-xs text-[#5C5C5C]">
+      <label className="mt-4 block text-xs text-[#A7A198]">
         Tracking number *
         <input
           required
@@ -104,7 +104,7 @@ export default function ShipmentDispatchForm({
         />
       </label>
 
-      <label className="mt-4 block text-xs text-[#5C5C5C]">
+      <label className="mt-4 block text-xs text-[#A7A198]">
         Courier tracking URL
         <input
           type="url"
@@ -115,7 +115,7 @@ export default function ShipmentDispatchForm({
         />
       </label>
 
-      <label className="mt-4 block text-xs text-[#5C5C5C]">
+      <label className="mt-4 block text-xs text-[#A7A198]">
         Estimated delivery date
         <input
           type="date"
@@ -126,7 +126,7 @@ export default function ShipmentDispatchForm({
         />
       </label>
 
-      <label className="mt-4 block text-xs text-[#5C5C5C]">
+      <label className="mt-4 block text-xs text-[#A7A198]">
         Dispatch note
         <textarea
           maxLength={500}
@@ -147,7 +147,7 @@ export default function ShipmentDispatchForm({
       <button
         type="submit"
         disabled={loading}
-        className="mt-5 w-full bg-[#0A0A0A] px-5 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-[#FFFFFF] transition hover:bg-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-50"
+        className="mt-5 w-full bg-[#B99A68] px-5 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-[#111111] transition hover:bg-[#D9BD8D] disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading ? "Dispatching..." : "Confirm courier handover"}
       </button>

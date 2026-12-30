@@ -20,9 +20,9 @@ export default function RichContent({ blocks, productTitle }: { blocks: ContentB
     <section aria-label="From the maker" className="mt-16 border-t border-neutral-200 pt-14">
       {!blocks.some((block) => block.nav) && (
         <div className="mb-12 text-center">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-[#7E7E7E]">The details</p>
+          <p className="text-[10px] uppercase tracking-[0.3em] text-[#9A7B46]">The details</p>
           <h2 className="mt-3 font-serif text-3xl sm:text-4xl">Crafted to be noticed up close</h2>
-          <div className="mx-auto mt-5 h-px w-16 bg-[#9D9D9D]" />
+          <div className="mx-auto mt-5 h-px w-16 bg-[#B99A68]" />
         </div>
       )}
       <div className="space-y-16 sm:space-y-24">
@@ -51,20 +51,20 @@ function Block({ block, index, productTitle }: { block: ContentBlock; index: num
     case "feature":
       return (
         <div className={`mx-auto grid max-w-6xl items-center gap-8 md:grid-cols-2 md:gap-14 ${block.imageSide === "right" ? "md:[&>*:first-child]:order-2" : ""}`}>
-          <div className="overflow-hidden rounded-2xl bg-[#EAEAEA]">
+          <div className="overflow-hidden rounded-2xl bg-[#ECE5D8]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={sizedImage(block.imageUrl, 1000) ?? block.imageUrl} alt={block.title} loading="lazy" className="aspect-[4/5] w-full object-cover transition duration-700 hover:scale-[1.03]" />
           </div>
           <div className="md:px-6">
-            <p className="text-[10px] uppercase tracking-[0.28em] text-[#7E7E7E]">{block.eyebrow || String(index + 1).padStart(2, "0")}</p>
+            <p className="text-[10px] uppercase tracking-[0.28em] text-[#9A7B46]">{block.eyebrow || String(index + 1).padStart(2, "0")}</p>
             <h3 className="mt-3 font-serif text-3xl leading-tight sm:text-4xl">{block.title}</h3>
-            <div className="mt-5 h-px w-12 bg-[#9D9D9D]" />
+            <div className="mt-5 h-px w-12 bg-[#B99A68]" />
             <p className="mt-5 whitespace-pre-line text-sm leading-7 text-neutral-600">{block.text}</p>
             {block.bullets.length > 0 && (
               <ul className="mt-5 space-y-2.5">
                 {block.bullets.map((bullet) => (
                   <li key={bullet} className="flex items-start gap-2.5 text-sm text-neutral-700">
-                    <span className="mt-0.5 grid h-5 w-5 place-items-center rounded-full bg-[#EDEDED] text-[#6E6E6E]"><Tick className="h-3 w-3" /></span>{bullet}
+                    <span className="mt-0.5 grid h-5 w-5 place-items-center rounded-full bg-[#EFE9DE] text-[#8A6B34]"><Tick className="h-3 w-3" /></span>{bullet}
                   </li>
                 ))}
               </ul>
@@ -77,11 +77,11 @@ function Block({ block, index, productTitle }: { block: ContentBlock; index: num
       return (
         <div className="mx-auto max-w-6xl">
           {block.title && <h3 className="mb-8 text-center font-serif text-2xl sm:text-3xl">{block.title}</h3>}
-          <div className={`grid gap-px overflow-hidden border border-[#9D9D9D]/25 bg-[#9D9D9D]/25 sm:grid-cols-2 ${block.items.length === 4 ? "lg:grid-cols-4" : block.items.length === 3 ? "lg:grid-cols-3" : ""}`}>
+          <div className={`grid gap-px overflow-hidden border border-[#B99A68]/25 bg-[#B99A68]/25 sm:grid-cols-2 ${block.items.length === 4 ? "lg:grid-cols-4" : block.items.length === 3 ? "lg:grid-cols-3" : ""}`}>
             {block.items.map((item, i) => (
               <div key={i} className="bg-[#fbf9f5] p-7 text-center">
-                <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-[#9D9D9D]/50 font-serif text-sm text-[#6E6E6E]">{i + 1}</span>
-                <p className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-[#0A0A0A]">{item.title}</p>
+                <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-[#B99A68]/50 font-serif text-sm text-[#8A6B34]">{i + 1}</span>
+                <p className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-[#090909]">{item.title}</p>
                 {item.text && <p className="mt-2 text-sm leading-6 text-neutral-600">{item.text}</p>}
               </div>
             ))}
@@ -92,7 +92,7 @@ function Block({ block, index, productTitle }: { block: ContentBlock; index: num
     case "image":
       return (
         <figure className="mx-auto max-w-6xl">
-          <div className="overflow-hidden rounded-2xl bg-[#EAEAEA]">
+          <div className="overflow-hidden rounded-2xl bg-[#ECE5D8]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={sizedImage(block.imageUrl, 1600) ?? block.imageUrl} alt={block.caption || productTitle} loading="lazy" className="max-h-[80vh] w-full object-cover" />
           </div>
@@ -184,11 +184,11 @@ function Block({ block, index, productTitle }: { block: ContentBlock; index: num
 
     case "cta":
       return (
-        <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl bg-gradient-to-r from-[#EAEAEA] via-[#DEDEDE] to-[#D4D4D4] px-6 py-14 text-center sm:py-20">
+        <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl bg-gradient-to-r from-[#ECE5D8] via-[#DEDEDE] to-[#D4D4D4] px-6 py-14 text-center sm:py-20">
           {block.eyebrow && <p className="text-[10px] uppercase tracking-[0.3em] text-[#565656]">{block.eyebrow}</p>}
           <h3 className="mx-auto mt-3 max-w-2xl font-serif text-3xl leading-tight sm:text-5xl">{block.title}</h3>
           {block.text && <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-neutral-700">{block.text}</p>}
-          <a href="#buy-box" className="mt-8 inline-flex items-center gap-3 rounded-full bg-onyx px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-[#6E6E6E]">
+          <a href="#buy-box" className="mt-8 inline-flex items-center gap-3 rounded-full bg-onyx px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-[#8A6B34]">
             {block.buttonLabel} <span aria-hidden="true">↗</span>
           </a>
         </div>

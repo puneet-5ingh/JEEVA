@@ -12,7 +12,7 @@ type Props = {
   demo: boolean;
 };
 
-const btn = "border border-[#0A0A0A]/50 px-3 py-2 text-[11px] uppercase tracking-[0.12em] text-[#0A0A0A] hover:bg-[#0A0A0A]/15 disabled:opacity-40";
+const btn = "border border-[#B99A68]/50 px-3 py-2 text-[11px] uppercase tracking-[0.12em] text-[#E8D8BD] hover:bg-[#B99A68]/15 disabled:opacity-40";
 
 export default function ReturnPickupPanel({ orderId, returnId, returnStatus, pickup, shiprocketConfigured, demo }: Props) {
   const router = useRouter();
@@ -47,14 +47,14 @@ export default function ReturnPickupPanel({ orderId, returnId, returnStatus, pic
   }
 
   return (
-    <div className="mt-3 border border-[#0A0A0A]/20 bg-[#EFEFEF] p-3">
+    <div className="mt-3 border border-[#B99A68]/20 bg-[#0d0d0d] p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]">Courier reverse pickup</p>
-        <span className="text-xs text-[#5C5C5C]">{pickup ? pickup.state.replaceAll("_", " ").toLowerCase() : "not booked"}</span>
+        <p className="text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">Courier reverse pickup</p>
+        <span className="text-xs text-[#A7A198]">{pickup ? pickup.state.replaceAll("_", " ").toLowerCase() : "not booked"}</span>
       </div>
       {pickup?.trackingNumber && (
-        <p className="mt-2 text-xs text-[#5C5C5C]">
-          {pickup.courier ?? "Courier"} · AWB <span className="font-mono text-[#0A0A0A]">{pickup.trackingNumber}</span>
+        <p className="mt-2 text-xs text-[#A7A198]">
+          {pickup.courier ?? "Courier"} · AWB <span className="font-mono text-[#E8D8BD]">{pickup.trackingNumber}</span>
           {pickup.providerStatus ? ` · ${pickup.providerStatus}` : ""}
         </p>
       )}

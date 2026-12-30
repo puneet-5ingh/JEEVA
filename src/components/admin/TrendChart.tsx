@@ -16,7 +16,7 @@ const PB = 22;
 const SERIES: Record<Metric, { key: keyof TrendRow; name: string; color: string }[]> = {
   traffic: [
     { key: "visitors", name: "Visitors", color: "#A3A3A3" },
-    { key: "orders", name: "Orders", color: "#0A0A0A" },
+    { key: "orders", name: "Orders", color: "#D4AF72" },
   ],
   revenue: [{ key: "revenue", name: "Revenue", color: "#1E7B4F" }],
 };
@@ -51,14 +51,14 @@ function axisLabel(value: number, metric: Metric) {
 
 function Segmented<T extends string>({ options, value, onChange, label }: { options: { id: T; label: string }[]; value: T; onChange: (id: T) => void; label: string }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex border border-[#0A0A0A]/30">
+    <div role="group" aria-label={label} className="inline-flex border border-[#B99A68]/30">
       {options.map((option) => (
         <button
           key={option.id}
           type="button"
           aria-pressed={value === option.id}
           onClick={() => onChange(option.id)}
-          className={`px-3 py-1.5 text-[10px] uppercase tracking-[0.14em] transition ${value === option.id ? "bg-[#0A0A0A]/20 text-[#0A0A0A]" : "text-[#5C5C5C] hover:text-[#0A0A0A]"}`}
+          className={`px-3 py-1.5 text-[10px] uppercase tracking-[0.14em] transition ${value === option.id ? "bg-[#B99A68]/20 text-[#E7C990]" : "text-[#A7A198] hover:text-[#E7C990]"}`}
         >
           {option.label}
         </button>
@@ -106,8 +106,8 @@ export default function TrendChart({ rows, metrics = ["traffic", "revenue"], def
       <div className="flex flex-wrap items-center gap-3">
         {metricChoices.length > 1 && <Segmented label="Metric" options={metricChoices} value={metric} onChange={setMetric} />}
         <Segmented label="Chart type" options={CHART_TYPES} value={type} onChange={setType} />
-        <span className="ml-auto flex items-center gap-2 text-[11px] text-[#5C5C5C]">
-          <span className="tabular-nums text-[#0A0A0A]">{metric === "revenue" ? `₹${Math.round(total).toLocaleString("en-IN")}` : `${Math.round(total).toLocaleString("en-IN")} ${series[series.length - 1]!.name.toLowerCase()}`}</span>
+        <span className="ml-auto flex items-center gap-2 text-[11px] text-[#A7A198]">
+          <span className="tabular-nums text-[#F5F0E7]">{metric === "revenue" ? `₹${Math.round(total).toLocaleString("en-IN")}` : `${Math.round(total).toLocaleString("en-IN")} ${series[series.length - 1]!.name.toLowerCase()}`}</span>
           {change !== null && (
             <span title="Second half of the period compared with the first half" className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium tabular-nums ${change >= 0 ? "bg-ok-soft text-ok" : "bg-alert-soft text-alert"}`}>
               {change >= 0 ? "▲" : "▼"} {Math.abs(change).toFixed(change >= 10 || change <= -10 ? 0 : 1)}%
@@ -129,8 +129,8 @@ export default function TrendChart({ rows, metrics = ["traffic", "revenue"], def
           const y = PT + innerH * (1 - t);
           return (
             <g key={t}>
-              <line x1={PL} x2={W - PR} y1={y} y2={y} stroke="#D9D9D9" strokeDasharray={t === 0 ? undefined : "3 4"} />
-              <text x={PL - 6} y={y + 3} textAnchor="end" fontSize="9" fill="#8A8A8A">{axisLabel(max * t, metric)}</text>
+              <line x1={PL} x2={W - PR} y1={y} y2={y} stroke="#B99A68" strokeOpacity={0.15} strokeDasharray={t === 0 ? undefined : "3 4"} />
+              <text x={PL - 6} y={y + 3} textAnchor="end" fontSize="9" fill="#777168">{axisLabel(max * t, metric)}</text>
             </g>
           );
         })}
@@ -172,11 +172,11 @@ export default function TrendChart({ rows, metrics = ["traffic", "revenue"], def
         )}
 
         {rows.map((row, i) => (i % labelStep !== 0 && !(i === rows.length - 1 && i % labelStep >= Math.max(2, labelStep / 2)) ? null :
-          <text key={`x-${row.label}`} x={centerX(i)} y={H - 6} textAnchor="middle" fontSize="8.5" fill="#8A8A8A">{row.label.split(" ")[0]}</text>
+          <text key={`x-${row.label}`} x={centerX(i)} y={H - 6} textAnchor="middle" fontSize="8.5" fill="#777168">{row.label.split(" ")[0]}</text>
         ))}
       </svg>
 
-      <div className="flex flex-wrap gap-4 text-[10px] uppercase tracking-[0.16em] text-[#5C5C5C]">
+      <div className="flex flex-wrap gap-4 text-[10px] uppercase tracking-[0.16em] text-[#A7A198]">
         {series.map((s) => (
           <span key={s.key} className="flex items-center gap-2"><span className="h-2 w-2 rounded-full" style={{ background: s.color }} />{s.name}</span>
         ))}

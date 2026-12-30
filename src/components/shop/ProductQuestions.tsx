@@ -39,7 +39,7 @@ export function ProductQuestions({ productId }: { productId: string }) {
 
   return (
     <section className="mt-16 border-t border-neutral-200 pt-10">
-      <p className="text-[10px] uppercase tracking-[.24em] text-[#7E7E7E]">Questions</p>
+      <p className="text-[10px] uppercase tracking-[.24em] text-[#9A7B46]">Questions</p>
       <h2 className="mt-2 font-serif text-3xl">Ask about this product</h2>
       <div className="mt-7 grid gap-8 lg:grid-cols-[1fr_320px]">
         <div className="space-y-5">

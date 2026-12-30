@@ -51,14 +51,14 @@ export default function OwnerLoginClient({
   }
 
   return (
-    <main className="min-h-screen bg-[#EFEFEF] px-5 py-12 text-[#0A0A0A]">
+    <main className="min-h-screen bg-[#090909] px-5 py-12 text-[#F5F0E7]">
       <div className="mx-auto flex min-h-[75vh] max-w-md flex-col justify-center">
         <Link href="/" className="mb-12 text-center font-display text-4xl tracking-[0.22em]">
           JEEVA
         </Link>
 
-        <div className="border border-[#0A0A0A]/30 bg-[#FFFFFF] p-8 sm:p-10">
-          <p className="mb-3 text-center text-xs uppercase tracking-[0.3em] text-[#0A0A0A]">
+        <div className="border border-[#B99A68]/30 bg-[#111111] p-8 sm:p-10">
+          <p className="mb-3 text-center text-xs uppercase tracking-[0.3em] text-[#B99A68]">
             Private access
           </p>
 
@@ -66,13 +66,13 @@ export default function OwnerLoginClient({
             Super Admin Sign In
           </h1>
 
-          <p className="mb-8 text-center text-sm text-[#5C5C5C]">
+          <p className="mb-8 text-center text-sm text-[#A7A198]">
             Sign in to manage your JEEVA store.
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label htmlFor="owner-email" className="mb-2 block text-xs uppercase tracking-[0.16em] text-[#333333]">
+              <label htmlFor="owner-email" className="mb-2 block text-xs uppercase tracking-[0.16em] text-[#D8CCB9]">
                 Email address
               </label>
               <input
@@ -83,13 +83,13 @@ export default function OwnerLoginClient({
                 maxLength={254}
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                className="w-full border border-[#0A0A0A]/25 bg-[#EFEFEF] px-4 py-3 text-sm text-[#333333] outline-none transition focus:border-[#0A0A0A]"
+                className="w-full border border-[#B99A68]/25 bg-[#090909] px-4 py-3 text-sm text-[#D6CFC4] outline-none transition focus:border-[#B99A68]"
                 placeholder="Super Admin email"
               />
             </div>
 
             <div>
-              <label htmlFor="owner-password" className="mb-2 block text-xs uppercase tracking-[0.16em] text-[#333333]">
+              <label htmlFor="owner-password" className="mb-2 block text-xs uppercase tracking-[0.16em] text-[#D8CCB9]">
                 Password
               </label>
               <input
@@ -100,7 +100,7 @@ export default function OwnerLoginClient({
                 maxLength={200}
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                className="w-full border border-[#0A0A0A]/25 bg-[#EFEFEF] px-4 py-3 text-sm text-[#333333] outline-none transition focus:border-[#0A0A0A]"
+                className="w-full border border-[#B99A68]/25 bg-[#090909] px-4 py-3 text-sm text-[#D6CFC4] outline-none transition focus:border-[#B99A68]"
                 placeholder="Enter your password"
               />
             </div>
@@ -114,18 +114,18 @@ export default function OwnerLoginClient({
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#0A0A0A] px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#FFFFFF] transition hover:bg-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full bg-[#C7A46B] px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#090909] transition hover:bg-[#D9BD8D] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "Signing in..." : "Enter dashboard"}
             </button>
           </form>
 
-          <p className="mt-8 text-center text-xs text-[#8A8A8A]">
+          <p className="mt-8 text-center text-xs text-[#777168]">
             Secure Super Admin access · JEEVA
           </p>
         </div>
 
-        <Link href="/" className="mt-8 text-center text-xs tracking-wide text-[#5C5C5C] hover:text-[#0A0A0A]">
+        <Link href="/" className="mt-8 text-center text-xs tracking-wide text-[#A7A198] hover:text-[#D9BD8D]">
           Return to storefront
         </Link>
       </div>

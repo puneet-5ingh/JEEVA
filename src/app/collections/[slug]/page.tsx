@@ -35,13 +35,13 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
     <div className="px-2 pb-16 pt-8 sm:px-4 sm:pt-12">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4 px-1">
         <div className="max-w-2xl">
-          {info.eyebrow && <p className="text-[10px] uppercase tracking-[0.28em] text-[#5C5C5C]">{info.eyebrow}</p>}
-          <h1 className="mt-2 text-[32px] font-semibold leading-none tracking-tight text-[#0A0A0A] sm:text-[44px]">{info.title}</h1>
-          <p className="mt-3 text-[14px] leading-6 text-[#5C5C5C]">{info.description}</p>
+          {info.eyebrow && <p className="text-[10px] uppercase tracking-[0.28em] text-[#6B655C]">{info.eyebrow}</p>}
+          <h1 className="mt-2 text-[32px] font-semibold leading-none tracking-tight text-[#090909] sm:text-[44px]">{info.title}</h1>
+          <p className="mt-3 text-[14px] leading-6 text-[#6B655C]">{info.description}</p>
         </div>
-        <p className="text-[13px] text-[#5C5C5C]">{total} {total === 1 ? "piece" : "pieces"}</p>
+        <p className="text-[13px] text-[#6B655C]">{total} {total === 1 ? "piece" : "pieces"}</p>
       </header>
-      {failed ? <p className="rounded-[14px] bg-white p-6 text-sm text-[#333333]">This collection is temporarily unavailable.</p> : <InfiniteProductGrid initial={products} total={total} listQuery={`kind=collection&key=${encodeURIComponent(slug)}`} emptyTitle="This edit is being curated" emptyMessage="New pieces will appear here as soon as they are ready."/>}
+      {failed ? <p className="rounded-[14px] bg-white p-6 text-sm text-[#2B2925]">This collection is temporarily unavailable.</p> : <InfiniteProductGrid initial={products} total={total} listQuery={`kind=collection&key=${encodeURIComponent(slug)}`} emptyTitle="This edit is being curated" emptyMessage="New pieces will appear here as soon as they are ready."/>}
     </div>
   </main>;
 }

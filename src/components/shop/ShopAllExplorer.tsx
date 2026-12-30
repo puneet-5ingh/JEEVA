@@ -169,7 +169,7 @@ export default function ShopAllExplorer({ items, showCategories = true }: { item
     ...(f.min !== null || f.max !== null ? [{ key: "price", label: `₹${(f.min ?? options.priceMin).toLocaleString("en-IN")} – ₹${(f.max ?? options.priceMax).toLocaleString("en-IN")}`, clear: () => setF((cur) => ({ ...cur, min: null, max: null })) }] : []),
   ];
 
-  const pill = (selected: boolean, disabled: boolean) => `inline-flex h-9 items-center gap-2 rounded-full px-4 text-[13px] transition-colors duration-200 ${selected ? "bg-[#0A0A0A] text-white" : disabled ? "jeeva-liquid-pill cursor-not-allowed text-black/[0.42]" : "jeeva-liquid-pill text-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-white"}`;
+  const pill = (selected: boolean, disabled: boolean) => `inline-flex h-9 items-center gap-2 rounded-full px-4 text-[13px] transition-colors duration-200 ${selected ? "bg-[#090909] text-white" : disabled ? "jeeva-liquid-pill cursor-not-allowed text-black/[0.42]" : "jeeva-liquid-pill text-[#090909] hover:bg-[#090909] hover:text-white"}`;
   const option = (facet: ListFacet, value: string, label: string, opts: { showCount?: boolean; dot?: string | null } = {}) => {
     const selected = (f[facet] as string[]).includes(value);
     const n = opts.showCount === false ? null : count(facet, value);
@@ -183,7 +183,7 @@ export default function ShopAllExplorer({ items, showCategories = true }: { item
   };
   const section = (title: string, body: React.ReactNode) => (
     <section className="border-t border-black/[0.08] py-5 first:border-t-0 first:pt-0">
-      <h3 className="mb-3 text-[14px] font-semibold text-[#0A0A0A]">{title}</h3>
+      <h3 className="mb-3 text-[14px] font-semibold text-[#090909]">{title}</h3>
       <div className="flex flex-wrap gap-2">{body}</div>
     </section>
   );
@@ -199,19 +199,19 @@ export default function ShopAllExplorer({ items, showCategories = true }: { item
 
   // 9-grid: 3 per row (2 on a phone). 16-grid: 4 per row (3 on a phone: 4 would be too small to read or tap).
   const gridClass = view === "nine" ? "grid grid-cols-2 gap-x-1 gap-y-7 sm:grid-cols-3" : "jeeva-grid-dense grid grid-cols-3 gap-x-1 gap-y-6 sm:grid-cols-4";
-  const topButton = "jeeva-liquid-pill inline-flex h-9 items-center gap-2 rounded-full px-4 text-[13px] text-[#0A0A0A] shadow-[0_1px_2px_rgba(0,0,0,.06)] transition-colors duration-200 hover:bg-[#F5F5F5]";
+  const topButton = "jeeva-liquid-pill inline-flex h-9 items-center gap-2 rounded-full px-4 text-[13px] text-[#090909] shadow-[0_1px_2px_rgba(0,0,0,.06)] transition-colors duration-200 hover:bg-[#F3EFE7]";
 
   return (
     <>
       <div className="jeeva-liquid sticky top-[52px] z-30 -mx-1 flex flex-wrap items-center justify-between gap-3 rounded-full py-1.5 pl-5 pr-1.5 sm:top-[60px]">
-        <p className="text-[13px] text-[#333333]" aria-live="polite">{results.length} {results.length === 1 ? "item" : "items"}</p>
+        <p className="text-[13px] text-[#2B2925]" aria-live="polite">{results.length} {results.length === 1 ? "item" : "items"}</p>
         <div className="flex items-center gap-2">
           <div className="jeeva-liquid-pill flex rounded-full p-1" role="group" aria-label="Grid size">
             {(["nine", "sixteen"] as const).map((v) => {
               const n = v === "nine" ? 3 : 4;
               const cell = (16 - (n - 1) * 1.6) / n;
               return (
-                <button key={v} type="button" aria-pressed={view === v} aria-label={v === "nine" ? "3 per row (2 on phone)" : "4 per row (3 on phone)"} title={v === "nine" ? "Bigger cards" : "More cards"} onClick={() => setView(v)} className={`grid h-7 w-8 place-items-center rounded-full transition-colors duration-200 ${view === v ? "bg-[#0A0A0A] text-white" : "text-[#5C5C5C] hover:text-[#0A0A0A]"}`}>
+                <button key={v} type="button" aria-pressed={view === v} aria-label={v === "nine" ? "3 per row (2 on phone)" : "4 per row (3 on phone)"} title={v === "nine" ? "Bigger cards" : "More cards"} onClick={() => setView(v)} className={`grid h-7 w-8 place-items-center rounded-full transition-colors duration-200 ${view === v ? "bg-[#090909] text-white" : "text-[#6B655C] hover:text-[#090909]"}`}>
                   <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
                     {Array.from({ length: n * n }, (_, i) => <rect key={i} x={(i % n) * (cell + 1.6)} y={Math.floor(i / n) * (cell + 1.6)} width={cell} height={cell} rx={0.8} />)}
                   </svg>
@@ -222,7 +222,7 @@ export default function ShopAllExplorer({ items, showCategories = true }: { item
           <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className={topButton}>
             <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M2 4h12M4.5 8h7M7 12h2" /></svg>
             Advanced filters
-            {activeCount > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#0A0A0A] px-1.5 text-[11px] font-semibold text-white">{activeCount}</span>}
+            {activeCount > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#090909] px-1.5 text-[11px] font-semibold text-white">{activeCount}</span>}
           </button>
         </div>
       </div>
@@ -230,11 +230,11 @@ export default function ShopAllExplorer({ items, showCategories = true }: { item
       {chips.length > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {chips.map((chip) => (
-            <button key={chip.key} type="button" onClick={chip.clear} className="inline-flex h-8 items-center gap-2 rounded-full bg-[#0A0A0A] pl-3.5 pr-2.5 text-[12px] text-white" aria-label={`Remove filter ${chip.label}`}>
+            <button key={chip.key} type="button" onClick={chip.clear} className="inline-flex h-8 items-center gap-2 rounded-full bg-[#090909] pl-3.5 pr-2.5 text-[12px] text-white" aria-label={`Remove filter ${chip.label}`}>
               {chip.label}<span aria-hidden="true" className="text-[14px] leading-none text-white/70">×</span>
             </button>
           ))}
-          <button type="button" onClick={removeAll} className="h-8 px-2 text-[12px] text-[#5C5C5C] underline underline-offset-4 hover:text-[#0A0A0A]">Remove all</button>
+          <button type="button" onClick={removeAll} className="h-8 px-2 text-[12px] text-[#6B655C] underline underline-offset-4 hover:text-[#090909]">Remove all</button>
         </div>
       )}
 
@@ -243,8 +243,8 @@ export default function ShopAllExplorer({ items, showCategories = true }: { item
           <div className={gridClass}>{results.map((item) => <CategoryProductCard key={item.card.id} product={item.card} colorHint={colorHint} />)}</div>
         ) : (
           <div className="rounded-[14px] bg-white px-6 py-16 text-center">
-            <p className="text-[18px] font-semibold text-[#0A0A0A]">No products match these filters</p>
-            <button type="button" onClick={removeAll} className="mt-4 rounded-full bg-[#0A0A0A] px-5 py-2.5 text-[13px] text-white">Remove all filters</button>
+            <p className="text-[18px] font-semibold text-[#090909]">No products match these filters</p>
+            <button type="button" onClick={removeAll} className="mt-4 rounded-full bg-[#090909] px-5 py-2.5 text-[13px] text-white">Remove all filters</button>
           </div>
         )}
       </div>
@@ -254,8 +254,8 @@ export default function ShopAllExplorer({ items, showCategories = true }: { item
           <button type="button" aria-label="Close filters" tabIndex={-1} onClick={() => setOpen(false)} className="jeeva-menu-scrim absolute inset-0 cursor-default bg-black/25" />
           <aside className="jeeva-liquid-panel jeeva-filter-slide absolute inset-y-2 left-2 right-2 flex flex-col overflow-hidden rounded-[24px] sm:left-auto sm:w-[410px]">
             <div className="flex items-center justify-between px-6 pb-3 pt-5">
-              <h2 className="text-[18px] font-semibold text-[#0A0A0A]">Filters</h2>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close filters" className="grid h-9 w-9 place-items-center rounded-full jeeva-liquid-pill text-[#0A0A0A]">
+              <h2 className="text-[18px] font-semibold text-[#090909]">Filters</h2>
+              <button type="button" onClick={() => setOpen(false)} aria-label="Close filters" className="grid h-9 w-9 place-items-center rounded-full jeeva-liquid-pill text-[#090909]">
                 <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
               </button>
             </div>
@@ -267,10 +267,10 @@ export default function ShopAllExplorer({ items, showCategories = true }: { item
               {options.types.length > 0 && section("Type", options.types.filter((t) => !f.category.length || f.type.includes(t) || items.some((i) => i.type === t && f.category.includes(i.category))).map((t) => option("type", t, t)))}
               {section("Price", (
                 <div className="w-full">
-                  <div className="flex justify-between text-[13px] text-[#0A0A0A]"><span>₹{lo.toLocaleString("en-IN")}</span><span>₹{hi.toLocaleString("en-IN")}</span></div>
+                  <div className="flex justify-between text-[13px] text-[#090909]"><span>₹{lo.toLocaleString("en-IN")}</span><span>₹{hi.toLocaleString("en-IN")}</span></div>
                   <div className="jeeva-range relative mt-3 h-6">
                     <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-black/10" />
-                    <div className="absolute top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-[#0A0A0A]" style={{ left: `${((lo - options.priceMin) / span) * 100}%`, right: `${100 - ((hi - options.priceMin) / span) * 100}%` }} />
+                    <div className="absolute top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-[#090909]" style={{ left: `${((lo - options.priceMin) / span) * 100}%`, right: `${100 - ((hi - options.priceMin) / span) * 100}%` }} />
                     <input type="range" aria-label="Minimum price" min={options.priceMin} max={options.priceMax} step={100} value={lo} onChange={(e) => setPrice("min", Number(e.target.value))} className="absolute inset-0 w-full" />
                     <input type="range" aria-label="Maximum price" min={options.priceMin} max={options.priceMax} step={100} value={hi} onChange={(e) => setPrice("max", Number(e.target.value))} className="absolute inset-0 w-full" />
                   </div>
@@ -283,8 +283,8 @@ export default function ShopAllExplorer({ items, showCategories = true }: { item
               )))}
             </div>
             <div className="flex gap-2 border-t border-black/[0.08] px-6 py-4">
-              <button type="button" onClick={removeAll} className="jeeva-liquid-pill h-11 flex-1 rounded-full text-[13px] text-[#0A0A0A]">Remove all</button>
-              <button type="button" onClick={() => setOpen(false)} className="h-11 flex-[1.4] rounded-full bg-[#0A0A0A] text-[13px] font-medium text-white">Show {results.length} {results.length === 1 ? "product" : "products"}</button>
+              <button type="button" onClick={removeAll} className="jeeva-liquid-pill h-11 flex-1 rounded-full text-[13px] text-[#090909]">Remove all</button>
+              <button type="button" onClick={() => setOpen(false)} className="h-11 flex-[1.4] rounded-full bg-[#090909] text-[13px] font-medium text-white">Show {results.length} {results.length === 1 ? "product" : "products"}</button>
             </div>
           </aside>
         </div>

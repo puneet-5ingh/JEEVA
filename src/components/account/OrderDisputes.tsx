@@ -121,7 +121,7 @@ export default function OrderDisputes({ orderId, items, eligible, ineligibleReas
             </div>
             <ol className="mt-3 space-y-2">
               {d.messages.map((m) => (
-                <li key={m.id} className={`border-l-2 pl-3 text-sm ${m.authorRole === "ADMIN" ? "border-[#B99A68]" : m.authorRole === "SELLER" ? "border-[#0A0A0A]/25" : "border-neutral-300"}`}>
+                <li key={m.id} className={`border-l-2 pl-3 text-sm ${m.authorRole === "ADMIN" ? "border-[#B99A68]" : m.authorRole === "SELLER" ? "border-[#090909]/25" : "border-neutral-300"}`}>
                   <p className="text-[10px] uppercase tracking-wider text-neutral-500">{roleLabel[m.authorRole] ?? m.authorRole} · {when(m.createdAt)}</p>
                   <p className="mt-0.5 whitespace-pre-wrap">{m.body}</p>
                 </li>

@@ -60,7 +60,7 @@ export default function DashboardLazySection({ id, query }: { id: string; query:
           This section could not load. <button type="button" onClick={() => void load()} className="ml-2 underline underline-offset-4">Try again</button>
         </div>
       ) : (
-        <div className="animate-pulse space-y-3 rounded-[14px] border border-[#0A0A0A]/10 bg-white p-5" aria-label="Loading section">
+        <div className="animate-pulse space-y-3 rounded-[14px] border border-[#B99A68]/10 bg-white p-5" aria-label="Loading section">
           <div className="h-3 w-40 rounded-full bg-black/[0.07]" />
           <div className="h-6 w-64 rounded-full bg-black/[0.07]" />
           <div className="grid gap-3 sm:grid-cols-3"><div className="h-20 rounded-[10px] bg-black/[0.05]" /><div className="h-20 rounded-[10px] bg-black/[0.05]" /><div className="h-20 rounded-[10px] bg-black/[0.05]" /></div>

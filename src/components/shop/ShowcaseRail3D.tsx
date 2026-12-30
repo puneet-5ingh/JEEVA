@@ -38,8 +38,8 @@ export type ShowcaseItem = {
 /** Five clearly labelled test T-shirts: visual testing only, not inventory. */
 export const TEST_TSHIRT_MODELS: ShowcaseItem[] = [
   { id: "test-tee-1", title: "Test model · Onyx tee", href: null, price: null, image: null, brandName: "JEEVA test", isNewArrival: true, testColor: "#141414" },
-  { id: "test-tee-2", title: "Test model · Ivory tee", href: null, price: null, image: null, brandName: "JEEVA test", isNewArrival: true, testColor: "#EFEFEF" },
-  { id: "test-tee-3", title: "Test model · Champagne tee", href: null, price: null, image: null, brandName: "JEEVA test", isNewArrival: true, testColor: "#D9D9D9" },
+  { id: "test-tee-2", title: "Test model · Ivory tee", href: null, price: null, image: null, brandName: "JEEVA test", isNewArrival: true, testColor: "#F8F6F1" },
+  { id: "test-tee-3", title: "Test model · Champagne tee", href: null, price: null, image: null, brandName: "JEEVA test", isNewArrival: true, testColor: "#E6DCCB" },
   { id: "test-tee-4", title: "Test model · Sage tee", href: null, price: null, image: null, brandName: "JEEVA test", isNewArrival: true, testColor: "#8C9A84" },
   { id: "test-tee-5", title: "Test model · Burgundy tee", href: null, price: null, image: null, brandName: "JEEVA test", isNewArrival: true, testColor: "#6B2737" },
 ];
@@ -50,7 +50,7 @@ const money = (value: string | null) =>
     : new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value) || 0);
 
 function TeePlaceholder({ color }: { color: string }) {
-  const light = color.toLowerCase() === "#EFEFEF";
+  const light = color.toLowerCase() === "#F8F6F1";
   return (
     <svg viewBox="0 0 240 260" role="img" aria-label="Test T-shirt placeholder" className="h-full w-full">
       <defs>

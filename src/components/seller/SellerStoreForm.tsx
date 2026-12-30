@@ -2,8 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 
-const input = "w-full border border-black/15 bg-[#EFEFEF] px-3 py-2 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A]";
-const button = "border border-[#0A0A0A]/50 px-4 py-2 text-xs uppercase tracking-wider text-[#0A0A0A] hover:bg-[#0A0A0A]/10 disabled:opacity-40";
+const input = "w-full border border-white/15 bg-[#0B0B0A] px-3 py-2 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68]";
+const button = "border border-[#B99A68]/50 px-4 py-2 text-xs uppercase tracking-wider text-[#E8D8BD] hover:bg-[#B99A68]/10 disabled:opacity-40";
 
 export default function SellerStoreForm({ initial }: { initial: { businessName: string; email: string; phone: string } }) {
   const [form, setForm] = useState(initial);
@@ -27,15 +27,15 @@ export default function SellerStoreForm({ initial }: { initial: { businessName: 
   }
 
   return (
-    <form onSubmit={submit} className="space-y-5 border border-[#0A0A0A]/20 bg-[#FFFFFF] p-5">
+    <form onSubmit={submit} className="space-y-5 border border-[#B99A68]/20 bg-[#111110] p-5">
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="text-[10px] uppercase tracking-wider text-[#5C5C5C]">Store name
+        <label className="text-[10px] uppercase tracking-wider text-[#8F887E]">Store name
           <input className={`${input} mt-1`} required minLength={2} maxLength={120} value={form.businessName} onChange={(e) => setForm({ ...form, businessName: e.target.value })} />
         </label>
-        <label className="text-[10px] uppercase tracking-wider text-[#5C5C5C]">Contact email
+        <label className="text-[10px] uppercase tracking-wider text-[#8F887E]">Contact email
           <input type="email" className={`${input} mt-1`} maxLength={160} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
         </label>
-        <label className="text-[10px] uppercase tracking-wider text-[#5C5C5C]">Contact phone
+        <label className="text-[10px] uppercase tracking-wider text-[#8F887E]">Contact phone
           <input className={`${input} mt-1`} maxLength={20} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+91 98xxxxxxx" />
         </label>
       </div>

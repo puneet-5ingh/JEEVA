@@ -34,9 +34,9 @@ const STATE_LABEL: Record<string, string> = {
   CANCELLED: "Booking cancelled",
 };
 
-const input = "w-full border border-[#0A0A0A]/30 bg-[#EFEFEF] px-3 py-2 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A]";
-const btn = "border border-[#0A0A0A]/50 px-3 py-2 text-[11px] uppercase tracking-[0.12em] text-[#0A0A0A] transition hover:bg-[#0A0A0A]/15 disabled:cursor-not-allowed disabled:opacity-40";
-const primary = "bg-[#0A0A0A] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FFFFFF] transition hover:bg-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-40";
+const input = "w-full border border-[#B99A68]/30 bg-[#090909] px-3 py-2 text-sm text-[#F5F0E7] outline-none focus:border-[#D9BD8D]";
+const btn = "border border-[#B99A68]/50 px-3 py-2 text-[11px] uppercase tracking-[0.12em] text-[#E8D8BD] transition hover:bg-[#B99A68]/15 disabled:cursor-not-allowed disabled:opacity-40";
+const primary = "bg-[#D9BD8D] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#090909] transition hover:bg-[#E8D8BD] disabled:cursor-not-allowed disabled:opacity-40";
 
 export default function CourierBookingPanel(props: Props) {
   const router = useRouter();
@@ -88,10 +88,10 @@ export default function CourierBookingPanel(props: Props) {
   }
 
   return (
-    <div className="mt-4 border border-[#0A0A0A]/20 bg-[#EFEFEF] p-4">
+    <div className="mt-4 border border-[#B99A68]/20 bg-[#0d0d0d] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[11px] uppercase tracking-[0.18em] text-[#0A0A0A]">Shiprocket</p>
-        <span className="text-xs text-[#5C5C5C]">
+        <p className="text-[11px] uppercase tracking-[0.18em] text-[#B99A68]">Shiprocket</p>
+        <span className="text-xs text-[#A7A198]">
           {state ? STATE_LABEL[state] ?? state : props.trackingNumber ? "Dispatched manually" : "Not booked"}
         </span>
       </div>
@@ -107,24 +107,24 @@ export default function CourierBookingPanel(props: Props) {
       )}
 
       {(props.trackingNumber || props.providerStatus || props.pickupScheduledAt) && (
-        <dl className="mt-3 grid gap-1 text-xs text-[#5C5C5C] sm:grid-cols-2">
-          {props.courier && <div><dt className="inline text-[#8A8A8A]">Courier: </dt><dd className="inline text-[#0A0A0A]">{props.courier}</dd></div>}
-          {props.trackingNumber && <div><dt className="inline text-[#8A8A8A]">AWB: </dt><dd className="inline font-mono text-[#0A0A0A]">{props.trackingNumber}</dd></div>}
-          {props.providerStatus && <div><dt className="inline text-[#8A8A8A]">Courier status: </dt><dd className="inline">{props.providerStatus}</dd></div>}
+        <dl className="mt-3 grid gap-1 text-xs text-[#A7A198] sm:grid-cols-2">
+          {props.courier && <div><dt className="inline text-[#777168]">Courier: </dt><dd className="inline text-[#E8D8BD]">{props.courier}</dd></div>}
+          {props.trackingNumber && <div><dt className="inline text-[#777168]">AWB: </dt><dd className="inline font-mono text-[#E8D8BD]">{props.trackingNumber}</dd></div>}
+          {props.providerStatus && <div><dt className="inline text-[#777168]">Courier status: </dt><dd className="inline">{props.providerStatus}</dd></div>}
           {props.pickupScheduledAt && (
-            <div><dt className="inline text-[#8A8A8A]">Pickup: </dt><dd className="inline">{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date(props.pickupScheduledAt))}</dd></div>
+            <div><dt className="inline text-[#777168]">Pickup: </dt><dd className="inline">{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date(props.pickupScheduledAt))}</dd></div>
           )}
         </dl>
       )}
 
       {bookable && (state === null || state === "FAILED") && (
         <div className="mt-4 grid gap-2 sm:grid-cols-4">
-          <label className="text-[10px] uppercase tracking-wider text-[#8A8A8A]">
+          <label className="text-[10px] uppercase tracking-wider text-[#777168]">
             Weight (g)
             <input className={input} inputMode="numeric" value={weight} onChange={(e) => setWeight(e.target.value.replace(/\D/g, ""))} />
           </label>
           {(["l", "b", "h"] as const).map((key) => (
-            <label key={key} className="text-[10px] uppercase tracking-wider text-[#8A8A8A]">
+            <label key={key} className="text-[10px] uppercase tracking-wider text-[#777168]">
               {key === "l" ? "Length" : key === "b" ? "Breadth" : "Height"} (cm)
               <input className={input} inputMode="numeric" placeholder="default" value={dims[key]} onChange={(e) => setDims((d) => ({ ...d, [key]: e.target.value.replace(/\D/g, "") }))} />
             </label>
@@ -161,8 +161,8 @@ export default function CourierBookingPanel(props: Props) {
       </div>
 
       {cancellable && (
-        <div className="mt-4 flex flex-wrap items-end gap-2 border-t border-[#0A0A0A]/15 pt-3">
-          <label className="min-w-[220px] flex-1 text-[10px] uppercase tracking-wider text-[#8A8A8A]">
+        <div className="mt-4 flex flex-wrap items-end gap-2 border-t border-[#B99A68]/15 pt-3">
+          <label className="min-w-[220px] flex-1 text-[10px] uppercase tracking-wider text-[#777168]">
             Cancel booking (before pickup)
             <input className={input} placeholder="Reason (min 5 characters)" value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} />
           </label>

@@ -8,7 +8,7 @@ export function BuyBoxBadges({ items }: { items: string[] }) {
   return (
     <>
       {items.map((item) => (
-        <span key={item} className="rounded-full bg-[#EDEDED] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5F5F5F]">{item}</span>
+        <span key={item} className="rounded-full bg-[#EFE9DE] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5F5F5F]">{item}</span>
       ))}
     </>
   );
@@ -19,7 +19,7 @@ export function BuyBoxIcons({ items }: { items: Array<{ icon: FeatureIconKey; la
     <ul className={`mt-6 grid gap-x-2 gap-y-4 ${items.length === 4 ? "grid-cols-4" : items.length === 2 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"} ${items.length > 4 ? "sm:grid-cols-6" : ""}`} aria-label="Product highlights">
       {items.map((item) => (
         <li key={item.label} className="flex flex-col items-center text-center">
-          <span className="grid h-11 w-11 place-items-center rounded-full bg-[#F0F0F0] text-[#6E6E6E] ring-1 ring-[#DDDDDD]">
+          <span className="grid h-11 w-11 place-items-center rounded-full bg-[#F1ECE2] text-[#8A6B34] ring-1 ring-[#DDDDDD]">
             <FeatureIcon name={item.icon} className="h-5 w-5" />
           </span>
           <span className="mt-2 text-[11px] leading-tight text-neutral-700">{item.label}</span>
@@ -36,7 +36,7 @@ export function BuyBoxChecklist({ title, items }: { title?: string | null; items
       <ul className="space-y-2">
         {items.map((item) => (
           <li key={item} className="flex items-start gap-2.5 text-sm text-neutral-700">
-            <svg viewBox="0 0 16 16" aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#6E6E6E]"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <svg viewBox="0 0 16 16" aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#8A6B34]"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
             <span>{item}</span>
           </li>
         ))}
@@ -47,7 +47,7 @@ export function BuyBoxChecklist({ title, items }: { title?: string | null; items
 
 export function BuyBoxOffer({ text }: { text: string }) {
   return (
-    <p className="mb-5 flex items-center justify-center gap-2 rounded-md border border-[#CACACA]/60 bg-gradient-to-r from-[#F6F6F6] via-[#F0F0F0] to-[#F6F6F6] px-4 py-2.5 text-center text-xs font-medium text-[#565656]">
+    <p className="mb-5 flex items-center justify-center gap-2 rounded-md border border-[#CACACA]/60 bg-gradient-to-r from-[#F8F6F1] via-[#F1ECE2] to-[#F8F6F1] px-4 py-2.5 text-center text-xs font-medium text-[#565656]">
       <svg viewBox="0 0 16 16" aria-hidden="true" className="h-4 w-4 shrink-0"><path d="M2 8.6V3h5.6L14 9.4 9.4 14 2 8.6Zm3-3.1h.01" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg>
       {text}
     </p>

@@ -41,8 +41,8 @@ const emptyForm: FormState = {
   displayType: "GRID", animationStyle: "FADE", sortOrder: "0", isActive: true,
 };
 
-const inputClass = "mt-2 w-full border border-[#0A0A0A]/25 bg-[#EFEFEF] px-4 py-3 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A]";
-const labelClass = "block text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]";
+const inputClass = "mt-2 w-full border border-[#B99A68]/25 bg-[#090909] px-4 py-3 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68]";
+const labelClass = "block text-[10px] uppercase tracking-[0.18em] text-[#B99A68]";
 
 export default function CategoryManager() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -158,10 +158,10 @@ export default function CategoryManager() {
 
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <section className="border border-[#0A0A0A]/25 bg-[#FFFFFF] p-5 sm:p-7">
+      <section className="border border-[#B99A68]/25 bg-[#111111] p-5 sm:p-7">
         <div className="mb-6 flex items-center justify-between gap-3">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">
               {editingId ? "Edit existing category" : "Create new category"}
             </p>
             <h2 className="mt-2 font-display text-2xl">
@@ -169,7 +169,7 @@ export default function CategoryManager() {
             </h2>
           </div>
           {editingId && (
-            <button type="button" onClick={resetForm} className="text-xs text-[#0A0A0A] underline">
+            <button type="button" onClick={resetForm} className="text-xs text-[#D9BD8D] underline">
               Cancel edit
             </button>
           )}
@@ -243,12 +243,12 @@ export default function CategoryManager() {
             </label>
           </div>
 
-          <label className="flex items-center gap-3 text-sm text-[#0A0A0A]">
+          <label className="flex items-center gap-3 text-sm text-[#D9BD8D]">
             <input type="checkbox" checked={form.isActive} onChange={(e) => update("isActive", e.target.checked)} />
             Category is active
           </label>
 
-          <button disabled={saving} className="w-full bg-[#0A0A0A] px-6 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-50">
+          <button disabled={saving} className="w-full bg-[#B99A68] px-6 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-black transition hover:bg-[#D9BD8D] disabled:cursor-not-allowed disabled:opacity-50">
             {saving ? "Saving..." : editingId ? "Update category" : "Create category"}
           </button>
         </form>
@@ -257,39 +257,39 @@ export default function CategoryManager() {
       <section>
         <div className="mb-5 flex items-end justify-between gap-3">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#0A0A0A]">Store structure</p>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Store structure</p>
             <h2 className="mt-2 font-display text-2xl">Categories</h2>
           </div>
-          <span className="text-xs text-[#5C5C5C]">{categories.length} total</span>
+          <span className="text-xs text-[#A7A198]">{categories.length} total</span>
         </div>
 
         {loading ? (
-          <div className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-8 text-sm text-[#5C5C5C]">Loading categories...</div>
+          <div className="border border-[#B99A68]/20 bg-[#111111] p-8 text-sm text-[#A7A198]">Loading categories...</div>
         ) : categories.length === 0 ? (
-          <div className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-8 text-sm text-[#5C5C5C]">No categories yet. Create your first main category.</div>
+          <div className="border border-[#B99A68]/20 bg-[#111111] p-8 text-sm text-[#A7A198]">No categories yet. Create your first main category.</div>
         ) : (
           <div className="space-y-3">
             {categories.map((category) => (
-              <article key={category.id} className="border border-[#0A0A0A]/20 bg-[#FFFFFF] p-4 sm:p-5">
+              <article key={category.id} className="border border-[#B99A68]/20 bg-[#111111] p-4 sm:p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-medium text-[#0A0A0A]">{category.name}</h3>
+                      <h3 className="font-medium text-[#F5F0E7]">{category.name}</h3>
                       <span className={`text-[9px] uppercase tracking-wider ${category.isActive ? "text-ok" : "text-alert"}`}>
                         {category.isActive ? "Active" : "Inactive"}
                       </span>
                     </div>
-                    <p className="mt-1 break-all text-xs text-[#8A8A8A]">/{category.slug}</p>
-                    {category.parent && <p className="mt-2 text-xs text-[#0A0A0A]">↳ Subcategory of {category.parent.name}</p>}
+                    <p className="mt-1 break-all text-xs text-[#827B71]">/{category.slug}</p>
+                    {category.parent && <p className="mt-2 text-xs text-[#B99A68]">↳ Subcategory of {category.parent.name}</p>}
                   </div>
                   <div className="flex gap-2">
-                    <button type="button" onClick={() => editCategory(category)} className="border border-[#0A0A0A]/40 px-3 py-2 text-[10px] uppercase tracking-wider text-[#0A0A0A] hover:border-[#0A0A0A]">Edit</button>
-                    <button type="button" onClick={() => toggleActive(category)} className="border border-[#0A0A0A]/20 px-3 py-2 text-[10px] uppercase tracking-wider text-[#5C5C5C] hover:text-[#0A0A0A]">
+                    <button type="button" onClick={() => editCategory(category)} className="border border-[#B99A68]/40 px-3 py-2 text-[10px] uppercase tracking-wider text-[#D9BD8D] hover:border-[#B99A68]">Edit</button>
+                    <button type="button" onClick={() => toggleActive(category)} className="border border-[#B99A68]/20 px-3 py-2 text-[10px] uppercase tracking-wider text-[#A7A198] hover:text-[#F5F0E7]">
                       {category.isActive ? "Deactivate" : "Activate"}
                     </button>
                   </div>
                 </div>
-                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#0A0A0A]/10 pt-3 text-[10px] uppercase tracking-wider text-[#5C5C5C]">
+                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#B99A68]/10 pt-3 text-[10px] uppercase tracking-wider text-[#A7A198]">
                   <span>Template: {category.displayType}</span>
                   <span>Animation: {category.animationStyle}</span>
                   <span>Products: {category._count.products}</span>

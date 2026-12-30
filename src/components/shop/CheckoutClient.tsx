@@ -347,7 +347,7 @@ export function CheckoutClient() {
           email: form.email,
           contact: form.phone,
         },
-        theme: { color: "#9D9D9D" },
+        theme: { color: "#B99A68" },
         modal: {
           ondismiss: () => {
             setPlacing(false);
@@ -660,7 +660,7 @@ export function CheckoutClient() {
                   {quote.state ? `, ${quote.state}` : ""}
                 </p>
                 {(quote.parcels ?? 1) > 1 && (
-                  <p className="mt-3 rounded-[12px] bg-[#F5F5F5] px-4 py-3 text-[12px] leading-5 text-neutral-600">
+                  <p className="mt-3 rounded-[12px] bg-[#F3EFE7] px-4 py-3 text-[12px] leading-5 text-neutral-600">
                     <strong className="text-neutral-900">Arrives in {quote.parcels} parcels.</strong> Your items come from {quote.parcels} different sellers, so they ship separately and may arrive on different days. The delivery charge below is paid once for the whole order.
                   </p>
                 )}

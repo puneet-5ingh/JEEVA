@@ -90,7 +90,7 @@ const RailItem = memo(function RailItem({ product, index, packed }: { product: R
         <div data-part="tag" aria-hidden="true" className="pointer-events-none absolute right-[calc(50%+7px)] top-[24px] z-30 flex flex-col items-center will-change-transform" style={{ transformOrigin: "50% 0" }}>
           <span className="h-6 w-px bg-[#888888]" />
           <span className="relative -mt-px min-w-[44px] rounded-[2px] border border-[#D7D7D7] bg-white px-1.5 pb-1 pt-2.5 text-center shadow-[0_6px_10px_-6px_rgba(0,0,0,.45)]">
-            <span className="absolute left-1/2 top-[3px] h-1 w-1 -translate-x-1/2 rounded-full bg-[#B2B2B2]" />
+            <span className="absolute left-1/2 top-[3px] h-1 w-1 -translate-x-1/2 rounded-full bg-[#C8A875]" />
             <span className="block whitespace-nowrap text-[9px] font-medium leading-tight text-[#161614]">{inr(product.price)}</span>
             {discount > 0 && <span className="block text-[8px] font-semibold leading-tight text-alert">-{discount}%</span>}
           </span>
@@ -452,7 +452,7 @@ export function FashionBoutiqueRail({
     <section
       ref={sectionRef}
       aria-label="JEEVA boutique rail new arrivals"
-      className="relative isolate overflow-hidden bg-[#E8E8E8] py-12 text-[#161614] sm:py-16"
+      className="relative isolate overflow-hidden bg-[#E9E1D2] py-12 text-[#161614] sm:py-16"
       style={{ ["--spot-x" as string]: "50%" }}
     >
       {/* The room: soft light from above, a lamp that follows the hand, and the floor line. */}
@@ -463,7 +463,7 @@ export function FashionBoutiqueRail({
       <div className="mx-auto max-w-7xl px-5 text-center">
         <p className="text-[9px] uppercase tracking-[.42em] text-[#7C7C7C]">{settings.eyebrow || "JEEVA · The boutique edit"}</p>
         <h2 className="mt-3 font-serif text-3xl font-light tracking-wide sm:text-4xl">{settings.title || "New Arrivals"}</h2>
-        {settings.description && <p className="mx-auto mt-3 max-w-sm text-xs leading-5 text-[#7A7A7A]">{settings.description}</p>}
+        {settings.description && <p className="mx-auto mt-3 max-w-sm text-xs leading-5 text-[#9A7B46]">{settings.description}</p>}
       </div>
 
       <div className="relative mx-auto mt-6 max-w-[1600px] px-3 sm:mt-8 sm:px-5">
@@ -510,8 +510,8 @@ export function FashionBoutiqueRail({
             <div key={piece.id} className="runway-product-enter">
               <p className="font-serif text-2xl leading-tight sm:text-[28px]">
                 {piece.title}
-                <span className="ml-3 align-middle font-sans text-sm text-[#7A7A7A]">{inr(piece.price)}</span>
-                {pieceWas && <span className="ml-2 align-middle font-sans text-xs text-[#7A7A7A]/70 line-through">{inr(pieceWas)}</span>}
+                <span className="ml-3 align-middle font-sans text-sm text-[#9A7B46]">{inr(piece.price)}</span>
+                {pieceWas && <span className="ml-2 align-middle font-sans text-xs text-[#9A7B46]/70 line-through">{inr(pieceWas)}</span>}
                 {pieceOff > 0 && <span className="jeeva-off-tag ml-2 rounded-full px-2 py-0.5 align-middle font-sans text-[9px] tracking-[.1em]">-{pieceOff}% OFF</span>}
               </p>
               <p className="mt-2 text-[9px] uppercase tracking-[.26em] text-[#7C7C7C]">{piece.brandName || "JEEVA"} · {piece.inStock ? "Available now" : "Currently unavailable"}</p>
@@ -519,7 +519,7 @@ export function FashionBoutiqueRail({
           ) : (
             <p className="pt-1 font-serif text-2xl text-[#161614]/55">{curated.length} {curated.length === 1 ? "piece" : "pieces"} on the rail</p>
           )}
-          <p className="mt-3 text-[10px] tracking-wide text-[#7A7A7A]">
+          <p className="mt-3 text-[10px] tracking-wide text-[#9A7B46]">
             {canHover ? "Hover a piece to turn it around · Click to open it" : "Swipe along the rail · Tap a piece to open it"}
           </p>
         </div>

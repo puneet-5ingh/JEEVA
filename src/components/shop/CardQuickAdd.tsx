@@ -42,7 +42,7 @@ export default function CardQuickAdd({ productId, title, href }: { productId: st
       type="button"
       onClick={(e) => void add(e)}
       aria-label={state === "added" ? `${title} added to bag` : `Add ${title} to bag`}
-      className="group/bag absolute bottom-2.5 right-2.5 z-[3] flex h-9 min-w-9 items-center justify-center gap-0 rounded-full bg-white px-[10px] text-[#0A0A0A] shadow-[0_2px_10px_-4px_rgba(0,0,0,.25)] transition-[gap,padding] duration-[125ms] ease-out [@media(hover:hover)]:hover:gap-1.5 [@media(hover:hover)]:hover:px-3.5"
+      className="group/bag absolute bottom-2.5 right-2.5 z-[3] flex h-9 min-w-9 items-center justify-center gap-0 rounded-full bg-white px-[10px] text-[#090909] shadow-[0_2px_10px_-4px_rgba(0,0,0,.25)] transition-[gap,padding] duration-[125ms] ease-out [@media(hover:hover)]:hover:gap-1.5 [@media(hover:hover)]:hover:px-3.5"
     >
       <span aria-hidden="true" className="grid h-4 w-4 place-items-center">
         {state === "added" ? (

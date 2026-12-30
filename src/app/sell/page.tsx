@@ -12,7 +12,7 @@ export const metadata = { title: "Sell on JEEVA" };
 function Panel({ children }: { children: ReactNode }) {
   return (
     <main className="min-h-[75vh] bg-ivory px-5 py-16">
-      <div className="mx-auto max-w-3xl border border-[#8A8A8A]/30 bg-white p-6 text-[#1a1a1a] sm:p-10">{children}</div>
+      <div className="mx-auto max-w-3xl border border-[#8F887E]/30 bg-white p-6 text-[#1a1a1a] sm:p-10">{children}</div>
     </main>
   );
 }
@@ -33,7 +33,7 @@ export default async function SellPage({ searchParams }: SellPageProps) {
           Our team reviews every application before any product goes live.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/account/login" className="bg-[#8A8A8A] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#707070]">
+          <Link href="/account/login" className="bg-[#8F887E] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#707070]">
             Sign in or create account
           </Link>
         </div>
@@ -84,8 +84,8 @@ export default async function SellPage({ searchParams }: SellPageProps) {
           {seller.businessName ? `${seller.businessName} is approved. ` : ""}Manage your products, orders, dispatch, offers and payouts from your seller panel.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/seller" className="bg-[#8A8A8A] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#707070]">Open seller panel</Link>
-          <Link href="/seller/products" className="border border-[#8A8A8A] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#707070] transition hover:bg-[#8A8A8A]/10">Add a product</Link>
+          <Link href="/seller" className="bg-[#8F887E] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#707070]">Open seller panel</Link>
+          <Link href="/seller/products" className="border border-[#8F887E] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#707070] transition hover:bg-[#8F887E]/10">Add a product</Link>
           <Link href="/seller/orders" className="border border-neutral-300 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-neutral-700 transition hover:border-neutral-500">Orders</Link>
         </div>
       </Panel>
@@ -122,7 +122,7 @@ export default async function SellPage({ searchParams }: SellPageProps) {
           Application for {pending.businessName}, received {pending.createdAt.toLocaleDateString("en-IN", { dateStyle: "medium" })}.
         </p>
         {latest?.adminNote && (
-          <p className="mt-4 border border-[#8A8A8A]/40 bg-[#F7F7F7] p-4 text-sm leading-6 text-neutral-800">
+          <p className="mt-4 border border-[#8F887E]/40 bg-[#F8F6F1] p-4 text-sm leading-6 text-neutral-800">
             Action needed: {latest.adminNote}
           </p>
         )}
@@ -153,7 +153,7 @@ export default async function SellPage({ searchParams }: SellPageProps) {
           })}
         </ul>
         <div className="mt-8">
-          <Link href="/sell?edit=1" className="inline-block bg-[#8A8A8A] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#707070]">
+          <Link href="/sell?edit=1" className="inline-block bg-[#8F887E] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#707070]">
             Edit application
           </Link>
         </div>

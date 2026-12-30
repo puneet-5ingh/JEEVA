@@ -78,7 +78,7 @@ export default function ProductGallery({ images }: { images: Img[] }) {
         <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
           {images.map((img, i) => (
             <button key={img.id} type="button" aria-label={`Show photo ${i + 1}`} aria-current={i === index} onClick={() => setIndex(i)}
-              className={`h-24 w-20 shrink-0 overflow-hidden border-2 transition ${i === index ? "border-[#7E7E7E]" : "border-transparent opacity-70 hover:opacity-100"}`}>
+              className={`h-24 w-20 shrink-0 overflow-hidden border-2 transition ${i === index ? "border-[#9A7B46]" : "border-transparent opacity-70 hover:opacity-100"}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={sizedImage(img.url) ?? img.url} alt="" loading="lazy" className="h-full w-full object-cover" />
             </button>

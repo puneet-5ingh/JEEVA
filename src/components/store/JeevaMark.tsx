@@ -9,13 +9,13 @@ import { useId } from "react";
 export default function JeevaMark({ className = "h-4 w-8", tone = "ink", title, engraved = false }: { className?: string; tone?: "ink" | "light"; title?: string; engraved?: boolean }) {
   const uid = useId().replace(/:/g, "");
   const id = `jeeva-inf-${tone}-${uid}`;
-  const back = tone === "ink" ? "#8A8A8A" : "rgba(255,255,255,0.55)";
+  const back = tone === "ink" ? "#8F887E" : "rgba(255,255,255,0.55)";
   return (
     <svg viewBox="0 0 48 24" className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true} fill="none">
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="48" y2="24" gradientUnits="userSpaceOnUse">
           {tone === "ink" ? (
-            <><stop offset="0" stopColor="#0A0A0A" /><stop offset="0.45" stopColor="#3A3A3A" /><stop offset="0.6" stopColor="#9A9A9A" /><stop offset="1" stopColor="#0A0A0A" /></>
+            <><stop offset="0" stopColor="#090909" /><stop offset="0.45" stopColor="#3A3A3A" /><stop offset="0.6" stopColor="#9A9A9A" /><stop offset="1" stopColor="#090909" /></>
           ) : (
             <><stop offset="0" stopColor="#FFFFFF" /><stop offset="0.5" stopColor="#BDBDBD" /><stop offset="1" stopColor="#FFFFFF" /></>
           )}

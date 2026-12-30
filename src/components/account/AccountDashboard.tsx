@@ -54,8 +54,8 @@ const TRACK_STEPS = [
 const STATUS_TONE: Record<string, string> = {
   DELIVERED: "bg-ok-soft text-ok border-ok/40",
   CANCELLED: "bg-alert-soft text-alert border-alert/40",
-  RETURNED: "bg-[#F5F5F5] text-[#5C5C5C] border-[#0A0A0A]/25",
-  REFUNDED: "bg-[#F5F5F5] text-[#5C5C5C] border-[#0A0A0A]/25",
+  RETURNED: "bg-[#F3EFE7] text-[#6B655C] border-[#090909]/25",
+  REFUNDED: "bg-[#F3EFE7] text-[#6B655C] border-[#090909]/25",
   RETURN_REQUESTED: "bg-warn-soft text-warn border-warn/40",
 };
 
@@ -212,7 +212,7 @@ export default function AccountDashboard({ customer, profile, activeOrder, order
             { href: "#addresses", label: "Addresses" },
             { href: "#privacy", label: "Privacy" },
           ].map((item) => (
-            <a key={item.href} href={item.href} className="whitespace-nowrap px-4 py-2.5 text-onyx/70 transition hover:bg-[#F5F5F5] hover:text-onyx focus:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+            <a key={item.href} href={item.href} className="whitespace-nowrap px-4 py-2.5 text-onyx/70 transition hover:bg-[#F3EFE7] hover:text-onyx focus:outline-none focus-visible:ring-2 focus-visible:ring-gold">
               {item.label}
             </a>
           ))}
@@ -307,7 +307,7 @@ export default function AccountDashboard({ customer, profile, activeOrder, order
             <ul className="mt-5 divide-y divide-onyx/10">
               {orders.map((order) => (
                 <li key={order.id}>
-                  <Link href={`/account/orders/${order.id}`} className="flex flex-wrap items-center justify-between gap-3 py-4 transition hover:bg-[#F5F5F5] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+                  <Link href={`/account/orders/${order.id}`} className="flex flex-wrap items-center justify-between gap-3 py-4 transition hover:bg-[#F3EFE7] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold">
                     <div>
                       <p className="font-medium">Order {order.orderNumber}</p>
                       <p className="mt-1 text-xs text-onyx/50">{shortDate(order.placedAt)}</p>
@@ -341,7 +341,7 @@ export default function AccountDashboard({ customer, profile, activeOrder, order
               </label>
               <label className="block text-xs font-medium">
                 Email address
-                <span className="mt-2 flex items-center justify-between gap-3 border border-onyx/10 bg-[#F5F5F5] px-4 py-3 text-sm text-onyx/60">
+                <span className="mt-2 flex items-center justify-between gap-3 border border-onyx/10 bg-[#F3EFE7] px-4 py-3 text-sm text-onyx/60">
                   <span className="truncate">{customer.email}</span>
                   <span className={`shrink-0 text-[10px] uppercase tracking-[.14em] ${emailVerified ? "text-ok" : "text-warn"}`}>{emailVerified ? "Verified" : "Not verified"}</span>
                 </span>

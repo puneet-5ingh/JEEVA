@@ -150,19 +150,19 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
         <section id="buy-box" className="scroll-mt-28 lg:sticky lg:top-24 lg:h-fit">
           <div className="mb-5 flex flex-wrap gap-2">
             {product.isNewArrival&&<span className="rounded-full bg-onyx px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white">New Arrival</span>}
-            {product.isBestSeller&&<span className="rounded-full border border-[#9D9D9D] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#6E6E6E]">Best Seller</span>}
+            {product.isBestSeller&&<span className="rounded-full border border-[#B99A68] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8A6B34]">Best Seller</span>}
             {product.isFeatured&&<span className="rounded-full border border-neutral-300 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]">Featured</span>}
             {product.badge&&<span className="rounded-full border border-neutral-300 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]">{product.badge}</span>}
             {rich.badges&&<BuyBoxBadges items={rich.badges.items}/>}
           </div>
-          {brand&&<p className="mb-2 text-xs font-semibold uppercase tracking-[0.24em] text-[#7E7E7E]">{brand.name}</p>}
-          <h1 className="font-serif text-3xl leading-tight tracking-tight sm:text-4xl lg:text-5xl">{product.title}</h1>{soldBy && <p className="mt-2 text-sm text-neutral-600">Sold by <Link href={`/sellers/${soldBy.id}`} className="underline underline-offset-4 hover:text-[#7E7E7E]">{soldBy.businessName}</Link>{soldByTrusted && <TrustedSellerBadge className="ml-2 align-middle" />}</p>}
+          {brand&&<p className="mb-2 text-xs font-semibold uppercase tracking-[0.24em] text-[#9A7B46]">{brand.name}</p>}
+          <h1 className="font-serif text-3xl leading-tight tracking-tight sm:text-4xl lg:text-5xl">{product.title}</h1>{soldBy && <p className="mt-2 text-sm text-neutral-600">Sold by <Link href={`/sellers/${soldBy.id}`} className="underline underline-offset-4 hover:text-[#9A7B46]">{soldBy.businessName}</Link>{soldByTrusted && <TrustedSellerBadge className="ml-2 align-middle" />}</p>}
           <div className="mt-5 flex flex-wrap items-center gap-3"><span className="text-2xl font-medium">{formatINR(basePrice)}</span>
             {savePercent>0&&compareAtPrice!==null&&<><span className="text-base text-neutral-400 line-through">{formatINR(compareAtPrice)}</span><span className="jeeva-off-tag rounded-full px-3 py-1 text-[11px] uppercase tracking-[0.12em]">Save {savePercent}%</span></>}
           </div>
           {deal&&<DealCountdown endsAt={deal.endsAt.toISOString()} label={`${deal.name} · ${Math.round(deal.bps/100)}% off`}/>}
-          {appliedOffer&&<p className="mt-3 inline-flex items-center gap-2 border border-[#9D9D9D]/50 bg-[#F6F6F6] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6E6E6E]">Seller offer · {offerLabel(appliedOffer)}</p>}
-          {otherOffers.length>0&&<ul className="mt-3 space-y-1 text-xs text-[#6E6E6E]">{otherOffers.map((offer)=><li key={offer.id}>• {offer.type==="FREE_SHIPPING"?`${offerLabel(offer)}: applies when every item in your bag has a free-delivery offer`:`${offerLabel(offer)} from this seller: applied in your bag automatically`}</li>)}</ul>}
+          {appliedOffer&&<p className="mt-3 inline-flex items-center gap-2 border border-[#B99A68]/50 bg-[#F8F6F1] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8A6B34]">Seller offer · {offerLabel(appliedOffer)}</p>}
+          {otherOffers.length>0&&<ul className="mt-3 space-y-1 text-xs text-[#8A6B34]">{otherOffers.map((offer)=><li key={offer.id}>• {offer.type==="FREE_SHIPPING"?`${offerLabel(offer)}: applies when every item in your bag has a free-delivery offer`:`${offerLabel(offer)} from this seller: applied in your bag automatically`}</li>)}</ul>}
           <SocialProof ratingAvg={Number(product.ratingAvg)} ratingCount={product.ratingCount} sold={product.salesCount}/>
           {rich.icons&&<BuyBoxIcons items={rich.icons.items}/>}
           {rich.checklist&&<BuyBoxChecklist title={rich.checklist.title} items={rich.checklist.items}/>}
@@ -189,7 +189,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
         <div id="reviews" className="scroll-mt-36"><LazySection label="Reviews" minHeight={420}><ProductReviews productId={product.id}/></LazySection></div>
         <LazySection label="Questions" minHeight={260}><ProductQuestions productId={product.id}/></LazySection>
       </div>
-      {related.length>0&&<section className="mt-20 border-t border-neutral-200 pt-12"><p className="text-[10px] uppercase tracking-[.25em] text-[#7E7E7E]">Complete the edit</p><h2 className="mt-3 font-serif text-3xl">You may also like</h2><div className="mt-9"><ProductGrid products={relatedPriced.map(item=>({id:item.id,title:item.title,slug:item.slug,price:item.price.toString(),compareAtPrice:item.compareAtPrice?.toString()??null,badge:item.badge,...cardPhotos(item.media,item.variants),brandName:item.brand?.name??null,inStock:item.variants.some((variant)=>variant.stock>0),isNewArrival:item.isNewArrival,ratingAvg:Number(item.ratingAvg),ratingCount:item.ratingCount}))}/></div></section>}
+      {related.length>0&&<section className="mt-20 border-t border-neutral-200 pt-12"><p className="text-[10px] uppercase tracking-[.25em] text-[#9A7B46]">Complete the edit</p><h2 className="mt-3 font-serif text-3xl">You may also like</h2><div className="mt-9"><ProductGrid products={relatedPriced.map(item=>({id:item.id,title:item.title,slug:item.slug,price:item.price.toString(),compareAtPrice:item.compareAtPrice?.toString()??null,badge:item.badge,...cardPhotos(item.media,item.variants),brandName:item.brand?.name??null,inStock:item.variants.some((variant)=>variant.stock>0),isNewArrival:item.isNewArrival,ratingAvg:Number(item.ratingAvg),ratingCount:item.ratingCount}))}/></div></section>}
       <TrackRecentlyViewed slug={product.slug}/>
       <LazySection minHeight={1}><RecentlyViewed currentSlug={product.slug}/></LazySection>
     </div>

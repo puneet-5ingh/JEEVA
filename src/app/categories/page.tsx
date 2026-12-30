@@ -19,7 +19,7 @@ export default async function ShopAllPage() {
   return (
     <main id="main-content" className="min-h-screen bg-ivory">
       <div className="px-2 pb-16 pt-8 sm:px-4 sm:pt-12">
-        <h1 className="mb-5 px-1 text-[32px] font-semibold leading-none tracking-tight text-[#0A0A0A] sm:text-[44px]">Shop all</h1>
+        <h1 className="mb-5 px-1 text-[32px] font-semibold leading-none tracking-tight text-[#090909] sm:text-[44px]">Shop all</h1>
         <ShopAllExplorer items={items} />
       </div>
     </main>

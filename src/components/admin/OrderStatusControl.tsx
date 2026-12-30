@@ -68,15 +68,15 @@ export default function OrderStatusControl({ orderId, currentStatus }: { orderId
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-[10px] uppercase tracking-[0.16em] text-[#8A8A8A]">Progress</p>
+        <p className="text-[10px] uppercase tracking-[0.16em] text-[#887B67]">Progress</p>
         <ol className="mt-3 grid grid-cols-4 gap-1.5" aria-label="Order progress">
           {STEPS.map((step, index) => {
             const done = currentIndex >= 0 && index <= currentIndex;
             const current = step === currentStatus;
             return (
               <li key={step} className="min-w-0">
-                <span className={`block h-1.5 ${done ? "bg-[#0A0A0A]" : "bg-black/10"} ${current ? "ring-1 ring-[#0A0A0A]" : ""}`} aria-hidden="true" />
-                <span className={`mt-1.5 block truncate text-[9px] uppercase tracking-[0.08em] ${current ? "text-[#0A0A0A]" : done ? "text-[#5C5C5C]" : "text-[#8A8A8A]"}`}>{label(step)}</span>
+                <span className={`block h-1.5 ${done ? "bg-[#C7A46B]" : "bg-white/10"} ${current ? "ring-1 ring-[#E7C990]" : ""}`} aria-hidden="true" />
+                <span className={`mt-1.5 block truncate text-[9px] uppercase tracking-[0.08em] ${current ? "text-[#E7C990]" : done ? "text-[#A7A198]" : "text-[#5E584F]"}`}>{label(step)}</span>
               </li>
             );
           })}
@@ -84,7 +84,7 @@ export default function OrderStatusControl({ orderId, currentStatus }: { orderId
       </div>
 
       {available.length === 0 ? (
-        <div className="border border-[#0A0A0A]/20 bg-[#EFEFEF] p-4 text-sm leading-6 text-[#5C5C5C]">
+        <div className="border border-[#B99A68]/20 bg-[#090909] p-4 text-sm leading-6 text-[#A7A198]">
           {["SHIPPED", "OUT_FOR_DELIVERY"].includes(currentStatus)
             ? "This order is with the courier. Its progress is updated from the Shipping section (tracking events)."
             : currentStatus === "DELIVERED"
@@ -93,14 +93,14 @@ export default function OrderStatusControl({ orderId, currentStatus }: { orderId
         </div>
       ) : (
         <fieldset className="space-y-2">
-          <legend className="mb-2 text-[10px] uppercase tracking-[0.16em] text-[#8A8A8A]">Next step</legend>
+          <legend className="mb-2 text-[10px] uppercase tracking-[0.16em] text-[#887B67]">Next step</legend>
           {available.map((value) => {
             const selected = status === value;
             const cancel = value === "CANCELLED";
             return (
               <label
                 key={value}
-                className={`flex cursor-pointer items-start gap-3 border p-3.5 transition ${selected ? (cancel ? "border-alert/60 bg-alert-soft" : "border-[#0A0A0A] bg-[#0A0A0A]/10") : "border-[#0A0A0A]/20 hover:border-[#0A0A0A]/50"}`}
+                className={`flex cursor-pointer items-start gap-3 border p-3.5 transition ${selected ? (cancel ? "border-alert/60 bg-alert-soft" : "border-[#B99A68] bg-[#B99A68]/10") : "border-[#B99A68]/20 hover:border-[#B99A68]/50"}`}
               >
                 <input
                   type="radio"
@@ -108,11 +108,11 @@ export default function OrderStatusControl({ orderId, currentStatus }: { orderId
                   value={value}
                   checked={selected}
                   onChange={() => { setStatus(value); setConfirmCancel(false); setError(""); setMessage(""); }}
-                  className="mt-1 accent-[#0A0A0A]"
+                  className="mt-1 accent-[#C7A46B]"
                 />
                 <span className="min-w-0">
-                  <span className={`block text-sm font-medium ${cancel ? "text-alert" : "text-[#0A0A0A]"}`}>{label(value)}</span>
-                  {DESCRIPTIONS[value] && <span className="mt-1 block text-xs leading-5 text-[#5C5C5C]">{DESCRIPTIONS[value]}</span>}
+                  <span className={`block text-sm font-medium ${cancel ? "text-alert" : "text-[#F5F0E7]"}`}>{label(value)}</span>
+                  {DESCRIPTIONS[value] && <span className="mt-1 block text-xs leading-5 text-[#8F887E]">{DESCRIPTIONS[value]}</span>}
                 </span>
               </label>
             );
@@ -123,7 +123,7 @@ export default function OrderStatusControl({ orderId, currentStatus }: { orderId
       {available.length > 0 && (
         <>
           <label className="grid gap-2">
-            <span className="text-[10px] uppercase tracking-[0.16em] text-[#8A8A8A]">
+            <span className="text-[10px] uppercase tracking-[0.16em] text-[#887B67]">
               {isCancel ? "Reason for cancellation (required)" : "Internal note (optional)"}
             </span>
             <textarea
@@ -132,9 +132,9 @@ export default function OrderStatusControl({ orderId, currentStatus }: { orderId
               maxLength={500}
               rows={3}
               placeholder={isCancel ? "Why is this order being cancelled?" : "Visible in the order history only."}
-              className="w-full border border-[#0A0A0A]/25 bg-[#EFEFEF] px-4 py-3 text-sm text-[#0A0A0A] outline-none focus:border-[#0A0A0A]"
+              className="w-full border border-[#B99A68]/25 bg-[#090909] px-4 py-3 text-sm text-[#F5F0E7] outline-none focus:border-[#B99A68]"
             />
-            <span className="text-right text-[10px] text-[#8A8A8A]">{note.length}/500</span>
+            <span className="text-right text-[10px] text-[#5E584F]">{note.length}/500</span>
           </label>
 
           {isCancel && (
@@ -157,7 +157,7 @@ export default function OrderStatusControl({ orderId, currentStatus }: { orderId
             type="button"
             disabled={!canSubmit}
             onClick={updateStatus}
-            className={`w-full px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] transition disabled:cursor-not-allowed disabled:opacity-40 ${isCancel ? "bg-alert text-white hover:bg-alert" : "bg-[#0A0A0A] text-[#FFFFFF] hover:bg-[#0A0A0A]"}`}
+            className={`w-full px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] transition disabled:cursor-not-allowed disabled:opacity-40 ${isCancel ? "bg-alert text-white hover:bg-alert" : "bg-[#B99A68] text-[#090909] hover:bg-[#B99A68]"}`}
           >
             {loading ? "Updating…" : status ? `Move to ${label(status)}` : "Select a next step"}
           </button>
