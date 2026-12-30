@@ -59,6 +59,11 @@ body { @apply bg-ivory text-onyx antialiased; text-rendering: optimizeLegibility
 .jeeva-chip-row { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .jeeva-chip-row::-webkit-scrollbar { display: none; }
 
+/* Header search bar: liquid glass that slides down softly (no clip, so suggestions can show below it). */
+.jeeva-search-drop { animation: jeeva-search-drop 0.28s cubic-bezier(.22,.61,.36,1) both; }
+@keyframes jeeva-search-drop { from { opacity: 0; transform: translateY(-8px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .jeeva-search-drop { animation: none; } }
+
 /* Main menu: the same liquid glass as the chat box, with dark text on the light glass. */
 .jeeva-menu-glass :is(.text-ivory, .text-ivory\/85, .text-ivory\/75, .text-ivory\/55, .text-ivory\/50, .text-ivory\/45) { color: rgb(9 9 9 / 0.78); }
 .jeeva-menu-glass :is(.border-white\/10, .border-white\/5) { border-color: rgb(9 9 9 / 0.09); }
@@ -73,9 +78,9 @@ body { @apply bg-ivory text-onyx antialiased; text-rendering: optimizeLegibility
 .jeeva-logo-foil { color: transparent; background: linear-gradient(110deg, #C9A465 0%, #F3E3C3 38%, #D4AF72 58%, #A88550 100%); -webkit-background-clip: text; background-clip: text; }
 
 /* Footer bag: gold-foil logo and a slow sheen across the front panel. */
-.jeeva-bag-foil { color: transparent; background: linear-gradient(110deg,#B58E4F 0%,#F3E3C3 35%,#D4AF72 55%,#9A7B46 100%); -webkit-background-clip: text; background-clip: text; }
-.jeeva-bag-foil svg path { stroke: #D4AF72; }
-.jeeva-bag-sheen::after { content: ""; position: absolute; inset: -20% auto -20% -60%; width: 40%; transform: skewX(-18deg); background: linear-gradient(90deg,transparent,rgba(243,227,195,0.16),transparent); animation: jeeva-bag-sheen 5.5s ease-in-out infinite; }
+.jeeva-bag-foil { color: transparent; background: linear-gradient(110deg,#7A5C2E 0%,#C9A465 38%,#E2C48C 52%,#8A6A35 100%); -webkit-background-clip: text; background-clip: text; }
+.jeeva-bag-foil svg path { stroke: #A88550; }
+.jeeva-bag-sheen::after { content: ""; position: absolute; inset: -20% auto -20% -60%; width: 40%; transform: skewX(-18deg); background: linear-gradient(90deg,transparent,rgba(255,255,255,0.7),transparent); animation: jeeva-bag-sheen 5.5s ease-in-out infinite; }
 @keyframes jeeva-bag-sheen { 0%, 55% { left: -60%; } 85%, 100% { left: 130%; } }
 @media (prefers-reduced-motion: reduce) { .jeeva-bag-sheen::after { animation: none; display: none; } }
 
@@ -647,8 +652,9 @@ span[class*="border-alert"][class*="text-alert"]::before { animation: jeeva-aler
 /* Black ticker with a glass finish: a soft top highlight and a thin light edge, still reads as black. */
 .jeeva-announcement-glass::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 5;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 45%, rgba(255, 255, 255, 0) 60%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0) 60%);
+  /* a fine gold line where the light bar meets the onyx header */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 -1px 0 rgba(181, 142, 79, 0.35);
 }
 
 /* ---------- Offer tag: deep ruby with a soft inner light and a slow shine, the one warm accent on a product ---------- */

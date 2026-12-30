@@ -65,7 +65,7 @@ export function SearchSuggest({ inputId, placeholder, variant }: { inputId: stri
 
   const desktop = variant === "desktop";
   return (
-    <form ref={boxRef} action="/search" method="get" role="search" className={desktop ? "relative ml-auto flex shrink-0 rounded-full border border-onyx/10 bg-white/80 px-2 focus-within:border-gold-deep" : "relative flex items-stretch rounded-full border border-onyx/10 bg-white focus-within:border-gold/70"}>
+    <form ref={boxRef} action="/search" method="get" role="search" className={desktop ? "relative ml-auto flex shrink-0 rounded-full border border-white/60 bg-white/65 px-2 backdrop-blur-md focus-within:border-gold-deep" : "relative flex items-stretch rounded-full border border-white/70 bg-white/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] focus-within:border-gold-deep/50 focus-within:bg-white/60"}>
       <label htmlFor={inputId} className="sr-only">Search products</label>
       <input
         id={inputId}
@@ -82,16 +82,16 @@ export function SearchSuggest({ inputId, placeholder, variant }: { inputId: stri
         aria-controls={listId}
         aria-autocomplete="list"
         aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
-        className={desktop ? "w-36 bg-transparent px-2 py-2 text-xs text-onyx outline-none placeholder:text-onyx/40 lg:w-44" : "min-w-0 flex-1 bg-transparent px-3 py-3 text-sm text-onyx outline-none placeholder:text-onyx/40"}
+        className={desktop ? "w-36 bg-transparent px-2 py-2 text-xs text-onyx !outline-none placeholder:text-onyx/40 lg:w-44" : "min-w-0 flex-1 bg-transparent px-4 py-3 text-sm text-onyx !outline-none placeholder:text-onyx/40"}
       />
       {desktop ? (
         <button type="submit" aria-label="Search" className="px-2 text-gold-deep hover:text-onyx"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button>
       ) : (
-        <button type="submit" className="border-l border-onyx/10 px-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-gold-deep transition hover:bg-gold/10">Go</button>
+        <button type="submit" className="m-1 rounded-full bg-onyx px-5 text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory transition hover:bg-[#2a2720]">Go</button>
       )}
 
       {showPanel && (
-        <div id={listId} role="listbox" className={`absolute top-full z-50 mt-2 max-h-[70vh] overflow-y-auto rounded-2xl border border-[#B99A68]/30 bg-white text-[#090909] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.45)] ${desktop ? "right-0 w-[24rem]" : "inset-x-0"}`}>
+        <div id={listId} role="listbox" className={`jeeva-liquid-panel absolute top-full z-50 mt-3 max-h-[70vh] overflow-y-auto rounded-[22px] text-[#090909] ${desktop ? "" : "!bg-[#FBF8F1]/95"} ${desktop ? "right-0 w-[24rem]" : "inset-x-0"}`}>
           {loading && !data ? (
             <p className="px-4 py-4 text-xs text-neutral-500">Searching…</p>
           ) : data && (data.products.length || data.categories.length) ? (
@@ -99,7 +99,7 @@ export function SearchSuggest({ inputId, placeholder, variant }: { inputId: stri
               {data.products.length > 0 && <p className="px-4 pt-3 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#9A7B46]">Products</p>}
               {data.products.map((p, index) => (
                 <Link key={p.slug} id={`${listId}-${index}`} role="option" aria-selected={active === index} href={`/products/${p.slug}`} onClick={() => setOpen(false)}
-                  className={`flex items-center gap-3 px-4 py-2.5 transition ${active === index ? "bg-[#EEEBE2]" : "hover:bg-[#F1ECE2]"}`}>
+                  className={`flex items-center gap-3 px-4 py-2.5 transition ${active === index ? "bg-white/60" : "hover:bg-white/45"}`}>
                   <span className="h-14 w-11 shrink-0 overflow-hidden bg-[#ECE5D8]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {p.image ? <img src={sizedImage(p.image) ?? p.image} alt="" className="h-full w-full object-cover" loading="lazy" /> : null}
@@ -120,7 +120,7 @@ export function SearchSuggest({ inputId, placeholder, variant }: { inputId: stri
                 const index = data.products.length + i;
                 return (
                   <Link key={c.slug} id={`${listId}-${index}`} role="option" aria-selected={active === index} href={`/category/${c.slug}`} onClick={() => setOpen(false)}
-                    className={`block px-4 py-2 text-sm transition ${active === index ? "bg-[#EEEBE2]" : "hover:bg-[#F1ECE2]"}`}>{c.name}</Link>
+                    className={`block px-4 py-2 text-sm transition ${active === index ? "bg-white/60" : "hover:bg-white/45"}`}>{c.name}</Link>
                 );
               })}
               <Link href={`/search?q=${encodeURIComponent(q.trim())}`} onClick={() => setOpen(false)} className="mt-1 block border-t border-[#B99A68]/20 px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#090909] hover:text-[#9A7B46]">See all results for “{q.trim()}” ↗</Link>

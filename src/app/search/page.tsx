@@ -8,6 +8,7 @@ import InfiniteProductGrid from "@/components/store/InfiniteProductGrid";
 import { loadListPage, searchFilters, type ListProduct } from "@/lib/store-lists";
 import { absoluteUrl } from "@/lib/seo";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import SoftGetForm from "@/components/store/SoftGetForm";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +26,8 @@ type Props = { searchParams: Promise<{ q?: string | string[]; category?: string;
 
 export default async function SearchPage({ searchParams }: Props) {
   const params = await searchParams;
+  // "All pieces" (search with nothing typed and no filter) is the same list as Shop all, so send it there.
+  if (Object.values(params).every((value) => value === undefined || value === "" || (Array.isArray(value) && value.every((v) => !v)))) redirect("/categories");
   // Same filters and order as /api/store/list, which loads the next 24 as the shopper scrolls.
   const listParams = { q: typeof params.q === "string" ? params.q : "", category: params.category, brand: params.brand, size: params.size, color: params.color, minPrice: params.minPrice, maxPrice: params.maxPrice, availability: params.availability, sort: params.sort };
   const { query, category, brand, size, color, sort } = searchFilters(listParams);
@@ -63,7 +66,7 @@ export default async function SearchPage({ searchParams }: Props) {
         <header className="mt-4 flex flex-col gap-2 border-b border-onyx/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-[9px] uppercase tracking-[0.3em] text-gold-deep">The collection</p>
-            <h1 className="mt-2 font-display text-3xl text-onyx sm:text-4xl">{query ? `Results for “${query}”` : "All pieces"}</h1>
+            <h1 className="mt-2 font-display text-3xl text-onyx sm:text-4xl">{query ? `Results for “${query}”` : "Search results"}</h1>
           </div>
           <p className="text-xs text-onyx/55" aria-live="polite">{total} {total === 1 ? "piece" : "pieces"}{activeFilters > 0 ? ` · ${activeFilters} filter${activeFilters > 1 ? "s" : ""} on` : ""}</p>
         </header>
