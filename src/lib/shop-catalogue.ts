@@ -3,6 +3,7 @@ import { publicProductWhere } from "@/lib/catalog";
 import { withDealPricing } from "@/lib/deals";
 import { cardPhotos } from "@/lib/card-colors";
 import type { StoreProduct } from "@/components/shop/CategoryProductCard";
+import { cached, cacheKey, TTL } from "@/lib/cache";
 
 /** One product with everything the Shop all filters need (built from live products, no extra app). */
 export type ShopItem = {
@@ -25,7 +26,12 @@ export const SHOP_ALL_LIMIT = 600;
 
 const titleCase = (text: string) => text.trim().replace(/\s+/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
 
-export async function loadShopCatalogue(options: { categoryIds?: string[] } = {}): Promise<ShopItem[]> {
+/** Shop all and category grids, read through the cache (cleared when products, stock or prices change). */
+export function loadShopCatalogue(options: { categoryIds?: string[] } = {}): Promise<ShopItem[]> {
+  return cached(cacheKey("shop-catalogue", { ids: options.categoryIds ? [...options.categoryIds].sort() : null }), () => loadShopCatalogueFromDb(options), { ttl: TTL.catalogue, tags: ["lists", "catalog"] });
+}
+
+async function loadShopCatalogueFromDb(options: { categoryIds?: string[] } = {}): Promise<ShopItem[]> {
   const rows = await db.product.findMany({
     where: options.categoryIds ? { ...publicProductWhere, categoryId: { in: options.categoryIds } } : publicProductWhere,
     orderBy: [{ isFeatured: "desc" }, { salesCount: "desc" }, { createdAt: "desc" }, { id: "asc" }],

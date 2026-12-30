@@ -4,6 +4,7 @@ import { discountPercent, publicProductWhere } from "@/lib/catalog";
 import { withDealPricing } from "@/lib/deals";
 import type { StoreProduct } from "@/components/shop/CategoryProductCard";
 import { cardPhotos } from "@/lib/card-colors";
+import { cached, cacheKey, TTL } from "@/lib/cache";
 
 /**
  * Store product lists that load 24 at a time as the shopper scrolls (Search, Sale, Collections,
@@ -122,7 +123,11 @@ async function cardsByIds(ids: string[]): Promise<ListProduct[]> {
 }
 
 /** One page of a list, plus the total, for the page (offset 0) and for the scroll API. */
-export async function loadListPage(kind: ListKind, key: string, params: ListParams, offset: number, take = LIST_PAGE_SIZE): Promise<{ products: ListProduct[]; total: number } | null> {
+export function loadListPage(kind: ListKind, key: string, params: ListParams, offset: number, take = LIST_PAGE_SIZE): Promise<{ products: ListProduct[]; total: number } | null> {
+  return cached(cacheKey("list", kind, key, params, offset, take), () => loadListPageFromDb(kind, key, params, offset, take), { ttl: TTL.list, tags: ["lists", "catalog"] });
+}
+
+async function loadListPageFromDb(kind: ListKind, key: string, params: ListParams, offset: number, take = LIST_PAGE_SIZE): Promise<{ products: ListProduct[]; total: number } | null> {
   if (kind === "sale") {
     const threshold = SALE_THRESHOLDS.includes(Number(params.discount)) ? Number(params.discount) : 0;
     const ids = await saleProductIds(threshold);

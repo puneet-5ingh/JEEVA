@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { publicProductWhere } from "@/lib/catalog";
 import { absoluteUrl, jsonLd } from "@/lib/seo";
 import { db } from "@/lib/db";
+import { loadProductPageData } from "@/lib/product-page-data";
 import { getCustomerSession } from "@/lib/customer-auth";
 import { ProductPurchase } from "@/components/shop/ProductPurchase";
 import DeliveryCheck from "@/components/shop/DeliveryCheck";
@@ -36,13 +37,12 @@ type ProductPageProps = { params: Promise<{ slug: string }>; searchParams?: Prom
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = await db.product.findFirst({
-    where: { slug, ...publicProductWhere },
-    select: { title: true, description: true, metaTitle: true, metaDescription: true, media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } } },
-  });
-  if (!product) return { title: "Product not found", robots: { index: false } };
+  // Same cached read as the page itself, so a product page costs one database load, not two.
+  const data = await loadProductPageData(slug);
+  if (!data) return { title: "Product not found", robots: { index: false } };
+  const product = data.product;
   const description = (product.metaDescription || product.description).replace(/\s+/g, " ").slice(0, 160);
-  const image = product.media[0]?.url;
+  const image = data.media.find((item) => item.type === "IMAGE")?.url;
   return {
     title: product.metaTitle || product.title,
     description,
@@ -60,11 +60,9 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
   const colorParam = (await searchParams)?.color;
   const initialColor = typeof colorParam === "string" ? colorParam.slice(0, 60) : null;
   const { slug } = await params;
-  const product = await db.product.findFirst({ where: { slug, status: "ACTIVE", deletedAt: null, category: { isActive: true } } });
-  if (!product) notFound();
-  const soldBy = product.sellerId
-    ? await db.seller.findFirst({ where: { id: product.sellerId, status: "ACTIVE" }, select: { id: true, businessName: true } })
-    : null;
+  const pageData = await loadProductPageData(slug);
+  if (!pageData) notFound();
+  const { product, soldBy, media, variants, brand, category, shipping, related } = pageData;
   const soldByTrusted = soldBy ? (await cachedSellerRating(soldBy.id).catch(() => null))?.trusted ?? false : false;
   const customer = await getCustomerSession();
   if (customer) {
@@ -72,14 +70,6 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
     if (!recentView) await db.productView.create({ data: { userId: customer.id, productId: product.id } });
   }
 
-  const [media, variants, brand, category, shipping, related] = await Promise.all([
-    db.productMedia.findMany({ where: { productId: product.id }, orderBy: { sortOrder: "asc" } }),
-    db.productVariant.findMany({ where: { productId: product.id, isActive: true }, orderBy: { sku: "asc" } }),
-    product.brandId ? db.brand.findUnique({ where: { id: product.brandId }, select: { id: true, name: true } }) : Promise.resolve(null),
-    db.category.findUnique({ where: { id: product.categoryId }, select: { id: true, name: true, slug: true, sizeGuide: true } }),
-    db.shippingMethod.findFirst({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, select: { price: true, freeAbove: true, minDays: true, maxDays: true } }),
-    db.product.findMany({ where: { status: "ACTIVE", deletedAt: null, categoryId: product.categoryId, category: { isActive: true }, id: { not: product.id } }, orderBy: [{ isBestSeller: "desc" }, { salesCount: "desc" }], take: 4, include: { media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 12 }, brand: { select: { name: true } }, variants: { where: { isActive: true }, select: { colorName: true, colorHex: true, stock: true } } } }).then(async (rows) => rows.length >= 4 ? rows : [...rows, ...(await db.product.findMany({ where: { ...publicProductWhere, id: { notIn: [product.id, ...rows.map((r) => r.id)] } }, orderBy: [{ isBestSeller: "desc" }, { salesCount: "desc" }], take: 4 - rows.length, include: { media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 12 }, brand: { select: { name: true } }, variants: { where: { isActive: true }, select: { colorName: true, colorHex: true, stock: true } } } }))]),
-  ]);
 
   const images = media.filter(item => item.type === "IMAGE" && item.url);
   const videos = media.filter(item => item.type === "VIDEO" && item.url);

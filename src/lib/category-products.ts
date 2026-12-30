@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { withDealPricing } from "@/lib/deals";
 import { cardPhotos, type CardColor } from "@/lib/card-colors";
+import { cached, cacheKey, TTL } from "@/lib/cache";
 
 /** One product card on a category page (server-rendered first page and scroll-loaded pages share it). */
 export type CategoryCardData = {
@@ -12,7 +13,11 @@ export type CategoryCardData = {
 export const CATEGORY_PAGE_SIZE = 24;
 
 /** The category and every active descendant, so a parent (e.g. Fashion) shows products of nested groups. */
-export async function categoryTreeIds(rootId: string): Promise<string[]> {
+export function categoryTreeIds(rootId: string): Promise<string[]> {
+  return cached(cacheKey("category-tree", rootId), () => categoryTreeIdsFromDb(rootId), { ttl: TTL.navigation, tags: ["navigation", "catalog"] });
+}
+
+async function categoryTreeIdsFromDb(rootId: string): Promise<string[]> {
   const ids = [rootId];
   let frontier = [rootId];
   for (let depth = 0; frontier.length > 0 && depth < 8; depth += 1) {
@@ -24,7 +29,11 @@ export async function categoryTreeIds(rootId: string): Promise<string[]> {
 }
 
 /** A page of category cards with the price the cart will charge (deals and seller offers applied). */
-export async function loadCategoryCards(categoryIds: string[], options: { skip?: number; take?: number; newArrivalsOnly?: boolean } = {}): Promise<CategoryCardData[]> {
+export function loadCategoryCards(categoryIds: string[], options: { skip?: number; take?: number; newArrivalsOnly?: boolean } = {}): Promise<CategoryCardData[]> {
+  return cached(cacheKey("category-cards", [...categoryIds].sort(), options), () => loadCategoryCardsFromDb(categoryIds, options), { ttl: TTL.list, tags: ["lists", "catalog"] });
+}
+
+async function loadCategoryCardsFromDb(categoryIds: string[], options: { skip?: number; take?: number; newArrivalsOnly?: boolean } = {}): Promise<CategoryCardData[]> {
   const rows = await db.product.findMany({
     where: { categoryId: { in: categoryIds }, status: "ACTIVE", deletedAt: null, ...(options.newArrivalsOnly ? { isNewArrival: true } : {}) },
     orderBy: [{ isNewArrival: "desc" }, { isFeatured: "desc" }, { createdAt: "desc" }, { id: "asc" }],
@@ -46,7 +55,11 @@ export async function loadCategoryCards(categoryIds: string[], options: { skip?:
   }));
 }
 
-export async function countCategoryProducts(categoryIds: string[]) {
+export function countCategoryProducts(categoryIds: string[]) {
+  return cached(cacheKey("category-count", [...categoryIds].sort()), () => countCategoryProductsFromDb(categoryIds), { ttl: TTL.list, tags: ["lists", "catalog"] });
+}
+
+async function countCategoryProductsFromDb(categoryIds: string[]) {
   const where = { categoryId: { in: categoryIds }, status: "ACTIVE" as const, deletedAt: null };
   const [total, inStock] = await Promise.all([
     db.product.count({ where }),
