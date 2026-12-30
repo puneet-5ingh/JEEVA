@@ -6,7 +6,7 @@ import { lastFour } from "@/lib/seller-kyc";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const STATUSES = ["PENDING", "APPROVED", "REJECTED"] as const;
+const STATUSES = ["PENDING", "MORE_INFO", "APPROVED", "REJECTED"] as const;
 
 /** Review queue for seller applications. Bank numbers are never returned, only the last four digits. */
 export async function GET(request: NextRequest) {

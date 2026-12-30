@@ -196,6 +196,22 @@ export async function POST(request: NextRequest) {
       return created;
     });
 
+    // Tell the owner a listing is waiting, so it shows in notifications and not only on the approvals page.
+    await db.notification
+      .create({
+        data: {
+          audience: "OWNER",
+          channel: "IN_APP",
+          type: "SELLER_PRODUCT_SUBMITTED",
+          title: "New product waiting for approval",
+          body: `${data.title.slice(0, 120)} · open Listing approvals to review it.`,
+          status: "SENT",
+          sentAt: new Date(),
+          data: { productId: product.id, sellerId: seller.id, href: "/admin/seller-approvals" },
+        },
+      })
+      .catch(() => undefined);
+
     let offerNote = "";
     if (offer) {
       try {

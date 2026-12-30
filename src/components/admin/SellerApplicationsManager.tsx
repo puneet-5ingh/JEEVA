@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAdminLive } from "@/lib/admin-live";
 
-type StatusTab = "PENDING" | "APPROVED" | "REJECTED";
+type StatusTab = "PENDING" | "MORE_INFO" | "APPROVED" | "REJECTED";
 
 type Application = {
   id: string;
@@ -75,6 +75,7 @@ const primaryButton =
 
 const STATUS_STYLE: Record<StatusTab, string> = {
   PENDING: "border-warn/40 text-warn",
+  MORE_INFO: "border-[#D4AF72]/50 text-[#E7C990]",
   APPROVED: "border-ok/40 text-ok",
   REJECTED: "border-alert/40 text-alert",
 };
@@ -82,6 +83,8 @@ const STATUS_STYLE: Record<StatusTab, string> = {
 const ACTION_LABEL: Record<string, string> = {
   SELLER_APPLICATION_APPROVED: "Approved",
   SELLER_APPLICATION_REJECTED: "Rejected",
+  SELLER_APPLICATION_MORE_INFO: "More documents asked",
+  SELLER_APPLICATION_RESUBMITTED: "Applicant re-uploaded documents",
 };
 
 function formatDate(value: string | null) {
@@ -105,7 +108,7 @@ const REVIEW_ITEMS: { key: string; label: string }[] = [
 ];
 export default function SellerApplicationsManager() {
   const [tab, setTab] = useState<StatusTab>("PENDING");
-  const [counts, setCounts] = useState<Record<StatusTab, number>>({ PENDING: 0, APPROVED: 0, REJECTED: 0 });
+  const [counts, setCounts] = useState<Record<StatusTab, number>>({ PENDING: 0, MORE_INFO: 0, APPROVED: 0, REJECTED: 0 });
   const [applications, setApplications] = useState<Application[]>([]);
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -114,6 +117,8 @@ export default function SellerApplicationsManager() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [duplicateOverride, setDuplicateOverride] = useState(false);
   const [rejectNote, setRejectNote] = useState("");
+  const [infoNote, setInfoNote] = useState("");
+  const [infoDocs, setInfoDocs] = useState<string[]>([]);
   const [reviewed, setReviewed] = useState<Record<string, boolean>>({});
   const tickBox = (key: string, name: string) => (
     <input
@@ -258,13 +263,17 @@ export default function SellerApplicationsManager() {
     setNotice("");
   }
 
-  async function act(action: "approve" | "reject") {
+  async function act(action: "approve" | "reject" | "request_info") {
     if (!selected) return;
     if (action === "approve") {
       const confirmed = window.confirm(
         `Approve ${selected.businessName}? This creates a supplier profile linked to ${selected.user.email} and adds the pickup address from the application.`,
       );
       if (!confirmed) return;
+    }
+    if (action === "request_info" && !infoNote.trim() && infoDocs.length === 0) {
+      setError("Pick the documents needed or write what the applicant should correct.");
+      return;
     }
     if (action === "reject" && !rejectNote.trim()) {
       setError("Write a rejection reason. The applicant will see it.");
@@ -278,16 +287,24 @@ export default function SellerApplicationsManager() {
       const response = await fetch(`/api/admin/seller-applications/${selected.id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, note: action === "reject" ? rejectNote.trim() : adminNote.trim() }),
+        body: JSON.stringify(
+          action === "request_info"
+            ? { action, note: infoNote.trim(), docs: infoDocs }
+            : { action, note: action === "reject" ? rejectNote.trim() : adminNote.trim() },
+        ),
       });
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.error || "Could not update the application.");
       setNotice(
         action === "approve"
           ? "Approved. The supplier profile is ready. Verify the pickup address in Shiprocket before the first shipment."
-          : "Application rejected.",
+          : action === "request_info"
+            ? "Sent. The applicant has been asked for the documents and will see what to upload."
+            : "Application rejected.",
       );
       setSelectedId(null);
+      setInfoNote("");
+      setInfoDocs([]);
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not update the application.");
@@ -308,11 +325,11 @@ export default function SellerApplicationsManager() {
 
       <section className="border border-[#B99A68]/25 bg-gradient-to-r from-[#17140F] via-[#111111] to-[#111111] px-5 py-4">
         <p className="text-[9px] uppercase tracking-[0.24em] text-[#B99A68]">Applications brief · live</p>
-        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">{counts.PENDING} pending · {counts.APPROVED} approved · {counts.REJECTED} rejected.</p>
+        <p className="mt-2 text-sm leading-6 text-[#E7DCCB]">{counts.PENDING} pending · {counts.MORE_INFO} waiting for documents · {counts.APPROVED} approved · {counts.REJECTED} rejected.</p>
       </section>
 
-      <section className="grid gap-3 sm:grid-cols-3">
-        {(["PENDING", "APPROVED", "REJECTED"] as StatusTab[]).map((item) => (
+      <section className="grid gap-3 grid-cols-2 lg:grid-cols-4">
+        {(["PENDING", "MORE_INFO", "APPROVED", "REJECTED"] as StatusTab[]).map((item) => (
           <button
             key={item}
             type="button"
@@ -322,7 +339,7 @@ export default function SellerApplicationsManager() {
             }}
             className={`border p-4 text-left transition ${tab === item ? "border-[#D9BD8D] bg-[#1a160f]" : "border-[#B99A68]/25 bg-[#111111] hover:border-[#D9BD8D]/70"}`}
           >
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#A7A198]">{item.charAt(0) + item.slice(1).toLowerCase()}</p>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#A7A198]">{item === "MORE_INFO" ? "Documents asked" : item.charAt(0) + item.slice(1).toLowerCase()}</p>
             <p className="mt-2 font-display text-3xl text-[#D9BD8D]">{counts[item].toLocaleString("en-IN")}</p>
           </button>
         ))}
@@ -398,7 +415,7 @@ export default function SellerApplicationsManager() {
                         {waiting !== null && waiting >= 2 && <p className="text-warn">Waiting {waiting} days</p>}
                       </td>
                       <td className="py-3">
-                        <span className={`border px-2 py-1 text-[10px] uppercase tracking-wider ${STATUS_STYLE[application.status]}`}>{application.status}</span>
+                        <span className={`border px-2 py-1 text-[10px] uppercase tracking-wider ${STATUS_STYLE[application.status]}`}>{application.status === "MORE_INFO" ? "Docs asked" : application.status}</span>
                       </td>
                     </tr>
                   );
@@ -517,6 +534,25 @@ export default function SellerApplicationsManager() {
                 <button type="button" className={`${primaryButton} w-full`} disabled={busy || !canApprove} onClick={() => act("approve")}>
                   {busy ? "Working…" : canApprove ? "Approve and create supplier" : !allReviewed && blockingFailures.length === 0 ? `Check ${REVIEW_TOTAL - reviewedCount} more item(s) to approve` : `Fix ${blockingFailures.length} item(s) to approve`}
                 </button>
+                <div className="border border-[#D4AF72]/30 bg-[#14110b] p-4">
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#E7C990]">More documents required</p>
+                  <p className="mt-1 text-xs text-[#A7A198]">The applicant sees this, uploads again, and the application comes back here for review.</p>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {Object.entries(DOCUMENT_LABELS).map(([key, label]) => (
+                      <label key={key} className="flex items-center gap-2 text-xs text-[#D6CFC4]">
+                        <input
+                          type="checkbox"
+                          className="accent-[#D4AF72]"
+                          checked={infoDocs.includes(key)}
+                          onChange={(event) => setInfoDocs((current) => (event.target.checked ? [...current, key] : current.filter((item) => item !== key)))}
+                        />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                  <textarea className={`${inputClass} mt-3`} rows={2} maxLength={1000} value={infoNote} onChange={(event) => setInfoNote(event.target.value)} placeholder="e.g. The PAN card photo is blurred. Please upload a clear scan." />
+                  <button type="button" className={`${buttonClass} mt-3 w-full`} disabled={busy} onClick={() => act("request_info")}>Ask for documents</button>
+                </div>
                 <label className="block text-[10px] uppercase tracking-[0.18em] text-[#B99A68]">
                   Rejection reason (shown to the applicant)
                   <textarea className={`${inputClass} mt-2`} rows={3} maxLength={1000} value={rejectNote} onChange={(event) => setRejectNote(event.target.value)} placeholder="e.g. GSTIN certificate is unreadable. Please upload a clear copy." />

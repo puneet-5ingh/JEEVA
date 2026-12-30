@@ -7,6 +7,7 @@ import AdminCommandPalette from "@/components/admin/AdminCommandPalette";
 import { getAdminSession } from "@/lib/owner-auth";
 import { hasPermission, STAFF_PAGES } from "@/lib/permissions";
 import { checkSchemaReady } from "@/lib/schema-health";
+import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -48,9 +49,15 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const staffPaths = actor && !actor.isOwner
     ? STAFF_PAGES.filter((page) => hasPermission(actor.role, actor.permissions, page.permission)).map((page) => page.prefix)
     : null;
+  // Waiting work shown as a count next to its menu link.
+  const [pendingListings, pendingApplications] = await Promise.all([
+    db.product.count({ where: { status: "PENDING_APPROVAL", deletedAt: null } }).catch(() => 0),
+    db.sellerApplication.count({ where: { status: "PENDING" } }).catch(() => 0),
+  ]);
+  const badges = { "/admin/seller-approvals": pendingListings, "/admin/seller-applications": pendingApplications };
   return (
     <div className="min-h-screen bg-[#090909] text-[#F5F0E7] lg:flex">
-      <AdminSidebar staffPaths={staffPaths} />
+      <AdminSidebar staffPaths={staffPaths} badges={badges} />
       <a href="#admin-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-[#E7C990] focus:px-4 focus:py-2 focus:text-black">Skip to content</a>
       <div id="admin-content" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none"><AdminHubNav ownerView={staffPaths === null} /><AdminLiveRefresh>{children}</AdminLiveRefresh></div>
       <IdleLogout />

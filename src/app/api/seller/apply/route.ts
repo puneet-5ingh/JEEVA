@@ -95,15 +95,19 @@ async function handleApply(request: NextRequest, customer: { id: string }): Prom
   const [existingSeller, activeApplication] = await Promise.all([
     db.seller.findUnique({ where: { userId: customer.id }, select: { id: true } }),
     db.sellerApplication.findFirst({
-      where: { userId: customer.id, status: { in: ["PENDING", "APPROVED"] } },
-      select: { id: true, status: true, documents: true },
+      where: { userId: customer.id, status: { in: ["PENDING", "MORE_INFO", "APPROVED"] } },
+      select: { id: true, status: true, documents: true, requestedDocs: true },
     }),
   ]);
   if (existingSeller || activeApplication?.status === "APPROVED") {
     return NextResponse.json({ success: false, error: "You already have an active seller account." }, { status: 409 });
   }
   // A pending application is edited in place: details can be corrected and documents replaced.
-  const pendingApplication = activeApplication?.status === "PENDING" ? activeApplication : null;
+  // An application waiting for more documents is edited the same way, then goes back to review.
+  const pendingApplication = activeApplication?.status === "PENDING" || activeApplication?.status === "MORE_INFO" ? activeApplication : null;
+  const requestedKeys = (pendingApplication?.status === "MORE_INFO" ? pendingApplication.requestedDocs : []).filter(
+    (k): k is KycDocumentKey => (KYC_DOCUMENT_KEYS as readonly string[]).includes(k),
+  );
   const savedDocs = (pendingApplication?.documents ?? {}) as Record<string, unknown>;
 
   const form = await request.formData();
@@ -136,6 +140,14 @@ async function handleApply(request: NextRequest, customer: { id: string }): Prom
 
   // Documents the applicant removed from a pending application (sent as repeated removeDocs fields).
   const removedKeys = form.getAll("removeDocs").map(String).filter((k): k is KycDocumentKey => (KYC_DOCUMENT_KEYS as readonly string[]).includes(k));
+
+  // Every document the admin asked for must be uploaded again.
+  for (const key of requestedKeys) {
+    const entry = form.get(key);
+    if (!(entry instanceof File && entry.size > 0)) {
+      return NextResponse.json({ success: false, error: `Please upload a new ${KYC_DOCUMENT_LABELS[key]}. Our team asked for it.` }, { status: 400 });
+    }
+  }
 
   const uploads: { key: KycDocumentKey; value: Awaited<ReturnType<typeof readUploadedFile>> & { ok: true } }[] = [];
   for (const key of KYC_DOCUMENT_KEYS) {
@@ -182,7 +194,11 @@ async function handleApply(request: NextRequest, customer: { id: string }): Prom
     documents: documents as Prisma.InputJsonValue,
   };
   const application = pendingApplication
-    ? await db.sellerApplication.update({ where: { id: pendingApplication.id }, data: fields, select: { id: true, status: true } })
+    ? await db.sellerApplication.update({
+        where: { id: pendingApplication.id },
+        data: pendingApplication.status === "MORE_INFO" ? { ...fields, status: "PENDING", requestedDocs: [] } : fields,
+        select: { id: true, status: true },
+      })
     : await db.sellerApplication.create({ data: { userId: customer.id, status: "PENDING", ...fields }, select: { id: true, status: true } });
   // Replaced or removed documents are no longer referenced, so their encrypted files go once the update is saved.
   if (pendingApplication) {
@@ -190,6 +206,28 @@ async function handleApply(request: NextRequest, customer: { id: string }): Prom
     for (const [key, doc] of Object.entries(savedDocs as Record<string, { storedAs?: string } | undefined>)) {
       if (doc?.storedAs && doc.storedAs !== current[key]?.storedAs) await deleteKycFile(doc.storedAs);
     }
+  }
+
+  if (!pendingApplication || pendingApplication.status === "MORE_INFO") {
+    await db.notification
+      .create({
+        data: {
+          audience: "OWNER",
+          channel: "IN_APP",
+          type: pendingApplication ? "SELLER_APPLICATION_RESUBMITTED" : "SELLER_APPLICATION_NEW",
+          title: pendingApplication ? "Seller sent the requested documents" : "New seller application",
+          body: `${data.businessName.slice(0, 120)} · open Seller applications to review.`,
+          status: "SENT",
+          sentAt: new Date(),
+          data: { applicationId: application.id, href: "/admin/seller-applications" },
+        },
+      })
+      .catch(() => undefined);
+  }
+  if (pendingApplication?.status === "MORE_INFO") {
+    await db.auditLog.create({
+      data: { action: "SELLER_APPLICATION_RESUBMITTED", entity: "SellerApplication", entityId: application.id, after: { docs: requestedKeys } },
+    });
   }
 
   return NextResponse.json(

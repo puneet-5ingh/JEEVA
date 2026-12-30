@@ -14,6 +14,8 @@ type Existing = {
     addressLine1: string; city: string; state: string; pincode: string; bankAccountHolder: string; bankIfsc: string;
   };
   savedDocs: Record<string, SavedDoc>;
+  /** Documents the JEEVA team asked to upload again. */
+  requestedDocs?: string[];
 };
 type Issue = { message: string; live: boolean };
 
@@ -204,7 +206,12 @@ export default function SellerApplyForm({ defaults, existing }: { defaults: Defa
 
   const requiredDocs = ["panCard", "addressProof", "cancelledCheque"] as const;
   const docsNeeded = (values.gstin.trim() ? [...requiredDocs, "gstCertificate"] : [...requiredDocs]) as DocKey[];
-  const docsMissing = docsNeeded.filter((key) => !files[key] && !savedDocs[key]);
+  const requested = (existing?.requestedDocs ?? []) as DocKey[];
+  // A requested document needs a new file even if an old one is saved.
+  const docsMissing = [
+    ...docsNeeded.filter((key) => !files[key] && !savedDocs[key] && !requested.includes(key)),
+    ...requested.filter((key) => !files[key]),
+  ];
 
   // Field problems. Empty required fields show after the first submit attempt; format mistakes show while typing.
   const issues: Partial<Record<FieldKey, Issue>> = {};
@@ -409,8 +416,8 @@ export default function SellerApplyForm({ defaults, existing }: { defaults: Defa
             <DocumentRow
               key={key}
               docKey={key}
-              label={KYC_DOCUMENT_LABELS[key]}
-              required={docsNeeded.includes(key)}
+              label={requested.includes(key) ? `${KYC_DOCUMENT_LABELS[key]} · new copy needed` : KYC_DOCUMENT_LABELS[key]}
+              required={docsNeeded.includes(key) || requested.includes(key)}
               file={files[key] ?? null}
               saved={savedDocs[key] ?? null}
               invalid={attempted && docsMissing.includes(key)}

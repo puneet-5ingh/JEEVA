@@ -3,13 +3,15 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { getOwnerSession } from "@/lib/owner-auth";
 import { isSameOriginRequest } from "@/lib/request-origin";
+import { KYC_DOCUMENT_KEYS, KYC_DOCUMENT_LABELS } from "@/lib/seller-kyc-constants";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const actionSchema = z.object({
-  action: z.enum(["approve", "reject"]),
+  action: z.enum(["approve", "reject", "request_info"]),
   note: z.string().trim().max(1000).optional().default(""),
+  docs: z.array(z.enum(KYC_DOCUMENT_KEYS)).max(10).optional().default([]),
 });
 
 type RouteContext = { params: Promise<{ id: string }> };
@@ -96,7 +98,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
   if (!parsed.success) {
     return NextResponse.json({ success: false, error: parsed.error.issues[0]?.message ?? "Invalid action." }, { status: 400 });
   }
-  const { action, note } = parsed.data;
+  const { action, note, docs } = parsed.data;
 
   if (action === "reject" && !note) {
     return NextResponse.json({ success: false, error: "A rejection reason is required." }, { status: 400 });
@@ -111,11 +113,42 @@ export async function POST(request: NextRequest, context: RouteContext) {
   const reviewedAt = new Date();
   const reviewedBy = owner.email;
 
+  // More documents required: the applicant is told what to fix and the application waits for them.
+  if (action === "request_info") {
+    if (!note && docs.length === 0) {
+      return NextResponse.json({ success: false, error: "Pick the documents needed or write what to correct." }, { status: 400 });
+    }
+    const docList = docs.map((key) => KYC_DOCUMENT_LABELS[key]).join(", ");
+    const message = [docList ? "Please upload again: " + docList + "." : "", note].filter(Boolean).join(" ");
+    await db.$transaction([
+      db.sellerApplication.update({
+        where: { id },
+        data: { status: "MORE_INFO", adminNote: message, requestedDocs: docs, reviewedAt, reviewedBy },
+      }),
+      db.notification.create({
+        data: {
+          audience: "USER",
+          userId: application.userId,
+          channel: "IN_APP",
+          type: "SELLER_MORE_INFO",
+          title: "More documents needed for your seller application",
+          body: message,
+          dedupeKey: "seller-more-info-" + id + "-" + reviewedAt.getTime(),
+          data: { applicationId: id, docs },
+        },
+      }),
+      db.auditLog.create({
+        data: { actorId: owner.id, action: "SELLER_APPLICATION_MORE_INFO", entity: "SellerApplication", entityId: id, after: { note: message, docs } },
+      }),
+    ]);
+    return NextResponse.json({ success: true, status: "MORE_INFO" });
+  }
+
   if (action === "reject") {
     await db.$transaction([
       db.sellerApplication.update({
         where: { id },
-        data: { status: "REJECTED", adminNote: note, reviewedAt, reviewedBy },
+        data: { status: "REJECTED", adminNote: note, requestedDocs: [], reviewedAt, reviewedBy },
       }),
       db.auditLog.create({
         data: { actorId: owner.id, action: "SELLER_APPLICATION_REJECTED", entity: "SellerApplication", entityId: id },
@@ -205,7 +238,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
 
     await tx.sellerApplication.update({
       where: { id },
-      data: { status: "APPROVED", adminNote: note || null, reviewedAt, reviewedBy, sellerId: seller.id },
+      data: { status: "APPROVED", adminNote: note || null, requestedDocs: [], reviewedAt, reviewedBy, sellerId: seller.id },
     });
 
     await tx.auditLog.create({

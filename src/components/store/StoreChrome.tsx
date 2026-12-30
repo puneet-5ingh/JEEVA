@@ -438,7 +438,7 @@ html,body,[data-jeeva-festival-animation],[data-jeeva-festival-animation]>*{back
             {[
               { label: "Discover links", heading: storeSettings.footer.discoverHeading, links: storeSettings.footer.discoverLinks },
               { label: "Customer care links", heading: storeSettings.footer.customerHeading, links: storeSettings.footer.customerLinks },
-              { label: "About JEEVA links", heading: storeSettings.footer.houseHeading, links: storeSettings.footer.houseLinks },
+              { label: "About JEEVA links", heading: storeSettings.footer.houseHeading, links: storeSettings.footer.houseLinks.some((link) => link.href === "/how-it-works") ? storeSettings.footer.houseLinks : [...storeSettings.footer.houseLinks.slice(0, 1), { label: "How JEEVA works", href: "/how-it-works" }, ...storeSettings.footer.houseLinks.slice(1)] },
             ].map((col) => (
               <nav key={col.label} aria-label={col.label} className="min-w-0">
                 <h2 className="text-[10px] font-medium uppercase tracking-[0.28em] text-gold">{col.heading}</h2>

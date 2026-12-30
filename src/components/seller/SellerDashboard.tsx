@@ -7,6 +7,7 @@ import { getSellerPortalSettings } from "@/lib/seller-portal-settings";
 import { loadSellerDashboard, RANGE_OPTIONS } from "@/lib/seller-dashboard";
 import { loadSellerRating, RATING_WINDOW_DAYS } from "@/lib/seller-rating";
 import { Donut, LineChart } from "@/components/seller/SellerCharts";
+import SellerJourney from "@/components/shop/SellerJourney";
 
 const inr = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value);
 const dayLabel = (date: Date) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short" }).format(date);
@@ -70,7 +71,15 @@ export default async function SellerDashboard({ days }: { days: number }) {
   }
 
   const range = (RANGE_OPTIONS as readonly number[]).includes(days) ? days : 30;
-  const [data, rating] = await Promise.all([loadSellerDashboard(seller.id, range), loadSellerRating(seller.id)]);
+  const [data, rating, productStates] = await Promise.all([
+    loadSellerDashboard(seller.id, range),
+    loadSellerRating(seller.id),
+    db.product.groupBy({ by: ["status"], where: { sellerId: seller.id, deletedAt: null }, _count: { _all: true } }),
+  ]);
+  const productCount = (status: string) => productStates.find((row) => row.status === status)?._count._all ?? 0;
+  const liveProducts = productCount("ACTIVE");
+  const reviewProducts = productCount("PENDING_APPROVAL");
+  const journeyStage = liveProducts > 0 ? "live" : reviewProducts > 0 ? "products-review" : "approved";
   const k = data.kpis;
   const recentOrdersRows = data.recentSubOrders;
   const statusTotal = data.orderStatus.reduce((s, r) => s + r.count, 0);
@@ -93,6 +102,23 @@ export default async function SellerDashboard({ days }: { days: number }) {
             Approved seller
           </span>
         </div>
+
+        <section className="border border-[#B99A68]/20 bg-[#111110] px-5 pb-5 pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#B99A68]">Your JEEVA journey</p>
+            <p className="text-[11px] text-[#A7A198]">
+              {journeyStage === "live"
+                ? `${liveProducts} product${liveProducts === 1 ? "" : "s"} live${reviewProducts ? ` · ${reviewProducts} waiting for review` : ""}`
+                : journeyStage === "products-review"
+                  ? `${reviewProducts} product${reviewProducts === 1 ? "" : "s"} waiting for JEEVA review`
+                  : "Add your first product to go live"}
+            </p>
+          </div>
+          <SellerJourney stage={journeyStage} tone="dark" />
+          {journeyStage === "approved" && (
+            <Link href="/seller/products" className="mt-4 inline-block border border-[#D4AF72]/60 px-4 py-2 text-[10px] uppercase tracking-[0.18em] text-[#E7C990] transition hover:bg-[#D4AF72]/10">Add a product →</Link>
+          )}
+        </section>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <nav aria-label="Date range" className="flex flex-wrap gap-2">

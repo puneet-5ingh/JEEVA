@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { getCustomerSession } from "@/lib/customer-auth";
 import SellerApplyForm from "@/components/shop/SellerApplyForm";
 import { KYC_DOCUMENT_LABELS } from "@/lib/seller-kyc-constants";
+import SellerJourney from "@/components/shop/SellerJourney";
 
 export const dynamic = "force-dynamic";
 
@@ -52,12 +53,12 @@ export default async function SellPage({ searchParams }: SellPageProps) {
   ]);
 
   const pending = await db.sellerApplication.findFirst({
-    where: { userId: customer.id, status: "PENDING" },
+    where: { userId: customer.id, status: { in: ["PENDING", "MORE_INFO"] } },
     orderBy: { createdAt: "desc" },
     select: {
       businessName: true, contactName: true, phone: true, email: true, gstin: true, pan: true,
       addressLine1: true, city: true, state: true, pincode: true, bankAccountHolder: true, bankAccountLast4: true,
-      bankIfsc: true, documents: true, createdAt: true,
+      bankIfsc: true, documents: true, createdAt: true, status: true, requestedDocs: true, adminNote: true,
     },
   });
   const existing = pending
@@ -72,6 +73,7 @@ export default async function SellPage({ searchParams }: SellPageProps) {
             .filter(([, doc]) => Boolean(doc?.storedAs))
             .map(([key, doc]) => [key, { name: doc.name ?? key }]),
         ),
+        requestedDocs: pending.status === "MORE_INFO" ? pending.requestedDocs : [],
       }
     : undefined;
 
@@ -80,6 +82,7 @@ export default async function SellPage({ searchParams }: SellPageProps) {
       <Panel>
         <p className="text-[10px] uppercase tracking-[0.25em] text-[#737067]">Seller account</p>
         <h1 className="mt-3 font-display text-3xl">You are an approved seller</h1>
+        <SellerJourney stage="approved" />
         <p className="mt-4 text-sm leading-6 text-neutral-700">
           {seller.businessName ? `${seller.businessName} is approved. ` : ""}Manage your products, orders, dispatch, offers and payouts from your seller panel.
         </p>
@@ -92,7 +95,11 @@ export default async function SellPage({ searchParams }: SellPageProps) {
     );
   }
 
+  const needsDocs = pending?.status === "MORE_INFO";
   const editing = Boolean(pending) && params.edit === "1";
+  const requestedLabels = needsDocs
+    ? pending.requestedDocs.map((key) => KYC_DOCUMENT_LABELS[key as keyof typeof KYC_DOCUMENT_LABELS] ?? key)
+    : [];
 
   // Submitted application: show the saved details and an Edit button. The form opens only in edit mode.
   if (pending && !editing) {
@@ -112,7 +119,22 @@ export default async function SellPage({ searchParams }: SellPageProps) {
     return (
       <Panel>
         <p className="text-[10px] uppercase tracking-[0.25em] text-[#737067]">Application received</p>
-        <h1 className="mt-3 font-display text-3xl">Under review</h1>
+        <h1 className="mt-3 font-display text-3xl">{needsDocs ? "More documents required" : "Under review"}</h1>
+        <SellerJourney stage={needsDocs ? "docs" : "review"} />
+        {needsDocs && (
+          <div className="mt-6 border border-[#D4AF72]/60 bg-[#FBF6EA] p-5 text-sm leading-6 text-neutral-800">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#9A7B46]">Action needed from you</p>
+            {requestedLabels.length > 0 && (
+              <ul className="mt-2 list-disc pl-5">
+                {requestedLabels.map((label) => <li key={label}>Upload a new {label}</li>)}
+              </ul>
+            )}
+            {pending.adminNote && <p className="mt-2">{pending.adminNote}</p>}
+            <Link href="/sell?edit=1" className="mt-4 inline-block bg-onyx px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ivory transition hover:bg-[#1a1a1a]">
+              Upload documents
+            </Link>
+          </div>
+        )}
         {params.submitted === "1" && (
           <p className="mt-4 border border-ok/40 bg-ok-soft p-4 text-sm text-ok">
             Your application is submitted. We will email you after review. You can still edit it until a decision is made.
@@ -121,7 +143,7 @@ export default async function SellPage({ searchParams }: SellPageProps) {
         <p className="mt-4 text-sm leading-6 text-neutral-700">
           Application for {pending.businessName}, received {pending.createdAt.toLocaleDateString("en-IN", { dateStyle: "medium" })}.
         </p>
-        {latest?.adminNote && (
+        {!needsDocs && latest?.adminNote && (
           <p className="mt-4 border border-[#8F887E]/40 bg-[#F8F6F1] p-4 text-sm leading-6 text-neutral-800">
             Action needed: {latest.adminNote}
           </p>
@@ -154,7 +176,7 @@ export default async function SellPage({ searchParams }: SellPageProps) {
         </ul>
         <div className="mt-8">
           <Link href="/sell?edit=1" className="inline-block bg-[#8F887E] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#737067]">
-            Edit application
+            {needsDocs ? "Upload documents" : "Edit application"}
           </Link>
         </div>
       </Panel>
@@ -165,7 +187,13 @@ export default async function SellPage({ searchParams }: SellPageProps) {
     <main className="min-h-[75vh] bg-ivory px-5 py-16">
       <div className="mx-auto max-w-3xl">
         <p className="text-[10px] uppercase tracking-[0.25em] text-[#737067]">Sell on JEEVA</p>
-        <h1 className="mt-3 font-display text-3xl text-[#1a1a1a]">{editing ? "Edit application" : "Seller application"}</h1>
+        <h1 className="mt-3 font-display text-3xl text-[#1a1a1a]">{editing ? (needsDocs ? "Upload the requested documents" : "Edit application") : "Seller application"}</h1>
+        {!editing && <SellerJourney stage="apply" />}
+        {editing && needsDocs && requestedLabels.length > 0 && (
+          <p className="mt-4 border border-[#D4AF72]/60 bg-[#FBF6EA] p-4 text-sm text-neutral-800">
+            Please attach a new {requestedLabels.join(", ")} below, then submit. Your application goes back to our team for review.
+          </p>
+        )}
         {editing && (
           <Link href="/sell" className="mt-3 inline-block text-sm text-[#737067] underline underline-offset-4">Back to application</Link>
         )}

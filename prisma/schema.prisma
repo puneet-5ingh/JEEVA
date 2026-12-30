@@ -1323,6 +1323,8 @@ enum SellerApplicationStatus {
   PENDING
   APPROVED
   REJECTED
+  // Admin asked the applicant for more or corrected documents.
+  MORE_INFO
 }
 
 model SellerApplication {
@@ -1346,6 +1348,8 @@ model SellerApplication {
   bankIfsc              String
   documents             Json                    @default("{}")
   adminNote             String?
+  /// KYC document keys the admin asked the applicant to upload again (MORE_INFO).
+  requestedDocs         String[]                @default([])
   reviewedAt            DateTime?
   reviewedBy            String?
   sellerId              String?                 @unique

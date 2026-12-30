@@ -117,7 +117,7 @@ function isActive(pathname: string, href: string, also: string[] = []) {
  * `staffPaths` = null for the owner (full menu). For staff, only links whose
  * path matches an allowed prefix are shown (pages are also guarded server-side).
  */
-export default function AdminSidebar({ staffPaths = null }: { staffPaths?: string[] | null }) {
+export default function AdminSidebar({ staffPaths = null, badges = {} }: { staffPaths?: string[] | null; badges?: Record<string, number> }) {
   const pathname = usePathname();
   if (pathname === "/admin/login" || pathname === "/admin/two-factor") return null;
 
@@ -166,6 +166,11 @@ export default function AdminSidebar({ staffPaths = null }: { staffPaths?: strin
                       {active && <span aria-hidden="true" className="absolute inset-y-1.5 left-0 w-0.5 bg-[#E7C990]" />}
                       <span aria-hidden="true" className="w-4 text-center text-base">{link.icon}</span>
                       {link.label}
+                      {(badges[link.href] ?? 0) > 0 && (
+                        <span className="ml-auto min-w-[20px] rounded-full bg-[#D4AF72] px-1.5 py-0.5 text-center text-[10px] font-semibold leading-none text-[#090909]" aria-label={`${badges[link.href]} waiting`}>
+                          {badges[link.href]}
+                        </span>
+                      )}
                     </Link>
                   </li>
                 );
