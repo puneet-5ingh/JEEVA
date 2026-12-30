@@ -8,7 +8,7 @@ export type AnnouncementSettings = {
   enabled: boolean;
   messages: string[];
   speed: number;
-  mode: "ticker" | "static";
+  mode: "ticker" | "static" | "rotate";
   symbol: string;
   messageGap: number;
   symbolGap: number;
@@ -55,7 +55,7 @@ export function parseAnnouncementSettings(value: unknown): AnnouncementSettings 
     enabled: raw.enabled !== false,
     messages: messages.length ? messages : DEFAULT_ANNOUNCEMENT_MESSAGES,
     speed: typeof raw.speed === "number" && Number.isFinite(raw.speed) ? Math.min(100, Math.max(15, raw.speed)) : 28,
-    mode: raw.mode === "static" ? "static" : "ticker",
+    mode: raw.mode === "static" ? "static" : raw.mode === "rotate" ? "rotate" : "ticker",
     symbol: typeof raw.symbol === "string" && raw.symbol.length <= 8 ? raw.symbol : "✦",
     messageGap: typeof raw.messageGap === "number" ? Math.min(120, Math.max(8, raw.messageGap)) : 14,
     symbolGap: typeof raw.symbolGap === "number" ? Math.min(80, Math.max(4, raw.symbolGap)) : 12,

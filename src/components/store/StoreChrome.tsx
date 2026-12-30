@@ -88,17 +88,59 @@ export function StoreChrome({ children, isOwner = false }: { children: ReactNode
   const [storeSettings, setStoreSettings] = useState<StorefrontChromeSettings>(DEFAULT_STOREFRONT);
   const [activeFestivalAnimation, setActiveFestivalAnimation] = useState<PublicFestivalAnimation | null>(null);
   const [announcement, setAnnouncement] = useState<AnnouncementSettings>({ ...DEFAULT_ANNOUNCEMENT_SETTINGS, messages: [brand.announcement, "Discover the latest arrivals at JEEVA", "Thoughtfully curated. Made to be yours."] });
+  const [tickerPaused, setTickerPaused] = useState(false);
+  const announcementViewportRef = useRef<HTMLDivElement>(null);
+  const announcementTrackRef = useRef<HTMLDivElement>(null);
+  const [announcementDuration, setAnnouncementDuration] = useState(36);
+  const [announcementSequenceWidth, setAnnouncementSequenceWidth] = useState(0);
+  const [announcementCopies, setAnnouncementCopies] = useState(3);
+
+  useEffect(() => {
+    const viewport = announcementViewportRef.current;
+    const track = announcementTrackRef.current;
+    if (!viewport || !track || announcement.mode !== "ticker") return;
+
+    const measure = () => {
+      const sequence = track.firstElementChild as HTMLElement | null;
+      if (!sequence) return;
+
+      const sequenceWidth = sequence.getBoundingClientRect().width;
+      const viewportWidth = viewport.getBoundingClientRect().width;
+      if (sequenceWidth <= 0 || viewportWidth <= 0) return;
+
+      // Keep enough identical sequences ahead of the moving track to cover
+      // the viewport even when a short message set is narrower than the screen.
+      const copies = Math.max(3, Math.ceil(viewportWidth / sequenceWidth) + 2);
+      const duration = sequenceWidth / Math.max(1, announcement.speed);
+
+      setAnnouncementSequenceWidth((current) =>
+        Math.abs(current - sequenceWidth) > 0.5 ? sequenceWidth : current
+      );
+      setAnnouncementCopies((current) => current !== copies ? copies : current);
+      setAnnouncementDuration((current) =>
+        Math.abs(current - duration) > 0.01 ? duration : current
+      );
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(viewport);
+    const sequence = track.firstElementChild;
+    if (sequence) observer.observe(sequence);
+
+    return () => observer.disconnect();
+  }, [announcement.mode, announcement.speed, announcement.messages, announcement.fontSize, announcement.fontWeight, announcement.letterSpacing, announcement.messageGap, announcement.symbolGap, announcement.symbol]);
   // Luxury announcement: one message at a time, centred, easing in every few seconds (paused on hover or by the button).
   const [announcementIndex, setAnnouncementIndex] = useState(0);
   const [announcementPaused, setAnnouncementPaused] = useState(false);
   const [announcementHover, setAnnouncementHover] = useState(false);
   const announcementCount = announcement.messages.length;
   useEffect(() => {
-    if (announcementCount < 2 || announcementPaused || announcementHover) return;
+    if (announcement.mode !== "rotate" || announcementCount < 2 || announcementPaused || announcementHover) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => setAnnouncementIndex((i) => (i + 1) % announcementCount), 4800);
     return () => window.clearInterval(timer);
-  }, [announcementCount, announcementPaused, announcementHover]);
+  }, [announcement.mode, announcementCount, announcementPaused, announcementHover]);
   const stepAnnouncement = (by: number) => setAnnouncementIndex((i) => (i + by + announcementCount) % Math.max(1, announcementCount));
   const [customerName, setCustomerName] = useState<string | null>(null);
   const [customerSignedIn, setCustomerSignedIn] = useState(false);
@@ -254,7 +296,25 @@ html,body,[data-jeeva-festival-animation],[data-jeeva-festival-animation]>*{back
   return (
     <div className="min-h-screen bg-ivory text-onyx">
       <a href="#store-content" className="skip-link">Skip to content</a>
-      {announcement.enabled && announcement.messages.length > 0 && (announcement.showDesktop || announcement.showMobile) && <div onMouseEnter={() => setAnnouncementHover(true)} onMouseLeave={() => setAnnouncementHover(false)} onFocus={() => setAnnouncementHover(true)} onBlur={() => setAnnouncementHover(false)} className={`jeeva-announce relative isolate overflow-hidden ${!announcement.showDesktop ? "md:hidden" : ""} ${!announcement.showMobile ? "hidden md:block" : ""}`} role="region" aria-roledescription="carousel" aria-label="Store announcements">
+      {announcement.mode !== "rotate" && announcement.enabled && announcement.messages.length > 0 && (announcement.showDesktop || announcement.showMobile) && <div className={`jeeva-announcement jeeva-announcement-glass jeeva-announcement-lux relative isolate overflow-hidden ${!announcement.showDesktop ? "md:hidden" : ""} ${!announcement.showMobile ? "hidden md:block" : ""}`} style={{ backgroundColor: "#F4EEE2", color: "#2A2620" }} role="region" aria-label="Store announcements">
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 sm:w-14" style={{ background: "linear-gradient(to right, #F4EEE2, transparent)" }} />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 sm:w-14" style={{ background: "linear-gradient(to left, #F4EEE2, transparent)" }} />
+        <div className="flex h-[34px] items-center">
+          <span className="relative z-20 hidden shrink-0 border-r border-[#B58E4F]/25 px-4 py-2 font-display text-[13px] italic leading-none tracking-[0.02em] text-[#9A7B46] sm:block sm:px-6">JEEVA <span className="mx-1 not-italic text-[#B58E4F]/60">·</span> News</span>
+          <div ref={announcementViewportRef} className="min-w-0 flex-1 overflow-hidden py-2">
+            {announcement.mode === "static" ? <div className="flex flex-wrap items-center justify-center py-1" style={{ gap: announcement.messageGap }}>
+              {announcement.messages.map((message, index) => <span key={index} className="flex items-center whitespace-nowrap uppercase" style={{ fontSize: 10, fontWeight: 500, letterSpacing: "0.2em" }} >{message}<span aria-hidden="true" style={{ color: "#B58E4F", marginLeft: announcement.symbolGap }}>{announcement.symbol}</span></span>)}
+            </div> : <div ref={announcementTrackRef} className={`jeeva-announcement-track flex w-max items-center ${tickerPaused ? "is-paused" : ""}`} style={{ animationDuration: "45s", "--announcement-shift": `-${announcementSequenceWidth}px` } as CSSProperties}>
+              {Array.from({ length: announcementCopies }, (_, copy) => <div key={copy} className="jeeva-announcement-copy flex shrink-0 items-center" style={{ gap: announcement.messageGap, paddingRight: announcement.messageGap, boxSizing: "border-box" }} aria-hidden={copy === 1}>
+                {announcement.messages.map((message, index) => <span key={index} className="flex shrink-0 items-center whitespace-nowrap uppercase" style={{ fontSize: 10, fontWeight: 500, letterSpacing: "0.2em" }}>{message}<span aria-hidden="true" style={{ color: "#B58E4F", marginLeft: announcement.symbolGap }}>{announcement.symbol}</span></span>)}
+              </div>)}
+            </div>}
+          </div>
+          {announcement.mode === "ticker" && <button type="button" aria-label={tickerPaused ? "Resume announcement ticker" : "Pause announcement ticker"} aria-pressed={tickerPaused} onClick={() => setTickerPaused((paused) => !paused)} className="relative z-20 inline-flex min-h-9 shrink-0 items-center justify-center border-l border-current/15 px-3 text-[8px] font-bold uppercase tracking-[0.12em] transition hover:bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-current sm:px-4"><span aria-hidden="true">{tickerPaused ? "▶" : "Ⅱ"}</span><span className="sr-only">{tickerPaused ? "Resume" : "Pause"}</span></button>}
+          <span className="relative z-20 hidden shrink-0 border-l border-[#B58E4F]/25 px-4 py-2 font-display text-[13px] italic leading-none tracking-[0.02em] text-[#9A7B46] sm:block sm:px-6">Est. JEEVA</span>
+        </div>
+      </div>}
+      {announcement.mode === "rotate" && announcement.enabled && announcement.messages.length > 0 && (announcement.showDesktop || announcement.showMobile) && <div onMouseEnter={() => setAnnouncementHover(true)} onMouseLeave={() => setAnnouncementHover(false)} onFocus={() => setAnnouncementHover(true)} onBlur={() => setAnnouncementHover(false)} className={`jeeva-announce relative isolate overflow-hidden ${!announcement.showDesktop ? "md:hidden" : ""} ${!announcement.showMobile ? "hidden md:block" : ""}`} role="region" aria-roledescription="carousel" aria-label="Store announcements">
         <div className="relative mx-auto flex h-[38px] max-w-[1600px] items-center justify-between gap-2 px-2 sm:px-6">
           <span aria-hidden="true" className="hidden w-40 shrink-0 items-center gap-2 md:flex"><span className="h-1 w-1 rotate-45 bg-[#B58E4F]" /><span className="font-display text-[13px] italic text-[#8A6A35]">The JEEVA edit</span></span>
           <div className="flex min-w-0 flex-1 items-center justify-center gap-1 sm:gap-3">
@@ -279,11 +339,7 @@ html,body,[data-jeeva-festival-animation],[data-jeeva-festival-animation]>*{back
       <header data-festival-active={festivalActive ? "true" : "false"} data-festival={activeFestivalAnimation?.name.toLowerCase() ?? ""} data-scrolled={headerScrolled ? "true" : "false"} className={`jeeva-store-header jeeva-header-lux sticky top-0 z-40 text-ivory ${festivalActive ? "jeeva-festival-header" : ""}`}>
         <Container className="relative z-10 grid min-h-[76px] w-full max-w-none grid-cols-[5.25rem_auto_5.25rem] items-center gap-3 sm:grid-cols-[9rem_auto_9rem] lg:grid-cols-[18rem_auto_18rem] px-4 sm:px-8 lg:px-12">
           <div className="justify-self-start flex items-center gap-2"><button type="button" data-mobile-menu-toggle="" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className={`z-10 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-xl transition duration-300 sm:h-10 sm:w-10 2xl:hidden ${menuOpen || pathname === "/" || pathname.startsWith("/category") || pathname.startsWith("/categories") || pathname.startsWith("/collections") || pathname.startsWith("/sale") ? "border-gold/70 bg-gold/[0.08] text-gold shadow-[0_0_20px_-8px_rgba(212,175,114,0.6)]" : "border-white/[0.12] text-ivory/80 hover:border-gold/70 hover:bg-gold/[0.06] hover:text-gold hover:shadow-[0_0_20px_-6px_rgba(212,175,114,0.6)]"}`}>{menuOpen ? "×" : "☰"}</button><button type="button" aria-label={searchOpen ? "Close search" : "Open search"} aria-expanded={searchOpen} onClick={() => { setSearchOpen((open) => !open); setTimeout(() => document.getElementById("store-search-header")?.focus(), 60); }} className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition duration-300 sm:h-10 sm:w-10 2xl:hidden ${searchOpen || pathname.startsWith("/search") ? "border-gold/70 bg-gold/[0.08] text-gold shadow-[0_0_20px_-8px_rgba(212,175,114,0.6)]" : "border-white/[0.12] text-ivory/80 hover:border-gold/70 hover:bg-gold/[0.06] hover:text-gold hover:shadow-[0_0_20px_-6px_rgba(212,175,114,0.6)]"}`}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2" strokeLinecap="round"/></svg></button></div>
-          <div className="pointer-events-auto flex items-center gap-3 justify-self-center">
-            <span aria-hidden="true" className="hidden items-center gap-2 xl:flex"><span className="h-px w-12 bg-gradient-to-r from-transparent to-[#D4AF72]/70" /><span className="h-1 w-1 rotate-45 bg-[#D4AF72]/80" /></span>
-            <Logo className="text-2xl text-ivory sm:text-[28px]" animation={storeSettings.header.logoAnimation} />
-            <span aria-hidden="true" className="hidden items-center gap-2 xl:flex"><span className="h-1 w-1 rotate-45 bg-[#D4AF72]/80" /><span className="h-px w-12 bg-gradient-to-l from-transparent to-[#D4AF72]/70" /></span>
-          </div>
+          <div className="pointer-events-auto justify-self-center"><Logo className="text-2xl text-ivory sm:text-[28px]" animation={storeSettings.header.logoAnimation} /></div>
           <div className="justify-self-end flex shrink-0 items-center justify-end gap-1.5 sm:gap-2.5">
             <Link href={isSeller ? "/seller" : "/sell"} className={`group hidden h-9 items-center rounded-full border px-4 text-[9px] font-medium uppercase tracking-[0.18em] transition duration-300 lg:inline-flex sm:h-10 ${pathname.startsWith("/sell") ? "border-gold/70 bg-gold/[0.08] text-gold shadow-[0_0_20px_-8px_rgba(212,175,114,0.6)]" : "border-white/[0.12] text-ivory/80 hover:border-gold/70 hover:bg-gold/[0.06] hover:text-gold hover:shadow-[0_0_20px_-6px_rgba(212,175,114,0.6)]"}`}>{isSeller ? "Seller panel" : "Sell on JEEVA"}</Link>
             {storeSettings.header.showAccount && <Link href="/account" aria-label={customerSignedIn ? `Account for ${customerName || "customer"}` : "My account"} title={customerSignedIn ? (customerName || "My account") : "My account"} className={`group inline-flex h-9 w-9 items-center justify-center gap-2 rounded-full border transition duration-300 sm:h-10 sm:w-10 lg:w-auto lg:px-3 ${pathname.startsWith("/account") ? "border-gold/70 bg-gold/[0.08] text-gold shadow-[0_0_20px_-8px_rgba(212,175,114,0.6)]" : "border-white/[0.12] text-ivory/80 hover:border-gold/70 hover:bg-gold/[0.06] hover:text-gold hover:shadow-[0_0_20px_-6px_rgba(212,175,114,0.6)]"}`}>
@@ -363,6 +419,10 @@ html,body,[data-jeeva-festival-animation],[data-jeeva-festival-animation]>*{back
         @keyframes jeeva-menu-drop { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
         @keyframes jeeva-menu-raise { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 100% 0); } }
         @media (prefers-reduced-motion: reduce) { .jeeva-mobile-menu, .jeeva-mobile-menu.is-leaving { animation: none; } }
+        .jeeva-announcement-track { animation: jeeva-marquee 36s linear infinite; will-change: transform; }
+        .jeeva-announcement-track:hover, .jeeva-announcement-track:focus-within, .jeeva-announcement-track.is-paused { animation-play-state: paused; }
+        @keyframes jeeva-marquee { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--announcement-shift, -1000px), 0, 0); } }
+        @media (prefers-reduced-motion: reduce) { .jeeva-announcement-track { animation: none !important; transform: none; } }
       `}</style>
       <footer className="relative overflow-hidden bg-onyx text-ivory">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent" />

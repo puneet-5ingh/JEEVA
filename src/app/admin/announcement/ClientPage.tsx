@@ -91,9 +91,10 @@ export default function AnnouncementSettingsPage() {
           <section className="border border-white/10 bg-[#11110F] p-4 sm:p-6">
             <h2 className="font-serif text-xl">02 · Motion & speed</h2>
             <label className={label + " mt-5"}>Animation mode</label>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              {(["ticker", "static"] as const).map(mode => <button key={mode} type="button" onClick={() => update("mode", mode)} className={"border px-3 py-3 text-[10px] font-semibold uppercase tracking-[0.15em] " + (settings.mode === mode ? "border-[#B99A68] bg-[#B99A68]/10 text-[#E7C990]" : "border-white/10 text-[#A9A196]")}>{mode === "ticker" ? "Continuous ticker" : "Static strip"}</button>)}
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              {(["ticker", "static", "rotate"] as const).map(mode => <button key={mode} type="button" onClick={() => update("mode", mode)} className={"border px-3 py-3 text-[10px] font-semibold uppercase tracking-[0.15em] " + (settings.mode === mode ? "border-[#B99A68] bg-[#B99A68]/10 text-[#E7C990]" : "border-white/10 text-[#A9A196]")}>{mode === "ticker" ? "Continuous ticker" : mode === "static" ? "Static strip" : "One at a time (luxury)"}</button>)}
             </div>
+            {settings.mode === "rotate" && <p className="mt-2 text-[11px] leading-5 text-[#8F887D]">Champagne silk bar with a soft gold sheen: one message at a time, centred, with arrows, dots and pause. It uses its own colours and lettering; speed and colour settings below apply to the other two modes.</p>}
             <div className="mt-5 flex items-center justify-between"><label className={label}>Movement speed</label><span className="text-xs tabular-nums text-[#E7C990]">{settings.speed} px/sec</span></div>
             <input aria-label="Ticker speed" type="range" min="8" max="60" step="1" value={settings.speed} onChange={event => update("speed", Number(event.target.value))} className="mt-3 w-full accent-[#B99A68]" />
             <div className="flex justify-between text-[10px] text-[#81796D]"><span>Slow · 8</span><span>Balanced · 28</span><span>Fast · 60</span></div>
@@ -140,7 +141,13 @@ export default function AnnouncementSettingsPage() {
 
         <section className="mt-5 border border-[#B99A68]/25 bg-[#11110F] p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-serif text-xl">Live storefront preview</h2><p className="mt-1 text-xs text-[#8F887D]">Preview reflects your current unsaved settings.</p></div><button type="button" onClick={() => setPreviewPaused(value => !value)} aria-pressed={previewPaused} className="border border-[#B99A68]/50 px-3 py-2 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#E7C990]">{previewPaused ? "Resume preview" : "Pause preview"}</button></div>
-          <div className="mt-5 overflow-hidden border border-white/10" style={{ backgroundColor: settings.backgroundColor, color: settings.textColor }}>
+          {settings.mode === "rotate" && settings.enabled && (settings.showDesktop || settings.showMobile) ? <div className="jeeva-announce relative isolate mt-5 overflow-hidden border border-white/10">
+            <div className="flex h-[38px] items-center justify-between gap-2 px-4">
+              <span className="hidden items-center gap-2 sm:flex"><span className="h-1 w-1 rotate-45 bg-[#B58E4F]" /><span className="font-display text-[13px] italic text-[#8A6A35]">The JEEVA edit</span></span>
+              <span className="flex min-w-0 items-center gap-3"><span className="text-[#8A6A35]">‹</span><span className="text-[9px] text-[#B58E4F]">{settings.symbol || "✦"}</span><span className="truncate text-[10.5px] font-medium uppercase tracking-[0.26em] text-[#2A2620]/85">{messages[0] ?? ""}</span><span className="text-[9px] text-[#B58E4F]">{settings.symbol || "✦"}</span><span className="text-[#8A6A35]">›</span></span>
+              <span className="hidden gap-1.5 sm:flex">{messages.map((_, index) => <span key={index} className={"h-[3px] rounded-full " + (index === 0 ? "w-4 bg-[#B58E4F]" : "w-[3px] bg-[#B58E4F]/35")} />)}</span>
+            </div>
+          </div> : <div className="mt-5 overflow-hidden border border-white/10" style={{ backgroundColor: settings.backgroundColor, color: settings.textColor }}>
             {settings.enabled && (settings.showDesktop || settings.showMobile) ? <div className="flex min-h-11 items-center overflow-hidden">
               <span className="hidden shrink-0 border-r border-current/20 px-4 py-3 text-[8px] font-bold uppercase tracking-[0.2em] sm:block">JEEVA · NEWS</span>
               <div className="min-w-0 flex-1 overflow-hidden py-3">
@@ -148,7 +155,7 @@ export default function AnnouncementSettingsPage() {
               </div>
               <span className="hidden shrink-0 border-l border-current/20 px-4 py-3 text-[8px] font-bold uppercase tracking-[0.16em] sm:block">Est. JEEVA</span>
             </div> : <p className="px-4 py-4 text-center text-xs text-[#81796D]">Announcement bar is hidden by current visibility settings.</p>}
-          </div>
+          </div>}
           <p className="mt-3 text-[10px] leading-5 text-[#81796D]">Customer storefront preview · Reduced-motion preferences disable automatic movement on supported devices.</p>
         </section>
 
