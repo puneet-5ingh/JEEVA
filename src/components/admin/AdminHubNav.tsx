@@ -9,7 +9,40 @@ import { usePathname } from "next/navigation";
  */
 type Hub = { title: string; tabs: { href: string; label: string }[] };
 
-const HUBS: Hub[] = [
+export const HUBS: Hub[] = [
+  {
+    title: "Orders",
+    tabs: [
+      { href: "/admin/orders", label: "Orders" },
+      { href: "/admin/sla", label: "SLA monitor" },
+    ],
+  },
+  {
+    title: "Shipping",
+    tabs: [
+      { href: "/admin/shipping", label: "Shipments" },
+      { href: "/admin/shipping/pickup-addresses", label: "Pickup addresses" },
+      { href: "/admin/automation", label: "Shipping automation" },
+    ],
+  },
+  {
+    title: "Reconciliation",
+    tabs: [
+      { href: "/admin/reconciliation", label: "Payment reconciliation" },
+      { href: "/admin/settlements", label: "Razorpay settlement file" },
+    ],
+  },
+  {
+    title: "Storefront",
+    tabs: [
+      { href: "/admin/storefront-studio", label: "Studio" },
+      { href: "/admin/home-hero", label: "Homepage hero" },
+      { href: "/admin/announcement", label: "Announcement bar" },
+      { href: "/admin/fashion-runway", label: "Fashion arrivals" },
+      { href: "/admin/banners", label: "Banners" },
+      { href: "/admin/festival-animations", label: "Festival animations" },
+    ],
+  },
   {
     title: "Sellers",
     tabs: [
@@ -42,12 +75,14 @@ export default function AdminHubNav({ ownerView }: { ownerView: boolean }) {
   if (!ownerView) return null;
   const hub = HUBS.find((h) => h.tabs.some((tab) => matches(pathname, tab.href)));
   if (!hub) return null;
+  // The most specific tab wins, so /admin/shipping/pickup-addresses does not also light up Shipments.
+  const activeHref = hub.tabs.filter((tab) => matches(pathname, tab.href)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
     <nav aria-label={`${hub.title} sections`} className="mx-auto max-w-[1600px] px-4 pt-6 sm:px-6 lg:px-8">
       <p className="mb-2 text-[9px] uppercase tracking-[0.22em] text-[#887B67]">{hub.title}</p>
       <div className="flex gap-1 overflow-x-auto border-b border-[#B99A68]/20">
         {hub.tabs.map((tab) => {
-          const active = matches(pathname, tab.href);
+          const active = tab.href === activeHref;
           return (
             <Link
               key={tab.href}

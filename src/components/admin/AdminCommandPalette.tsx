@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ADMIN_NAV_GROUPS } from "@/components/admin/AdminSidebar";
+import { HUBS } from "@/components/admin/AdminHubNav";
 
 type Item = { key: string; group: string; title: string; detail?: string; href: string };
 
@@ -63,7 +64,10 @@ export default function AdminCommandPalette() {
 
   const pages = useMemo<Item[]>(() => {
     const term = q.trim().toLowerCase();
-    const all = ADMIN_NAV_GROUPS.flatMap((group) => group.links.map((link) => ({ key: link.href, group: "Pages", title: link.label, detail: group.title, href: link.href })));
+    const menu = ADMIN_NAV_GROUPS.flatMap((group) => group.links.map((link) => ({ key: link.href, group: "Pages", title: link.label, detail: group.title, href: link.href })));
+    // Pages that live as tabs inside a hub are searchable too.
+    const tabs = HUBS.flatMap((hub) => hub.tabs.map((tab) => ({ key: tab.href, group: "Pages", title: tab.label, detail: hub.title, href: tab.href })));
+    const all = [...menu, ...tabs.filter((tab) => !menu.some((item) => item.href === tab.href))];
     if (!term) return all.slice(0, 8);
     return all.filter((item) => `${item.title} ${item.detail} ${KEYWORDS[item.href] ?? ""}`.toLowerCase().includes(term)).slice(0, 8);
   }, [q]);

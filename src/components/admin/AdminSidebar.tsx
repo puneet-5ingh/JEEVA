@@ -18,20 +18,17 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
       { href: "/admin", label: "Dashboard", icon: "◫" },
       { href: "/admin/marketplace", label: "Marketplace health", icon: "⚖" },
       { href: "/admin/analytics", label: "Visitor analytics", icon: "◎" },
-      { href: "/admin/sla", label: "SLA monitor", icon: "◷" },
       { href: "/admin/ai", label: "AI Command Center", icon: "✺" },
     ],
   },
   {
     title: "Orders & fulfilment",
     links: [
-      { href: "/admin/orders", label: "Orders", icon: "▤" },
+      { href: "/admin/orders", label: "Orders", icon: "▤", also: ["/admin/sla"] },
       { href: "/admin/returns", label: "Returns & refunds", icon: "↩" },
       { href: "/admin/disputes", label: "Disputes", icon: "⚑" },
-      { href: "/admin/shipping", label: "Shipments", icon: "⌁" },
-      { href: "/admin/automation", label: "Shipping automation", icon: "↻" },
+      { href: "/admin/shipping", label: "Shipping", icon: "⌁", also: ["/admin/automation"] },
       { href: "/admin/warehouse", label: "Warehouse", icon: "▦" },
-      { href: "/admin/shipping/pickup-addresses", label: "Pickup addresses", icon: "⌖" },
     ],
   },
   {
@@ -53,7 +50,6 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
       { href: "/admin/deals", label: "Deals & flash sales", icon: "⚡" },
       { href: "/admin/coupons", label: "Coupons", icon: "%" },
       { href: "/admin/promotions", label: "Seller promotions", icon: "✦" },
-      { href: "/admin/banners", label: "Banners", icon: "▭" },
     ],
   },
   {
@@ -80,8 +76,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
       { href: "/admin/payments", label: "Payments", icon: "◎" },
       { href: "/admin/finance/cod-remittances", label: "COD remittances", icon: "⇆" },
       { href: "/admin/finance/suppliers", label: "Seller settlements", icon: "⚖" },
-      { href: "/admin/reconciliation", label: "Reconciliation", icon: "⇄" },
-      { href: "/admin/settlements", label: "Razorpay settlement", icon: "⛁" },
+      { href: "/admin/reconciliation", label: "Reconciliation", icon: "⇄", also: ["/admin/settlements"] },
       { href: "/admin/tax-report", label: "GST report", icon: "§" },
       { href: "/admin/settings/payment-gateway", label: "Payment gateway", icon: "⚙" },
     ],
@@ -89,11 +84,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
   {
     title: "Storefront",
     links: [
-      { href: "/admin/storefront-studio", label: "Storefront studio", icon: "✧" },
-      { href: "/admin/home-hero", label: "Homepage hero", icon: "▣" },
-      { href: "/admin/announcement", label: "Announcement bar", icon: "✦" },
-      { href: "/admin/fashion-runway", label: "Fashion arrivals", icon: "♧" },
-      { href: "/admin/festival-animations", label: "Festival animations", icon: "✦" },
+      { href: "/admin/storefront-studio", label: "Storefront", icon: "✧", also: ["/admin/home-hero", "/admin/announcement", "/admin/fashion-runway", "/admin/festival-animations", "/admin/banners"] },
     ],
   },
   {
@@ -127,7 +118,13 @@ export default function AdminSidebar({ staffPaths = null, badges = {} }: { staff
       : [
           { title: "Staff", links: [{ href: "/admin/staff-home", label: "Staff home", icon: "◫" }] },
           ...ADMIN_NAV_GROUPS
-            .map((group) => ({ ...group, links: group.links.filter((link) => staffPaths.some((prefix) => link.href === prefix)) }))
+            .map((group) => ({
+              ...group,
+              links: group.links.flatMap((link) => {
+                const allowed = [link.href, ...(link.also ?? [])].find((path) => staffPaths.some((prefix) => path === prefix));
+                return allowed ? [{ ...link, href: allowed }] : [];
+              }),
+            }))
             .filter((group) => group.links.length > 0),
         ];
 
