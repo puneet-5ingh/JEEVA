@@ -429,14 +429,14 @@ html,body,[data-jeeva-festival-animation],[data-jeeva-festival-animation]>*{back
 
         {/* Top line */}
         <div className="border-b border-white/[0.08] bg-[#0D0C0A]">
-          <Container className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
+          <Container className="flex max-w-none flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between lg:px-12">
             <p className="text-[9px] uppercase tracking-[0.28em] text-ivory/55"><span className="text-gold">JEEVA</span><span className="mx-3 text-gold/50">✦</span>{storeSettings.footer.topline}</p>
             <Link href={storeSettings.footer.toplineLinkHref} className="group w-fit text-[9px] font-semibold uppercase tracking-[0.24em] text-gold transition hover:text-ivory">{storeSettings.footer.toplineLinkLabel} <span aria-hidden="true" className="inline-block transition group-hover:translate-x-1">↗</span></Link>
           </Container>
         </div>
 
         {/* Main: brand · links · the bag, then a slim concierge line */}
-        <Container className="relative py-14 md:py-16">
+        <Container className="relative max-w-none py-14 md:py-16 lg:px-12">
           <div className="grid items-start gap-12 md:grid-cols-12 md:gap-10">
             <div className="text-center md:col-span-7 md:text-left lg:col-span-4">
               <div className="whitespace-nowrap"><Logo className="text-[34px]" animation={storeSettings.header.logoAnimation} /></div>
@@ -486,7 +486,7 @@ html,body,[data-jeeva-festival-animation],[data-jeeva-festival-animation]>*{back
 
         {/* Bottom bar */}
         <div className="border-t border-white/[0.08] bg-[#0D0C0A]">
-          <Container className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 pb-24 pt-5 md:pb-5 text-[9px] uppercase tracking-[0.12em] text-ivory/45 md:flex-nowrap md:justify-between md:gap-x-3 md:whitespace-nowrap md:[padding-right:6rem] 2xl:tracking-[0.16em]">
+          <Container className="flex max-w-none flex-wrap items-center justify-center gap-x-6 gap-y-3 pb-24 pt-5 md:pb-5 lg:pl-12 text-[9px] uppercase tracking-[0.12em] text-ivory/45 md:flex-nowrap md:justify-between md:gap-x-3 md:whitespace-nowrap md:[padding-right:6rem] 2xl:tracking-[0.16em]">
             <span>© {new Date().getFullYear()} {brand.name}<span className="md:hidden 2xl:inline">. All rights reserved</span></span>
             <nav aria-label="Policies" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 md:flex-nowrap md:gap-x-4 2xl:gap-x-5">
               <Link href="/policies/privacy-policy" className="transition hover:text-gold">Privacy</Link>
