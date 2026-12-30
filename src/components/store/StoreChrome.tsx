@@ -299,14 +299,14 @@ html,body,[data-jeeva-festival-animation],[data-jeeva-festival-animation]>*{back
       {announcement.mode !== "rotate" && announcement.enabled && announcement.messages.length > 0 && (announcement.showDesktop || announcement.showMobile) && <div className={`jeeva-announcement jeeva-announcement-glass jeeva-announcement-lux relative isolate overflow-hidden ${!announcement.showDesktop ? "md:hidden" : ""} ${!announcement.showMobile ? "hidden md:block" : ""}`} style={{ backgroundColor: "#F4EEE2", color: "#2A2620" }} role="region" aria-label="Store announcements">
         <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 sm:w-14" style={{ background: "linear-gradient(to right, #F4EEE2, transparent)" }} />
         <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 sm:w-14" style={{ background: "linear-gradient(to left, #F4EEE2, transparent)" }} />
-        <div className="flex h-[34px] items-center">
+        <div className="relative z-[1] flex h-[34px] items-center">
           <span className="relative z-20 hidden shrink-0 border-r border-[#B58E4F]/25 px-4 py-2 font-display text-[13px] italic leading-none tracking-[0.02em] text-[#9A7B46] sm:block sm:px-6">JEEVA <span className="mx-1 not-italic text-[#B58E4F]/60">·</span> News</span>
           <div ref={announcementViewportRef} className="min-w-0 flex-1 overflow-hidden py-2">
             {announcement.mode === "static" ? <div className="flex flex-wrap items-center justify-center py-1" style={{ gap: announcement.messageGap }}>
-              {announcement.messages.map((message, index) => <span key={index} className="flex items-center whitespace-nowrap uppercase" style={{ fontSize: 10, fontWeight: 500, letterSpacing: "0.2em" }} >{message}<span aria-hidden="true" style={{ color: "#B58E4F", marginLeft: announcement.symbolGap }}>{announcement.symbol}</span></span>)}
+              {announcement.messages.map((message, index) => <span key={index} className="flex items-center whitespace-nowrap uppercase" style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.16em" }} >{message}<span aria-hidden="true" style={{ color: "#B58E4F", marginLeft: announcement.symbolGap }}>{announcement.symbol}</span></span>)}
             </div> : <div ref={announcementTrackRef} className={`jeeva-announcement-track flex w-max items-center ${tickerPaused ? "is-paused" : ""}`} style={{ animationDuration: "45s", "--announcement-shift": `-${announcementSequenceWidth}px` } as CSSProperties}>
               {Array.from({ length: announcementCopies }, (_, copy) => <div key={copy} className="jeeva-announcement-copy flex shrink-0 items-center" style={{ gap: announcement.messageGap, paddingRight: announcement.messageGap, boxSizing: "border-box" }} aria-hidden={copy === 1}>
-                {announcement.messages.map((message, index) => <span key={index} className="flex shrink-0 items-center whitespace-nowrap uppercase" style={{ fontSize: 10, fontWeight: 500, letterSpacing: "0.2em" }}>{message}<span aria-hidden="true" style={{ color: "#B58E4F", marginLeft: announcement.symbolGap }}>{announcement.symbol}</span></span>)}
+                {announcement.messages.map((message, index) => <span key={index} className="flex shrink-0 items-center whitespace-nowrap uppercase" style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.16em" }}>{message}<span aria-hidden="true" style={{ color: "#B58E4F", marginLeft: announcement.symbolGap }}>{announcement.symbol}</span></span>)}
               </div>)}
             </div>}
           </div>
