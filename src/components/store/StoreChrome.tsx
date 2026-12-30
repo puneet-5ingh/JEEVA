@@ -483,11 +483,9 @@ html,body,[data-jeeva-festival-animation],[data-jeeva-festival-animation]>*{back
             ))}
           </div>
 
-          {/* The JEEVA bag on a soft gold halo */}
+          {/* The JEEVA bag */}
           <div className="flex flex-col items-center justify-center md:order-2 md:col-span-5 md:items-end lg:order-3 lg:col-span-3">
             <div className="relative flex h-[230px] w-[230px] items-center justify-center">
-              <span aria-hidden="true" className="absolute inset-6 rounded-full bg-[radial-gradient(circle,rgba(212,175,114,0.22)_0%,rgba(212,175,114,0.06)_45%,transparent_70%)]" />
-              <span aria-hidden="true" className="absolute inset-10 rounded-full border border-gold/15" />
               <div className="relative"><SpinningBag /></div>
             </div>
             <p className="mt-2 text-[9px] uppercase tracking-[0.3em] text-gold/80">Made to be yours</p>
