@@ -1,13 +1,21 @@
 "use client";
 
 import JeevaLogo from "@/components/store/JeevaLogo";
-import { useEffect, useRef, type CSSProperties, type PointerEvent } from "react";
+import PaperBagGL from "@/components/store/PaperBagGL";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 
 /**
  * A light ivory paper 3D shopping bag (gold foil logo, rope handles, gusset folds) that turns once every 14 seconds. Drag it to spin it by hand; on release it
  * eases back to its own speed. Pure CSS 3D (no library); paused for reduced-motion users.
  */
+/** The footer bag: a WebGL paper bag, or the CSS bag below where WebGL is not available. */
 export default function SpinningBag() {
+  const [webgl, setWebgl] = useState(true);
+  const fail = useCallback(() => setWebgl(false), []);
+  return webgl ? <PaperBagGL onFail={fail} /> : <CssBag />;
+}
+
+function CssBag() {
   const bag = useRef<HTMLDivElement>(null);
   // Front, right side, back, left side: each face gets brighter as it turns towards the light.
   const faces = useRef<(HTMLDivElement | null)[]>([]);
