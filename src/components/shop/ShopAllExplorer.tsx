@@ -203,7 +203,7 @@ export default function ShopAllExplorer({ items, showCategories = true }: { item
 
   return (
     <>
-      <div className="jeeva-liquid sticky top-[52px] z-30 -mx-1 flex flex-wrap items-center justify-between gap-3 rounded-full py-1.5 pl-5 pr-1.5 sm:top-[60px]">
+      <div className="jeeva-liquid sticky top-[84px] z-30 -mx-1 flex flex-wrap items-center justify-between gap-3 rounded-full py-1.5 pl-5 pr-1.5 sm:top-[86px]">
         <p className="text-[13px] text-[#2B2925]" aria-live="polite">{results.length} {results.length === 1 ? "item" : "items"}</p>
         <div className="flex items-center gap-2">
           <div className="jeeva-liquid-pill flex rounded-full p-1" role="group" aria-label="Grid size">

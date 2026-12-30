@@ -10,8 +10,9 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { brand } from "@/config/brand";
 import { Container } from "@/components/ui/Container";
 import { Logo } from "@/components/ui/Logo";
-import { GlassHeader } from "@/components/store/GlassHeader";
-import { AtelierFooter } from "@/components/store/AtelierFooter";
+import JeevaMark from "@/components/store/JeevaMark";
+import SpinningBag from "@/components/store/SpinningBag";
+import { SearchSuggest } from "@/components/store/SearchSuggest";
 import { DEFAULT_ANNOUNCEMENT_SETTINGS, parseAnnouncementSettings, type AnnouncementSettings } from "@/lib/store-announcement";
 import type { PublicFestivalAnimation } from "@/lib/festival-animation";
 
@@ -223,7 +224,7 @@ html,body,[data-jeeva-festival-animation],[data-jeeva-festival-animation]>*{back
   const categoryMenu = (mobile = false) => categories.map((category) => (
     <div
       key={category.id}
-      className={mobile ? "border-b border-onyx/10" : "group relative"}
+      className={mobile ? "border-b border-white/10" : "group relative"}
       onMouseEnter={(event) => {
         if (!mobile) {
           setSaleOpen(false);
@@ -249,24 +250,24 @@ html,body,[data-jeeva-festival-animation],[data-jeeva-festival-animation]>*{back
           setSaleOpen(false);
           setOpenCategory((current) => (current === category.id ? null : category.id));
         }}
-        className={mobile ? `flex w-full items-center justify-between py-4 text-left text-xs uppercase tracking-[0.18em] ${pathname.startsWith("/category/" + category.slug) || category.children.some((child) => pathname === "/category/" + child.slug) ? "text-gold-deep" : "text-onyx/80"}` : `jeeva-nav-link flex items-center gap-2 whitespace-nowrap py-4 text-[9px] font-semibold uppercase tracking-[0.14em] transition-colors duration-200 hover:text-gold-deep ${openCategory === category.id || pathname.startsWith("/category/" + category.slug) || category.children.some((child) => pathname === "/category/" + child.slug) ? "text-gold-deep" : "text-onyx/70"}`}>
-        {category.name}<span aria-hidden="true" className="text-gold-deep">{openCategory === category.id ? "−" : "+"}</span>
+        className={mobile ? `flex w-full items-center justify-between py-4 text-left text-xs uppercase tracking-[0.18em] ${pathname.startsWith("/category/" + category.slug) || category.children.some((child) => pathname === "/category/" + child.slug) ? "text-gold" : "text-ivory/85"}` : `flex items-center gap-2 whitespace-nowrap py-4 text-[9px] font-semibold uppercase tracking-[0.14em] transition-colors duration-200 hover:text-gold ${openCategory === category.id || pathname.startsWith("/category/" + category.slug) || category.children.some((child) => pathname === "/category/" + child.slug) ? "text-gold" : "text-ivory/75"}`}>
+        {category.name}<span aria-hidden="true" className="text-gold">{openCategory === category.id ? "−" : "+"}</span>
       </button>
       {openCategory === category.id && <div
-        className={mobile ? "pb-4 pl-3" : "absolute top-full z-50 rounded-2xl border border-onyx/10 bg-white p-6 shadow-[0_30px_70px_-30px_rgba(10,10,10,.45)]"} style={mobile ? undefined : panelPos ?? { left: "50%", width: "min(900px,90vw)", transform: "translateX(-50%)" }}
+        className={mobile ? "pb-4 pl-3" : "absolute top-full z-50 border border-white/10 bg-[#111] p-6 shadow-2xl"} style={mobile ? undefined : panelPos ?? { left: "50%", width: "min(900px,90vw)", transform: "translateX(-50%)" }}
       >
         <div className={mobile ? "space-y-1" : "grid grid-cols-[1.1fr_2fr] gap-8"}>
-          <div className="border-onyx/10 md:border-r md:pr-6">
-            <p className="text-[9px] uppercase tracking-[0.24em] text-gold-deep">Explore the collection</p>
-            <h3 className="mt-3 font-serif text-2xl text-onyx">{category.name}</h3>
-            <p className="mt-2 max-w-xs text-xs leading-6 text-onyx/55">Discover the latest edits, considered essentials and signature pieces.</p>
+          <div className="border-white/10 md:border-r md:pr-6">
+            <p className="text-[9px] uppercase tracking-[0.24em] text-gold">Explore the collection</p>
+            <h3 className="mt-3 font-serif text-2xl text-ivory">{category.name}</h3>
+            <p className="mt-2 max-w-xs text-xs leading-6 text-ivory/50">Discover the latest edits, considered essentials and signature pieces.</p>
             <Link href={`/category/${category.slug}`} onClick={() => { setOpenCategory(null); if (mobile) closeMobile(); }}
-              className={`mt-5 inline-flex items-center gap-2 border-b border-gold/60 pb-2 text-[9px] font-semibold uppercase tracking-[0.18em] hover:text-onyx ${pathname === "/category/" + category.slug ? "text-gold-deep" : "text-onyx/55"}`}>Shop all {category.name} <span aria-hidden="true">↗</span></Link>
+              className={`mt-5 inline-flex items-center gap-2 border-b border-gold/60 pb-2 text-[9px] font-semibold uppercase tracking-[0.18em] hover:text-white ${pathname === "/category/" + category.slug ? "text-gold" : "text-ivory/55"}`}>Shop all {category.name} <span aria-hidden="true">↗</span></Link>
           </div>
           <div className={mobile ? "mt-3 grid grid-cols-2 gap-x-3" : "grid grid-cols-2 gap-x-8 gap-y-2 sm:grid-cols-3"}>
             {category.children.map((child) => <Link key={child.id} href={`/category/${child.slug}`} onClick={() => { setOpenCategory(null); if (mobile) closeMobile(); }}
-              className={`border-b border-onyx/5 px-1 py-3 text-xs transition hover:border-gold/50 hover:text-gold-deep ${pathname === "/category/" + child.slug ? "text-gold-deep" : "text-onyx/70"}`}>{child.name}<span className="ml-2 text-gold-deep/60">↗</span></Link>)}
-            {category.children.length === 0 && <p className="col-span-full py-3 text-xs text-onyx/45">New collections coming soon.</p>}
+              className={`border-b border-white/5 px-1 py-3 text-xs transition hover:border-gold/50 hover:text-gold ${pathname === "/category/" + child.slug ? "text-gold" : "text-ivory/75"}`}>{child.name}<span className="ml-2 text-gold/60">↗</span></Link>)}
+            {category.children.length === 0 && <p className="col-span-full py-3 text-xs text-ivory/45">New collections coming soon.</p>}
           </div>
         </div>
       </div>}
@@ -294,21 +295,61 @@ html,body,[data-jeeva-festival-animation],[data-jeeva-festival-animation]>*{back
           <span className="relative z-20 hidden shrink-0 border-l border-current/15 px-4 py-2 text-[8px] font-bold uppercase tracking-[0.18em] sm:block sm:px-6">Est. JEEVA</span>
         </div>
       </div>}
-      <GlassHeader
-        pathname={pathname}
-        links={visibleLinks}
-        categories={categories}
-        showSale={storeSettings.header.showSale}
-        showSearch={storeSettings.header.showSearch}
-        showAccount={storeSettings.header.showAccount}
-        showBag={storeSettings.header.showBag}
-        showTrack={storeSettings.header.showTrack}
-        bagCount={bagCount}
-        customerSignedIn={customerSignedIn}
-        customerName={customerName}
-        isSeller={isSeller}
-        festivalActive={festivalActive}
-      />
+      <header data-festival-active={festivalActive ? "true" : "false"} data-festival={activeFestivalAnimation?.name.toLowerCase() ?? ""} className={`jeeva-store-header sticky top-0 z-40 border-b border-white/10 bg-onyx text-ivory shadow-[0_8px_30px_rgba(0,0,0,.12)] ${festivalActive ? "jeeva-festival-header" : ""}`}>
+        <Container className="relative z-10 grid min-h-[76px] w-full max-w-none grid-cols-[5.25rem_auto_5.25rem] items-center gap-3 sm:grid-cols-[9rem_auto_9rem] lg:grid-cols-[18rem_auto_18rem] px-4 sm:px-8 lg:px-12">
+          <div className="justify-self-start flex items-center gap-2"><button type="button" data-mobile-menu-toggle="" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className={`z-10 inline-flex h-9 w-9 shrink-0 items-center justify-center border text-xl transition duration-200 sm:h-10 sm:w-10 2xl:hidden ${menuOpen || pathname === "/" || pathname.startsWith("/category") || pathname.startsWith("/categories") || pathname.startsWith("/collections") || pathname.startsWith("/sale") ? "border-gold/70 bg-gold/[0.07] text-gold" : "border-white/10 text-ivory/75 hover:border-gold/70 hover:bg-white/[0.04] hover:text-gold"}`}>{menuOpen ? "×" : "☰"}</button><button type="button" aria-label={searchOpen ? "Close search" : "Open search"} aria-expanded={searchOpen} onClick={() => { setSearchOpen((open) => !open); setTimeout(() => document.getElementById("store-search-header")?.focus(), 60); }} className={`inline-flex h-9 w-9 shrink-0 items-center justify-center border transition duration-200 sm:h-10 sm:w-10 2xl:hidden ${searchOpen || pathname.startsWith("/search") ? "border-gold/70 bg-gold/[0.07] text-gold" : "border-white/10 text-ivory/75 hover:border-gold/70 hover:bg-white/[0.04] hover:text-gold"}`}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2" strokeLinecap="round"/></svg></button></div>
+          <div className="pointer-events-auto justify-self-center"><Link href="/" aria-label="JEEVA home" className="jeeva-wordmark group/logo inline-flex items-center gap-2 text-[20px] leading-none text-ivory sm:text-[24px]"><JeevaMark tone="light" className="h-[15px] w-[30px] transition-transform duration-500 group-hover/logo:rotate-180 sm:h-[18px] sm:w-[36px]" />JEEVA</Link></div>
+          <div className="justify-self-end flex shrink-0 items-center justify-end gap-1.5 sm:gap-2.5">
+            <Link href={isSeller ? "/seller" : "/sell"} className={`group hidden h-9 items-center border px-3 text-[9px] font-medium uppercase tracking-[0.16em] transition duration-200 lg:inline-flex sm:h-10 ${pathname.startsWith("/sell") ? "border-gold/70 bg-gold/[0.07] text-gold" : "border-white/10 text-ivory/75 hover:border-gold/70 hover:bg-white/[0.04] hover:text-gold"}`}>{isSeller ? "Seller panel" : "Sell on JEEVA"}</Link>
+            {storeSettings.header.showAccount && <Link href="/account" aria-label={customerSignedIn ? `Account for ${customerName || "customer"}` : "My account"} title={customerSignedIn ? (customerName || "My account") : "My account"} className={`group inline-flex h-9 w-9 items-center justify-center gap-2 border transition duration-200 sm:h-10 sm:w-10 lg:w-auto lg:px-3 ${pathname.startsWith("/account") ? "border-gold/70 bg-gold/[0.07] text-gold" : "border-white/10 text-ivory/75 hover:border-gold/70 hover:bg-white/[0.04] hover:text-gold"}`}>
+              <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="12" cy="8" r="3.25"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg>
+              <span className="hidden max-w-[150px] truncate text-[9px] font-medium uppercase tracking-[0.13em] lg:inline">{customerSignedIn ? (customerName || "My account") : "Account"}</span>
+            </Link>}
+            {storeSettings.header.showTrack && <Link href="/track" aria-label="Track order" title="Track order" className={`group hidden sm:inline-flex h-9 w-9 items-center justify-center gap-2 border transition duration-200 sm:h-10 sm:w-10 lg:w-auto lg:px-3 ${pathname.startsWith("/track") ? "border-gold/70 bg-gold/[0.07] text-gold" : "border-white/10 text-ivory/75 hover:border-gold/70 hover:bg-white/[0.04] hover:text-gold"}`}>
+              <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="18" cy="18" r="1.5"/></svg>
+              <span className="hidden text-[9px] font-medium uppercase tracking-[0.16em] lg:inline">Track</span>
+            </Link>}
+            {storeSettings.header.showBag && <Link href="/cart" data-cart-icon="" aria-label={bagCount > 0 ? `Shopping bag, ${bagCount} item${bagCount === 1 ? "" : "s"}` : "Shopping bag"} title="Shopping bag" className={`group relative inline-flex h-9 w-9 items-center justify-center border transition duration-200 sm:h-10 sm:w-10 ${pathname.startsWith("/cart") || pathname.startsWith("/checkout") ? "border-gold/70 bg-gold/[0.07] text-gold" : "border-white/10 text-ivory/75 hover:border-gold/70 hover:bg-white/[0.04] hover:text-gold"}`}>
+              <svg viewBox="0 0 24 24" className="h-[19px] w-[19px]" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+              <span className="sr-only">Shopping bag</span>
+              {bagCount > 0 && <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-gold px-1 text-[9px] font-bold tabular-nums text-onyx shadow">{bagCount > 99 ? "99+" : bagCount}</span>}
+            </Link>}
+          </div>
+        </Container>
+        {searchOpen && <div className="border-t border-white/10 bg-onyx px-4 py-3 2xl:hidden"><SearchSuggest inputId="store-search-header" placeholder="Search products" variant="mobile" /></div>}
+        <nav aria-label="Main navigation" className="relative z-10 hidden border-t border-white/10 2xl:block">
+          <Container className="relative flex w-full max-w-none flex-nowrap items-center gap-4 overflow-visible whitespace-nowrap px-5 py-0 sm:px-8 lg:px-12">
+            {visibleLinks.map((item) => <Link key={item.href} href={item.href} className={`shrink-0 whitespace-nowrap py-4 text-[9px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 hover:text-gold ${pathname === item.href ? "text-gold" : "text-ivory/75"}`}>{item.label}</Link>)}
+            {categoryMenu()}
+            {storeSettings.header.showSale && <div
+              className="relative shrink-0"
+              onMouseEnter={() => {
+                setOpenCategory(null);
+                setSaleOpen(true);
+              }}
+              onMouseLeave={() => setSaleOpen(false)}
+            >
+              <button type="button" aria-expanded={saleOpen} onClick={() => {
+                  setOpenCategory(null);
+                  setSaleOpen(true);
+                }} className={`flex items-center gap-2 whitespace-nowrap py-4 text-[9px] font-semibold uppercase tracking-[0.14em] transition-colors duration-200 hover:text-gold ${saleOpen || pathname.startsWith("/sale") ? "text-gold" : "text-ivory/75"}`}>Sale <span aria-hidden="true">⌄</span></button>
+              {saleOpen && <div className="absolute left-1/2 top-full z-50 w-56 -translate-x-1/2 border border-white/10 bg-[#111] p-2 shadow-2xl">
+                {saleLinks.map((item) => <Link key={item.href} href={item.href} onClick={() => setSaleOpen(false)} className="block px-3 py-2.5 text-xs text-ivory/80 transition hover:bg-white/5 hover:text-gold">{item.label}</Link>)}
+              </div>}
+            </div>}
+            {storeSettings.header.showSearch && <SearchSuggest inputId="store-search-desktop" placeholder="Search collection" variant="desktop" />}
+          </Container>
+        </nav>
+        {(menuOpen || menuMounted) && <div data-mobile-menu-panel="" className={`jeeva-mobile-menu absolute left-0 top-full z-50 w-[72vw] max-w-[280px] max-h-[70vh] overflow-y-auto overscroll-contain border-r border-b border-white/10 bg-onyx px-5 py-4 shadow-2xl 2xl:hidden ${menuOpen ? "" : "is-leaving"}`}><nav aria-label="Mobile navigation" className="mx-auto flex max-w-7xl flex-col">
+          
+          {visibleLinks.map((item) => <Link key={item.href} href={item.href} onClick={closeMobile} className={`border-b border-white/10 py-4 text-xs uppercase tracking-[0.2em] hover:text-gold ${(item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)) ? "text-gold" : "text-ivory/85"}`}>{item.label}</Link>)}
+          {categoryMenu(true)}
+          {storeSettings.header.showSale && <div className="border-b border-white/10 py-4"><button type="button" onClick={() => setSaleOpen((open) => !open)} aria-expanded={saleOpen} className={`flex w-full justify-between text-xs font-semibold uppercase tracking-[0.2em] ${saleOpen || pathname.startsWith("/sale") ? "text-gold" : "text-ivory/85"}`}>Sale <span>{saleOpen ? "−" : "+"}</span></button>{saleOpen && <div className="mt-3 pl-3">{saleLinks.map((item) => <Link key={item.href} href={item.href} onClick={() => { closeMobile(); setSaleOpen(false); }} className="block py-2 text-xs text-ivory/75 hover:text-gold">{item.label}</Link>)}</div>}</div>}
+          <Link href={isSeller ? "/seller" : "/sell"} onClick={closeMobile} className={`border-b border-white/10 py-4 text-xs uppercase tracking-[0.2em] lg:hidden ${pathname.startsWith("/sell") ? "text-gold" : "text-ivory/85 hover:text-gold"}`}>{isSeller ? "Seller panel" : "Sell on JEEVA"}</Link>
+          
+          {storeSettings.header.showTrack && <Link href="/track" onClick={closeMobile} className={`border-b border-white/10 py-4 text-xs uppercase tracking-[0.2em] hover:text-gold sm:hidden ${pathname.startsWith("/track") ? "text-gold" : "text-ivory/85"}`}>Track your order</Link>}
+        </nav></div>}
+      </header>
       <div id="store-content" className="relative">
         {/* Festival animation flies across the top of the home hero (no band in the header). */}
         {pathname === "/" && activeFestivalAnimation && (
@@ -342,19 +383,101 @@ html,body,[data-jeeva-festival-animation],[data-jeeva-festival-animation]>*{back
         @keyframes jeeva-marquee { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--announcement-shift, -1000px), 0, 0); } }
         @media (prefers-reduced-motion: reduce) { .jeeva-announcement-track { animation: none !important; transform: none; } }
       `}</style>
-      <AtelierFooter
-        description={storeSettings.footer.brandDescription}
-        discoverHeading={storeSettings.footer.discoverHeading}
-        customerHeading={storeSettings.footer.customerHeading}
-        houseHeading={storeSettings.footer.houseHeading}
-        discoverLinks={storeSettings.footer.discoverLinks}
-        customerLinks={storeSettings.footer.customerLinks}
-        houseLinks={storeSettings.footer.houseLinks}
-        bottomNote={storeSettings.footer.bottomNote}
-        categories={categories}
-        isSeller={isSeller}
-        isOwner={isOwner}
-      />
+      <footer className="relative overflow-hidden bg-onyx text-ivory">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-24 h-[420px] w-[420px] rounded-full bg-gold/[0.06] blur-3xl" />
+
+        {/* Top line */}
+        <div className="border-b border-white/[0.08] bg-[#0D0C0A]">
+          <Container className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[9px] uppercase tracking-[0.28em] text-ivory/55"><span className="text-gold">JEEVA</span><span className="mx-3 text-gold/50">✦</span>{storeSettings.footer.topline}</p>
+            <Link href={storeSettings.footer.toplineLinkHref} className="group w-fit text-[9px] font-semibold uppercase tracking-[0.24em] text-gold transition hover:text-ivory">{storeSettings.footer.toplineLinkLabel} <span aria-hidden="true" className="inline-block transition group-hover:translate-x-1">↗</span></Link>
+          </Container>
+        </div>
+
+        {/* Main: brand · links · the bag */}
+        <Container className="relative grid gap-12 py-14 md:grid-cols-12 md:gap-10 md:py-16">
+          <div className="md:col-span-7 lg:col-span-4">
+            <div className="whitespace-nowrap"><Logo className="text-[34px]" animation={storeSettings.header.logoAnimation} /></div>
+            <p className="mt-5 max-w-sm text-sm leading-7 text-ivory/60">{storeSettings.footer.brandDescription}</p>
+            <p className="mt-5 border-l border-gold/70 pl-3 text-[9px] uppercase leading-5 tracking-[0.26em] text-gold">Considered style.<br />Lasting impression.</p>
+            <div className="group/contact relative mt-8 max-w-sm overflow-hidden border border-gold/25 bg-gradient-to-br from-white/[0.05] via-white/[0.015] to-transparent p-5 transition duration-700 hover:border-gold/60">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-gold/80 to-transparent" />
+              <p className="text-[9px] uppercase tracking-[0.3em] text-gold">Concierge</p>
+              <ul className="mt-4 space-y-3 text-sm">
+                <li>
+                  <a href="tel:+911324061426" className="group/item flex items-center gap-3 text-ivory/75 transition hover:text-gold">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center border border-gold/40 text-gold transition group-hover/item:bg-gold group-hover/item:text-onyx" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" strokeLinejoin="round" /></svg>
+                    </span>
+                    <span className="tracking-wide">+91 1324061426</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="mailto:the.jeeva.store@gmail.com" className="group/item flex items-center gap-3 text-ivory/75 transition hover:text-gold">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center border border-gold/40 text-gold transition group-hover/item:bg-gold group-hover/item:text-onyx" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="5" width="18" height="14" rx="1.5" /><path d="m3.5 6.5 8.5 6 8.5-6" strokeLinejoin="round" /></svg>
+                    </span>
+                    <span className="break-all tracking-wide">the.jeeva.store@gmail.com</span>
+                  </a>
+                </li>
+              </ul>
+              <Link href="/contact" className="mt-5 inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.24em] text-ivory/60 transition hover:text-gold">All ways to reach us <span aria-hidden="true">→</span></Link>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 md:order-3 md:col-span-12 lg:order-2 lg:col-span-5 lg:pt-2">
+            {[
+              { label: "Discover links", heading: storeSettings.footer.discoverHeading, links: storeSettings.footer.discoverLinks },
+              { label: "Customer care links", heading: storeSettings.footer.customerHeading, links: storeSettings.footer.customerLinks },
+              { label: "About JEEVA links", heading: storeSettings.footer.houseHeading, links: storeSettings.footer.houseLinks },
+            ].map((col) => (
+              <nav key={col.label} aria-label={col.label} className="min-w-0">
+                <h2 className="text-[10px] font-medium uppercase tracking-[0.28em] text-gold">{col.heading}</h2>
+                <span aria-hidden="true" className="mt-3 block h-px w-8 bg-gold/50" />
+                <ul className="mt-5 space-y-3.5 text-sm text-ivory/60">
+                  {col.links.map((item, index) => <li key={index}><Link className="inline-block transition duration-300 hover:translate-x-1 hover:text-gold" href={item.href}>{item.label}</Link></li>)}
+                </ul>
+              </nav>
+            ))}
+          </div>
+
+          {/* The JEEVA bag on a soft gold halo */}
+          <div className="flex flex-col items-center justify-center md:order-2 md:col-span-5 md:items-end lg:order-3 lg:col-span-3">
+            <div className="relative flex h-[230px] w-[230px] items-center justify-center">
+              <span aria-hidden="true" className="absolute inset-6 rounded-full bg-[radial-gradient(circle,rgba(212,175,114,0.22)_0%,rgba(212,175,114,0.06)_45%,transparent_70%)]" />
+              <span aria-hidden="true" className="absolute inset-10 rounded-full border border-gold/15" />
+              <div className="relative"><SpinningBag /></div>
+            </div>
+            <p className="mt-2 text-[9px] uppercase tracking-[0.3em] text-gold/80">Made to be yours</p>
+          </div>
+        </Container>
+
+        {/* Signature wordmark */}
+        <Container className="relative pb-10">
+          <div aria-hidden="true" className="h-px bg-gradient-to-r from-transparent via-gold/40 to-transparent" />
+          <p aria-hidden="true" className="select-none pt-8 text-center font-display text-[clamp(64px,15vw,200px)] font-light leading-none tracking-[0.22em] text-transparent [-webkit-text-stroke:1px_rgba(212,175,114,0.35)]">JEEVA</p>
+        </Container>
+
+        {/* Bottom bar */}
+        <div className="border-t border-white/[0.08] bg-[#0D0C0A]">
+          <Container className="flex flex-col gap-4 py-6 text-[9px] uppercase tracking-[0.18em] text-ivory/45 lg:flex-row lg:items-center lg:justify-between">
+            <span>© {new Date().getFullYear()} {brand.name}. All rights reserved.<span className="ml-3 text-gold/70">{storeSettings.footer.bottomNote}</span></span>
+            <nav aria-label="Policies" className="flex flex-wrap gap-x-5 gap-y-2">
+              <Link href="/policies/privacy-policy" className="transition hover:text-gold">Privacy</Link>
+              <Link href="/policies/terms" className="transition hover:text-gold">Terms</Link>
+              <Link href="/policies/shipping-policy" className="transition hover:text-gold">Shipping</Link>
+              <Link href="/policies/return-refund-policy" className="transition hover:text-gold">Returns &amp; refunds</Link>
+              <button type="button" onClick={() => window.dispatchEvent(new Event(CONSENT_OPEN_EVENT))} className="uppercase tracking-[0.18em] transition hover:text-gold">Cookie settings</button>
+            </nav>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <Link href={isSeller ? "/seller" : "/sell"} className="transition hover:text-gold">{isSeller ? "Seller panel" : "Sell on JEEVA"}</Link>
+              {isOwner && <Link href="/admin/login" className="w-fit border-l border-white/15 pl-5 text-ivory/45 transition hover:text-gold">Admin Portal <span aria-hidden="true">↗</span></Link>}
+              <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="uppercase tracking-[0.18em] text-gold transition hover:text-ivory">Back to top <span aria-hidden="true">↑</span></button>
+            </div>
+          </Container>
+        </div>
+      </footer>
       <SupportChatbot />
       <VisitorTracker />
       <CookieConsent />

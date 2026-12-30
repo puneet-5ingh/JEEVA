@@ -74,8 +74,8 @@ export default function SpinningBag() {
         {/* bottom */}
         <div className="absolute left-0 w-full rounded-[2px] bg-[#D7D4CB]" style={{ height: "38px", top: "93px", transform: "rotateX(90deg) translateZ(0px)" }} />
         {/* handles */}
-        <span aria-hidden="true" className="absolute left-1/2 top-[-26px] h-[34px] w-[38px] -ml-[19px] rounded-t-full border-[2.5px] border-b-0 border-[#090909]" style={{ transform: "translateZ(14px)" }} />
-        <span aria-hidden="true" className="absolute left-1/2 top-[-26px] h-[34px] w-[38px] -ml-[19px] rounded-t-full border-[2.5px] border-b-0 border-[#2B2925]" style={{ transform: "translateZ(-14px)" }} />
+        <span aria-hidden="true" className="absolute left-1/2 top-[-26px] h-[34px] w-[38px] -ml-[19px] rounded-t-full border-[2.5px] border-b-0 border-[#D4AF72]" style={{ transform: "translateZ(14px)" }} />
+        <span aria-hidden="true" className="absolute left-1/2 top-[-26px] h-[34px] w-[38px] -ml-[19px] rounded-t-full border-[2.5px] border-b-0 border-[#B58E4F]" style={{ transform: "translateZ(-14px)" }} />
       </div>
       <span aria-hidden="true" className="absolute bottom-1 left-1/2 h-3 w-24 -translate-x-1/2 rounded-[50%] bg-black/10 blur-[6px]" />
     </div>
