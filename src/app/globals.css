@@ -59,6 +59,38 @@ body { @apply bg-ivory text-onyx antialiased; text-rendering: optimizeLegibility
 .jeeva-chip-row { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .jeeva-chip-row::-webkit-scrollbar { display: none; }
 
+/* Announcement bar: warm champagne paper with a soft sheen. */
+.jeeva-announcement-lux { background-image: linear-gradient(180deg, #F8F3E9 0%, #F1E9DA 100%) !important; }
+.jeeva-announcement-lux .jeeva-announcement-track span, .jeeva-announcement-lux .flex-wrap > span { color: rgb(42 38 32 / 0.82); }
+
+/* Header: once the page scrolls it turns into dark glass, so the page glows faintly through it. */
+.jeeva-header-lux[data-scrolled="true"] {
+  background: linear-gradient(180deg, rgba(16, 15, 12, 0.95) 0%, rgba(9, 9, 9, 0.93) 100%);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+}
+
+/* Desktop navigation: a gold line grows under the link you point at. */
+.jeeva-main-nav :is(a, button).py-4 { position: relative; letter-spacing: 0.2em; }
+.jeeva-main-nav :is(a, button).py-4::after {
+  content: ""; position: absolute; left: 50%; right: 50%; bottom: 10px; height: 1px;
+  background: linear-gradient(90deg, transparent, #D4AF72, transparent); transition: left 0.35s ease, right 0.35s ease;
+}
+.jeeva-main-nav :is(a, button).py-4:hover::after, .jeeva-main-nav :is(a, button).py-4.text-gold::after { left: 0; right: 0; }
+
+/* Menu panel: classic serif names, a little slide and a gold arrow on hover. */
+.jeeva-menu-glass > nav > a, .jeeva-menu-glass > nav > div > button, .jeeva-menu-glass > nav > div > div > button {
+  font-family: var(--font-display), Georgia, serif; font-size: 17px; letter-spacing: 0.02em; text-transform: none; font-weight: 500;
+  transition: color 0.25s ease, padding-left 0.3s ease;
+}
+.jeeva-menu-glass { scrollbar-width: thin; scrollbar-color: rgba(154, 123, 70, 0.35) transparent; }
+.jeeva-menu-glass::-webkit-scrollbar { width: 4px; }
+.jeeva-menu-glass::-webkit-scrollbar-thumb { background: rgba(154, 123, 70, 0.35); border-radius: 4px; }
+.jeeva-menu-glass::-webkit-scrollbar-track { background: transparent; margin: 18px 0; }
+.jeeva-menu-glass > nav > a { position: relative; }
+.jeeva-menu-glass > nav > a::after { content: "→"; position: absolute; right: 2px; opacity: 0; transform: translateX(-6px); transition: opacity 0.25s ease, transform 0.3s ease; color: #9A7B46; font-family: var(--font-sans); }
+.jeeva-menu-glass > nav > a:hover { padding-left: 6px; }
+.jeeva-menu-glass > nav > a:hover::after { opacity: 1; transform: none; }
+
 /* Header search bar: liquid glass that slides down softly (no clip, so suggestions can show below it). */
 .jeeva-search-drop { animation: jeeva-search-drop 0.28s cubic-bezier(.22,.61,.36,1) both; }
 @keyframes jeeva-search-drop { from { opacity: 0; transform: translateY(-8px) scale(0.98); } to { opacity: 1; transform: none; } }
