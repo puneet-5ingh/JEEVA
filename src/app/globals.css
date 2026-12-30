@@ -59,6 +59,19 @@ body { @apply bg-ivory text-onyx antialiased; text-rendering: optimizeLegibility
 .jeeva-chip-row { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .jeeva-chip-row::-webkit-scrollbar { display: none; }
 
+/* Luxury header: deep onyx, a fine gold line beneath, gold-foil wordmark; a soft shadow once scrolled. */
+.jeeva-header-lux { background: linear-gradient(180deg, #100F0C 0%, #090909 100%); box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.05); transition: box-shadow 0.35s ease; }
+.jeeva-header-lux::after { content: ""; position: absolute; inset: auto 0 0 0; height: 1px; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(212, 175, 114, 0.55) 30%, rgba(243, 227, 195, 0.8) 50%, rgba(212, 175, 114, 0.55) 70%, transparent); }
+.jeeva-header-lux[data-scrolled="true"] { box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.05), 0 14px 34px -18px rgba(0, 0, 0, 0.75); }
+.jeeva-logo-foil { color: transparent; background: linear-gradient(110deg, #C9A465 0%, #F3E3C3 38%, #D4AF72 58%, #A88550 100%); -webkit-background-clip: text; background-clip: text; }
+
+/* Footer bag: gold-foil logo and a slow sheen across the front panel. */
+.jeeva-bag-foil { color: transparent; background: linear-gradient(110deg,#B58E4F 0%,#F3E3C3 35%,#D4AF72 55%,#9A7B46 100%); -webkit-background-clip: text; background-clip: text; }
+.jeeva-bag-foil svg path { stroke: #D4AF72; }
+.jeeva-bag-sheen::after { content: ""; position: absolute; inset: -20% auto -20% -60%; width: 40%; transform: skewX(-18deg); background: linear-gradient(90deg,transparent,rgba(243,227,195,0.16),transparent); animation: jeeva-bag-sheen 5.5s ease-in-out infinite; }
+@keyframes jeeva-bag-sheen { 0%, 55% { left: -60%; } 85%, 100% { left: 130%; } }
+@media (prefers-reduced-motion: reduce) { .jeeva-bag-sheen::after { animation: none; display: none; } }
+
 /* ---------- Smooth, premium motion: one easing everywhere ---------- */
 :root { --jeeva-ease: cubic-bezier(0.22, 1, 0.36, 1); --jeeva-ease-soft: cubic-bezier(0.4, 0, 0.2, 1); }
 :where(a, button, [role="button"], summary, input, select, textarea) {
